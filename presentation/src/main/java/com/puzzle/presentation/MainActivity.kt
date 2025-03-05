@@ -73,18 +73,8 @@ class MainActivity : ComponentActivity() {
             viewModel.checkRedirection()
         }
         isInitialized = false
-
         enableEdgeToEdge()
         blockScreenShot()
-
-        FirebaseMessaging.getInstance().token.addOnCompleteListener(OnCompleteListener { task ->
-            if (!task.isSuccessful) {
-                return@OnCompleteListener
-            }
-
-            val token = task.result
-            Log.d("test", token.toString())
-        })
 
         setContent {
             viewModel.apply {
