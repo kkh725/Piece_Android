@@ -1,6 +1,7 @@
 package com.puzzle.data.repository
 
 import com.puzzle.data.fake.source.auth.FakeAuthDataSource
+import com.puzzle.data.fake.source.notification.FakeNotificationDataSource
 import com.puzzle.data.fake.source.token.FakeLocalTokenDataSource
 import com.puzzle.data.fake.source.user.FakeLocalUserDataSource
 import com.puzzle.domain.model.auth.OAuthProvider
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.Test
 
 class AuthRepositoryImplTest {
     private lateinit var authDataSource: FakeAuthDataSource
+    private lateinit var notificationDataSource: FakeNotificationDataSource
     private lateinit var localTokenDataSource: FakeLocalTokenDataSource
     private lateinit var localUserDataSource: FakeLocalUserDataSource
     private lateinit var authRepository: AuthRepositoryImpl
@@ -20,10 +22,12 @@ class AuthRepositoryImplTest {
     @BeforeEach
     fun setUp() {
         authDataSource = FakeAuthDataSource()
+        notificationDataSource = FakeNotificationDataSource()
         localTokenDataSource = FakeLocalTokenDataSource()
         localUserDataSource = FakeLocalUserDataSource()
         authRepository = AuthRepositoryImpl(
             authDataSource = authDataSource,
+            notificationDataSource = notificationDataSource,
             localTokenDataSource = localTokenDataSource,
             localUserDataSource = localUserDataSource,
         )
