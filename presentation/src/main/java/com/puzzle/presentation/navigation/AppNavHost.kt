@@ -11,7 +11,7 @@ import com.puzzle.alarm.navigation.alarmNavigation
 import com.puzzle.auth.navigation.authNavGraph
 import com.puzzle.common.ui.ANIMATION_DURATION
 import com.puzzle.matching.navigation.matchingNavGraph
-import com.puzzle.navigation.AlarmRoute
+import com.puzzle.navigation.AuthGraph
 import com.puzzle.onboarding.navigation.onboardingNavigation
 import com.puzzle.profile.navigation.profileNavGraph
 import com.puzzle.setting.navigation.settingNavGraph
@@ -25,7 +25,7 @@ fun AppNavHost(
         navController = navController,
         popExitTransition = { fadeOut(tween(ANIMATION_DURATION)) },
         popEnterTransition = { fadeIn(tween(ANIMATION_DURATION)) },
-        startDestination = AlarmRoute,
+        startDestination = AuthGraph,
         modifier = modifier,
     ) {
         onboardingNavigation()
