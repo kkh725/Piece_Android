@@ -4,6 +4,9 @@ plugins {
     id("piece.android.application")
     id("piece.android.compose")
     id("com.google.firebase.crashlytics")
+    id("com.google.gms.google-services")
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.baselineprofile)
 }
 
 android {
@@ -53,7 +56,9 @@ dependencies {
     implementation(libs.mavericks)
     implementation(libs.mavericks.hilt)
     implementation(libs.kakao.user)
+    implementation(libs.androidx.profileinstaller)
 
+    baselineProfile(projects.benchmarks)
     implementation(projects.presentation)
     implementation(projects.core.data)
 }

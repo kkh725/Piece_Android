@@ -9,16 +9,13 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 internal fun Project.configureKotlinAndroid() {
-    with(plugins) {
-        apply("org.jetbrains.kotlin.android")
-        apply("com.google.gms.google-services")
-    }
+    plugins.apply("org.jetbrains.kotlin.android")
 
     androidExtension.apply {
         compileSdk = 35
 
         defaultConfig {
-            minSdk = 26
+            minSdk = 28
         }
 
         buildTypes {
