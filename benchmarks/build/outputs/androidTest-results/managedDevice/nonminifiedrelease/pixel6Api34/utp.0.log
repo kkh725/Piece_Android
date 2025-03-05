@@ -1,0 +1,287 @@
+정보: Constructing runner from config.
+정보: Configuring Android Instrumentation driver: android_instrumentation_runtime {
+  instrumentation_info {
+    app_package: "com.puzzle.piece"
+    test_package: "com.puzzle.benchmarks"
+    test_runner_class: "androidx.test.runner.AndroidJUnitRunner"
+  }
+  instrumentation_args {
+    args_map {
+      key: "additionalTestOutputDir"
+      value: "/sdcard/Android/media/com.puzzle.benchmarks/additional_test_output"
+    }
+    args_map {
+      key: "androidx.benchmark.enabledRules"
+      value: "baselineprofile"
+    }
+    args_map {
+      key: "androidx.benchmark.suppressErrors"
+      value: "EMULATOR"
+    }
+    args_map {
+      key: "androidx.benchmark.targetPackageName"
+      value: "com.puzzle.piece"
+    }
+    args_map {
+      key: "targetAppId"
+      value: "com.puzzle.piece"
+    }
+  }
+}
+am_instrument_timeout: 31536000
+
+정보: Configuring AndroidTestApkInstallerPlugin: apks_to_install {
+  apk_paths: "/Users/antaegyu/Desktop/Android Project/Piece/app/build/outputs/apk/nonMinifiedRelease/app-nonMinifiedRelease.apk"
+  install_options {
+  }
+  uninstall_after_test: true
+  force_reinstall_before_test: true
+}
+apks_to_install {
+  apk_paths: "/Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/outputs/apk/nonMinifiedRelease/benchmarks-nonMinifiedRelease.apk"
+  install_options {
+  }
+  uninstall_after_test: true
+  force_reinstall_before_test: true
+}
+
+정보: No installables found in test fixture. Nothing to install.
+정보: Launching Emulator (Attempt 1)
+정보: INFO    | Storing crashdata in: /tmp/android-antaegyu/emu-crash-34.2.15.db, detection is enabled for process: 4264
+정보: INFO    | Android emulator version 34.2.15.0 (build_id 11906825) (CL:N/A)
+정보: INFO    | Found systemPath /Users/antaegyu/Library/Android/sdk/system-images/android-34/default/arm64-v8a/
+정보: Finding a test device :benchmarks:pixel6Api34NonMinifiedReleaseAndroidTest (attempt 1 of 20).
+Found 1 devices:
+Pixel_6_Pro_API_34(emulator-5554)
+정보: INFO    | Storing crashdata in: /tmp/android-antaegyu/emu-crash-34.2.15.db, detection is enabled for process: 4264
+정보: INFO    | Duplicate loglines will be removed, if you wish to see each individual line launch with the -log-nofilter flag.
+정보: INFO    | Increasing RAM size to 2048MB
+정보: library_mode host gpu mode host
+정보: INFO    | Initializing hardware OpenGLES emulation support
+정보: android_startOpenglesRenderer: gpu infoI0305 21:13:52.557991 3df8f40 HealthMonitor.cpp:279] HealthMonitor disabled.
+정보: cannot add library /Users/antaegyu/Library/Android/sdk/emulator/qemu/darwin-aarch64/lib64/vulkan/libvulkan.dylib: failed
+정보: added library /Users/antaegyu/Library/Android/sdk/emulator/lib64/vulkan/libvulkan.dylib
+정보: createGlobalVkEmulation:995 Selecting Vulkan device: SwiftShader Device (LLVM 10.0.0)
+정보: initialize: Supports id properties, got a vulkan device UUID
+정보: I0305 21:13:52.588985 3df8f40 VkCommonOperations.cpp:1276] Initializing VkEmulation features:
+정보: I0305 21:13:52.588997 3df8f40 VkCommonOperations.cpp:1277]     glInteropSupported: false
+정보: I0305 21:13:52.588998 3df8f40 VkCommonOperations.cpp:1278]     useDeferredCommands: true
+정보: I0305 21:13:52.588999 3df8f40 VkCommonOperations.cpp:1280]     createResourceWithRequirements: true
+정보: I0305 21:13:52.589001 3df8f40 VkCommonOperations.cpp:1281]     useVulkanComposition: false
+정보: I0305 21:13:52.589006 3df8f40 VkCommonOperations.cpp:1282]     useVulkanNativeSwapchain: false
+정보: I0305 21:13:52.589008 3df8f40 VkCommonOperations.cpp:1283]     enable guestRenderDoc: false
+정보: I0305 21:13:52.589009 3df8f40 VkCommonOperations.cpp:1284]     ASTC LDR emulation mode: 2
+정보: I0305 21:13:52.589010 3df8f40 VkCommonOperations.cpp:1285]     enable ETC2 emulation: true
+정보: I0305 21:13:52.589011 3df8f40 VkCommonOperations.cpp:1286]     enable Ycbcr emulation: false
+정보: I0305 21:13:52.589027 3df8f40 VkCommonOperations.cpp:1287]     guestUsesAngle: false
+정보: I0305 21:13:52.589038 3df8f40 VkCommonOperations.cpp:1288]     useDedicatedAllocations: false
+정보: I0305 21:13:52.589517 3df8f40 FrameBuffer.cpp:506] Graphics Adapter Vendor Google (Apple)
+정보: I0305 21:13:52.589525 3df8f40 FrameBuffer.cpp:507] Graphics Adapter Android Emulator OpenGL ES Translator (Apple M3 Pro)
+정보: I0305 21:13:52.589527 3df8f40 FrameBuffer.cpp:508] Graphics API Version OpenGL ES 3.0 (4.1 Metal - 88.1)
+정보: I0305 21:13:52.589529 3df8f40 FrameBuffer.cpp:509] Graphics API Extensions GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 
+정보: I0305 21:13:52.589530 3df8f40 FrameBuffer.cpp:510] Graphics Device Extensions N/A
+정보: INFO    | Sending adb public key [QAAAANuvQYqtS3Ucgd7Oih4LWKU8Z11FkSerC3W533+Tiqi5HSFDLvIEXlKVt5C05V2F1aThiS0NcOor3qN2/LFV+q2+WU9m7345a0xEZxXKjKzoPvhnRsWyc8ogW9GIyN8Hr+dbNGGCrd/ox6LtmqMZJ+kbBpeL9GLRP8J89znXIj7JvBHeMWjo0Z6wkktF21av0EvmMjXQFrAUe8pIkODXegrMad/TkAhY6zQERPO1shWrCmm6XLZE9juP8oL3dh08ibnGL85Azc0AbBTK0xiD/JaDXzGhsqDo72aD/TNH4cki3A2Et/NB/laB0829XwE5yFzISoa5OVvLmXdPWt0G+bOTMAjEGkqu0FR+febLsTzMuXSUkpVQ23JGIJBi2P2lX3guDaPt4pfWjapROqfGsbIrJQYPysAdyK0aJ/XirnWprB4R+uJZHcc8NutzRgiYhxTZvTTdFxXg+wQ13S+vZesP/SYy1rXPlFD3z8DnRGZXV1mv6bhrK5AQnhqN7oGXzF2JE7U6qOqStX+8h/ELtr8OWmEd2WHUA4FY8xxsXMhYRixOA5HMt0HlOJJzKoIYUmILhkes9w8vK/8Cby2vqzL/DOkOW2yTXvvpTfUaS9r/+DEIrmmj9iQFWZkE9l/QSTEWkHQodaDwq0Kb9A5oqnrolXzM246NkE4wemm5dPsJGCNMRgEAAQA= antaegyu@unknown]
+정보: INFO    | Activated packet streamer for bluetooth emulation
+정보: INFO    | Monitoring duration of emulator setup.
+정보: INFO    | Using security allow list from: /Users/antaegyu/Library/Android/sdk/emulator/lib/emulator_access.json
+정보: WARNING | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
+정보: WARNING | *** Basic token auth should only be used by android-studio ***
+정보: INFO    | The active JSON Web Key Sets can be found here: /Users/antaegyu/Library/Caches/TemporaryItems/avd/running/4264/jwks/a5d7877c-df44-48f7-a77e-d814fd2a9afc/active.jwk
+정보: INFO    | Scanning /Users/antaegyu/Library/Caches/TemporaryItems/avd/running/4264/jwks/a5d7877c-df44-48f7-a77e-d814fd2a9afc for jwk keys.
+정보: INFO    | Started GRPC server at 127.0.0.1:8556, security: Local, auth: +token
+정보: INFO    | Advertising in: /Users/antaegyu/Library/Caches/TemporaryItems/avd/running/pid_4264.ini
+정보: I0305 21:13:52.824612 c717000 FrameBuffer.cpp:2853] setDisplayConfigs w 1080 h 2400 dpiX 420 dpiY 420
+정보: I0305 21:13:52.824635 c717000 FrameBuffer.cpp:2866] setDisplayActiveConfig 0
+정보: INFO    | Loading snapshot 'default_boot'...
+정보: INFO    | OpenGL Vendor=[Google (Apple)]
+정보: INFO    | OpenGL Renderer=[Android Emulator OpenGL ES Translator (Apple M3 Pro)]
+정보: INFO    | OpenGL Version=[OpenGL ES 3.0 (4.1 Metal - 88.1)]
+정보: INFO    | Successfully loaded snapshot 'default_boot'
+정보: INFO    | OpenGL Vendor=[Google (Apple)]
+정보: INFO    | OpenGL Renderer=[Android Emulator OpenGL ES Translator (Apple M3 Pro)]
+정보: INFO    | OpenGL Version=[OpenGL ES 3.0 (4.1 Metal - 88.1)]
+정보: Finding a test device :benchmarks:pixel6Api34NonMinifiedReleaseAndroidTest (attempt 2 of 20).
+Found 2 devices:
+Pixel_6_Pro_API_34(emulator-5554)
+:benchmarks:pixel6Api34NonMinifiedReleaseAndroidTest(emulator-5556)
+정보: E0305 21:13:54.361707 bc1f000 FrameBuffer.cpp:3544] Failed to find ColorBuffer:0
+정보: sys.boot_completed=1 (emulator-5556)
+정보: dev.bootcomplete=1 (emulator-5556)
+정보: Package Manager is ready (emulator-5556)
+경고: Line '[persist.sys.boot.reason.history]: [reboot,factory_reset,1741156369' doesnt match regexp '^\[([\w.\-]+)\]:\s\[(.*)\]$'. Discarding.
+경고: Line 'reboot,1741156361]' doesnt match regexp '^\[([\w.\-]+)\]:\s\[(.*)\]$'. Discarding.
+정보: Installing [/Users/antaegyu/Desktop/Android Project/Piece/app/build/outputs/apk/nonMinifiedRelease/app-nonMinifiedRelease.apk] on device emulator-5556.
+정보: Installing [/Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/outputs/apk/nonMinifiedRelease/benchmarks-nonMinifiedRelease.apk] on device emulator-5556.
+정보: Start logcat streaming.
+정보: Running Android Instrumentation driver.
+정보: E0305 21:14:04.290469 c44f000 FrameBuffer.cpp:3544] Failed to find ColorBuffer:0
+정보: E0305 21:14:04.564317 bc1f000 FrameBuffer.cpp:3544] Failed to find ColorBuffer:0
+정보: E0305 21:14:11.074900 abbf000 FrameBuffer.cpp:3553] Failed to find ColorBuffer:11
+정보: E0305 21:14:20.778882 abbf000 FrameBuffer.cpp:3553] Failed to find ColorBuffer:70
+정보: E0305 21:14:30.322825 abbf000 FrameBuffer.cpp:3553] Failed to find ColorBuffer:90
+정보: E0305 21:14:39.803447 abbf000 FrameBuffer.cpp:3553] Failed to find ColorBuffer:111
+정보: E0305 21:14:49.339178 abbf000 FrameBuffer.cpp:3553] Failed to find ColorBuffer:132
+정보: E0305 21:14:58.927119 abbf000 FrameBuffer.cpp:3553] Failed to find ColorBuffer:153
+정보: E0305 21:15:08.479925 abbf000 FrameBuffer.cpp:3553] Failed to find ColorBuffer:174
+정보: E0305 21:15:18.037836 abbf000 FrameBuffer.cpp:3553] Failed to find ColorBuffer:195
+정보: E0305 21:15:27.511795 abbf000 FrameBuffer.cpp:3553] Failed to find ColorBuffer:216
+정보: E0305 21:15:37.184719 abbf000 FrameBuffer.cpp:3553] Failed to find ColorBuffer:238
+정보: Copying files from device to host: /sdcard/Android/media/com.puzzle.benchmarks/additional_test_output to /Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/outputs/managed_device_android_test_additional_output/nonminifiedrelease/pixel6Api34
+정보: Copying /sdcard/Android/media/com.puzzle.benchmarks/additional_test_output/BaselineProfileGenerator_generate-startup-prof-2025-03-05-12-15-37.txt to /Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/outputs/managed_device_android_test_additional_output/nonminifiedrelease/pixel6Api34/BaselineProfileGenerator_generate-startup-prof-2025-03-05-12-15-37.txt
+경고: Adb call failed.
+Exit code: 1
+Command: /Users/antaegyu/Library/Android/sdk/platform-tools/adb -H localhost -P 5037 -s emulator-5556 shell [[ -d "/sdcard/Android/media/com.puzzle.benchmarks/additional_test_output/BaselineProfileGenerator_generate-startup-prof-2025-03-05-12-15-37.txt" ]]
+Timeout: PT2M
+정보: Copying /sdcard/Android/media/com.puzzle.benchmarks/additional_test_output/BaselineProfileGenerator_generate-startup-prof.txt to /Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/outputs/managed_device_android_test_additional_output/nonminifiedrelease/pixel6Api34/BaselineProfileGenerator_generate-startup-prof.txt
+경고: Adb call failed.
+Exit code: 1
+Command: /Users/antaegyu/Library/Android/sdk/platform-tools/adb -H localhost -P 5037 -s emulator-5556 shell [[ -d "/sdcard/Android/media/com.puzzle.benchmarks/additional_test_output/BaselineProfileGenerator_generate-startup-prof.txt" ]]
+Timeout: PT2M
+정보: Stop logcat streaming.
+정보: Uninstalling com.puzzle.piece for device emulator-5556.
+정보: Uninstalling com.puzzle.benchmarks for device emulator-5556.
+정보: Finding a test device :benchmarks:pixel6Api34NonMinifiedReleaseAndroidTest (attempt 1 of 1).
+Found 2 devices:
+Pixel_6_Pro_API_34(emulator-5554)
+(emulator-5556)
+정보: Execute com.puzzle.benchmarks.BaselineProfileGenerator.generate: PASSED
+정보: Execute com.puzzle.benchmarks.StartupBenchmarks.startupCompilationBaselineProfiles: IGNORED
+org.junit.AssumptionViolatedException: org.junit.AssumptionViolatedException: got: <false>, expected: is <true>
+	at org.junit.Assume.assumeThat(Assume.java:106)
+	at org.junit.Assume.assumeTrue(Assume.java:50)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule$applyInternal$1.evaluate(MacrobenchmarkRule.kt:205)
+	at androidx.test.rule.GrantPermissionRule$RequestPermissionStatement.evaluate(GrantPermissionRule.java:136)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+	at org.junit.runners.Suite.runChild(Suite.java:128)
+	at org.junit.runners.Suite.runChild(Suite.java:27)
+	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:463)
+	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+
+org.junit.AssumptionViolatedException: got: <false>, expected: is <true>
+	at org.junit.Assume.assumeThat(Assume.java:106)
+	at org.junit.Assume.assumeTrue(Assume.java:50)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule$applyInternal$1.evaluate(MacrobenchmarkRule.kt:205)
+	at androidx.test.rule.GrantPermissionRule$RequestPermissionStatement.evaluate(GrantPermissionRule.java:136)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+	at org.junit.runners.Suite.runChild(Suite.java:128)
+	at org.junit.runners.Suite.runChild(Suite.java:27)
+	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:463)
+	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+정보: Execute com.puzzle.benchmarks.StartupBenchmarks.startupCompilationNone: IGNORED
+org.junit.AssumptionViolatedException: org.junit.AssumptionViolatedException: got: <false>, expected: is <true>
+	at org.junit.Assume.assumeThat(Assume.java:106)
+	at org.junit.Assume.assumeTrue(Assume.java:50)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule$applyInternal$1.evaluate(MacrobenchmarkRule.kt:205)
+	at androidx.test.rule.GrantPermissionRule$RequestPermissionStatement.evaluate(GrantPermissionRule.java:136)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+	at org.junit.runners.Suite.runChild(Suite.java:128)
+	at org.junit.runners.Suite.runChild(Suite.java:27)
+	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:463)
+	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+
+org.junit.AssumptionViolatedException: got: <false>, expected: is <true>
+	at org.junit.Assume.assumeThat(Assume.java:106)
+	at org.junit.Assume.assumeTrue(Assume.java:50)
+	at androidx.benchmark.macro.junit4.MacrobenchmarkRule$applyInternal$1.evaluate(MacrobenchmarkRule.kt:205)
+	at androidx.test.rule.GrantPermissionRule$RequestPermissionStatement.evaluate(GrantPermissionRule.java:136)
+	at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+	at org.junit.runners.Suite.runChild(Suite.java:128)
+	at org.junit.runners.Suite.runChild(Suite.java:27)
+	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:463)
+	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)

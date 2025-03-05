@@ -1,0 +1,17 @@
+EXECUTING: /Users/antaegyu/Library/Android/sdk/platform-tools/adb -H localhost -P 5037 -s emulator-5556 pull /sdcard/Android/media/com.puzzle.benchmarks/additional_test_output/BaselineProfileGenerator_generate-startup-prof-2025-03-05-12-15-37.txt /Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/outputs/managed_device_android_test_additional_output/nonminifiedrelease/pixel6Api34/BaselineProfileGenerator_generate-startup-prof-2025-03-05-12-15-37.txt
+CURRENT_WORKING_DIRECTORY: /Users/antaegyu/Desktop/Android Project/Piece
+START_TIME: 2025-03-05 21:15:39.500
+START_TIME-NANOS: 2025-03-05 21:15:39.500946000
+ENVIRONMENT:
+ANDROID_SDK_HOME=/Users/antaegyu/Library/Android/sdk
+ANDROID_ADB=/Users/antaegyu/Library/Android/sdk/platform-tools/adb
+*****************************************
+STDOUT/STDERR BELOW
+===================
+/sdcard/Android/media/com.puzzle.benchmarks/additional_test_output/BaselineProfileGenerator_generate-startup-prof-2025-03-05-12-15-37.txt: 1 file pulled, 0 skipped. 59.7 MB/s (2724780 bytes in 0.044s)
+
+===================
+END_TIME: 2025-03-05 21:15:39.563
+END_TIME-NANOS: 2025-03-05 21:15:39.563232000
+DURATION: 62ms
+EXIT CODE: 0

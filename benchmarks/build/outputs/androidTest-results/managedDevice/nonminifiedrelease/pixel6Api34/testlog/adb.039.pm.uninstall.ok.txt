@@ -1,0 +1,17 @@
+EXECUTING: /Users/antaegyu/Library/Android/sdk/platform-tools/adb -H localhost -P 5037 -s emulator-5556 shell pm uninstall com.puzzle.piece
+CURRENT_WORKING_DIRECTORY: /Users/antaegyu/Desktop/Android Project/Piece
+START_TIME: 2025-03-05 21:15:40.427
+START_TIME-NANOS: 2025-03-05 21:15:40.427262000
+ENVIRONMENT:
+ANDROID_SDK_HOME=/Users/antaegyu/Library/Android/sdk
+ANDROID_ADB=/Users/antaegyu/Library/Android/sdk/platform-tools/adb
+*****************************************
+STDOUT/STDERR BELOW
+===================
+Success
+
+===================
+END_TIME: 2025-03-05 21:15:40.477
+END_TIME-NANOS: 2025-03-05 21:15:40.477626000
+DURATION: 50ms
+EXIT CODE: 0

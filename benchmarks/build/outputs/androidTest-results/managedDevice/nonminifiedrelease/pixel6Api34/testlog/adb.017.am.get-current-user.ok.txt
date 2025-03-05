@@ -1,0 +1,17 @@
+EXECUTING: /Users/antaegyu/Library/Android/sdk/platform-tools/adb -H localhost -P 5037 -s emulator-5556 shell am get-current-user
+CURRENT_WORKING_DIRECTORY: /Users/antaegyu/Desktop/Android Project/Piece
+START_TIME: 2025-03-05 21:13:54.696
+START_TIME-NANOS: 2025-03-05 21:13:54.696642000
+ENVIRONMENT:
+ANDROID_SDK_HOME=/Users/antaegyu/Library/Android/sdk
+ANDROID_ADB=/Users/antaegyu/Library/Android/sdk/platform-tools/adb
+*****************************************
+STDOUT/STDERR BELOW
+===================
+0
+
+===================
+END_TIME: 2025-03-05 21:13:54.723
+END_TIME-NANOS: 2025-03-05 21:13:54.723702000
+DURATION: 27ms
+EXIT CODE: 0

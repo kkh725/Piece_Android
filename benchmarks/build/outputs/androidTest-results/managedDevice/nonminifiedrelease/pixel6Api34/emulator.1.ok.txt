@@ -1,0 +1,102 @@
+EXECUTING: /Users/antaegyu/Library/Android/sdk/emulator/emulator @dev34_default_arm64-v8a_Pixel_6 -no-window -no-audio -gpu auto-no-window -read-only -no-snapshot-save -no-boot-anim -delay-adb -id :benchmarks:pixel6Api34NonMinifiedReleaseAndroidTest
+CURRENT_WORKING_DIRECTORY: /Users/antaegyu/Desktop/Android Project/Piece
+START_TIME: 2025-03-05 21:13:52.086
+START_TIME-NANOS: 2025-03-05 21:13:52.086909000
+ENVIRONMENT:
+HOMEBREW_PREFIX=/opt/homebrew
+COMMAND_MODE=unix2003
+INFOPATH=/opt/homebrew/share/info:
+SHELL=/bin/zsh
+TMPDIR=/var/folders/2k/kkcfz3t16ll990zyghlr8_dc0000gn/T/
+__CFBundleIdentifier=com.google.android.studio
+ZSH=/Users/antaegyu/.oh-my-zsh
+HOME=/Users/antaegyu
+HOMEBREW_REPOSITORY=/opt/homebrew
+PATH=/usr/local/bin:/usr/bin/java:/usr/local/opt/python/libexec/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin
+LOGNAME=antaegyu
+LS_COLORS=di=1;36:ln=35:so=32:pi=33:ex=31:bd=34;46:cd=34;43:su=30;41:sg=30;46:tw=30;42:ow=30;43
+__CF_USER_TEXT_ENCODING=0x1F5:0x3:0x33
+XPC_FLAGS=0x0
+LC_CTYPE=ko_KR.UTF-8
+LESS=-R
+IJ_RESTARTER_LOG=/Users/antaegyu/Library/Logs/Google/AndroidStudio2024.2/restarter.log
+LSCOLORS=Gxfxcxdxbxegedabagacad
+ANDROID_SERIAL=
+SSH_AUTH_SOCK=/private/tmp/com.apple.launchd.vp3X4MmvBO/Listeners
+OLDPWD=/
+XPC_SERVICE_NAME=application.com.google.android.studio.22851092.22851701.40AC54AF-FBAF-40CE-ABFC-A1D852932DC0
+PAGER=less
+USER=antaegyu
+HOMEBREW_CELLAR=/opt/homebrew/Cellar
+ANDROID_AVD_HOME=/Users/antaegyu/.android/avd/gradle-managed
+*****************************************
+STDOUT/STDERR BELOW
+===================
+INFO    | Storing crashdata in: /tmp/android-antaegyu/emu-crash-34.2.15.db, detection is enabled for process: 4264
+INFO    | Android emulator version 34.2.15.0 (build_id 11906825) (CL:N/A)
+INFO    | Found systemPath /Users/antaegyu/Library/Android/sdk/system-images/android-34/default/arm64-v8a/
+INFO    | Storing crashdata in: /tmp/android-antaegyu/emu-crash-34.2.15.db, detection is enabled for process: 4264
+INFO    | Duplicate loglines will be removed, if you wish to see each individual line launch with the -log-nofilter flag.
+INFO    | Increasing RAM size to 2048MB
+library_mode host gpu mode host
+INFO    | Initializing hardware OpenGLES emulation support
+android_startOpenglesRenderer: gpu infoI0305 21:13:52.557991 3df8f40 HealthMonitor.cpp:279] HealthMonitor disabled.
+cannot add library /Users/antaegyu/Library/Android/sdk/emulator/qemu/darwin-aarch64/lib64/vulkan/libvulkan.dylib: failed
+added library /Users/antaegyu/Library/Android/sdk/emulator/lib64/vulkan/libvulkan.dylib
+createGlobalVkEmulation:995 Selecting Vulkan device: SwiftShader Device (LLVM 10.0.0)
+initialize: Supports id properties, got a vulkan device UUID
+I0305 21:13:52.588985 3df8f40 VkCommonOperations.cpp:1276] Initializing VkEmulation features:
+I0305 21:13:52.588997 3df8f40 VkCommonOperations.cpp:1277]     glInteropSupported: false
+I0305 21:13:52.588998 3df8f40 VkCommonOperations.cpp:1278]     useDeferredCommands: true
+I0305 21:13:52.588999 3df8f40 VkCommonOperations.cpp:1280]     createResourceWithRequirements: true
+I0305 21:13:52.589001 3df8f40 VkCommonOperations.cpp:1281]     useVulkanComposition: false
+I0305 21:13:52.589006 3df8f40 VkCommonOperations.cpp:1282]     useVulkanNativeSwapchain: false
+I0305 21:13:52.589008 3df8f40 VkCommonOperations.cpp:1283]     enable guestRenderDoc: false
+I0305 21:13:52.589009 3df8f40 VkCommonOperations.cpp:1284]     ASTC LDR emulation mode: 2
+I0305 21:13:52.589010 3df8f40 VkCommonOperations.cpp:1285]     enable ETC2 emulation: true
+I0305 21:13:52.589011 3df8f40 VkCommonOperations.cpp:1286]     enable Ycbcr emulation: false
+I0305 21:13:52.589027 3df8f40 VkCommonOperations.cpp:1287]     guestUsesAngle: false
+I0305 21:13:52.589038 3df8f40 VkCommonOperations.cpp:1288]     useDedicatedAllocations: false
+I0305 21:13:52.589517 3df8f40 FrameBuffer.cpp:506] Graphics Adapter Vendor Google (Apple)
+I0305 21:13:52.589525 3df8f40 FrameBuffer.cpp:507] Graphics Adapter Android Emulator OpenGL ES Translator (Apple M3 Pro)
+I0305 21:13:52.589527 3df8f40 FrameBuffer.cpp:508] Graphics API Version OpenGL ES 3.0 (4.1 Metal - 88.1)
+I0305 21:13:52.589529 3df8f40 FrameBuffer.cpp:509] Graphics API Extensions GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 
+I0305 21:13:52.589530 3df8f40 FrameBuffer.cpp:510] Graphics Device Extensions N/A
+INFO    | Sending adb public key [QAAAANuvQYqtS3Ucgd7Oih4LWKU8Z11FkSerC3W533+Tiqi5HSFDLvIEXlKVt5C05V2F1aThiS0NcOor3qN2/LFV+q2+WU9m7345a0xEZxXKjKzoPvhnRsWyc8ogW9GIyN8Hr+dbNGGCrd/ox6LtmqMZJ+kbBpeL9GLRP8J89znXIj7JvBHeMWjo0Z6wkktF21av0EvmMjXQFrAUe8pIkODXegrMad/TkAhY6zQERPO1shWrCmm6XLZE9juP8oL3dh08ibnGL85Azc0AbBTK0xiD/JaDXzGhsqDo72aD/TNH4cki3A2Et/NB/laB0829XwE5yFzISoa5OVvLmXdPWt0G+bOTMAjEGkqu0FR+febLsTzMuXSUkpVQ23JGIJBi2P2lX3guDaPt4pfWjapROqfGsbIrJQYPysAdyK0aJ/XirnWprB4R+uJZHcc8NutzRgiYhxTZvTTdFxXg+wQ13S+vZesP/SYy1rXPlFD3z8DnRGZXV1mv6bhrK5AQnhqN7oGXzF2JE7U6qOqStX+8h/ELtr8OWmEd2WHUA4FY8xxsXMhYRixOA5HMt0HlOJJzKoIYUmILhkes9w8vK/8Cby2vqzL/DOkOW2yTXvvpTfUaS9r/+DEIrmmj9iQFWZkE9l/QSTEWkHQodaDwq0Kb9A5oqnrolXzM246NkE4wemm5dPsJGCNMRgEAAQA= antaegyu@unknown]
+INFO    | Activated packet streamer for bluetooth emulation
+INFO    | Monitoring duration of emulator setup.
+INFO    | Using security allow list from: /Users/antaegyu/Library/Android/sdk/emulator/lib/emulator_access.json
+WARNING | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
+WARNING | *** Basic token auth should only be used by android-studio ***
+INFO    | The active JSON Web Key Sets can be found here: /Users/antaegyu/Library/Caches/TemporaryItems/avd/running/4264/jwks/a5d7877c-df44-48f7-a77e-d814fd2a9afc/active.jwk
+INFO    | Scanning /Users/antaegyu/Library/Caches/TemporaryItems/avd/running/4264/jwks/a5d7877c-df44-48f7-a77e-d814fd2a9afc for jwk keys.
+INFO    | Started GRPC server at 127.0.0.1:8556, security: Local, auth: +token
+INFO    | Advertising in: /Users/antaegyu/Library/Caches/TemporaryItems/avd/running/pid_4264.ini
+I0305 21:13:52.824612 c717000 FrameBuffer.cpp:2853] setDisplayConfigs w 1080 h 2400 dpiX 420 dpiY 420
+I0305 21:13:52.824635 c717000 FrameBuffer.cpp:2866] setDisplayActiveConfig 0
+INFO    | Loading snapshot 'default_boot'...
+INFO    | OpenGL Vendor=[Google (Apple)]
+INFO    | OpenGL Renderer=[Android Emulator OpenGL ES Translator (Apple M3 Pro)]
+INFO    | OpenGL Version=[OpenGL ES 3.0 (4.1 Metal - 88.1)]
+INFO    | Successfully loaded snapshot 'default_boot'
+INFO    | OpenGL Vendor=[Google (Apple)]
+INFO    | OpenGL Renderer=[Android Emulator OpenGL ES Translator (Apple M3 Pro)]
+INFO    | OpenGL Version=[OpenGL ES 3.0 (4.1 Metal - 88.1)]
+E0305 21:13:54.361707 bc1f000 FrameBuffer.cpp:3544] Failed to find ColorBuffer:0
+E0305 21:14:04.290469 c44f000 FrameBuffer.cpp:3544] Failed to find ColorBuffer:0
+E0305 21:14:04.564317 bc1f000 FrameBuffer.cpp:3544] Failed to find ColorBuffer:0
+E0305 21:14:11.074900 abbf000 FrameBuffer.cpp:3553] Failed to find ColorBuffer:11
+E0305 21:14:20.778882 abbf000 FrameBuffer.cpp:3553] Failed to find ColorBuffer:70
+E0305 21:14:30.322825 abbf000 FrameBuffer.cpp:3553] Failed to find ColorBuffer:90
+E0305 21:14:39.803447 abbf000 FrameBuffer.cpp:3553] Failed to find ColorBuffer:111
+E0305 21:14:49.339178 abbf000 FrameBuffer.cpp:3553] Failed to find ColorBuffer:132
+E0305 21:14:58.927119 abbf000 FrameBuffer.cpp:3553] Failed to find ColorBuffer:153
+E0305 21:15:08.479925 abbf000 FrameBuffer.cpp:3553] Failed to find ColorBuffer:174
+E0305 21:15:18.037836 abbf000 FrameBuffer.cpp:3553] Failed to find ColorBuffer:195
+E0305 21:15:27.511795 abbf000 FrameBuffer.cpp:3553] Failed to find ColorBuffer:216
+E0305 21:15:37.184719 abbf000 FrameBuffer.cpp:3553] Failed to find ColorBuffer:238
+===================
+END_TIME: 2025-03-05 21:15:42.153
+END_TIME-NANOS: 2025-03-05 21:15:42.153787000
+DURATION: 110066ms
+EXIT CODE: 0

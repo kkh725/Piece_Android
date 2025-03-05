@@ -15,6 +15,7 @@ import com.puzzle.network.model.matching.GetOpponentProfileImageResponse
 import com.puzzle.network.model.matching.GetOpponentValuePicksResponse
 import com.puzzle.network.model.matching.GetOpponentValueTalksResponse
 import com.puzzle.network.model.matching.ReportUserRequest
+import com.puzzle.network.model.notification.PostDeviceTokenRequest
 import com.puzzle.network.model.profile.GetMyProfileBasicResponse
 import com.puzzle.network.model.profile.GetMyValuePicksResponse
 import com.puzzle.network.model.profile.GetMyValueTalksResponse
@@ -176,4 +177,8 @@ interface PieceApi {
 
     @HTTP(method = "DELETE", path = "/api/users", hasBody = true)
     suspend fun withdraw(@Body withdrawRequest: WithdrawRequest): Result<ApiResponse<Unit>>
+
+    @POST("/api/users/fcm-token")
+    suspend fun postDeviceToken(@Body postDeviceTokenRequest: PostDeviceTokenRequest): Result<ApiResponse<Unit>>
+
 }

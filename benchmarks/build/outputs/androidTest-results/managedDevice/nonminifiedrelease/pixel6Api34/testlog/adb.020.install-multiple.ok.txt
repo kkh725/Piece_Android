@@ -1,0 +1,17 @@
+EXECUTING: /Users/antaegyu/Library/Android/sdk/platform-tools/adb -H localhost -P 5037 -s emulator-5556 install-multiple --bypass-low-target-sdk-block -t --user 0 -r -d /Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/outputs/apk/nonMinifiedRelease/benchmarks-nonMinifiedRelease.apk
+CURRENT_WORKING_DIRECTORY: /Users/antaegyu/Desktop/Android Project/Piece
+START_TIME: 2025-03-05 21:13:56.119
+START_TIME-NANOS: 2025-03-05 21:13:56.119336000
+ENVIRONMENT:
+ANDROID_SDK_HOME=/Users/antaegyu/Library/Android/sdk
+ANDROID_ADB=/Users/antaegyu/Library/Android/sdk/platform-tools/adb
+*****************************************
+STDOUT/STDERR BELOW
+===================
+Success
+
+===================
+END_TIME: 2025-03-05 21:13:56.987
+END_TIME-NANOS: 2025-03-05 21:13:56.987485000
+DURATION: 868ms
+EXIT CODE: 0

@@ -1,0 +1,18 @@
+EXECUTING: /Users/antaegyu/Library/Android/sdk/platform-tools/adb -H localhost -P 5037 -s emulator-5556 emu avd name
+CURRENT_WORKING_DIRECTORY: /Users/antaegyu/Desktop/Android Project/Piece
+START_TIME: 2025-03-05 21:13:54.677
+START_TIME-NANOS: 2025-03-05 21:13:54.677469000
+ENVIRONMENT:
+ANDROID_SDK_HOME=/Users/antaegyu/Library/Android/sdk
+ANDROID_ADB=/Users/antaegyu/Library/Android/sdk/platform-tools/adb
+*****************************************
+STDOUT/STDERR BELOW
+===================
+dev34_default_arm64-v8a_Pixel_6
+OK
+
+===================
+END_TIME: 2025-03-05 21:13:54.690
+END_TIME-NANOS: 2025-03-05 21:13:54.690138000
+DURATION: 12ms
+EXIT CODE: 0

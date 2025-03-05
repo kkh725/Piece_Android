@@ -1,0 +1,85 @@
+정보: Constructing runner from config.
+정보: Configuring Android Instrumentation driver: android_instrumentation_runtime {
+  instrumentation_info {
+    app_package: "com.puzzle.piece"
+    test_package: "com.puzzle.benchmarks"
+    test_runner_class: "androidx.test.runner.AndroidJUnitRunner"
+  }
+  instrumentation_args {
+    args_map {
+      key: "additionalTestOutputDir"
+      value: "/sdcard/Android/media/com.puzzle.benchmarks/additional_test_output"
+    }
+    args_map {
+      key: "androidx.benchmark.enabledRules"
+      value: "baselineprofile,macrobenchmark,microbenchmark"
+    }
+    args_map {
+      key: "androidx.benchmark.skipOnEmulator"
+      value: "true"
+    }
+    args_map {
+      key: "androidx.benchmark.suppressErrors"
+      value: "EMULATOR"
+    }
+    args_map {
+      key: "androidx.benchmark.targetPackageName"
+      value: "com.puzzle.piece"
+    }
+    args_map {
+      key: "class"
+      value: "com.puzzle.benchmarks.StartupBenchmarks"
+    }
+    args_map {
+      key: "targetAppId"
+      value: "com.puzzle.piece"
+    }
+  }
+}
+am_instrument_timeout: 31536000
+
+정보: Configuring AndroidTestApkInstallerPlugin: apks_to_install {
+  apk_paths: "/Users/antaegyu/Desktop/Android Project/Piece/app/build/intermediates/apk/benchmarkRelease/app-benchmarkRelease.apk"
+  install_options {
+  }
+  uninstall_after_test: true
+}
+apks_to_install {
+  apk_paths: "/Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/intermediates/apk/benchmarkRelease/benchmarks-benchmarkRelease.apk"
+  install_options {
+  }
+  uninstall_after_test: true
+}
+
+정보: No installables found in test fixture. Nothing to install.
+정보: Installing [/Users/antaegyu/Desktop/Android Project/Piece/app/build/intermediates/apk/benchmarkRelease/app-benchmarkRelease.apk] on device emulator-5554.
+정보: Installing [/Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/intermediates/apk/benchmarkRelease/benchmarks-benchmarkRelease.apk] on device emulator-5554.
+정보: Start logcat streaming.
+정보: Running Android Instrumentation driver.
+정보: Copying files from device to host: /sdcard/Android/media/com.puzzle.benchmarks/additional_test_output to /Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/outputs/connected_android_test_additional_output/benchmarkRelease/connected/Pixel_6_Pro_API_34(AVD) - 14
+정보: Copying /sdcard/Android/media/com.puzzle.benchmarks/additional_test_output/StartupBenchmarks_startupCompilationBaselineProfiles_iter000_2025-03-05-09-19-22.perfetto-trace to /Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/outputs/connected_android_test_additional_output/benchmarkRelease/connected/Pixel_6_Pro_API_34(AVD) - 14/StartupBenchmarks_startupCompilationBaselineProfiles_iter000_2025-03-05-09-19-22.perfetto-trace
+정보: Copying /sdcard/Android/media/com.puzzle.benchmarks/additional_test_output/StartupBenchmarks_startupCompilationBaselineProfiles_iter001_2025-03-05-09-19-24.perfetto-trace to /Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/outputs/connected_android_test_additional_output/benchmarkRelease/connected/Pixel_6_Pro_API_34(AVD) - 14/StartupBenchmarks_startupCompilationBaselineProfiles_iter001_2025-03-05-09-19-24.perfetto-trace
+정보: Copying /sdcard/Android/media/com.puzzle.benchmarks/additional_test_output/StartupBenchmarks_startupCompilationBaselineProfiles_iter002_2025-03-05-09-19-27.perfetto-trace to /Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/outputs/connected_android_test_additional_output/benchmarkRelease/connected/Pixel_6_Pro_API_34(AVD) - 14/StartupBenchmarks_startupCompilationBaselineProfiles_iter002_2025-03-05-09-19-27.perfetto-trace
+정보: Copying /sdcard/Android/media/com.puzzle.benchmarks/additional_test_output/StartupBenchmarks_startupCompilationBaselineProfiles_iter003_2025-03-05-09-19-29.perfetto-trace to /Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/outputs/connected_android_test_additional_output/benchmarkRelease/connected/Pixel_6_Pro_API_34(AVD) - 14/StartupBenchmarks_startupCompilationBaselineProfiles_iter003_2025-03-05-09-19-29.perfetto-trace
+정보: Copying /sdcard/Android/media/com.puzzle.benchmarks/additional_test_output/StartupBenchmarks_startupCompilationBaselineProfiles_iter004_2025-03-05-09-19-31.perfetto-trace to /Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/outputs/connected_android_test_additional_output/benchmarkRelease/connected/Pixel_6_Pro_API_34(AVD) - 14/StartupBenchmarks_startupCompilationBaselineProfiles_iter004_2025-03-05-09-19-31.perfetto-trace
+정보: Copying /sdcard/Android/media/com.puzzle.benchmarks/additional_test_output/StartupBenchmarks_startupCompilationBaselineProfiles_iter005_2025-03-05-09-19-34.perfetto-trace to /Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/outputs/connected_android_test_additional_output/benchmarkRelease/connected/Pixel_6_Pro_API_34(AVD) - 14/StartupBenchmarks_startupCompilationBaselineProfiles_iter005_2025-03-05-09-19-34.perfetto-trace
+정보: Copying /sdcard/Android/media/com.puzzle.benchmarks/additional_test_output/StartupBenchmarks_startupCompilationBaselineProfiles_iter006_2025-03-05-09-19-37.perfetto-trace to /Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/outputs/connected_android_test_additional_output/benchmarkRelease/connected/Pixel_6_Pro_API_34(AVD) - 14/StartupBenchmarks_startupCompilationBaselineProfiles_iter006_2025-03-05-09-19-37.perfetto-trace
+정보: Copying /sdcard/Android/media/com.puzzle.benchmarks/additional_test_output/StartupBenchmarks_startupCompilationBaselineProfiles_iter007_2025-03-05-09-19-39.perfetto-trace to /Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/outputs/connected_android_test_additional_output/benchmarkRelease/connected/Pixel_6_Pro_API_34(AVD) - 14/StartupBenchmarks_startupCompilationBaselineProfiles_iter007_2025-03-05-09-19-39.perfetto-trace
+정보: Copying /sdcard/Android/media/com.puzzle.benchmarks/additional_test_output/StartupBenchmarks_startupCompilationBaselineProfiles_iter008_2025-03-05-09-19-42.perfetto-trace to /Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/outputs/connected_android_test_additional_output/benchmarkRelease/connected/Pixel_6_Pro_API_34(AVD) - 14/StartupBenchmarks_startupCompilationBaselineProfiles_iter008_2025-03-05-09-19-42.perfetto-trace
+정보: Copying /sdcard/Android/media/com.puzzle.benchmarks/additional_test_output/StartupBenchmarks_startupCompilationBaselineProfiles_iter009_2025-03-05-09-19-44.perfetto-trace to /Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/outputs/connected_android_test_additional_output/benchmarkRelease/connected/Pixel_6_Pro_API_34(AVD) - 14/StartupBenchmarks_startupCompilationBaselineProfiles_iter009_2025-03-05-09-19-44.perfetto-trace
+정보: Copying /sdcard/Android/media/com.puzzle.benchmarks/additional_test_output/StartupBenchmarks_startupCompilationNone_iter000_2025-03-05-09-19-50.perfetto-trace to /Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/outputs/connected_android_test_additional_output/benchmarkRelease/connected/Pixel_6_Pro_API_34(AVD) - 14/StartupBenchmarks_startupCompilationNone_iter000_2025-03-05-09-19-50.perfetto-trace
+정보: Copying /sdcard/Android/media/com.puzzle.benchmarks/additional_test_output/StartupBenchmarks_startupCompilationNone_iter001_2025-03-05-09-19-53.perfetto-trace to /Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/outputs/connected_android_test_additional_output/benchmarkRelease/connected/Pixel_6_Pro_API_34(AVD) - 14/StartupBenchmarks_startupCompilationNone_iter001_2025-03-05-09-19-53.perfetto-trace
+정보: Copying /sdcard/Android/media/com.puzzle.benchmarks/additional_test_output/StartupBenchmarks_startupCompilationNone_iter002_2025-03-05-09-19-55.perfetto-trace to /Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/outputs/connected_android_test_additional_output/benchmarkRelease/connected/Pixel_6_Pro_API_34(AVD) - 14/StartupBenchmarks_startupCompilationNone_iter002_2025-03-05-09-19-55.perfetto-trace
+정보: Copying /sdcard/Android/media/com.puzzle.benchmarks/additional_test_output/StartupBenchmarks_startupCompilationNone_iter003_2025-03-05-09-19-59.perfetto-trace to /Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/outputs/connected_android_test_additional_output/benchmarkRelease/connected/Pixel_6_Pro_API_34(AVD) - 14/StartupBenchmarks_startupCompilationNone_iter003_2025-03-05-09-19-59.perfetto-trace
+정보: Copying /sdcard/Android/media/com.puzzle.benchmarks/additional_test_output/StartupBenchmarks_startupCompilationNone_iter004_2025-03-05-09-20-01.perfetto-trace to /Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/outputs/connected_android_test_additional_output/benchmarkRelease/connected/Pixel_6_Pro_API_34(AVD) - 14/StartupBenchmarks_startupCompilationNone_iter004_2025-03-05-09-20-01.perfetto-trace
+정보: Copying /sdcard/Android/media/com.puzzle.benchmarks/additional_test_output/StartupBenchmarks_startupCompilationNone_iter005_2025-03-05-09-20-03.perfetto-trace to /Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/outputs/connected_android_test_additional_output/benchmarkRelease/connected/Pixel_6_Pro_API_34(AVD) - 14/StartupBenchmarks_startupCompilationNone_iter005_2025-03-05-09-20-03.perfetto-trace
+정보: Copying /sdcard/Android/media/com.puzzle.benchmarks/additional_test_output/StartupBenchmarks_startupCompilationNone_iter006_2025-03-05-09-20-06.perfetto-trace to /Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/outputs/connected_android_test_additional_output/benchmarkRelease/connected/Pixel_6_Pro_API_34(AVD) - 14/StartupBenchmarks_startupCompilationNone_iter006_2025-03-05-09-20-06.perfetto-trace
+정보: Copying /sdcard/Android/media/com.puzzle.benchmarks/additional_test_output/StartupBenchmarks_startupCompilationNone_iter007_2025-03-05-09-20-08.perfetto-trace to /Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/outputs/connected_android_test_additional_output/benchmarkRelease/connected/Pixel_6_Pro_API_34(AVD) - 14/StartupBenchmarks_startupCompilationNone_iter007_2025-03-05-09-20-08.perfetto-trace
+정보: Copying /sdcard/Android/media/com.puzzle.benchmarks/additional_test_output/StartupBenchmarks_startupCompilationNone_iter008_2025-03-05-09-20-10.perfetto-trace to /Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/outputs/connected_android_test_additional_output/benchmarkRelease/connected/Pixel_6_Pro_API_34(AVD) - 14/StartupBenchmarks_startupCompilationNone_iter008_2025-03-05-09-20-10.perfetto-trace
+정보: Copying /sdcard/Android/media/com.puzzle.benchmarks/additional_test_output/StartupBenchmarks_startupCompilationNone_iter009_2025-03-05-09-20-13.perfetto-trace to /Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/outputs/connected_android_test_additional_output/benchmarkRelease/connected/Pixel_6_Pro_API_34(AVD) - 14/StartupBenchmarks_startupCompilationNone_iter009_2025-03-05-09-20-13.perfetto-trace
+정보: Copying /sdcard/Android/media/com.puzzle.benchmarks/additional_test_output/com.puzzle.benchmarks-benchmarkData.json to /Users/antaegyu/Desktop/Android Project/Piece/benchmarks/build/outputs/connected_android_test_additional_output/benchmarkRelease/connected/Pixel_6_Pro_API_34(AVD) - 14/com.puzzle.benchmarks-benchmarkData.json
+정보: Stop logcat streaming.
+정보: Uninstalling com.puzzle.piece for device emulator-5554.
+정보: Uninstalling com.puzzle.benchmarks for device emulator-5554.
+정보: Execute com.puzzle.benchmarks.StartupBenchmarks.startupCompilationBaselineProfiles: PASSED
+정보: Execute com.puzzle.benchmarks.StartupBenchmarks.startupCompilationNone: PASSED

@@ -1,0 +1,16 @@
+EXECUTING: /Users/antaegyu/Library/Android/sdk/platform-tools/adb -H localhost -P 5037 -s emulator-5556 shell mkdir -p "/sdcard/Android/media/com.puzzle.benchmarks/additional_test_output"
+CURRENT_WORKING_DIRECTORY: /Users/antaegyu/Desktop/Android Project/Piece
+START_TIME: 2025-03-05 21:13:57.741
+START_TIME-NANOS: 2025-03-05 21:13:57.741131000
+ENVIRONMENT:
+ANDROID_SDK_HOME=/Users/antaegyu/Library/Android/sdk
+ANDROID_ADB=/Users/antaegyu/Library/Android/sdk/platform-tools/adb
+*****************************************
+STDOUT/STDERR BELOW
+===================
+
+===================
+END_TIME: 2025-03-05 21:13:58.043
+END_TIME-NANOS: 2025-03-05 21:13:58.043728000
+DURATION: 302ms
+EXIT CODE: 0

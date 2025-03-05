@@ -2,6 +2,7 @@ package com.puzzle.presentation
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -23,6 +24,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navOptions
+import com.google.android.gms.tasks.OnCompleteListener
+import com.google.firebase.messaging.FirebaseMessaging
 import com.puzzle.analytics.AnalyticsHelper
 import com.puzzle.analytics.LocalAnalyticsHelper
 import com.puzzle.common.event.PieceEvent
@@ -73,6 +76,15 @@ class MainActivity : ComponentActivity() {
 
         enableEdgeToEdge()
         blockScreenShot()
+
+        FirebaseMessaging.getInstance().token.addOnCompleteListener(OnCompleteListener { task ->
+            if (!task.isSuccessful) {
+                return@OnCompleteListener
+            }
+
+            val token = task.result
+            Log.d("test", token.toString())
+        })
 
         setContent {
             viewModel.apply {

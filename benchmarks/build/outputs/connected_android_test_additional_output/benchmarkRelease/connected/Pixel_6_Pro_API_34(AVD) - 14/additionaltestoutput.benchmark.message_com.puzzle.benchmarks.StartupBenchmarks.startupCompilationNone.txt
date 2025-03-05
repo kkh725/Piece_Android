@@ -1,0 +1,9 @@
+WARNING: Running on Emulator
+Benchmark is running on an emulator, which is not representative of
+real user devices. Use a physical device to benchmark. Emulator
+benchmark improvements might not carry over to a real user's
+experience (or even regress real device performance).
+
+StartupBenchmarks_startupCompilationNone
+timeToInitialDisplayMs   [min 502.2](file://StartupBenchmarks_startupCompilationNone_iter001_2025-03-05-09-19-53.perfetto-trace),   [median 520.5](file://StartupBenchmarks_startupCompilationNone_iter005_2025-03-05-09-20-03.perfetto-trace),   [max 921.7](file://StartupBenchmarks_startupCompilationNone_iter000_2025-03-05-09-19-50.perfetto-trace)
+Traces: Iteration [0](file://StartupBenchmarks_startupCompilationNone_iter000_2025-03-05-09-19-50.perfetto-trace) [1](file://StartupBenchmarks_startupCompilationNone_iter001_2025-03-05-09-19-53.perfetto-trace) [2](file://StartupBenchmarks_startupCompilationNone_iter002_2025-03-05-09-19-55.perfetto-trace) [3](file://StartupBenchmarks_startupCompilationNone_iter003_2025-03-05-09-19-59.perfetto-trace) [4](file://StartupBenchmarks_startupCompilationNone_iter004_2025-03-05-09-20-01.perfetto-trace) [5](file://StartupBenchmarks_startupCompilationNone_iter005_2025-03-05-09-20-03.perfetto-trace) [6](file://StartupBenchmarks_startupCompilationNone_iter006_2025-03-05-09-20-06.perfetto-trace) [7](file://StartupBenchmarks_startupCompilationNone_iter007_2025-03-05-09-20-08.perfetto-trace) [8](file://StartupBenchmarks_startupCompilationNone_iter008_2025-03-05-09-20-10.perfetto-trace) [9](file://StartupBenchmarks_startupCompilationNone_iter009_2025-03-05-09-20-13.perfetto-trace)
