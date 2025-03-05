@@ -28,4 +28,5 @@ dependencies {
     implementation(projects.feature.setting)
     implementation(projects.feature.matching)
     implementation(projects.feature.profile)
+    implementation(projects.feature.alarm)
 }

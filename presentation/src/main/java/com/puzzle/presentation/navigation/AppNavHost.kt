@@ -7,10 +7,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import com.puzzle.alarm.navigation.alarmNavigation
 import com.puzzle.auth.navigation.authNavGraph
 import com.puzzle.common.ui.ANIMATION_DURATION
 import com.puzzle.matching.navigation.matchingNavGraph
-import com.puzzle.navigation.AuthGraph
+import com.puzzle.navigation.AlarmRoute
 import com.puzzle.onboarding.navigation.onboardingNavigation
 import com.puzzle.profile.navigation.profileNavGraph
 import com.puzzle.setting.navigation.settingNavGraph
@@ -24,7 +25,7 @@ fun AppNavHost(
         navController = navController,
         popExitTransition = { fadeOut(tween(ANIMATION_DURATION)) },
         popEnterTransition = { fadeIn(tween(ANIMATION_DURATION)) },
-        startDestination = AuthGraph,
+        startDestination = AlarmRoute,
         modifier = modifier,
     ) {
         onboardingNavigation()
@@ -32,5 +33,6 @@ fun AppNavHost(
         matchingNavGraph()
         profileNavGraph()
         settingNavGraph()
+        alarmNavigation()
     }
 }
