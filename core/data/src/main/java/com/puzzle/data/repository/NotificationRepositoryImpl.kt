@@ -7,9 +7,8 @@ import javax.inject.Inject
 class NotificationRepositoryImpl @Inject constructor(
     private val notificationDataSource: NotificationDataSource,
 ) : NotificationRepository {
-    override suspend fun updateDeviceToken(token: String): Result<Unit> {
-        return Result.success(Unit)
-    }
+    override suspend fun updateDeviceToken(token: String): Result<Unit> =
+        notificationDataSource.updateDeviceToken(token)
 
     override suspend fun readNotification(id: String): Result<Unit> {
         return Result.success(Unit)
