@@ -9,19 +9,14 @@ import kotlinx.coroutines.flow.Flow
 
 interface LocalProfileDataSource {
     val valuePickQuestions: Flow<List<ValuePickQuestion>>
-    suspend fun setValuePickQuestions(valuePicks: List<ValuePickQuestion>)
-
     val valueTalkQuestions: Flow<List<ValueTalkQuestion>>
-    suspend fun setValueTalkQuestions(valueTalks: List<ValueTalkQuestion>)
-
     val myProfileBasic: Flow<MyProfileBasic>
-    suspend fun setMyProfileBasic(profileBasic: MyProfileBasic)
-
     val myValuePicks: Flow<List<MyValuePick>>
-    suspend fun setMyValuePicks(valuePicks: List<MyValuePick>)
-
     val myValueTalks: Flow<List<MyValueTalk>>
+    suspend fun setValueTalkQuestions(valueTalks: List<ValueTalkQuestion>)
+    suspend fun setValuePickQuestions(valuePicks: List<ValuePickQuestion>)
+    suspend fun setMyProfileBasic(profileBasic: MyProfileBasic)
+    suspend fun setMyValuePicks(valuePicks: List<MyValuePick>)
     suspend fun setMyValueTalks(valueTalks: List<MyValueTalk>)
-
     suspend fun clearMyProfile()
 }

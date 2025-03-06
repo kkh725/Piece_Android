@@ -34,6 +34,7 @@ internal fun MatchingRoute(
         onMatchingDetailClick = { viewModel.onIntent(MatchingIntent.OnMatchingDetailClick) },
         onCheckMyProfileClick = { viewModel.onIntent(MatchingIntent.OnCheckMyProfileClick) },
         onEditProfileClick = { viewModel.onIntent(MatchingIntent.OnEditProfileClick) },
+        onNotificationClick = { viewModel.onIntent(MatchingIntent.OnNotificationClick) },
     )
 }
 
@@ -44,6 +45,7 @@ internal fun MatchingScreen(
     onMatchingDetailClick: () -> Unit,
     onCheckMyProfileClick: () -> Unit,
     onEditProfileClick: () -> Unit,
+    onNotificationClick: () -> Unit,
 ) {
     if (state.isLoading) {
         MatchingLoadingScreen(isNotificationEnabled = state.isNotificationEnabled)
@@ -54,6 +56,7 @@ internal fun MatchingScreen(
                 isImageRejected = state.isImageRejected,
                 isDescriptionRejected = state.isDescriptionRejected,
                 onCheckMyProfileClick = onCheckMyProfileClick,
+                onNotificationClick = onNotificationClick,
                 onEditProfileClick = onEditProfileClick,
             )
 
@@ -61,6 +64,7 @@ internal fun MatchingScreen(
                 if (state.matchInfo == null) {
                     MatchingWaitingScreen(
                         isNotificationEnabled = state.isNotificationEnabled,
+                        onNotificationClick = onNotificationClick,
                         onCheckMyProfileClick = onCheckMyProfileClick,
                         remainTime = state.formattedRemainWaitingTime,
                     )
@@ -69,6 +73,7 @@ internal fun MatchingScreen(
                         MatchStatus.REFUSED -> MatchingWaitingScreen(
                             isNotificationEnabled = state.isNotificationEnabled,
                             onCheckMyProfileClick = onCheckMyProfileClick,
+                            onNotificationClick = onNotificationClick,
                             remainTime = state.formattedRemainWaitingTime
                         )
 
@@ -79,6 +84,7 @@ internal fun MatchingScreen(
                             matchInfo = state.matchInfo,
                             remainTime = state.formattedRemainMatchingStartTime,
                             onButtonClick = onButtonClick,
+                            onNotificationClick = onNotificationClick,
                             onMatchingDetailClick = onMatchingDetailClick,
                         )
                     }
@@ -100,6 +106,7 @@ private fun PreviewMatchingPendingScreen() {
             isDescriptionRejected = false,
             onCheckMyProfileClick = {},
             onEditProfileClick = {},
+            onNotificationClick = {},
         )
     }
 }
@@ -111,6 +118,7 @@ private fun PreviewMatchingWaitingScreen() {
         MatchingWaitingScreen(
             isNotificationEnabled = true,
             onCheckMyProfileClick = {},
+            onNotificationClick = {},
             remainTime = " 00:00:00 ",
         )
     }
@@ -147,6 +155,7 @@ private fun PreviewMatchingUserScreen() {
             ),
             onButtonClick = {},
             onMatchingDetailClick = {},
+            onNotificationClick = {},
             remainTime = " 00:00:00 ",
         )
     }

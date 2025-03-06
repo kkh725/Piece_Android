@@ -239,4 +239,16 @@
     <string name="update_app">앱 업데이트하기</string>
     <string name="update_title">Piece가 새로운 버전으로\n업데이트되었어요!</string>
     <string name="update_subtext">여러분의 의견을 반영하여 사용성을 개선했습니다.\n지금 바로 업데이트해 보세요!</string>
+
+    <!--Alarm-->
+    <string name="alarm_profile_approved_title">가입이 승인되었어요!</string>
+    <string name="alarm_profile_approved_content">매일 밤 10시, 설레는 인연을 만나보세요✨</string>
+    <string name="alarm_profile_rejected_title">프로필이 반려되었어요😢</string>
+    <string name="alarm_profile_rejected_content">반려 사유를 확인하고 수정해보세요!</string>
+    <string name="alarm_matching_new_title">새로운 인연 도착!</string>
+    <string name="alarm_matching_new_content">지금 상대방과의 퍼즐 조각을 맞춰보세요🧩</string>
+    <string name="alarm_matching_accepted_title">누군가 먼저 다가왔어요!</string>
+    <string name="alarm_matching_accepted_content">당신을 기다리는 조각이 있어요🧩\n마음이 닿으면 응답해보세요💕</string>
+    <string name="alarm_matching_success_title">퍼즐이 완성되었어요🎉</string>
+    <string name="alarm_matching_success_content">OOO님과 연락처가 공개되었어요.\n대화를 시작해보세요!</string>
 </resources>

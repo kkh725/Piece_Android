@@ -4,6 +4,7 @@ package com.puzzle.presentation.ui
 
 import android.app.Activity
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -54,6 +55,7 @@ import com.puzzle.designsystem.component.PieceSnackBarHost
 import com.puzzle.designsystem.foundation.NavigationBarColor
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.designsystem.foundation.StatusBarColor
+import com.puzzle.navigation.NotificationRoute
 import com.puzzle.navigation.AuthGraph
 import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.MatchingGraphDest
@@ -105,29 +107,23 @@ fun App(
             }
         },
         floatingActionButton = {
-            AnimatedContent(
-                targetState = currentDestination?.shouldHideBottomNavigation() == false,
-                transitionSpec = {
-                    fadeIn(tween(ANIMATION_DURATION)) +
-                            slideInVertically(tween(ANIMATION_DURATION)) togetherWith
-                            fadeOut(tween(ANIMATION_DURATION)) +
-                            slideOutVertically(tween(ANIMATION_DURATION))
-                },
-            ) { isVisible ->
-                if (isVisible) {
-                    FloatingActionButton(
-                        onClick = { navigateToBottomNaviDestination(MatchingGraph) },
-                        containerColor = PieceTheme.colors.white,
-                        shape = CircleShape,
-                        elevation = bottomAppBarFabElevation(),
-                        modifier = Modifier.offset(y = 84.dp),
-                    ) {
-                        Image(
-                            painter = painterResource(R.drawable.ic_matching),
-                            contentDescription = null,
-                            modifier = Modifier.size(80.dp),
-                        )
-                    }
+            AnimatedVisibility(
+                visible = currentDestination?.shouldHideBottomNavigation() == false,
+                enter = fadeIn() + slideInVertically(),
+                exit = fadeOut() + slideOutVertically(),
+            ) {
+                FloatingActionButton(
+                    onClick = { navigateToBottomNaviDestination(MatchingGraph) },
+                    containerColor = PieceTheme.colors.white,
+                    shape = CircleShape,
+                    elevation = bottomAppBarFabElevation(),
+                    modifier = Modifier.offset(y = 84.dp),
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_matching),
+                        contentDescription = null,
+                        modifier = Modifier.size(80.dp),
+                    )
                 }
             }
         },
@@ -231,6 +227,7 @@ private val HIDDEN_BOTTOM_NAV_ROUTES = setOf(
     ProfileGraphDest.BasicProfileRoute::class,
     SettingGraphDest.WithdrawRoute::class,
     SettingGraphDest.WebViewRoute::class,
+    NotificationRoute::class,
 )
 
 private fun NavDestination?.shouldHideBottomNavigation(): Boolean =
