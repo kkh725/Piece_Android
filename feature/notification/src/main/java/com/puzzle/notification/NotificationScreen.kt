@@ -36,7 +36,7 @@ internal fun NotificationRoute(
 ) {
     val state by viewModel.collectAsState()
 
-    AlarmScreen(
+    NotificationScreen(
         state = state,
         onNotificationClick = { viewModel.onIntent(NotificationIntent.OnItemClick(it)) },
         onBackClick = { viewModel.onIntent(NotificationIntent.OnBackClick) },
@@ -44,7 +44,7 @@ internal fun NotificationRoute(
 }
 
 @Composable
-private fun AlarmScreen(
+private fun NotificationScreen(
     state: NotificationState,
     onNotificationClick: (Notification) -> Unit,
     onBackClick: () -> Unit,
@@ -145,7 +145,7 @@ private fun NotificationItem(
 @Composable
 private fun AlarmScreenPreview() {
     PieceTheme {
-        AlarmScreen(
+        NotificationScreen(
             state = NotificationState(),
             onNotificationClick = {},
             onBackClick = {},

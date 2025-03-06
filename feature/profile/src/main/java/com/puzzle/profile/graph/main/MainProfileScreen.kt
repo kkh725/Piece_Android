@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
 import com.puzzle.common.ui.clickable
+import com.puzzle.common.ui.throttledClickable
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceMainTopBar
 import com.puzzle.designsystem.foundation.PieceTheme
@@ -45,6 +46,7 @@ internal fun MainProfileRoute(
     MainProfileScreen(
         state = state,
         onBasicProfileClick = { viewModel.onIntent(MainProfileIntent.OnBasicProfileClick) },
+        onNotificationClick = { viewModel.onIntent(MainProfileIntent.OnNotificationClick) },
         onValueTalkClick = { viewModel.onIntent(MainProfileIntent.OnValueTalkClick) },
         onValuePickClick = { viewModel.onIntent(MainProfileIntent.OnValuePickClick) },
     )
@@ -54,6 +56,7 @@ internal fun MainProfileRoute(
 private fun MainProfileScreen(
     state: MainProfileState,
     onBasicProfileClick: () -> Unit,
+    onNotificationClick: () -> Unit,
     onValueTalkClick: () -> Unit,
     onValuePickClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -71,7 +74,9 @@ private fun MainProfileScreen(
                     Image(
                         painter = painterResource(R.drawable.ic_alarm_black),
                         contentDescription = "알람",
-                        modifier = Modifier.size(32.dp),
+                        modifier = Modifier
+                            .size(32.dp)
+                            .throttledClickable(1500L) { onNotificationClick() },
                     )
                 }
             },
@@ -442,6 +447,7 @@ private fun ProfileScreenPreview() {
             ),
             onBasicProfileClick = {},
             onValueTalkClick = {},
+            onNotificationClick = {},
             onValuePickClick = {},
         )
     }

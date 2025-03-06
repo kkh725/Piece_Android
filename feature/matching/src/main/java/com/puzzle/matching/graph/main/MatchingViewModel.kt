@@ -23,6 +23,7 @@ import com.puzzle.matching.graph.main.contract.MatchingState
 import com.puzzle.navigation.MatchingGraphDest
 import com.puzzle.navigation.NavigationEvent.To
 import com.puzzle.navigation.NavigationHelper
+import com.puzzle.navigation.NotificationRoute
 import com.puzzle.navigation.ProfileGraphDest
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -80,6 +81,8 @@ class MatchingViewModel @AssistedInject constructor(
             MatchingIntent.OnCheckMyProfileClick -> navigationHelper.navigate(
                 To(MatchingGraphDest.ProfilePreviewRoute)
             )
+
+            MatchingIntent.OnNotificationClick -> navigationHelper.navigate(To(NotificationRoute))
         }
     }
 

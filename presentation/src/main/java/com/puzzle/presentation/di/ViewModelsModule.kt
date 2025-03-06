@@ -3,7 +3,6 @@ package com.puzzle.presentation.di
 import com.airbnb.mvrx.hilt.AssistedViewModelFactory
 import com.airbnb.mvrx.hilt.MavericksViewModelComponent
 import com.airbnb.mvrx.hilt.ViewModelKey
-import com.puzzle.alarm.NotificationViewModel
 import com.puzzle.auth.graph.login.LoginViewModel
 import com.puzzle.auth.graph.signup.SignUpViewModel
 import com.puzzle.auth.graph.verification.VerificationViewModel
@@ -13,6 +12,7 @@ import com.puzzle.matching.graph.detail.MatchingDetailViewModel
 import com.puzzle.matching.graph.main.MatchingViewModel
 import com.puzzle.matching.graph.preview.ProfilePreviewViewModel
 import com.puzzle.matching.graph.report.ReportViewModel
+import com.puzzle.notification.NotificationViewModel
 import com.puzzle.profile.graph.basic.BasicProfileViewModel
 import com.puzzle.profile.graph.main.MainProfileViewModel
 import com.puzzle.profile.graph.register.RegisterProfileViewModel
@@ -112,5 +112,5 @@ interface ViewModelsModule {
     @Binds
     @IntoMap
     @ViewModelKey(NotificationViewModel::class)
-    fun alarmViewModelFactory(factory: NotificationViewModel.Factory): AssistedViewModelFactory<*, *>
+    fun notificationViewModelFactory(factory: NotificationViewModel.Factory): AssistedViewModelFactory<*, *>
 }
