@@ -7,6 +7,7 @@ import com.puzzle.domain.model.auth.OAuthProvider
 import com.puzzle.domain.model.user.UserRole
 import com.puzzle.domain.repository.AuthRepository
 import com.puzzle.network.source.auth.AuthDataSource
+import com.puzzle.network.source.notification.NotificationDataSource
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -14,6 +15,7 @@ import javax.inject.Inject
 
 class AuthRepositoryImpl @Inject constructor(
     private val authDataSource: AuthDataSource,
+    private val notificationDataSource: NotificationDataSource,
     private val localTokenDataSource: LocalTokenDataSource,
     private val localUserDataSource: LocalUserDataSource,
 ) : AuthRepository {
@@ -39,6 +41,7 @@ class AuthRepositoryImpl @Inject constructor(
             userRoleJob.join()
         }
 
+        notificationDataSource.postDeviceToken()
         UserRole.create(response.role)
     }
 

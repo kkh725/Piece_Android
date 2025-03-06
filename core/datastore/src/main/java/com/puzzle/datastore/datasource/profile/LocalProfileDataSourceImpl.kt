@@ -24,6 +24,15 @@ class LocalProfileDataSourceImpl @Inject constructor(
     @Named("profile") private val dataStore: DataStore<Preferences>,
     private val gson: Gson,
 ) : LocalProfileDataSource {
+    override val myProfileBasic: Flow<MyProfileBasic> = dataStore.getValue(MY_PROFILE_BASIC, "")
+        .map { gson.fromJson(it, MyProfileBasic::class.java) }
+
+    override val myValuePicks: Flow<List<MyValuePick>> = dataStore.getValue(MY_VALUE_PICKS, "")
+        .map { gson.fromJson(it, object : TypeToken<List<MyValuePick>>() {}.type) }
+
+    override val myValueTalks: Flow<List<MyValueTalk>> = dataStore.getValue(MY_VALUE_TALKS, "")
+        .map { gson.fromJson(it, object : TypeToken<List<MyValueTalk>>() {}.type) }
+
     override val valuePickQuestions: Flow<List<ValuePickQuestion>> =
         dataStore.getValue(VALUE_PICK_QUESTIONS, "")
             .map { jsonString ->
@@ -34,39 +43,29 @@ class LocalProfileDataSourceImpl @Inject constructor(
                 }
             }
 
+    override val valueTalkQuestions: Flow<List<ValueTalkQuestion>> =
+        dataStore.getValue(VALUE_TALK_QUESTIONS, "")
+            .map { gson.fromJson(it, object : TypeToken<List<ValueTalkQuestion>>() {}.type) }
+
     override suspend fun setValuePickQuestions(valuePicks: List<ValuePickQuestion>) {
         val jsonString = gson.toJson(valuePicks)
         dataStore.setValue(VALUE_PICK_QUESTIONS, jsonString)
     }
-
-    override val valueTalkQuestions: Flow<List<ValueTalkQuestion>> =
-        dataStore.getValue(VALUE_TALK_QUESTIONS, "")
-            .map { gson.fromJson(it, object : TypeToken<List<ValueTalkQuestion>>() {}.type) }
 
     override suspend fun setValueTalkQuestions(valueTalks: List<ValueTalkQuestion>) {
         val jsonString = gson.toJson(valueTalks)
         dataStore.setValue(VALUE_TALK_QUESTIONS, jsonString)
     }
 
-    override val myProfileBasic: Flow<MyProfileBasic> = dataStore.getValue(MY_PROFILE_BASIC, "")
-        .map { gson.fromJson(it, MyProfileBasic::class.java) }
-
     override suspend fun setMyProfileBasic(profileBasic: MyProfileBasic) {
         val jsonString = gson.toJson(profileBasic)
         dataStore.setValue(MY_PROFILE_BASIC, jsonString)
     }
 
-    override val myValuePicks: Flow<List<MyValuePick>> = dataStore.getValue(MY_VALUE_PICKS, "")
-        .map { gson.fromJson(it, object : TypeToken<List<MyValuePick>>() {}.type) }
-
-
     override suspend fun setMyValuePicks(valuePicks: List<MyValuePick>) {
         val jsonString = gson.toJson(valuePicks)
         dataStore.setValue(MY_VALUE_PICKS, jsonString)
     }
-
-    override val myValueTalks: Flow<List<MyValueTalk>> = dataStore.getValue(MY_VALUE_TALKS, "")
-        .map { gson.fromJson(it, object : TypeToken<List<MyValueTalk>>() {}.type) }
 
     override suspend fun setMyValueTalks(valueTalks: List<MyValueTalk>) {
         val jsonString = gson.toJson(valueTalks)
