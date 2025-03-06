@@ -20,6 +20,8 @@ import com.puzzle.domain.repository.UserRepository
 import com.puzzle.domain.usecase.profile.GetMyProfileBasicUseCase
 import com.puzzle.domain.usecase.profile.GetMyValuePicksUseCase
 import com.puzzle.domain.usecase.profile.GetMyValueTalksUseCase
+import com.puzzle.domain.usecase.profile.GetValuePickQuestionsUseCase
+import com.puzzle.domain.usecase.profile.GetValueTalkQuestionsUseCase
 import com.puzzle.navigation.MatchingGraphDest
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
@@ -50,6 +52,8 @@ class RegisterProfileViewModel @AssistedInject constructor(
     private val getMyProfileBasicUseCase: GetMyProfileBasicUseCase,
     private val getMyValueTalksUseCase: GetMyValueTalksUseCase,
     private val getMyValuePicksUseCase: GetMyValuePicksUseCase,
+    private val getValuePickQuestionsUseCase: GetValuePickQuestionsUseCase,
+    private val getValueTalkQuestionsUseCase: GetValueTalkQuestionsUseCase,
     private val profileRepository: ProfileRepository,
     private val userRepository: UserRepository,
     internal val navigationHelper: NavigationHelper,
@@ -67,8 +71,8 @@ class RegisterProfileViewModel @AssistedInject constructor(
     }
 
     private fun initProfileData() = viewModelScope.launch {
-        val valuePickJob = launch { retrieveValuePick() }
-        val valueTalkJob = launch { retrieveValueTalk() }
+        val valuePickJob = launch { retrieveValuePickQuestions() }
+        val valueTalkJob = launch { retrieveValueTalkQuestions() }
         valuePickJob.join()
         valueTalkJob.join()
 
@@ -150,40 +154,38 @@ class RegisterProfileViewModel @AssistedInject constructor(
             }.onFailure { errorHelper.sendError(it) }
     }
 
-    private suspend fun retrieveValuePick() {
-        profileRepository.retrieveValuePickQuestion()
-            .onSuccess { valuePickQuestions ->
-                setState {
-                    copy(
-                        valuePicks = valuePickQuestions.map {
-                            ValuePickRegisterRO(
-                                id = it.id,
-                                category = it.category,
-                                question = it.question,
-                                answerOptions = it.answerOptions,
-                                selectedAnswer = null,
-                            )
-                        }
-                    )
-                }
-            }.onFailure { errorHelper.sendError(it) }
+    private suspend fun retrieveValuePickQuestions() {
+        getValuePickQuestionsUseCase().onSuccess { valuePickQuestions ->
+            setState {
+                copy(
+                    valuePicks = valuePickQuestions.map {
+                        ValuePickRegisterRO(
+                            id = it.id,
+                            category = it.category,
+                            question = it.question,
+                            answerOptions = it.answerOptions,
+                            selectedAnswer = null,
+                        )
+                    }
+                )
+            }
+        }.onFailure { errorHelper.sendError(it) }
     }
 
-    private suspend fun retrieveValueTalk() {
-        profileRepository.retrieveValueTalkQuestion()
-            .onSuccess { valueTalkQuestions ->
-                val result = valueTalkQuestions.map {
-                    ValueTalkRegisterRO(
-                        id = it.id,
-                        category = it.category,
-                        title = it.title,
-                        guides = it.guides,
-                        placeholder = it.placeholder,
-                        answer = "",
-                    )
-                }
-                setState { copy(valueTalks = result) }
+    private suspend fun retrieveValueTalkQuestions() {
+        getValueTalkQuestionsUseCase().onSuccess { valueTalkQuestions ->
+            val result = valueTalkQuestions.map {
+                ValueTalkRegisterRO(
+                    id = it.id,
+                    category = it.category,
+                    title = it.title,
+                    guides = it.guides,
+                    placeholder = it.placeholder,
+                    answer = "",
+                )
             }
+            setState { copy(valueTalks = result) }
+        }
             .onFailure { errorHelper.sendError(it) }
     }
 

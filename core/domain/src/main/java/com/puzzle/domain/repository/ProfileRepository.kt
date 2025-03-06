@@ -15,19 +15,19 @@ interface ProfileRepository {
     val aiSummary: Flow<AiSummary>
 
     suspend fun loadValuePickQuestions(): Result<Unit>
-    suspend fun retrieveValuePickQuestion(): Result<List<ValuePickQuestion>>
+    suspend fun retrieveValuePickQuestion(): List<ValuePickQuestion>?
 
     suspend fun loadValueTalkQuestions(): Result<Unit>
-    suspend fun retrieveValueTalkQuestion(): Result<List<ValueTalkQuestion>>
+    suspend fun retrieveValueTalkQuestion(): List<ValueTalkQuestion>?
 
     suspend fun loadMyProfileBasic(): Result<Unit>
-    suspend fun retrieveMyProfileBasic(): Result<MyProfileBasic>
+    suspend fun retrieveMyProfileBasic(): MyProfileBasic?
 
     suspend fun loadMyValueTalks(): Result<Unit>
-    suspend fun retrieveMyValueTalks(): Result<List<MyValueTalk>>
+    suspend fun retrieveMyValueTalks(): List<MyValueTalk>?
 
     suspend fun loadMyValuePicks(): Result<Unit>
-    suspend fun retrieveMyValuePicks(): Result<List<MyValuePick>>
+    suspend fun retrieveMyValuePicks(): List<MyValuePick>?
 
     suspend fun updateMyValueTalks(valueTalks: List<MyValueTalk>): Result<List<MyValueTalk>>
     suspend fun updateMyValuePicks(valuePicks: List<MyValuePick>): Result<List<MyValuePick>>

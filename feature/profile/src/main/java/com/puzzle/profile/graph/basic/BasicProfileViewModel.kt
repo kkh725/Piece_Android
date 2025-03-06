@@ -13,6 +13,7 @@ import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.profile.Contact
 import com.puzzle.domain.model.profile.ContactType
 import com.puzzle.domain.repository.ProfileRepository
+import com.puzzle.domain.usecase.profile.GetMyProfileBasicUseCase
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.profile.graph.basic.contract.BasicProfileIntent
@@ -36,6 +37,7 @@ import kotlinx.coroutines.launch
 
 class BasicProfileViewModel @AssistedInject constructor(
     @Assisted initialState: BasicProfileState,
+    private val getMyProfileBasicUseCase: GetMyProfileBasicUseCase,
     private val profileRepository: ProfileRepository,
     internal val navigationHelper: NavigationHelper,
     private val eventHelper: EventHelper,
@@ -53,24 +55,23 @@ class BasicProfileViewModel @AssistedInject constructor(
     }
 
     private fun initMyProfile() = viewModelScope.launch {
-        profileRepository.retrieveMyProfileBasic()
-            .onSuccess {
-                setState {
-                    copy(
-                        description = it.description,
-                        nickname = it.nickname,
-                        birthdate = it.birthdate.toCompactDateString(),
-                        height = it.height.toString(),
-                        weight = it.weight.toString(),
-                        location = it.location,
-                        job = it.job,
-                        isSmoke = it.isSmoke(),
-                        isSnsActive = it.isSnsActive(),
-                        imageUrl = it.imageUrl,
-                        contacts = it.contacts,
-                    )
-                }
-            }.onFailure { errorHelper.sendError(it) }
+        getMyProfileBasicUseCase().onSuccess {
+            setState {
+                copy(
+                    description = it.description,
+                    nickname = it.nickname,
+                    birthdate = it.birthdate.toCompactDateString(),
+                    height = it.height.toString(),
+                    weight = it.weight.toString(),
+                    location = it.location,
+                    job = it.job,
+                    isSmoke = it.isSmoke(),
+                    isSnsActive = it.isSnsActive(),
+                    imageUrl = it.imageUrl,
+                    contacts = it.contacts,
+                )
+            }
+        }.onFailure { errorHelper.sendError(it) }
     }
 
     internal fun onIntent(intent: BasicProfileIntent) = viewModelScope.launch {

@@ -17,6 +17,7 @@ import com.puzzle.domain.model.user.ProfileStatus
 import com.puzzle.domain.model.user.UserRole
 import com.puzzle.domain.repository.ConfigureRepository
 import com.puzzle.domain.repository.MatchingRepository
+import com.puzzle.domain.repository.ProfileRepository
 import com.puzzle.domain.repository.UserRepository
 import com.puzzle.matching.graph.main.contract.MatchingIntent
 import com.puzzle.matching.graph.main.contract.MatchingState
@@ -40,6 +41,7 @@ class MatchingViewModel @AssistedInject constructor(
     @Assisted initialState: MatchingState,
     private val configureRepository: ConfigureRepository,
     private val matchingRepository: MatchingRepository,
+    private val profileRepository: ProfileRepository,
     private val userRepository: UserRepository,
     private val timer: Timer,
     private val eventHelper: EventHelper,
@@ -140,7 +142,6 @@ class MatchingViewModel @AssistedInject constructor(
 
             // MatchingHome 화면에서 사전에 MatchingDetail에서 필요한 데이터를 케싱해놓습니다.
             matchingRepository.loadOpponentProfile()
-                .onFailure { errorHelper.sendError(it) }
         }.onFailure {
             if (it is HttpResponseException) {
                 // 1. 회원가입하고 처음 매칭을 하는데 아직 오후 10시가 안되었을 때
