@@ -68,7 +68,7 @@ class NotificationService : FirebaseMessagingService() {
         )
 
         val builder = NotificationCompat.Builder(context, BACKGROUND_CHANNEL)
-            .setSmallIcon(R.drawable.ic_alarm)
+            .setSmallIcon(R.drawable.ic_notification)
             .setColor(ContextCompat.getColor(context, R.color.primary))
             .setContentTitle(title)
             .setContentText(body)

@@ -11,67 +11,96 @@ import com.puzzle.domain.model.profile.ValueTalkAnswer
 import com.puzzle.domain.model.profile.ValueTalkQuestion
 import com.puzzle.domain.repository.ProfileRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 class SpyProfileRepository : ProfileRepository {
+    private var localValuePickQuestions: List<ValuePickQuestion>? = null
+    private var localValueTalkQuestions: List<ValueTalkQuestion>? = null
     private var localMyProfileBasic: MyProfileBasic? = null
     private var localMyValueTalks: List<MyValueTalk>? = null
     private var localMyValuePicks: List<MyValuePick>? = null
 
+    private var remoteValuePickQuestions: List<ValuePickQuestion>? = null
+    private var remoteValueTalkQuestions: List<ValueTalkQuestion>? = null
     private var remoteMyProfileBasic: MyProfileBasic? = null
     private var remoteMyValueTalks: List<MyValueTalk>? = null
     private var remoteMyValuePicks: List<MyValuePick>? = null
 
-    var loadMyProfileBasicCallCount = 0
+    internal var loadValuePickQuestionsCallCount = 0
         private set
 
-    var loadMyValueTalksCallCount = 0
+    internal var loadValueTalkQuestionsCallCount = 0
         private set
 
-    var loadMyValuePicksCallCount = 0
+    internal var loadMyProfileBasicCallCount = 0
         private set
 
-    fun setLocalMyProfileBasic(profileBasic: MyProfileBasic) {
+    internal var loadMyValueTalksCallCount = 0
+        private set
+
+    internal var loadMyValuePicksCallCount = 0
+        private set
+
+    internal fun setLocalMyProfileBasic(profileBasic: MyProfileBasic) {
         localMyProfileBasic = profileBasic
     }
 
-    fun setLocalMyValueTalks(valueTalks: List<MyValueTalk>) {
+    internal fun setLocalMyValueTalks(valueTalks: List<MyValueTalk>) {
         localMyValueTalks = valueTalks
     }
 
-    fun setLocalMyValuePicks(valuePicks: List<MyValuePick>) {
+    internal fun setLocalMyValuePicks(valuePicks: List<MyValuePick>) {
         localMyValuePicks = valuePicks
     }
 
-    fun setRemoteMyProfileBasic(profileBasic: MyProfileBasic) {
+    internal fun setLocalValuePickQuestions(valuePickQuestions: List<ValuePickQuestion>) {
+        localValuePickQuestions = valuePickQuestions
+    }
+
+    internal fun setLocalValueTalkQuestions(valueTalkQuestions: List<ValueTalkQuestion>) {
+        localValueTalkQuestions = valueTalkQuestions
+    }
+
+    internal fun setRemoteMyProfileBasic(profileBasic: MyProfileBasic) {
         remoteMyProfileBasic = profileBasic
     }
 
-    fun setRemoteMyValueTalks(valueTalks: List<MyValueTalk>) {
+    internal fun setRemoteMyValueTalks(valueTalks: List<MyValueTalk>) {
         remoteMyValueTalks = valueTalks
     }
 
-    fun setRemoteMyValuePicks(valuePicks: List<MyValuePick>) {
+    internal fun setRemoteMyValuePicks(valuePicks: List<MyValuePick>) {
         remoteMyValuePicks = valuePicks
     }
 
+    internal fun setRemoteValuePickQuestions(valuePickQuestions: List<ValuePickQuestion>) {
+        remoteValuePickQuestions = valuePickQuestions
+    }
+
+    internal fun setRemoteValueTalkQuestions(valueTalkQuestions: List<ValueTalkQuestion>) {
+        remoteValueTalkQuestions = valueTalkQuestions
+    }
+
     override val aiSummary: Flow<AiSummary>
-        get() = TODO("Not yet implemented")
+        get() = emptyFlow()
 
     override suspend fun loadValuePickQuestions(): Result<Unit> {
+        loadValuePickQuestionsCallCount++
+        localValuePickQuestions = remoteValuePickQuestions
         return Result.success(Unit)
     }
 
-    override suspend fun retrieveValuePickQuestion(): Result<List<ValuePickQuestion>> {
-        TODO("Not yet implemented")
-    }
+    override suspend fun retrieveValuePickQuestion(): List<ValuePickQuestion>? =
+        localValuePickQuestions
 
     override suspend fun loadValueTalkQuestions(): Result<Unit> {
+        loadValueTalkQuestionsCallCount++
+        localValueTalkQuestions = remoteValueTalkQuestions
         return Result.success(Unit)
     }
 
-    override suspend fun retrieveValueTalkQuestion(): Result<List<ValueTalkQuestion>> {
-        TODO("Not yet implemented")
-    }
+    override suspend fun retrieveValueTalkQuestion(): List<ValueTalkQuestion>? =
+        localValueTalkQuestions
 
     override suspend fun loadMyProfileBasic(): Result<Unit> {
         loadMyProfileBasicCallCount++
@@ -79,10 +108,7 @@ class SpyProfileRepository : ProfileRepository {
         return Result.success(Unit)
     }
 
-    override suspend fun retrieveMyProfileBasic(): Result<MyProfileBasic> =
-        localMyProfileBasic?.let { Result.success(it) }
-            ?: Result.failure(NoSuchElementException("No value present in DataStore"))
-
+    override suspend fun retrieveMyProfileBasic(): MyProfileBasic? = localMyProfileBasic
 
     override suspend fun loadMyValueTalks(): Result<Unit> {
         loadMyValueTalksCallCount++
@@ -90,10 +116,7 @@ class SpyProfileRepository : ProfileRepository {
         return Result.success(Unit)
     }
 
-    override suspend fun retrieveMyValueTalks(): Result<List<MyValueTalk>> =
-        localMyValueTalks?.let { Result.success(it) }
-            ?: Result.failure(NoSuchElementException("No value present in DataStore"))
-
+    override suspend fun retrieveMyValueTalks(): List<MyValueTalk>? = localMyValueTalks
 
     override suspend fun loadMyValuePicks(): Result<Unit> {
         loadMyValuePicksCallCount++
@@ -101,10 +124,7 @@ class SpyProfileRepository : ProfileRepository {
         return Result.success(Unit)
     }
 
-    override suspend fun retrieveMyValuePicks(): Result<List<MyValuePick>> =
-        localMyValuePicks?.let { Result.success(it) }
-            ?: Result.failure(NoSuchElementException("No value present in DataStore"))
-
+    override suspend fun retrieveMyValuePicks(): List<MyValuePick>? = localMyValuePicks
 
     override suspend fun updateMyValueTalks(valueTalks: List<MyValueTalk>): Result<List<MyValueTalk>> {
         TODO("Not yet implemented")
