@@ -15,6 +15,7 @@ import com.puzzle.domain.model.user.UserRole.REGISTER
 import com.puzzle.domain.model.user.UserRole.USER
 import com.puzzle.domain.repository.AuthRepository
 import com.puzzle.domain.repository.ConfigureRepository
+import com.puzzle.domain.repository.NotificationRepository
 import com.puzzle.domain.repository.ProfileRepository
 import com.puzzle.domain.repository.TermsRepository
 import com.puzzle.domain.repository.UserRepository
@@ -41,6 +42,7 @@ class MainViewModel @Inject constructor(
     private val userRepository: UserRepository,
     private val profileRepository: ProfileRepository,
     private val configureRepository: ConfigureRepository,
+    private val notificationRepository: NotificationRepository,
     internal val navigationHelper: NavigationHelper,
     internal val eventHelper: EventHelper,
     private val errorHelper: ErrorHelper,
@@ -145,5 +147,10 @@ class MainViewModel @Inject constructor(
 
             NONE -> navigationHelper.navigate(TopLevelTo(route = OnboardingRoute))
         }
+    }
+
+    internal fun readNotification(notificationId: String) = viewModelScope.launch {
+        notificationRepository.readNotification(notificationId)
+            .onFailure { errorHelper.sendError(it) }
     }
 }

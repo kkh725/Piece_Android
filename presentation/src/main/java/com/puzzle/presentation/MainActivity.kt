@@ -64,6 +64,10 @@ class MainActivity : ComponentActivity() {
 
         if (intent.extras != null) {
             // 백그라운드 알림으로 앱에 진입했을 경우,
+            intent.getStringExtra("notificationId")?.let { notificationId ->
+                viewModel.readNotification(notificationId)
+            }
+
             viewModel.navigationHelper.navigate(NavigationEvent.To(MatchingGraphDest.MatchingRoute))
         } else {
             // 앱을 직졉 켰을경우,
@@ -154,6 +158,9 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
 
         // 인메모리 상태에서 알림을 클릭했을 경우,
+        intent.getStringExtra("notificationId")?.let { notificationId ->
+            viewModel.readNotification(notificationId)
+        }
         viewModel.navigationHelper.navigate(NavigationEvent.To(MatchingGraphDest.MatchingRoute))
     }
 
