@@ -1,4 +1,4 @@
-package com.puzzle.alarm
+package com.puzzle.notification
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -21,31 +21,33 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
-import com.puzzle.alarm.contract.AlarmIntent
-import com.puzzle.alarm.contract.AlarmState
-import com.puzzle.common.ui.clickable
+import com.puzzle.common.ui.throttledClickable
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceSubBackTopBar
 import com.puzzle.designsystem.foundation.PieceTheme
+import com.puzzle.domain.model.notification.Notification
+import com.puzzle.domain.model.notification.NotificationType
+import com.puzzle.notification.contract.NotificationIntent
+import com.puzzle.notification.contract.NotificationState
 
 @Composable
-internal fun AlarmRoute(
-    viewModel: AlarmViewModel = mavericksViewModel()
+internal fun NotificationRoute(
+    viewModel: NotificationViewModel = mavericksViewModel()
 ) {
     val state by viewModel.collectAsState()
 
     AlarmScreen(
         state = state,
-        onItemClick = {
-            viewModel.onIntent(AlarmIntent.OnItemClick(it))
-        }
+        onNotificationClick = { viewModel.onIntent(NotificationIntent.OnItemClick(it)) },
+        onBackClick = { viewModel.onIntent(NotificationIntent.OnBackClick) },
     )
 }
 
 @Composable
 private fun AlarmScreen(
-    state: AlarmState,
-    onItemClick: (AlarmState.Type) -> Unit,
+    state: NotificationState,
+    onNotificationClick: (Notification) -> Unit,
+    onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -55,23 +57,20 @@ private fun AlarmScreen(
     ) {
         PieceSubBackTopBar(
             title = stringResource(R.string.setting_notification),
-            onBackClick = { },
+            onBackClick = onBackClick,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp),
         )
 
         LazyColumn(modifier = Modifier.weight(1f)) {
-            items(state.itemStates) { item ->
-                AlarmItem(
-                    type = item.type,
-                    arriveTime = item.arrivedTime,
-                    onItemClick = onItemClick,
-                    modifier = if (item.isChecked) {
-                        Modifier.background(PieceTheme.colors.white)
-                    } else {
-                        Modifier.background(PieceTheme.colors.primaryLight)
-                    },
+            items(
+                items = state.notifications,
+                key = { it.id },
+            ) { item ->
+                NotificationItem(
+                    notification = item,
+                    onItemClick = onNotificationClick,
                 )
             }
         }
@@ -79,28 +78,38 @@ private fun AlarmScreen(
 }
 
 @Composable
-private fun AlarmItem(
-    type: AlarmState.Type,
-    arriveTime: String,
-    onItemClick: (AlarmState.Type) -> Unit,
-    modifier: Modifier = Modifier,
+private fun NotificationItem(
+    notification: Notification,
+    onItemClick: (Notification) -> Unit,
 ) {
     HorizontalDivider(
-        modifier = modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
         thickness = 1.dp,
         color = PieceTheme.colors.light2
     )
 
     Row(
-        modifier = modifier
+        modifier = Modifier
+            .then(
+                if (notification.isRead) {
+                    Modifier.background(PieceTheme.colors.white)
+                } else {
+                    Modifier.background(PieceTheme.colors.primaryLight)
+                },
+            )
             .fillMaxWidth()
             .padding(vertical = 16.dp, horizontal = 20.dp)
-            .clickable {
-                onItemClick(type)
-            }
+            .throttledClickable(throttleTime = 1500L) { onItemClick(notification) }
     ) {
+        val imgRes = when (notification.notificationType) {
+            NotificationType.PROFILE_APPROVED -> R.drawable.ic_approve
+            NotificationType.PROFILE_REJECTED -> R.drawable.ic_rebellion
+            NotificationType.MATCH_NEW -> R.drawable.ic_basic
+            NotificationType.MATCH_ACCEPTED -> R.drawable.ic_basic
+            NotificationType.MATCH_SUCCESS -> R.drawable.ic_matching_success
+        }
         Image(
-            painter = painterResource(type.imageId),
+            painter = painterResource(imgRes),
             contentDescription = null,
             modifier = Modifier.size(32.dp),
         )
@@ -111,20 +120,20 @@ private fun AlarmItem(
                 .padding(start = 20.dp)
         ) {
             Text(
-                text = stringResource(type.titleId),
+                text = notification.title,
                 style = PieceTheme.typography.bodySSB,
                 color = PieceTheme.colors.black,
             )
 
             Text(
-                text = stringResource(type.contentId),
+                text = notification.body,
                 style = PieceTheme.typography.bodySR,
                 color = PieceTheme.colors.black.copy(alpha = 0.4f),
                 modifier = Modifier.padding(vertical = 4.dp)
             )
 
             Text(
-                text = arriveTime,
+                text = notification.dateTime,
                 style = PieceTheme.typography.bodySR,
                 color = PieceTheme.colors.black.copy(alpha = 0.4f),
             )
@@ -137,40 +146,9 @@ private fun AlarmItem(
 private fun AlarmScreenPreview() {
     PieceTheme {
         AlarmScreen(
-            state = AlarmState(
-                itemStates = listOf(
-                    AlarmState.ItemState(
-                        type = AlarmState.Type.PROFILE_APPROVED,
-                        isChecked = false,
-                    ),
-                    AlarmState.ItemState(
-                        type = AlarmState.Type.PROFILE_REJECTED,
-                        isChecked = true,
-                    ),
-                    AlarmState.ItemState(
-                        type = AlarmState.Type.MATCH_NEW,
-                        isChecked = false,
-                    ),
-                    AlarmState.ItemState(
-                        type = AlarmState.Type.MATCH_ACCEPTED,
-                        isChecked = true,
-                    ),
-                    AlarmState.ItemState(
-                        type = AlarmState.Type.MATCH_SUCCESS,
-                        isChecked = false,
-                    ),
-                    AlarmState.ItemState(
-                        type = AlarmState.Type.PROFILE_APPROVED,
-                        isChecked = true,
-                    ),
-                    AlarmState.ItemState(
-                        type = AlarmState.Type.PROFILE_REJECTED,
-                        isChecked = false,
-                        _arrivedTime = 1511111111111L,
-                    ),
-                )
-            ),
-            onItemClick = {},
+            state = NotificationState(),
+            onNotificationClick = {},
+            onBackClick = {},
         )
     }
 }

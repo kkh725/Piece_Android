@@ -54,7 +54,7 @@ import com.puzzle.designsystem.component.PieceSnackBarHost
 import com.puzzle.designsystem.foundation.NavigationBarColor
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.designsystem.foundation.StatusBarColor
-import com.puzzle.navigation.AlarmRoute
+import com.puzzle.navigation.NotificationRoute
 import com.puzzle.navigation.AuthGraph
 import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.MatchingGraphDest
@@ -232,7 +232,7 @@ private val HIDDEN_BOTTOM_NAV_ROUTES = setOf(
     ProfileGraphDest.BasicProfileRoute::class,
     SettingGraphDest.WithdrawRoute::class,
     SettingGraphDest.WebViewRoute::class,
-    AlarmRoute::class,
+    NotificationRoute::class,
 )
 
 private fun NavDestination?.shouldHideBottomNavigation(): Boolean =

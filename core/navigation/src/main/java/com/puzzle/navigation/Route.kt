@@ -79,6 +79,6 @@ sealed class ProfileGraphDest : Route {
 data object OnboardingRoute : Route
 
 @Serializable
-data object AlarmRoute : Route
+data object NotificationRoute : Route
 
 fun getRouteClassName(route: String?): String? = route?.substringAfterLast(".")

@@ -7,7 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
-import com.puzzle.alarm.navigation.alarmNavigation
+import com.puzzle.notification.navigation.notificationNavigation
 import com.puzzle.auth.navigation.authNavGraph
 import com.puzzle.common.ui.ANIMATION_DURATION
 import com.puzzle.matching.navigation.matchingNavGraph
@@ -33,6 +33,6 @@ fun AppNavHost(
         matchingNavGraph()
         profileNavGraph()
         settingNavGraph()
-        alarmNavigation()
+        notificationNavigation()
     }
 }
