@@ -3,7 +3,9 @@ import java.util.Properties
 plugins {
     id("piece.android.application")
     id("piece.android.compose")
-    id("com.google.firebase.crashlytics")
+    alias(libs.plugins.firebase.crashlytics)
+    alias(libs.plugins.google.services)
+    alias(libs.plugins.baselineprofile)
 }
 
 android {
@@ -37,10 +39,13 @@ android {
     }
 
     buildTypes {
-        debug { manifestPlaceholders["appName"] = "@string/app_name_debug" }
+        debug {
+            manifestPlaceholders["appName"] = "@string/app_name_debug"
+        }
         release {
             signingConfig = signingConfigs.getByName("release")
             manifestPlaceholders["appName"] = "@string/app_name"
+            baselineProfile.automaticGenerationDuringBuild = true
         }
     }
 
@@ -53,7 +58,9 @@ dependencies {
     implementation(libs.mavericks)
     implementation(libs.mavericks.hilt)
     implementation(libs.kakao.user)
+    implementation(libs.androidx.profileinstaller)
 
+    baselineProfile(projects.benchmarks)
     implementation(projects.presentation)
     implementation(projects.core.data)
 }
