@@ -7,8 +7,9 @@ import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.ConfigureRepository
 import com.puzzle.domain.usecase.profile.GetMyProfileBasicUseCase
-import com.puzzle.navigation.NavigationEvent
+import com.puzzle.navigation.NavigationEvent.To
 import com.puzzle.navigation.NavigationHelper
+import com.puzzle.navigation.NotificationRoute
 import com.puzzle.navigation.ProfileGraphDest
 import com.puzzle.profile.graph.main.contract.MainProfileIntent
 import com.puzzle.profile.graph.main.contract.MainProfileState
@@ -69,23 +70,23 @@ class MainProfileViewModel @AssistedInject constructor(
 
     private suspend fun processIntent(intent: MainProfileIntent) {
         when (intent) {
-            is MainProfileIntent.Navigate -> navigationHelper.navigate(intent.navigationEvent)
             MainProfileIntent.OnValueTalkClick -> moveToValueTalkScreen()
             MainProfileIntent.OnBasicProfileClick -> moveToBasicProfileScreen()
             MainProfileIntent.OnValuePickClick -> moveToValuePickScreen()
+            MainProfileIntent.OnNotificationClick -> navigationHelper.navigate(To(NotificationRoute))
         }
     }
 
     private fun moveToValuePickScreen() {
-        navigationHelper.navigate(NavigationEvent.To(ProfileGraphDest.ValuePickProfileRoute))
+        navigationHelper.navigate(To(ProfileGraphDest.ValuePickProfileRoute))
     }
 
     private fun moveToBasicProfileScreen() {
-        navigationHelper.navigate(NavigationEvent.To(ProfileGraphDest.BasicProfileRoute))
+        navigationHelper.navigate(To(ProfileGraphDest.BasicProfileRoute))
     }
 
     private fun moveToValueTalkScreen() {
-        navigationHelper.navigate(NavigationEvent.To(ProfileGraphDest.ValueTalkProfileRoute))
+        navigationHelper.navigate(To(ProfileGraphDest.ValueTalkProfileRoute))
     }
 
     @AssistedFactory
