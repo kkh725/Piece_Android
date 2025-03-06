@@ -396,6 +396,7 @@ private fun PreviewMatchingUserScreen() {
                 )
             ),
             onButtonClick = {},
+            onNotificationClick = {},
             onMatchingDetailClick = {},
             remainTime = " 00:00:00 "
         )
@@ -425,6 +426,7 @@ private fun PreviewMatchingUserScreen2() {
             ),
             onButtonClick = {},
             onMatchingDetailClick = {},
+            onNotificationClick = {},
             remainTime = " 00:00:00 "
         )
     }
@@ -482,6 +484,7 @@ private fun PreviewMatchingUserScreen4() {
             ),
             onButtonClick = {},
             onMatchingDetailClick = {},
+            onNotificationClick = {},
             remainTime = " 00:00:00 ",
         )
     }
