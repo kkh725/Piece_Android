@@ -7,6 +7,8 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
+typealias BottomSheetComposable = @Composable (() -> Unit)
+
 @Singleton
 class EventHelper @Inject constructor() {
     private val _eventFlow = Channel<PieceEvent>(BUFFERED)
@@ -24,7 +26,7 @@ sealed class PieceEvent {
     ) : PieceEvent()
 
     data object HideSnackBar : PieceEvent()
-    data class ShowBottomSheet(val content: @Composable () -> Unit) : PieceEvent()
+    data class ShowBottomSheet(val content: BottomSheetComposable) : PieceEvent()
     data object HideBottomSheet : PieceEvent()
 }
 
@@ -35,8 +37,7 @@ enum class SnackBarType {
     Matching;
 
     companion object {
-        fun create(value: String): SnackBarType =
-            entries.find { it.name == value } ?: TextOnly
+        fun create(value: String): SnackBarType = entries.find { it.name == value } ?: TextOnly
     }
 }
 
