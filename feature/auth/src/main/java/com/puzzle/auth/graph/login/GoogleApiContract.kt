@@ -10,15 +10,15 @@ import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.tasks.Task
 import com.puzzle.auth.BuildConfig
 
-internal class GoogleApiContract() : ActivityResultContract<Unit, Task<GoogleSignInAccount>?>() {
+internal class GoogleApiContract : ActivityResultContract<Unit, Task<GoogleSignInAccount>?>() {
     override fun createIntent(context: Context, input: Unit): Intent {
         val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
             .requestIdToken(BuildConfig.GOOGLE_WEB_CLIENT_ID)
-            .requestId()
+            .requestEmail()
             .build()
 
-        val intent = GoogleSignIn.getClient(context, gso)
-        return intent.signInIntent
+        val client = GoogleSignIn.getClient(context, gso)
+        return client.signInIntent
     }
 
     override fun parseResult(resultCode: Int, intent: Intent?): Task<GoogleSignInAccount>? {
