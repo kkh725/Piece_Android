@@ -1,4 +1,4 @@
-package com.puzzle.presentation.notification
+package com.puzzle.piece.notification
 
 import android.app.NotificationManager
 import android.app.PendingIntent

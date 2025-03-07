@@ -5,8 +5,8 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import com.airbnb.mvrx.Mavericks
 import com.kakao.sdk.common.KakaoSdk
-import com.puzzle.presentation.notification.NotificationService.Companion.BACKGROUND_CHANNEL
-import com.puzzle.presentation.notification.NotificationService.Companion.BACKGROUND_CHANNEL_DESCRIPTION
+import com.puzzle.piece.notification.NotificationService.Companion.BACKGROUND_CHANNEL
+import com.puzzle.piece.notification.NotificationService.Companion.BACKGROUND_CHANNEL_DESCRIPTION
 import dagger.hilt.android.HiltAndroidApp
 
 @HiltAndroidApp

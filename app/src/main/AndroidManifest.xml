@@ -59,7 +59,7 @@
         </activity>
 
         <service
-            android:name="com.puzzle.presentation.notification.NotificationService"
+            android:name=".notification.NotificationService"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />

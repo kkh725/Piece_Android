@@ -48,7 +48,6 @@ android {
         release {
             signingConfig = signingConfigs.getByName("release")
             manifestPlaceholders["appName"] = "@string/app_name"
-            baselineProfile.automaticGenerationDuringBuild = true
         }
     }
 
@@ -61,9 +60,11 @@ dependencies {
     implementation(libs.mavericks)
     implementation(libs.mavericks.hilt)
     implementation(libs.kakao.user)
+    implementation(libs.firebase.messaging)
     implementation(libs.androidx.profileinstaller)
 
     baselineProfile(projects.benchmarks)
     implementation(projects.presentation)
     implementation(projects.core.data)
+    implementation(projects.core.domain)
 }

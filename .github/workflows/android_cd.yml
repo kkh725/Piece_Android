@@ -59,7 +59,7 @@ jobs:
 
       - name: Build with Gradle
         run: |
-          ./gradlew assembleDebug --build-cache --stacktrace
+          ./gradlew assembleDebug --stacktrace
           ./gradlew assembleRelease --stacktrace
 
       - name: KtlintCheck
