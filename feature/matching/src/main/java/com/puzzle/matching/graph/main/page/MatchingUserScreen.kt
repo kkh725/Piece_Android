@@ -40,6 +40,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.puzzle.common.ui.blur
 import com.puzzle.common.ui.clickable
+import com.puzzle.common.ui.throttledClickable
 import com.puzzle.common.ui.verticalScrollbar
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceDialog
@@ -62,6 +63,7 @@ internal fun MatchingUserScreen(
     matchInfo: MatchInfo,
     remainTime: String,
     onButtonClick: () -> Unit,
+    onNotificationClick: () -> Unit,
     onMatchingDetailClick: () -> Unit,
 ) {
     val listState = rememberLazyListState()
@@ -113,7 +115,9 @@ internal fun MatchingUserScreen(
                         painter = painterResource(R.drawable.ic_alarm_black),
                         contentDescription = "알람",
                         colorFilter = ColorFilter.tint(PieceTheme.colors.white),
-                        modifier = Modifier.size(32.dp),
+                        modifier = Modifier
+                            .size(32.dp)
+                            .throttledClickable(1500L) { onNotificationClick() },
                     )
                 }
             },
@@ -392,6 +396,7 @@ private fun PreviewMatchingUserScreen() {
                 )
             ),
             onButtonClick = {},
+            onNotificationClick = {},
             onMatchingDetailClick = {},
             remainTime = " 00:00:00 "
         )
@@ -421,6 +426,7 @@ private fun PreviewMatchingUserScreen2() {
             ),
             onButtonClick = {},
             onMatchingDetailClick = {},
+            onNotificationClick = {},
             remainTime = " 00:00:00 "
         )
     }
@@ -449,6 +455,7 @@ private fun PreviewMatchingUserScreen3() {
             ),
             onButtonClick = {},
             onMatchingDetailClick = {},
+            onNotificationClick = {},
             remainTime = " 00:00:00 "
         )
     }
@@ -477,6 +484,7 @@ private fun PreviewMatchingUserScreen4() {
             ),
             onButtonClick = {},
             onMatchingDetailClick = {},
+            onNotificationClick = {},
             remainTime = " 00:00:00 ",
         )
     }

@@ -23,7 +23,9 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Piece"
+
 include(":app")
+include(":benchmarks")
 
 include(":core:domain")
 include(":core:designsystem")
@@ -33,10 +35,13 @@ include(":core:navigation")
 include(":core:common-ui")
 include(":core:datastore")
 include(":core:common")
+include(":core:analytics")
 
+include(":presentation")
 include(":feature:auth")
 include(":feature:profile")
 include(":feature:matching")
 include(":feature:setting")
 include(":feature:onboarding")
+include(":feature:notification")
 include(":presentation")

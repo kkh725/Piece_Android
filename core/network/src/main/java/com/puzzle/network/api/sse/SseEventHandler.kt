@@ -1,6 +1,5 @@
 package com.puzzle.network.api.sse
 
-import android.util.Log
 import com.launchdarkly.eventsource.MessageEvent
 import com.launchdarkly.eventsource.background.BackgroundEventHandler
 import com.puzzle.domain.model.error.ErrorHelper
@@ -20,24 +19,14 @@ class SseEventHandler @Inject constructor(
     private val _sseChannel = Channel<SseAiSummaryResponse>(BUFFERED)
     val sseChannel = _sseChannel.receiveAsFlow()
 
-    override fun onOpen() {
-        Log.d("SseEventHandler", "SSE를 연결하였습니다.")
-    }
-
-    override fun onClosed() {
-        Log.d("SseEventHandler", "SSE를 연결을 종료하였습니다.")
-    }
-
+    override fun onOpen() {}
+    override fun onClosed() {}
     override fun onMessage(event: String, messageEvent: MessageEvent) {
         val eventId = messageEvent.lastEventId
         val eventType = messageEvent.eventName
         val eventData = messageEvent.data
-
-        Log.d("SseEventHandler", "Event ID: $eventId")
-        Log.d("SseEventHandler", "Event Type: $eventType")
-        Log.d("SseEventHandler", "Event Data: $eventData")
-
         when (eventType) {
+
             SseEventType.PROFILE_TALK_SUMMARY_MESSAGE.name -> {
                 try {
                     val response = json.decodeFromString<SseAiSummaryResponse>(eventData)

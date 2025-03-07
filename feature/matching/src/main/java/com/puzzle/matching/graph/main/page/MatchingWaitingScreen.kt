@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.puzzle.common.ui.throttledClickable
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceMainTopBar
 import com.puzzle.designsystem.component.PieceSolidButton
@@ -34,6 +35,7 @@ internal fun MatchingWaitingScreen(
     isNotificationEnabled: Boolean,
     remainTime: String,
     onCheckMyProfileClick: () -> Unit,
+    onNotificationClick: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -51,7 +53,9 @@ internal fun MatchingWaitingScreen(
                         painter = painterResource(R.drawable.ic_alarm_black),
                         contentDescription = "알람",
                         colorFilter = ColorFilter.tint(PieceTheme.colors.white),
-                        modifier = Modifier.size(32.dp),
+                        modifier = Modifier
+                            .size(32.dp)
+                            .throttledClickable(1500L) { onNotificationClick() },
                     )
                 }
             },
@@ -140,6 +144,7 @@ private fun PreviewMatchingWaitingScreen() {
         MatchingWaitingScreen(
             isNotificationEnabled = true,
             onCheckMyProfileClick = {},
+            onNotificationClick = {},
             remainTime = " 20:20:20 "
         )
     }

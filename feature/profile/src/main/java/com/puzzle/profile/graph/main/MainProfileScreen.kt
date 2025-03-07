@@ -17,7 +17,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,16 +27,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
 import com.puzzle.common.ui.clickable
-import com.puzzle.common.ui.repeatOnStarted
+import com.puzzle.common.ui.throttledClickable
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceMainTopBar
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.profile.graph.main.contract.MainProfileIntent
-import com.puzzle.profile.graph.main.contract.MainProfileSideEffect
 import com.puzzle.profile.graph.main.contract.MainProfileState
 
 @Composable
@@ -45,22 +42,11 @@ internal fun MainProfileRoute(
     viewModel: MainProfileViewModel = mavericksViewModel()
 ) {
     val state by viewModel.collectAsState()
-    val lifecycleOwner = LocalLifecycleOwner.current
-
-    LaunchedEffect(viewModel) {
-        lifecycleOwner.repeatOnStarted {
-            viewModel.sideEffects.collect { sideEffect ->
-                when (sideEffect) {
-                    is MainProfileSideEffect.Navigate ->
-                        viewModel.navigationHelper.navigate(sideEffect.navigationEvent)
-                }
-            }
-        }
-    }
 
     MainProfileScreen(
         state = state,
         onBasicProfileClick = { viewModel.onIntent(MainProfileIntent.OnBasicProfileClick) },
+        onNotificationClick = { viewModel.onIntent(MainProfileIntent.OnNotificationClick) },
         onValueTalkClick = { viewModel.onIntent(MainProfileIntent.OnValueTalkClick) },
         onValuePickClick = { viewModel.onIntent(MainProfileIntent.OnValuePickClick) },
     )
@@ -70,6 +56,7 @@ internal fun MainProfileRoute(
 private fun MainProfileScreen(
     state: MainProfileState,
     onBasicProfileClick: () -> Unit,
+    onNotificationClick: () -> Unit,
     onValueTalkClick: () -> Unit,
     onValuePickClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -87,7 +74,9 @@ private fun MainProfileScreen(
                     Image(
                         painter = painterResource(R.drawable.ic_alarm_black),
                         contentDescription = "알람",
-                        modifier = Modifier.size(32.dp),
+                        modifier = Modifier
+                            .size(32.dp)
+                            .throttledClickable(1500L) { onNotificationClick() },
                     )
                 }
             },
@@ -232,18 +221,12 @@ private fun MyMatchingPieceDetail(
     onMyMatchingPieceDetailClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier.clickable {
-            onMyMatchingPieceDetailClick()
-        },
-    ) {
+    Row(modifier = modifier.clickable { onMyMatchingPieceDetailClick() }) {
         Column(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.weight(1f),
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Image(
                     painter = painterResource(imageId),
                     contentDescription = null,
@@ -464,6 +447,7 @@ private fun ProfileScreenPreview() {
             ),
             onBasicProfileClick = {},
             onValueTalkClick = {},
+            onNotificationClick = {},
             onValuePickClick = {},
         )
     }

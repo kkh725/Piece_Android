@@ -226,15 +226,29 @@
     <!--Summation-->
     <string name="summation_description">당신의 생각을 한층 더 매력적으로!\nAI가 정리해 드릴게요</string>
     <string name="wait_please">"잠시만 기다려주세요"</string>
-    <string name="summation_help">AI가 내 가치관을 두 줄로 요약해서 보여줘요.\nAI요약이 마음에 안 든다면, 수정할 수 있어요</string>
+    <string name="summation_help">AI가 내 가치관을 두 줄로 요약해서 보여줘요.\nAI 요약이 마음에 안 든다면, 수정할 수 있어요</string>
 
     <!--Finish-->
     <string name="finish_register_profile_header">프로필 생성을 마쳤습니다!</string>
+    <string name="finish_edit_profile_header">프로필 수정을 마쳤습니다!</string>
     <string name="finish_register_profile_sub_header">작성 후 24시간 이내에 심사가 진행됩니다.\n생성한 프로필을 검토하며 기다려 주세요.</string>
+    <string name="finish_edit_profile_sub_header">작성 후 24시간 이내에 재심사가 진행됩니다.\n생성한 프로필을 검토하며 기다려 주세요.</string>
     <string name="finish_register_profile_tohome">홈으로</string>
 
     <!--Update-->
     <string name="update_app">앱 업데이트하기</string>
     <string name="update_title">Piece가 새로운 버전으로\n업데이트되었어요!</string>
     <string name="update_subtext">여러분의 의견을 반영하여 사용성을 개선했습니다.\n지금 바로 업데이트해 보세요!</string>
+
+    <!--Alarm-->
+    <string name="alarm_profile_approved_title">가입이 승인되었어요!</string>
+    <string name="alarm_profile_approved_content">매일 밤 10시, 설레는 인연을 만나보세요✨</string>
+    <string name="alarm_profile_rejected_title">프로필이 반려되었어요😢</string>
+    <string name="alarm_profile_rejected_content">반려 사유를 확인하고 수정해보세요!</string>
+    <string name="alarm_matching_new_title">새로운 인연 도착!</string>
+    <string name="alarm_matching_new_content">지금 상대방과의 퍼즐 조각을 맞춰보세요🧩</string>
+    <string name="alarm_matching_accepted_title">누군가 먼저 다가왔어요!</string>
+    <string name="alarm_matching_accepted_content">당신을 기다리는 조각이 있어요🧩\n마음이 닿으면 응답해보세요💕</string>
+    <string name="alarm_matching_success_title">퍼즐이 완성되었어요🎉</string>
+    <string name="alarm_matching_success_content">OOO님과 연락처가 공개되었어요.\n대화를 시작해보세요!</string>
 </resources>

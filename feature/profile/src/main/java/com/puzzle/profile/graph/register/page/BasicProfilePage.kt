@@ -1,7 +1,6 @@
 package com.puzzle.profile.graph.register.page
 
 import android.util.Log
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -45,6 +44,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.text.isDigitsOnly
 import coil3.compose.AsyncImage
+import com.puzzle.common.ui.addFocusCleaner
 import com.puzzle.common.ui.clickable
 import com.puzzle.common.ui.throttledClickable
 import com.puzzle.designsystem.R
@@ -79,14 +79,14 @@ internal fun BasicProfilePage(
     onDeleteClick: (Int) -> Unit,
     onAddContactClick: () -> Unit,
 ) {
-    val scrollState = rememberScrollState()
     val focusManager = LocalFocusManager.current
+    val scrollState = rememberScrollState()
 
     Column(
         modifier = Modifier
             .padding(horizontal = 20.dp)
             .verticalScroll(scrollState)
-            .clickable { focusManager.clearFocus() },
+            .addFocusCleaner(focusManager)
     ) {
         Text(
             text = stringResource(R.string.basic_profile_page_header),
@@ -439,7 +439,7 @@ private fun WeightContent(
         value = weight,
         keyboardType = KeyboardType.Number,
         onValueChange = { weight ->
-            if (weight.isDigitsOnly()) {
+            if (weight.isDigitsOnly() && weight.length <= 3) {
                 onWeightChanged(weight)
             }
         },
@@ -483,7 +483,7 @@ private fun HeightContent(
         value = height,
         keyboardType = KeyboardType.Number,
         onValueChange = { height ->
-            if (height.isDigitsOnly()) {
+            if (height.isDigitsOnly() && height.length <= 3) {
                 onHeightChanged(height)
             }
         },
@@ -565,7 +565,7 @@ private fun BirthdateContent(
         value = birthdate,
         hint = stringResource(R.string.basic_profile_birthday_guide),
         keyboardType = KeyboardType.Number,
-        onValueChange = onBirthdateChanged,
+        onValueChange = { if (it.length <= 8) onBirthdateChanged(it) },
         rightComponent = {
             if (birthdate.isNotBlank()) {
                 Image(
@@ -795,7 +795,6 @@ private fun PhotoContent(
     modifier: Modifier = Modifier,
     profileImageUri: String? = null,
 ) {
-    // TODO : 이미지 조건 추가, screenState == BasicProfileState.ScreenState.SAVE_FAILED && 이미지가 없을 경우
     val isSaveFailed: Boolean =
         profileImageUriInputState == InputState.WARNIING && profileImageUri == null
 

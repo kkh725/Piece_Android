@@ -1,5 +1,6 @@
 package com.puzzle.presentation
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -9,7 +10,7 @@ import androidx.activity.viewModels
 import androidx.compose.material.ModalBottomSheetValue
 import androidx.compose.material.rememberModalBottomSheetState
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,6 +22,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navOptions
+import com.puzzle.analytics.AnalyticsHelper
+import com.puzzle.analytics.LocalAnalyticsHelper
+import com.puzzle.common.event.BottomSheetComposable
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.ui.repeatOnStarted
 import com.puzzle.designsystem.component.PieceModalBottomSheet
@@ -29,7 +33,9 @@ import com.puzzle.domain.model.user.UserRole
 import com.puzzle.navigation.AuthGraph
 import com.puzzle.navigation.MatchingGraphDest
 import com.puzzle.navigation.NavigationEvent
+import com.puzzle.navigation.NavigationEvent.BottomNaviTo
 import com.puzzle.navigation.ProfileGraphDest
+import com.puzzle.navigation.Route
 import com.puzzle.presentation.network.NetworkMonitor
 import com.puzzle.presentation.network.NetworkScreen
 import com.puzzle.presentation.ui.App
@@ -44,12 +50,30 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var networkMonitor: NetworkMonitor
 
+    @Inject
+    lateinit var analyticsHelper: AnalyticsHelper
+
     private val viewModel: MainViewModel by viewModels()
+
+    private var isInitialized: Boolean = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
-        splashScreen.setKeepOnScreenCondition { !viewModel.isInitialized.value }
+        splashScreen.setKeepOnScreenCondition { isInitialized }
+
+        if (intent.extras != null) {
+            // 백그라운드 알림으로 앱에 진입했을 경우,
+            intent.getStringExtra("notificationId")?.let { notificationId ->
+                viewModel.readNotification(notificationId)
+            }
+
+            viewModel.navigationHelper.navigate(NavigationEvent.To(MatchingGraphDest.MatchingRoute))
+        } else {
+            // 앱을 직졉 켰을경우,
+            viewModel.checkRedirection()
+        }
+        isInitialized = false
         enableEdgeToEdge()
         blockScreenShot()
 
@@ -60,7 +84,7 @@ class MainActivity : ComponentActivity() {
                 val userRole by viewModel.userRole.collectAsStateWithLifecycle()
                 val navController = rememberNavController()
                 val snackBarHostState = remember { SnackbarHostState() }
-                var bottomSheetContent by remember { mutableStateOf<@Composable (() -> Unit)?>(null) }
+                var bottomSheetContent by remember { mutableStateOf<BottomSheetComposable?>(null) }
                 val scope = rememberCoroutineScope()
                 val sheetState = rememberModalBottomSheetState(
                     initialValue = ModalBottomSheetValue.Hidden,
@@ -75,6 +99,9 @@ class MainActivity : ComponentActivity() {
                                     navController = navController,
                                     event = event,
                                 )
+
+                                // 네비게이션 작동 시 현재 화면에 뛰워져 있는 스낵바를 숨깁니다.
+                                snackBarHostState.currentSnackbarData?.dismiss()
                             }
                         }
 
@@ -101,33 +128,40 @@ class MainActivity : ComponentActivity() {
                 }
 
                 PieceTheme {
-                    PieceModalBottomSheet(
-                        sheetState = sheetState,
-                        sheetContent = bottomSheetContent,
-                    ) {
-                        App(
-                            snackBarHostState = snackBarHostState,
-                            navController = navController,
-                            navigateToBottomNaviNaviateTo = { bottomNaviDestination ->
-                                if (bottomNaviDestination == ProfileGraphDest.MainProfileRoute &&
-                                    userRole != UserRole.USER
-                                ) {
-                                    eventHelper.sendEvent(PieceEvent.ShowSnackBar(msg = "아직 심사 중입니다."))
-                                    return@App
+                    CompositionLocalProvider(LocalAnalyticsHelper provides analyticsHelper) {
+                        PieceModalBottomSheet(
+                            sheetState = sheetState,
+                            sheetContent = bottomSheetContent,
+                        ) {
+                            App(
+                                snackBarHostState = snackBarHostState,
+                                navController = navController,
+                                navigateToBottomNaviDestination = { bottomNaviDestination ->
+                                    if (isPendingUser(bottomNaviDestination, userRole)) {
+                                        eventHelper.sendEvent(PieceEvent.ShowSnackBar(msg = "아직 심사 중입니다."))
+                                    } else {
+                                        navigationHelper.navigate(BottomNaviTo(bottomNaviDestination))
+                                    }
                                 }
+                            )
 
-                                navigationHelper.navigate(
-                                    NavigationEvent.BottomNaviTo(bottomNaviDestination)
-                                )
-                            }
-                        )
-
-                        NetworkScreen(networkState)
-                        ForceUpdateDialog(forceUpdate)
+                            NetworkScreen(networkState)
+                            ForceUpdateDialog(forceUpdate)
+                        }
                     }
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+
+        // 인메모리 상태에서 알림을 클릭했을 경우,
+        intent.getStringExtra("notificationId")?.let { notificationId ->
+            viewModel.readNotification(notificationId)
+        }
+        viewModel.navigationHelper.navigate(NavigationEvent.To(MatchingGraphDest.MatchingRoute))
     }
 
     private fun handleNavigationEvent(
@@ -167,7 +201,7 @@ class MainActivity : ComponentActivity() {
                 )
             }
 
-            is NavigationEvent.BottomNaviTo -> {
+            is BottomNaviTo -> {
                 val topLevelNavOptions = navOptions {
                     popUpTo(MatchingGraphDest.MatchingRoute) {
                         saveState = true
@@ -189,4 +223,8 @@ class MainActivity : ComponentActivity() {
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         }
     }
+
+    private fun isPendingUser(bottomNaviDestination: Route, userRole: UserRole): Boolean =
+        bottomNaviDestination == ProfileGraphDest.MainProfileRoute &&
+                userRole != UserRole.USER
 }

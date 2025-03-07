@@ -15,13 +15,14 @@ import com.puzzle.domain.model.profile.ValuePickQuestion
 import com.puzzle.domain.model.profile.ValueTalkAnswer
 import com.puzzle.domain.model.profile.ValueTalkQuestion
 import com.puzzle.domain.repository.ProfileRepository
+import com.puzzle.domain.usecase.profile.GetMyValueTalksUseCase
 import com.puzzle.network.api.sse.SseClient
 import com.puzzle.network.model.UNKNOWN_INT
 import com.puzzle.network.model.profile.SseAiSummaryResponse
 import com.puzzle.network.source.profile.ProfileDataSource
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -55,15 +56,14 @@ class ProfileRepositoryImpl @Inject constructor(
         localProfileDataSource.setValueTalkQuestions(valueTalkQuestions)
     }
 
-    override suspend fun retrieveValuePickQuestion(): Result<List<ValuePickQuestion>> =
-        suspendRunCatching { localProfileDataSource.valuePickQuestions.first() }
+    override suspend fun retrieveValuePickQuestion(): List<ValuePickQuestion>? =
+        localProfileDataSource.valuePickQuestions.firstOrNull()
 
-    override suspend fun retrieveValueTalkQuestion(): Result<List<ValueTalkQuestion>> =
-        suspendRunCatching { localProfileDataSource.valueTalkQuestions.first() }
+    override suspend fun retrieveValueTalkQuestion(): List<ValueTalkQuestion>? =
+        localProfileDataSource.valueTalkQuestions.firstOrNull()
 
-    override suspend fun retrieveMyProfileBasic(): Result<MyProfileBasic> = suspendRunCatching {
-        localProfileDataSource.myProfileBasic.first()
-    }
+    override suspend fun retrieveMyProfileBasic(): MyProfileBasic? =
+        localProfileDataSource.myProfileBasic.firstOrNull()
 
     override suspend fun loadMyValueTalks(): Result<Unit> = suspendRunCatching {
         val valueTalks = profileDataSource.getMyValueTalks().getOrThrow().toDomain()
@@ -71,9 +71,8 @@ class ProfileRepositoryImpl @Inject constructor(
         localProfileDataSource.setMyValueTalks(valueTalks)
     }
 
-    override suspend fun retrieveMyValueTalks(): Result<List<MyValueTalk>> = suspendRunCatching {
-        localProfileDataSource.myValueTalks.first()
-    }
+    override suspend fun retrieveMyValueTalks(): List<MyValueTalk>? =
+        localProfileDataSource.myValueTalks.firstOrNull()
 
     override suspend fun loadMyValuePicks(): Result<Unit> = suspendRunCatching {
         val valuePicks = profileDataSource.getMyValuePicks().getOrThrow().toDomain()
@@ -81,10 +80,9 @@ class ProfileRepositoryImpl @Inject constructor(
         localProfileDataSource.setMyValuePicks(valuePicks)
     }
 
-    override suspend fun retrieveMyValuePicks(): Result<List<MyValuePick>> =
-        suspendRunCatching {
-            localProfileDataSource.myValuePicks.first()
-        }
+    override suspend fun retrieveMyValuePicks(): List<MyValuePick>? =
+        localProfileDataSource.myValuePicks.firstOrNull()
+
 
     override suspend fun loadMyProfileBasic(): Result<Unit> = suspendRunCatching {
         val profileBasic = profileDataSource.getMyProfileBasic().getOrThrow().toDomain()
@@ -147,7 +145,7 @@ class ProfileRepositoryImpl @Inject constructor(
                 profileTalkId = profileTalkId,
                 summary = summary,
             ).onSuccess {
-                val oldValueTalks = retrieveMyValueTalks().getOrThrow()
+                val oldValueTalks = retrieveMyValueTalks() ?: emptyList()
                 val newValueTalks = oldValueTalks.map { valueTalk ->
                     if (valueTalk.id == profileTalkId) valueTalk.copy(summary = summary)
                     else valueTalk
@@ -210,6 +208,42 @@ class ProfileRepositoryImpl @Inject constructor(
             refreshTokenJob.join()
             userRoleJob.join()
         }
+    }
+
+    override suspend fun updateProfile(
+        birthdate: String,
+        description: String,
+        height: Int,
+        weight: Int,
+        imageUrl: String,
+        job: String,
+        location: String,
+        nickname: String,
+        smokingStatus: String,
+        snsActivityLevel: String,
+        contacts: List<Contact>,
+        valuePicks: List<ValuePickAnswer>,
+        valueTalks: List<ValueTalkAnswer>
+    ): Result<Unit> = suspendRunCatching {
+        val uploadedImageUrl = imageResizer.resizeImage(imageUrl).use { imageInputStream ->
+            profileDataSource.uploadProfileImage(imageInputStream).getOrThrow()
+        }
+
+        profileDataSource.updateProfile(
+            birthdate = birthdate,
+            description = description,
+            height = height,
+            weight = weight,
+            imageUrl = uploadedImageUrl,
+            job = job,
+            location = location,
+            nickname = nickname,
+            smokingStatus = smokingStatus,
+            snsActivityLevel = snsActivityLevel,
+            contacts = contacts,
+            valuePicks = valuePicks,
+            valueTalks = valueTalks
+        ).getOrThrow()
     }
 
     override suspend fun connectSSE(): Result<Unit> = suspendRunCatching { sseClient.connect() }

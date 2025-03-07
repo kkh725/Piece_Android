@@ -5,11 +5,10 @@ import com.airbnb.mvrx.MavericksViewModelFactory
 import com.airbnb.mvrx.hilt.AssistedViewModelFactory
 import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
 import com.puzzle.auth.graph.verification.contract.VerificationIntent
-import com.puzzle.auth.graph.verification.contract.VerificationSideEffect
-import com.puzzle.auth.graph.verification.contract.VerificationSideEffect.Navigate
 import com.puzzle.auth.graph.verification.contract.VerificationState
 import com.puzzle.domain.model.auth.Timer
 import com.puzzle.domain.model.error.ErrorHelper
+import com.puzzle.domain.model.error.HttpResponseException
 import com.puzzle.domain.repository.AuthRepository
 import com.puzzle.navigation.AuthGraphDest
 import com.puzzle.navigation.NavigationEvent
@@ -29,12 +28,10 @@ class VerificationViewModel @AssistedInject constructor(
     @Assisted initialState: VerificationState,
     private val authRepository: AuthRepository,
     private val timer: Timer,
-    internal val navigationHelper: NavigationHelper,
+    private val navigationHelper: NavigationHelper,
     private val errorHelper: ErrorHelper,
 ) : MavericksViewModel<VerificationState>(initialState) {
     private val intents = Channel<VerificationIntent>(BUFFERED)
-    private val _sideEffects = Channel<VerificationSideEffect>(BUFFERED)
-    val sideEffects = _sideEffects.receiveAsFlow()
 
     private var timerJob: Job? = null
 
@@ -48,24 +45,24 @@ class VerificationViewModel @AssistedInject constructor(
         intents.send(intent)
     }
 
-    private suspend fun processIntent(intent: VerificationIntent) {
+    private fun processIntent(intent: VerificationIntent) {
         when (intent) {
-            is VerificationIntent.OnRequestAuthCodeClick -> _sideEffects.send(
-                VerificationSideEffect.RequestAuthCode(intent.phoneNumber)
+            is VerificationIntent.OnRequestAuthCodeClick -> requestAuthCode(intent.phoneNumber)
+            is VerificationIntent.OnVerifyClick -> verifyAuthCode(
+                phoneNumber = intent.phoneNumber,
+                code = intent.code,
             )
 
-            is VerificationIntent.OnVerifyClick -> _sideEffects.send(
-                VerificationSideEffect.VerifyAuthCode(
-                    phoneNumber = intent.phoneNumber,
-                    code = intent.code,
+            is VerificationIntent.OnBackClick -> navigationHelper.navigate(NavigationEvent.Up)
+            is VerificationIntent.OnNextClick -> navigationHelper.navigate(
+                NavigationEvent.TopLevelTo(
+                    AuthGraphDest.SignUpRoute
                 )
             )
-
-            is VerificationIntent.Navigate -> _sideEffects.send(Navigate(intent.navigationEvent))
         }
     }
 
-    internal fun requestAuthCode(phoneNumber: String) {
+    private fun requestAuthCode(phoneNumber: String) {
         viewModelScope.launch {
             authRepository.requestAuthCode(phoneNumber)
                 .onSuccess {
@@ -78,17 +75,20 @@ class VerificationViewModel @AssistedInject constructor(
                     }
 
                     startTimer()
-                }.onFailure {
-                    // 정말 휴대폰 번호가 유효하지 않았을 경우
-                    setState { copy(isValidPhoneNumber = false) }
+                }.onFailure { exception ->
+                    // 휴대폰 번호 옳지 않았을 떄
+                    if (exception is HttpResponseException) {
+                        setState { copy(isValidPhoneNumber = false) }
+                        return@onFailure
+                    }
 
-                    // Todo 네트워크 통신 오류
-                    errorHelper.sendError(it)
+                    // 네트워크 통신 오류
+                    errorHelper.sendError(exception)
                 }
         }
     }
 
-    internal fun verifyAuthCode(phoneNumber: String, code: String) {
+    private fun verifyAuthCode(phoneNumber: String, code: String) {
         viewModelScope.launch {
             authRepository.verifyAuthCode(
                 phoneNumber = phoneNumber,
@@ -97,15 +97,16 @@ class VerificationViewModel @AssistedInject constructor(
                 // 인증에 성공했을 경우,
                 timerJob?.cancel()
 
-                setState {
-                    copy(authCodeStatus = VerificationState.AuthCodeStatus.VERIFIED)
+                setState { copy(authCodeStatus = VerificationState.AuthCodeStatus.VERIFIED) }
+            }.onFailure { exception ->
+                // 인증에 실패했을 경우,
+                if (exception is HttpResponseException) {
+                    setState { copy(authCodeStatus = VerificationState.AuthCodeStatus.INVALID) }
+                    return@onFailure
                 }
 
-                navigationHelper.navigate(NavigationEvent.To(AuthGraphDest.SignUpRoute))
-
-                // 인증에 실패했을 경우,
-                //setState { copy(authCodeStatus = VerificationState.AuthCodeStatus.INVALID) }
-            }.onFailure { errorHelper.sendError(it) }
+                errorHelper.sendError(exception)
+            }
         }
     }
 

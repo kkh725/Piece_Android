@@ -5,4 +5,5 @@ sealed class MatchingIntent {
     data object OnCheckMyProfileClick : MatchingIntent()
     data object OnMatchingDetailClick : MatchingIntent()
     data object OnEditProfileClick : MatchingIntent()
+    data object OnNotificationClick : MatchingIntent()
 }

@@ -13,10 +13,10 @@ import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.profile.Contact
 import com.puzzle.domain.model.profile.ContactType
 import com.puzzle.domain.repository.ProfileRepository
+import com.puzzle.domain.usecase.profile.GetMyProfileBasicUseCase
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.profile.graph.basic.contract.BasicProfileIntent
-import com.puzzle.profile.graph.basic.contract.BasicProfileSideEffect
 import com.puzzle.profile.graph.basic.contract.BasicProfileState
 import com.puzzle.profile.graph.basic.contract.InputState
 import com.puzzle.profile.graph.basic.contract.InputState.Companion.getBirthDateInputState
@@ -37,15 +37,13 @@ import kotlinx.coroutines.launch
 
 class BasicProfileViewModel @AssistedInject constructor(
     @Assisted initialState: BasicProfileState,
+    private val getMyProfileBasicUseCase: GetMyProfileBasicUseCase,
     private val profileRepository: ProfileRepository,
     internal val navigationHelper: NavigationHelper,
     private val eventHelper: EventHelper,
     private val errorHelper: ErrorHelper,
 ) : MavericksViewModel<BasicProfileState>(initialState) {
     private val intents = Channel<BasicProfileIntent>(BUFFERED)
-    private val _sideEffects = Channel<BasicProfileSideEffect>(BUFFERED)
-    val sideEffects = _sideEffects.receiveAsFlow()
-
     private val initialState: BasicProfileState = BasicProfileState()
 
     init {
@@ -57,24 +55,23 @@ class BasicProfileViewModel @AssistedInject constructor(
     }
 
     private fun initMyProfile() = viewModelScope.launch {
-        profileRepository.retrieveMyProfileBasic()
-            .onSuccess {
-                setState {
-                    copy(
-                        description = it.description,
-                        nickname = it.nickname,
-                        birthdate = it.birthdate.toCompactDateString(),
-                        height = it.height.toString(),
-                        weight = it.weight.toString(),
-                        location = it.location,
-                        job = it.job,
-                        isSmoke = it.isSmoke(),
-                        isSnsActive = it.isSnsActive(),
-                        imageUrl = it.imageUrl,
-                        contacts = it.contacts,
-                    )
-                }
-            }.onFailure { errorHelper.sendError(it) }
+        getMyProfileBasicUseCase().onSuccess {
+            setState {
+                copy(
+                    description = it.description,
+                    nickname = it.nickname,
+                    birthdate = it.birthdate.toCompactDateString(),
+                    height = it.height.toString(),
+                    weight = it.weight.toString(),
+                    location = it.location,
+                    job = it.job,
+                    isSmoke = it.isSmoke(),
+                    isSnsActive = it.isSnsActive(),
+                    imageUrl = it.imageUrl,
+                    contacts = it.contacts,
+                )
+            }
+        }.onFailure { errorHelper.sendError(it) }
     }
 
     internal fun onIntent(intent: BasicProfileIntent) = viewModelScope.launch {
@@ -105,9 +102,7 @@ class BasicProfileViewModel @AssistedInject constructor(
     }
 
     private suspend fun moveToBackScreen() {
-        _sideEffects.send(
-            BasicProfileSideEffect.Navigate(NavigationEvent.Up)
-        )
+        navigationHelper.navigate(NavigationEvent.Up)
     }
 
     private fun saveBasicProfile() {

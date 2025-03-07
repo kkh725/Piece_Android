@@ -13,17 +13,18 @@ import com.puzzle.domain.model.error.HttpResponseException
 import com.puzzle.domain.model.error.HttpResponseStatus
 import com.puzzle.domain.model.match.MatchStatus
 import com.puzzle.domain.model.match.getRemainingTimeInSec
+import com.puzzle.domain.model.user.ProfileStatus
 import com.puzzle.domain.model.user.UserRole
 import com.puzzle.domain.repository.ConfigureRepository
 import com.puzzle.domain.repository.MatchingRepository
 import com.puzzle.domain.repository.ProfileRepository
 import com.puzzle.domain.repository.UserRepository
 import com.puzzle.matching.graph.main.contract.MatchingIntent
-import com.puzzle.matching.graph.main.contract.MatchingSideEffect
 import com.puzzle.matching.graph.main.contract.MatchingState
 import com.puzzle.navigation.MatchingGraphDest
 import com.puzzle.navigation.NavigationEvent.To
 import com.puzzle.navigation.NavigationHelper
+import com.puzzle.navigation.NotificationRoute
 import com.puzzle.navigation.ProfileGraphDest
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -31,7 +32,6 @@ import dagger.assisted.AssistedInject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.Channel.Factory.BUFFERED
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -44,13 +44,11 @@ class MatchingViewModel @AssistedInject constructor(
     private val profileRepository: ProfileRepository,
     private val userRepository: UserRepository,
     private val timer: Timer,
-    internal val eventHelper: EventHelper,
+    private val eventHelper: EventHelper,
     private val errorHelper: ErrorHelper,
     internal val navigationHelper: NavigationHelper,
 ) : MavericksViewModel<MatchingState>(initialState) {
     private val intents = Channel<MatchingIntent>(BUFFERED)
-    private val _sideEffects = Channel<MatchingSideEffect>(BUFFERED)
-    val sideEffects = _sideEffects.receiveAsFlow()
 
     private var timerJob: Job? = null
 
@@ -85,48 +83,30 @@ class MatchingViewModel @AssistedInject constructor(
             MatchingIntent.OnCheckMyProfileClick -> navigationHelper.navigate(
                 To(MatchingGraphDest.ProfilePreviewRoute)
             )
+
+            MatchingIntent.OnNotificationClick -> navigationHelper.navigate(To(NotificationRoute))
         }
     }
 
     internal fun initMatchInfo() = viewModelScope.launch {
-        userRepository.getUserRole()
-            .catch { error -> errorHelper.sendError(error) }
-            .collect { userRole ->
-                setState { copy(userRole = userRole) }
+        userRepository.getUserInfo()
+            .onSuccess { userInfo ->
+                setState { copy(userRole = userInfo.userRole) }
 
-                when (userRole) {
-                    UserRole.PENDING -> getRejectReason()
-                    UserRole.USER -> getMatchInfo()
+                when {
+                    userInfo.profileStatus == ProfileStatus.REJECTED -> getRejectReason()
+                    userInfo.userRole == UserRole.USER -> getMatchInfo()
                     else -> Unit
                 }
+
                 setState { copy(isLoading = false) }
 
-                // MatchingHome 화면에서 사전에 내 프로필 데이터를 케싱해놓습니다.
-                loadMyProfile()
-            }
+            }.onFailure { errorHelper.sendError(it) }
+
     }
 
     private fun moveToProfileRegisterScreen() {
         navigationHelper.navigate(To(ProfileGraphDest.RegisterProfileRoute))
-    }
-
-    private fun loadMyProfile() = viewModelScope.launch {
-        val profileBasicJob = launch {
-            profileRepository.loadMyProfileBasic()
-                .onFailure { errorHelper.sendError(it) }
-        }
-        val valueTalksJob = launch {
-            profileRepository.loadMyValuePicks()
-                .onFailure { errorHelper.sendError(it) }
-        }
-        val valuePicksJob = launch {
-            profileRepository.loadMyValueTalks()
-                .onFailure { errorHelper.sendError(it) }
-        }
-
-        profileBasicJob.join()
-        valueTalksJob.join()
-        valuePicksJob.join()
     }
 
     private suspend fun getRejectReason() {
@@ -138,9 +118,7 @@ class MatchingViewModel @AssistedInject constructor(
                         isDescriptionRejected = it.reasonValues
                     )
                 }
-            }.onFailure {
-                errorHelper.sendError(it)
-            }
+            }.onFailure { errorHelper.sendError(it) }
     }
 
     private suspend fun getMatchInfo() = matchingRepository.getMatchInfo()
@@ -164,7 +142,6 @@ class MatchingViewModel @AssistedInject constructor(
 
             // MatchingHome 화면에서 사전에 MatchingDetail에서 필요한 데이터를 케싱해놓습니다.
             matchingRepository.loadOpponentProfile()
-                .onFailure { errorHelper.sendError(it) }
         }.onFailure {
             if (it is HttpResponseException) {
                 // 1. 회원가입하고 처음 매칭을 하는데 아직 오후 10시가 안되었을 때
@@ -199,10 +176,8 @@ class MatchingViewModel @AssistedInject constructor(
                     setState { copy(matchInfo = matchInfo?.copy(matchStatus = MatchStatus.WAITING)) }
                 }.onFailure { errorHelper.sendError(it) }
 
-            _sideEffects.send(
-                MatchingSideEffect.Navigate(
-                    To(MatchingGraphDest.MatchingDetailRoute(it.matchInfo!!.matchId))
-                )
+            navigationHelper.navigate(
+                To(MatchingGraphDest.MatchingDetailRoute(it.matchInfo!!.matchId))
             )
         }
     }

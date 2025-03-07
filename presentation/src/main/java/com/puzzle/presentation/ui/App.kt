@@ -3,6 +3,7 @@
 package com.puzzle.presentation.ui
 
 import android.app.Activity
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -10,6 +11,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -44,6 +46,7 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.common.ui.ANIMATION_DURATION
 import com.puzzle.common.ui.NoRippleInteractionSource
 import com.puzzle.designsystem.R
@@ -52,6 +55,7 @@ import com.puzzle.designsystem.component.PieceSnackBarHost
 import com.puzzle.designsystem.foundation.NavigationBarColor
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.designsystem.foundation.StatusBarColor
+import com.puzzle.navigation.NotificationRoute
 import com.puzzle.navigation.AuthGraph
 import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.MatchingGraphDest
@@ -61,6 +65,7 @@ import com.puzzle.navigation.ProfileGraphDest.MainProfileRoute
 import com.puzzle.navigation.Route
 import com.puzzle.navigation.SettingGraph
 import com.puzzle.navigation.SettingGraphDest
+import com.puzzle.navigation.getRouteClassName
 import com.puzzle.presentation.navigation.AppNavHost
 import com.puzzle.presentation.navigation.TopLevelDestination
 import kotlin.reflect.KClass
@@ -69,7 +74,7 @@ import kotlin.reflect.KClass
 fun App(
     snackBarHostState: SnackbarHostState,
     navController: NavHostController,
-    navigateToBottomNaviNaviateTo: (Route) -> Unit,
+    navigateToBottomNaviDestination: (Route) -> Unit,
 ) {
     val currentDestination = navController.currentBackStackEntryAsState()
         .value?.destination
@@ -83,15 +88,22 @@ fun App(
         },
         containerColor = PieceTheme.colors.white,
         bottomBar = {
-            AnimatedVisibility(
-                visible = currentDestination?.shouldHideBottomNavigation() == false,
-                enter = fadeIn() + slideInVertically(),
-                exit = fadeOut() + slideOutVertically(),
-            ) {
-                AppBottomBar(
-                    currentDestination = currentDestination,
-                    navigateToTopLevelDestination = navigateToBottomNaviNaviateTo,
-                )
+            AnimatedContent(
+                targetState = currentDestination?.shouldHideBottomNavigation() == false,
+                transitionSpec = {
+                    fadeIn(tween(ANIMATION_DURATION)) +
+                            slideInVertically(tween(ANIMATION_DURATION)) togetherWith
+                            fadeOut(tween(ANIMATION_DURATION)) +
+                            slideOutVertically(tween(ANIMATION_DURATION))
+                },
+                modifier = Modifier.navigationBarsPadding(),
+            ) { isVisible ->
+                if (isVisible) {
+                    AppBottomBar(
+                        currentDestination = currentDestination,
+                        navigateToBottomNaviDestination = navigateToBottomNaviDestination,
+                    )
+                }
             }
         },
         floatingActionButton = {
@@ -101,7 +113,7 @@ fun App(
                 exit = fadeOut() + slideOutVertically(),
             ) {
                 FloatingActionButton(
-                    onClick = { navigateToBottomNaviNaviateTo(MatchingGraph) },
+                    onClick = { navigateToBottomNaviDestination(MatchingGraph) },
                     containerColor = PieceTheme.colors.white,
                     shape = CircleShape,
                     elevation = bottomAppBarFabElevation(),
@@ -136,18 +148,21 @@ fun App(
     }
 
     SystemBarColor(currentDestination)
+
+    TrackScreenViewEvent(
+        key = currentDestination,
+        screenName = getRouteClassName(currentDestination?.route)
+    )
 }
 
 @Composable
 private fun AppBottomBar(
     currentDestination: NavDestination?,
-    navigateToTopLevelDestination: (Route) -> Unit,
+    navigateToBottomNaviDestination: (Route) -> Unit,
 ) {
     NavigationBar(
         containerColor = PieceTheme.colors.white,
-        modifier = Modifier
-            .navigationBarsPadding()
-            .height(68.dp),
+        modifier = Modifier.height(68.dp),
     ) {
         TopLevelDestination.topLevelDestinations.forEach { topLevelRoute ->
             NavigationBarItem(
@@ -182,12 +197,15 @@ private fun AppBottomBar(
                 interactionSource = remember { NoRippleInteractionSource() },
                 onClick = {
                     when (topLevelRoute) {
-                        TopLevelDestination.MATCHING -> navigateToTopLevelDestination(MatchingGraph)
-                        TopLevelDestination.PROFILE -> navigateToTopLevelDestination(
+                        TopLevelDestination.MATCHING -> navigateToBottomNaviDestination(
+                            MatchingGraph
+                        )
+
+                        TopLevelDestination.PROFILE -> navigateToBottomNaviDestination(
                             MainProfileRoute
                         )
 
-                        TopLevelDestination.SETTING -> navigateToTopLevelDestination(SettingGraph)
+                        TopLevelDestination.SETTING -> navigateToBottomNaviDestination(SettingGraph)
                     }
                 },
             )
@@ -209,6 +227,7 @@ private val HIDDEN_BOTTOM_NAV_ROUTES = setOf(
     ProfileGraphDest.BasicProfileRoute::class,
     SettingGraphDest.WithdrawRoute::class,
     SettingGraphDest.WebViewRoute::class,
+    NotificationRoute::class,
 )
 
 private fun NavDestination?.shouldHideBottomNavigation(): Boolean =

@@ -4,8 +4,10 @@ import com.puzzle.common.suspendRunCatching
 import com.puzzle.datastore.datasource.token.LocalTokenDataSource
 import com.puzzle.datastore.datasource.user.LocalUserDataSource
 import com.puzzle.domain.model.auth.OAuthProvider
+import com.puzzle.domain.model.user.UserRole
 import com.puzzle.domain.repository.AuthRepository
 import com.puzzle.network.source.auth.AuthDataSource
+import com.puzzle.network.source.notification.NotificationDataSource
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -13,13 +15,14 @@ import javax.inject.Inject
 
 class AuthRepositoryImpl @Inject constructor(
     private val authDataSource: AuthDataSource,
+    private val notificationDataSource: NotificationDataSource,
     private val localTokenDataSource: LocalTokenDataSource,
     private val localUserDataSource: LocalUserDataSource,
 ) : AuthRepository {
     override suspend fun loginOauth(
         oAuthProvider: OAuthProvider,
         oauthCredential: String
-    ): Result<Unit> = suspendRunCatching {
+    ): Result<UserRole> = suspendRunCatching {
         val response = authDataSource.loginOauth(oAuthProvider, oauthCredential).getOrThrow()
 
         coroutineScope {
@@ -37,6 +40,9 @@ class AuthRepositoryImpl @Inject constructor(
             refreshTokenJob.join()
             userRoleJob.join()
         }
+
+        notificationDataSource.postDeviceToken()
+        UserRole.create(response.role)
     }
 
     override suspend fun logout(): Result<Unit> = suspendRunCatching {

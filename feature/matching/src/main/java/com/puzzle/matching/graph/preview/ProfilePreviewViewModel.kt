@@ -6,10 +6,10 @@ import com.airbnb.mvrx.hilt.AssistedViewModelFactory
 import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.ProfileRepository
+import com.puzzle.domain.usecase.profile.GetMyProfileBasicUseCase
 import com.puzzle.domain.usecase.profile.GetMyValuePicksUseCase
 import com.puzzle.domain.usecase.profile.GetMyValueTalksUseCase
 import com.puzzle.matching.graph.preview.contract.ProfilePreviewIntent
-import com.puzzle.matching.graph.preview.contract.ProfilePreviewSideEffect
 import com.puzzle.matching.graph.preview.contract.ProfilePreviewState
 import com.puzzle.navigation.MatchingGraphDest
 import com.puzzle.navigation.NavigationEvent
@@ -26,6 +26,7 @@ import kotlinx.coroutines.launch
 
 class ProfilePreviewViewModel @AssistedInject constructor(
     @Assisted initialState: ProfilePreviewState,
+    private val getMyProfileBasicUseCase: GetMyProfileBasicUseCase,
     private val getMyValueTalksUseCase: GetMyValueTalksUseCase,
     private val getMyValuePicksUseCase: GetMyValuePicksUseCase,
     private val profileRepository: ProfileRepository,
@@ -33,8 +34,6 @@ class ProfilePreviewViewModel @AssistedInject constructor(
     private val errorHelper: ErrorHelper,
 ) : MavericksViewModel<ProfilePreviewState>(initialState) {
     private val intents = Channel<ProfilePreviewIntent>(BUFFERED)
-    private val _sideEffects = Channel<ProfilePreviewSideEffect>(BUFFERED)
-    val sideEffects = _sideEffects.receiveAsFlow()
 
     init {
         initProfilePreview()
@@ -46,13 +45,11 @@ class ProfilePreviewViewModel @AssistedInject constructor(
 
     private fun initProfilePreview() = viewModelScope.launch {
         val profileBasicJob = launch {
-            profileRepository.retrieveMyProfileBasic()
-                .onSuccess {
-                    setState {
-                        copy(myProfileBasic = it.copy(birthdate = it.birthdate.substring(2, 4)))
-                    }
+            getMyProfileBasicUseCase().onSuccess {
+                setState {
+                    copy(myProfileBasic = it.copy(birthdate = it.birthdate.substring(2, 4)))
                 }
-                .onFailure { errorHelper.sendError(it) }
+            }.onFailure { errorHelper.sendError(it) }
         }
         val valueTalksJob = launch {
             getMyValueTalksUseCase().onSuccess {

@@ -9,16 +9,13 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 internal fun Project.configureKotlinAndroid() {
-    with(plugins) {
-        apply("org.jetbrains.kotlin.android")
-        apply("com.google.gms.google-services")
-    }
+    plugins.apply("org.jetbrains.kotlin.android")
 
     androidExtension.apply {
         compileSdk = 35
 
         defaultConfig {
-            minSdk = 26
+            minSdk = 28
         }
 
         buildTypes {
@@ -32,8 +29,8 @@ internal fun Project.configureKotlinAndroid() {
         }
 
         compileOptions {
-            sourceCompatibility = JavaVersion.VERSION_17
-            targetCompatibility = JavaVersion.VERSION_17
+            sourceCompatibility = JavaVersion.VERSION_21
+            targetCompatibility = JavaVersion.VERSION_21
         }
 
         packaging {
@@ -58,7 +55,7 @@ internal fun Project.configureKotlinAndroid() {
 internal fun Project.configureKotlin() {
     tasks.withType<KotlinCompile>().configureEach {
         compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_17)
+            jvmTarget.set(JvmTarget.JVM_21)
 
             val warningsAsErrors: String? by project
             allWarningsAsErrors.set(warningsAsErrors.toBoolean())

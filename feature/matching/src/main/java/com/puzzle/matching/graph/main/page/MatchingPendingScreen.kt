@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.puzzle.common.ui.throttledClickable
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceDialog
 import com.puzzle.designsystem.component.PieceDialogIconTop
@@ -38,6 +39,7 @@ internal fun MatchingPendingScreen(
     isDescriptionRejected: Boolean,
     onCheckMyProfileClick: () -> Unit,
     onEditProfileClick: () -> Unit,
+    onNotificationClick: () -> Unit,
 ) {
     if (isImageRejected || isDescriptionRejected) {
         PieceDialog(
@@ -80,7 +82,9 @@ internal fun MatchingPendingScreen(
                         painter = painterResource(R.drawable.ic_alarm_black),
                         contentDescription = "알람",
                         colorFilter = ColorFilter.tint(PieceTheme.colors.white),
-                        modifier = Modifier.size(32.dp),
+                        modifier = Modifier
+                            .size(32.dp)
+                            .throttledClickable(1500L) { onNotificationClick() },
                     )
                 }
             },
@@ -203,6 +207,7 @@ private fun PreviewMatchingPendingScreen() {
             isImageRejected = false,
             isDescriptionRejected = false,
             onCheckMyProfileClick = {},
+            onNotificationClick = {},
             onEditProfileClick = {},
         )
     }

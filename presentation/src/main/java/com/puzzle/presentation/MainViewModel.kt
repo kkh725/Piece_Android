@@ -15,6 +15,7 @@ import com.puzzle.domain.model.user.UserRole.REGISTER
 import com.puzzle.domain.model.user.UserRole.USER
 import com.puzzle.domain.repository.AuthRepository
 import com.puzzle.domain.repository.ConfigureRepository
+import com.puzzle.domain.repository.NotificationRepository
 import com.puzzle.domain.repository.ProfileRepository
 import com.puzzle.domain.repository.TermsRepository
 import com.puzzle.domain.repository.UserRepository
@@ -28,7 +29,6 @@ import com.puzzle.navigation.OnboardingRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted.Companion.WhileSubscribed
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
@@ -42,13 +42,11 @@ class MainViewModel @Inject constructor(
     private val userRepository: UserRepository,
     private val profileRepository: ProfileRepository,
     private val configureRepository: ConfigureRepository,
+    private val notificationRepository: NotificationRepository,
     internal val navigationHelper: NavigationHelper,
     internal val eventHelper: EventHelper,
     private val errorHelper: ErrorHelper,
 ) : ViewModel() {
-    private val _isInitialized = MutableStateFlow(false)
-    val isInitialized: StateFlow<Boolean> = _isInitialized.asStateFlow()
-
     private val _forceUpdate = MutableStateFlow<ForceUpdate?>(null)
     val forceUpdate = _forceUpdate.asStateFlow()
 
@@ -62,7 +60,6 @@ class MainViewModel @Inject constructor(
     init {
         handleError()
         initConfigure()
-        checkRedirection()
     }
 
     private fun handleError() = viewModelScope.launch {
@@ -136,7 +133,7 @@ class MainViewModel @Inject constructor(
             .onFailure { errorHelper.sendError(it) }
     }
 
-    private fun checkRedirection() = viewModelScope.launch {
+    internal fun checkRedirection() = viewModelScope.launch {
         // 토큰이 만료 되었을경우 종료
         authRepository.checkTokenHealth().onFailure { return@launch }
 
@@ -144,14 +141,16 @@ class MainViewModel @Inject constructor(
         val userRole = userRepository.getUserRole().first()
         when (userRole) {
             REGISTER ->
-                navigationHelper.navigate(To(route = AuthGraphDest.SignUpRoute, popUpTo = true))
+                navigationHelper.navigate(To(route = AuthGraphDest.SignUpRoute))
 
-            PENDING, USER ->
-                navigationHelper.navigate(
-                    To(route = MatchingGraphDest.MatchingRoute, popUpTo = true)
-                )
+            PENDING, USER -> navigationHelper.navigate(TopLevelTo(route = MatchingGraphDest.MatchingRoute))
 
-            NONE -> navigationHelper.navigate(To(route = OnboardingRoute, popUpTo = true))
+            NONE -> navigationHelper.navigate(TopLevelTo(route = OnboardingRoute))
         }
-    }.also { _isInitialized.value = true }
+    }
+
+    internal fun readNotification(notificationId: String) = viewModelScope.launch {
+        notificationRepository.readNotification(notificationId)
+            .onFailure { errorHelper.sendError(it) }
+    }
 }

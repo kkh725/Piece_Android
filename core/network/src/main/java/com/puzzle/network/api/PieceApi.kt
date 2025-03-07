@@ -15,6 +15,7 @@ import com.puzzle.network.model.matching.GetOpponentProfileImageResponse
 import com.puzzle.network.model.matching.GetOpponentValuePicksResponse
 import com.puzzle.network.model.matching.GetOpponentValueTalksResponse
 import com.puzzle.network.model.matching.ReportUserRequest
+import com.puzzle.network.model.notification.PostDeviceTokenRequest
 import com.puzzle.network.model.profile.GetMyProfileBasicResponse
 import com.puzzle.network.model.profile.GetMyValuePicksResponse
 import com.puzzle.network.model.profile.GetMyValueTalksResponse
@@ -24,6 +25,7 @@ import com.puzzle.network.model.profile.UpdateAiSummaryRequest
 import com.puzzle.network.model.profile.UpdateMyProfileBasicRequest
 import com.puzzle.network.model.profile.UpdateMyValuePickRequests
 import com.puzzle.network.model.profile.UpdateMyValueTalkRequests
+import com.puzzle.network.model.profile.UpdateProfileRequest
 import com.puzzle.network.model.profile.UploadProfileRequest
 import com.puzzle.network.model.profile.UploadProfileResponse
 import com.puzzle.network.model.terms.AgreeTermsRequest
@@ -33,6 +35,7 @@ import com.puzzle.network.model.token.RefreshTokenResponse
 import com.puzzle.network.model.user.GetBlockSyncTimeResponse
 import com.puzzle.network.model.user.GetRejectReasonResponse
 import com.puzzle.network.model.user.GetSettingInfoResponse
+import com.puzzle.network.model.user.GetUserInfoResponse
 import com.puzzle.network.model.user.UpdateSettingRequest
 import okhttp3.MultipartBody
 import retrofit2.http.Body
@@ -75,8 +78,14 @@ interface PieceApi {
     @POST("/api/profiles/check-nickname")
     suspend fun checkNickname(@Query("nickname") nickname: String): Result<ApiResponse<Boolean>>
 
+    @GET("/api/users/info")
+    suspend fun getUserInfo(): Result<ApiResponse<GetUserInfoResponse>>
+
     @POST("/api/profiles")
     suspend fun uploadProfile(@Body uploadProfileRequest: UploadProfileRequest): Result<ApiResponse<UploadProfileResponse>>
+
+    @PUT("/api/profiles")
+    suspend fun updateProfile(@Body updateProfileRequest: UpdateProfileRequest): Result<ApiResponse<Unit>>
 
     @Multipart
     @POST("/api/profiles/images")
@@ -168,4 +177,8 @@ interface PieceApi {
 
     @HTTP(method = "DELETE", path = "/api/users", hasBody = true)
     suspend fun withdraw(@Body withdrawRequest: WithdrawRequest): Result<ApiResponse<Unit>>
+
+    @POST("/api/users/fcm-token")
+    suspend fun postDeviceToken(@Body postDeviceTokenRequest: PostDeviceTokenRequest): Result<ApiResponse<Unit>>
+
 }

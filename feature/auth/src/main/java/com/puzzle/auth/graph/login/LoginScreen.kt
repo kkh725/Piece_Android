@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -38,7 +37,6 @@ import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceLoginButton
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.auth.OAuthProvider
-import kotlinx.coroutines.launch
 
 @Composable
 internal fun LoginRoute(
@@ -46,9 +44,8 @@ internal fun LoginRoute(
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    val scope = rememberCoroutineScope()
     val authResultLauncher = rememberLauncherForActivityResult(
-        contract = GoogleApiContract({ scope.launch { viewModel.errorHelper.sendError(it) } })
+        contract = GoogleApiContract()
     ) { task ->
         handleGoogleSignIn(
             task = task,

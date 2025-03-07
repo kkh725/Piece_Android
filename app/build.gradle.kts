@@ -3,15 +3,17 @@ import java.util.Properties
 plugins {
     id("piece.android.application")
     id("piece.android.compose")
-    id("com.google.firebase.crashlytics")
+    alias(libs.plugins.firebase.crashlytics)
+    alias(libs.plugins.google.services)
+    alias(libs.plugins.baselineprofile)
 }
 
 android {
     namespace = "com.puzzle.piece"
 
     defaultConfig {
-        versionCode = 4
-        versionName = "1.0.3"
+        versionCode = 5
+        versionName = "1.0.4"
         targetSdk = 35
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -23,16 +25,21 @@ android {
     }
 
     signingConfigs {
-        create("release") {
-            val keystoreProperties = Properties()
-            keystoreProperties.load(
-                project.rootProject.file("keystore.properties").bufferedReader()
-            )
-
+        val keystoreProperties = Properties()
+        keystoreProperties.load(
+            project.rootProject.file("keystore.properties").bufferedReader()
+        )
+        getByName("debug") {
             storeFile = file(keystoreProperties["STORE_FILE_PATH"] as String)
             storePassword = keystoreProperties["STORE_PASSWORD"] as String
-            keyAlias = keystoreProperties["KEY_ALIAS"] as String
-            keyPassword = keystoreProperties["KEY_PASSWORD"] as String
+            keyAlias = keystoreProperties["KEY_ALIAS_DEBUG"] as String
+            keyPassword = keystoreProperties["KEY_PASSWORD_DEBUG"] as String
+        }
+        create("release") {
+            storeFile = file(keystoreProperties["STORE_FILE_PATH"] as String)
+            storePassword = keystoreProperties["STORE_PASSWORD"] as String
+            keyAlias = keystoreProperties["KEY_ALIAS_RELEASE"] as String
+            keyPassword = keystoreProperties["KEY_PASSWORD_RELEASE"] as String
         }
     }
 
@@ -53,7 +60,11 @@ dependencies {
     implementation(libs.mavericks)
     implementation(libs.mavericks.hilt)
     implementation(libs.kakao.user)
+    implementation(libs.firebase.messaging)
+    implementation(libs.androidx.profileinstaller)
 
+    baselineProfile(projects.benchmarks)
     implementation(projects.presentation)
     implementation(projects.core.data)
+    implementation(projects.core.domain)
 }

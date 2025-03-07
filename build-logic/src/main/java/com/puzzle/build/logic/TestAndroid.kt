@@ -11,13 +11,8 @@ internal fun Project.configureTestAndroid() {
 @Suppress("UnstableApiUsage")
 internal fun Project.configureJUnitAndroid() {
     androidExtension.apply {
-        testOptions {
-            unitTests.all { it.useJUnitPlatform() }
-        }
-
-        defaultConfig {
-            testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        }
+        testOptions { unitTests.all { it.useJUnitPlatform() } }
+        defaultConfig { testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
 
         val libs = extensions.libs
         dependencies {
