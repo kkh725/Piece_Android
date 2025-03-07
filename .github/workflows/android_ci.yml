@@ -44,13 +44,18 @@ jobs:
         echo "PIECE_TERMS_OF_USE_URL=${{ secrets.PIECE_TERMS_OF_USE_URL }}" >> local.properties
         echo "PIECE_CHANNEL_TALK_URL=${{ secrets.PIECE_CHANNEL_TALK_URL }}" >> local.properties
         echo "GOOGLE_WEB_CLIENT_ID=${{ secrets.GOOGLE_WEB_CLIENT_ID }}" >> local.properties
+      
+    - name: Decode keystore file
+      run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > ./app/upload-keystore.jks
 
     - name: Set up keystore.properties
       run: |
         echo "STORE_FILE_PATH=./upload-keystore.jks" >> keystore.properties
         echo "STORE_PASSWORD=${{ secrets.STORE_PASSWORD }}" >> keystore.properties
-        echo "KEY_ALIAS=${{ secrets.KEY_ALIAS }}" >> keystore.properties
-        echo "KEY_PASSWORD=${{ secrets.KEY_PASSWORD }}" >> keystore.properties    
+        echo "KEY_ALIAS_RELEASE=${{ secrets.KEY_ALIAS_RELEASE }}" >> keystore.properties
+        echo "KEY_PASSWORD_RELEASE=${{ secrets.KEY_PASSWORD_RELEASE }}" >> keystore.properties
+        echo "KEY_ALIAS_DEBUG=${{ secrets.KEY_ALIAS_DEBUG }}" >> keystore.properties
+        echo "KEY_PASSWORD_DEBUG=${{ secrets.KEY_PASSWORD_DEBUG }}" >> keystore.properties    
 
     - name: Create google-services.json
       run: echo '${{ secrets.GOOGLE_SERVICES_JSON }}' > ./app/google-services.json
