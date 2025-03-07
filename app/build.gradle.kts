@@ -44,9 +44,7 @@ android {
     }
 
     buildTypes {
-        debug {
-            manifestPlaceholders["appName"] = "@string/app_name_debug"
-        }
+        debug { manifestPlaceholders["appName"] = "@string/app_name_debug" }
         release {
             signingConfig = signingConfigs.getByName("release")
             manifestPlaceholders["appName"] = "@string/app_name"
