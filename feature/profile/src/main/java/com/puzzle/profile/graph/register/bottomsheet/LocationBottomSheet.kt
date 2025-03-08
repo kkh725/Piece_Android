@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -13,11 +14,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.puzzle.common.ui.addFocusCleaner
 import com.puzzle.common.ui.clickable
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceBottomSheetHeader
@@ -27,13 +32,16 @@ import com.puzzle.designsystem.component.PieceSolidButton
 import com.puzzle.designsystem.component.PieceTextInputDefault
 import com.puzzle.profile.graph.register.contract.RegisterProfileState.Location
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun LocationBottomSheet(
     selectedLocation: String,
     updateSelectLocation: (String) -> Unit,
 ) {
+    val focusManager = LocalFocusManager.current
     val scrollState = rememberScrollState()
+    val scope = rememberCoroutineScope()
     var tempSelectedLocation by remember(selectedLocation) { mutableStateOf(selectedLocation) }
     var tempOtherLocation by remember(selectedLocation) {
         mutableStateOf(
@@ -58,8 +66,10 @@ internal fun LocationBottomSheet(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .addFocusCleaner(focusManager)
             .pointerInput(Unit) {}
-            .padding(horizontal = 20.dp),
+            .padding(horizontal = 20.dp)
+            .imePadding(),
     ) {
         PieceBottomSheetHeader(
             title = "활동 지역",
@@ -84,7 +94,16 @@ internal fun LocationBottomSheet(
                                 value = tempOtherLocation,
                                 hint = "자유롭게 작성해주세요",
                                 onValueChange = { tempOtherLocation = it },
-                                modifier = Modifier.padding(bottom = 16.dp),
+                                modifier = Modifier
+                                    .padding(bottom = 16.dp)
+                                    .onFocusChanged {
+                                        if (it.isFocused) {
+                                            scope.launch {
+                                                delay(300L)
+                                                scrollState.animateScrollTo(Int.MAX_VALUE)
+                                            }
+                                        }
+                                    },
                             ) {
                                 if (tempOtherLocation.isNotEmpty()) {
                                     Image(

@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.WindowInsets
@@ -37,6 +38,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 fun Modifier.addFocusCleaner(
@@ -154,7 +156,31 @@ fun Modifier.blur(
 @Composable
 fun Modifier.animateScrollWhenFocus(
     scrollState: ScrollState,
-    verticalWeight: Int = 0
+    verticalWeightPx: Int = 0
+): Modifier = composed {
+    var scrollToPosition by remember { mutableFloatStateOf(0f) }
+    val scope = rememberCoroutineScope()
+
+    this
+        .onGloballyPositioned { coordinates ->
+            val itemTop = coordinates.positionInParent().y
+
+            scrollToPosition = itemTop + verticalWeightPx
+        }
+        .onFocusEvent {
+            if (it.isFocused) {
+                scope.launch {
+                    delay(300L)
+                    scrollState.animateScrollTo(scrollToPosition.toInt())
+                }
+            }
+        }
+}
+
+@Composable
+fun Modifier.animateScrollWhenFocus(
+    listState: LazyListState,
+    verticalWeightPx: Int = 0
 ): Modifier = composed {
     var scrollToPosition by remember { mutableFloatStateOf(0f) }
     val scope = rememberCoroutineScope()
@@ -164,11 +190,14 @@ fun Modifier.animateScrollWhenFocus(
             val itemTop = coordinates.positionInParent().y
             val itemHeight = coordinates.size.height
 
-            scrollToPosition = itemTop + itemHeight + verticalWeight
+            scrollToPosition = itemTop + verticalWeightPx + itemHeight
         }
         .onFocusEvent {
             if (it.isFocused) {
-                scope.launch { scrollState.animateScrollTo(scrollToPosition.toInt()) }
+                scope.launch {
+                    delay(300L)
+                    listState.animateScrollBy(scrollToPosition)
+                }
             }
         }
 }

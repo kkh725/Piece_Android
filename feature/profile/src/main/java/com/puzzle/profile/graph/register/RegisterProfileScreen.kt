@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -172,7 +173,6 @@ private fun RegisterProfileScreen(
     modifier: Modifier = Modifier,
 ) {
     val focusManager = LocalFocusManager.current
-    val keyboardHeight = WindowInsets.ime.getBottom(LocalDensity.current)
     val isImeVisible = WindowInsets.isImeVisible
 
     var valueTalks: List<ValueTalkRegisterRO> by remember(state.valueTalks) { mutableStateOf(state.valueTalks) }
@@ -210,9 +210,9 @@ private fun RegisterProfileScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .graphicsLayer { if (isImeVisible) translationY = -keyboardHeight.toFloat() }
             .addFocusCleaner(focusManager)
-            .blur(isBlur = showDialog),
+            .blur(isBlur = showDialog)
+            .imePadding(),
     ) {
         PieceSubBackTopBar(
             title = "",

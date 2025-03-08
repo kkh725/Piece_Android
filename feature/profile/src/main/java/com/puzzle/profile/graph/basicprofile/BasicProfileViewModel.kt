@@ -1,4 +1,4 @@
-package com.puzzle.profile.graph.basic
+package com.puzzle.profile.graph.basicprofile
 
 import androidx.compose.runtime.Composable
 import com.airbnb.mvrx.MavericksViewModel
@@ -16,15 +16,15 @@ import com.puzzle.domain.repository.ProfileRepository
 import com.puzzle.domain.usecase.profile.GetMyProfileBasicUseCase
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
-import com.puzzle.profile.graph.basic.contract.BasicProfileIntent
-import com.puzzle.profile.graph.basic.contract.BasicProfileState
-import com.puzzle.profile.graph.basic.contract.InputState
-import com.puzzle.profile.graph.basic.contract.InputState.Companion.getBirthDateInputState
-import com.puzzle.profile.graph.basic.contract.InputState.Companion.getHeightInputState
-import com.puzzle.profile.graph.basic.contract.InputState.Companion.getInputState
-import com.puzzle.profile.graph.basic.contract.InputState.Companion.getWeightInputState
-import com.puzzle.profile.graph.basic.contract.NickNameGuideMessage
-import com.puzzle.profile.graph.basic.contract.ScreenState
+import com.puzzle.profile.graph.basicprofile.contract.BasicProfileIntent
+import com.puzzle.profile.graph.basicprofile.contract.BasicProfileState
+import com.puzzle.profile.graph.basicprofile.contract.InputState
+import com.puzzle.profile.graph.basicprofile.contract.InputState.Companion.getBirthDateInputState
+import com.puzzle.profile.graph.basicprofile.contract.InputState.Companion.getHeightInputState
+import com.puzzle.profile.graph.basicprofile.contract.InputState.Companion.getInputState
+import com.puzzle.profile.graph.basicprofile.contract.InputState.Companion.getWeightInputState
+import com.puzzle.profile.graph.basicprofile.contract.NickNameGuideMessage
+import com.puzzle.profile.graph.basicprofile.contract.ScreenState
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject

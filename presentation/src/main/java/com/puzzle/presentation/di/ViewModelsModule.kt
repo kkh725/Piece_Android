@@ -13,7 +13,7 @@ import com.puzzle.matching.graph.main.MatchingViewModel
 import com.puzzle.matching.graph.preview.ProfilePreviewViewModel
 import com.puzzle.matching.graph.report.ReportViewModel
 import com.puzzle.notification.NotificationViewModel
-import com.puzzle.profile.graph.basic.BasicProfileViewModel
+import com.puzzle.profile.graph.basicprofile.BasicProfileViewModel
 import com.puzzle.profile.graph.main.MainProfileViewModel
 import com.puzzle.profile.graph.register.RegisterProfileViewModel
 import com.puzzle.profile.graph.valuepick.ValuePickViewModel

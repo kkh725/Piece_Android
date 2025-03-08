@@ -1,4 +1,4 @@
-package com.puzzle.profile.graph.basic.contract
+package com.puzzle.profile.graph.basicprofile.contract
 
 import androidx.compose.runtime.Composable
 import com.puzzle.domain.model.profile.Contact

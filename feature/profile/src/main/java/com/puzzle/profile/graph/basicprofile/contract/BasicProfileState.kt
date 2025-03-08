@@ -1,4 +1,4 @@
-package com.puzzle.profile.graph.basic.contract
+package com.puzzle.profile.graph.basicprofile.contract
 
 import com.airbnb.mvrx.MavericksState
 import com.puzzle.common.isValidBirthDateFormat
