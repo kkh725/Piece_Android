@@ -10,8 +10,11 @@ import android.net.Uri
 import android.provider.ContactsContract
 import android.provider.Settings
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Image
@@ -312,8 +315,8 @@ private fun SystemSettingBody(
 
     AnimatedVisibility(
         visible = (contactsPermission.status == PermissionStatus.Granted && isContactBlocked),
-        enter = fadeIn() + slideInVertically(),
-        exit = shrinkOut() + slideOutVertically(),
+        enter = fadeIn() + expandVertically(),
+        exit = fadeOut() + shrinkVertically(),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(

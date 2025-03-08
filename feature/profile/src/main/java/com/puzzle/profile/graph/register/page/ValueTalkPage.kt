@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -35,6 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.puzzle.common.ui.animateScrollWhenFocus
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceTextInputLong
 import com.puzzle.designsystem.foundation.PieceTheme
@@ -73,10 +75,10 @@ private fun ValueTalkCards(
     onContentChange: (ValueTalkRegisterRO) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val scrollState = rememberLazyListState()
+    val listState = rememberLazyListState()
 
     LazyColumn(
-        state = scrollState,
+        state = listState,
         modifier = modifier.fillMaxSize(),
     ) {
         item {
@@ -99,9 +101,12 @@ private fun ValueTalkCards(
             )
         }
 
-        itemsIndexed(valueTalks) { idx, item ->
+        itemsIndexed(
+            items = valueTalks,
+        ) { idx, item ->
             ValueTalkCard(
                 item = item,
+                listState = listState,
                 onContentChange = onContentChange,
                 modifier = Modifier.padding(
                     horizontal = 20.dp,
@@ -125,9 +130,12 @@ private fun ValueTalkCards(
 @Composable
 private fun ValueTalkCard(
     item: ValueTalkRegisterRO,
+    listState: LazyListState,
     onContentChange: (ValueTalkRegisterRO) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val density = LocalDensity.current
+
     Column(modifier = modifier) {
         Text(
             text = item.category,
@@ -149,7 +157,12 @@ private fun ValueTalkCard(
             hint = item.placeholder,
             limit = 300,
             readOnly = false,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .animateScrollWhenFocus(
+                    listState = listState,
+                    verticalWeightPx = with(density) { -100.dp.roundToPx() },
+                ),
         )
 
         GuideRow(

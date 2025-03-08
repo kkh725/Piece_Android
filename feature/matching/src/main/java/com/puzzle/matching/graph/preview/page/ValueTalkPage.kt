@@ -113,7 +113,10 @@ private fun ValueTalkCards(
             .background(PieceTheme.colors.light3)
             .padding(horizontal = 20.dp),
     ) {
-        itemsIndexed(talkCards) { idx, item ->
+        itemsIndexed(
+            items = talkCards,
+            key = { _, item -> item.id },
+        ) { idx, item ->
             ValueTalkCard(
                 item = item,
                 idx = idx,
@@ -146,6 +149,7 @@ private fun ValueTalkCard(
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
+            .fillMaxWidth()
             .background(PieceTheme.colors.white)
             .padding(
                 top = 20.dp,

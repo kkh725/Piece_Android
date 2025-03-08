@@ -5,7 +5,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navigation
 import com.puzzle.navigation.ProfileGraph
 import com.puzzle.navigation.ProfileGraphDest
-import com.puzzle.profile.graph.basic.BasicProfileRoute
+import com.puzzle.profile.graph.basicprofile.BasicProfileRoute
 import com.puzzle.profile.graph.main.MainProfileRoute
 import com.puzzle.profile.graph.register.RegisterProfileRoute
 import com.puzzle.profile.graph.valuepick.ValuePickRoute

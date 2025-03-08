@@ -3,15 +3,13 @@
 package com.puzzle.presentation.ui
 
 import android.app.Activity
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -55,10 +53,10 @@ import com.puzzle.designsystem.component.PieceSnackBarHost
 import com.puzzle.designsystem.foundation.NavigationBarColor
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.designsystem.foundation.StatusBarColor
-import com.puzzle.navigation.NotificationRoute
 import com.puzzle.navigation.AuthGraph
 import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.MatchingGraphDest
+import com.puzzle.navigation.NotificationRoute
 import com.puzzle.navigation.OnboardingRoute
 import com.puzzle.navigation.ProfileGraphDest
 import com.puzzle.navigation.ProfileGraphDest.MainProfileRoute
@@ -88,29 +86,27 @@ fun App(
         },
         containerColor = PieceTheme.colors.white,
         bottomBar = {
-            AnimatedContent(
-                targetState = currentDestination?.shouldHideBottomNavigation() == false,
-                transitionSpec = {
-                    fadeIn(tween(ANIMATION_DURATION)) +
-                            slideInVertically(tween(ANIMATION_DURATION)) togetherWith
-                            fadeOut(tween(ANIMATION_DURATION)) +
-                            slideOutVertically(tween(ANIMATION_DURATION))
-                },
+            AnimatedVisibility(
+                visible = currentDestination?.shouldHideBottomNavigation() == false,
+                enter = fadeIn(tween(ANIMATION_DURATION)) +
+                        expandVertically(tween(ANIMATION_DURATION)),
+                exit = fadeOut(tween(ANIMATION_DURATION)) +
+                        shrinkVertically(tween(ANIMATION_DURATION)),
                 modifier = Modifier.navigationBarsPadding(),
-            ) { isVisible ->
-                if (isVisible) {
-                    AppBottomBar(
-                        currentDestination = currentDestination,
-                        navigateToBottomNaviDestination = navigateToBottomNaviDestination,
-                    )
-                }
+            ) {
+                AppBottomBar(
+                    currentDestination = currentDestination,
+                    navigateToBottomNaviDestination = navigateToBottomNaviDestination,
+                )
             }
         },
         floatingActionButton = {
             AnimatedVisibility(
                 visible = currentDestination?.shouldHideBottomNavigation() == false,
-                enter = fadeIn() + slideInVertically(),
-                exit = fadeOut() + slideOutVertically(),
+                enter = fadeIn(tween(ANIMATION_DURATION)) +
+                        expandVertically(tween(ANIMATION_DURATION)),
+                exit = fadeOut(tween(ANIMATION_DURATION)) +
+                        shrinkVertically(tween(ANIMATION_DURATION)),
             ) {
                 FloatingActionButton(
                     onClick = { navigateToBottomNaviDestination(MatchingGraph) },
@@ -205,7 +201,9 @@ private fun AppBottomBar(
                             MainProfileRoute
                         )
 
-                        TopLevelDestination.SETTING -> navigateToBottomNaviDestination(SettingGraph)
+                        TopLevelDestination.SETTING -> navigateToBottomNaviDestination(
+                            SettingGraph
+                        )
                     }
                 },
             )

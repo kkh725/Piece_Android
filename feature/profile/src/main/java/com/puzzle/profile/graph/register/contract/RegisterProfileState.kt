@@ -5,8 +5,8 @@ import com.puzzle.designsystem.R
 import com.puzzle.domain.model.profile.Contact
 import com.puzzle.domain.model.profile.ContactType
 import com.puzzle.domain.model.user.UserRole
-import com.puzzle.profile.graph.basic.contract.InputState
-import com.puzzle.profile.graph.basic.contract.NickNameGuideMessage
+import com.puzzle.profile.graph.basicprofile.contract.InputState
+import com.puzzle.profile.graph.basicprofile.contract.NickNameGuideMessage
 import com.puzzle.profile.graph.register.model.ValuePickRegisterRO
 import com.puzzle.profile.graph.register.model.ValueTalkRegisterRO
 
@@ -44,7 +44,6 @@ data class RegisterProfileState(
     val valuePicks: List<ValuePickRegisterRO> = emptyList(),
     val valueTalks: List<ValueTalkRegisterRO> = emptyList(),
 ) : MavericksState {
-
     val isValuePickComplete: Boolean =
         valuePicks.find { it.selectedAnswer == null } == null
 

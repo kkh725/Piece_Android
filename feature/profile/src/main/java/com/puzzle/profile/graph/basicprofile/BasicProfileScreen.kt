@@ -1,11 +1,16 @@
-package com.puzzle.profile.graph.basic
+package com.puzzle.profile.graph.basicprofile
 
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,15 +27,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -46,6 +54,7 @@ import coil3.compose.AsyncImage
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
 import com.puzzle.common.ui.addFocusCleaner
+import com.puzzle.common.ui.animateScrollWhenFocus
 import com.puzzle.common.ui.throttledClickable
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceChip
@@ -57,14 +66,16 @@ import com.puzzle.designsystem.component.PieceTextInputSnsDropDown
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.profile.Contact
 import com.puzzle.domain.model.profile.ContactType
-import com.puzzle.profile.graph.basic.contract.BasicProfileIntent
-import com.puzzle.profile.graph.basic.contract.BasicProfileState
-import com.puzzle.profile.graph.basic.contract.InputState
-import com.puzzle.profile.graph.basic.contract.NickNameGuideMessage
-import com.puzzle.profile.graph.basic.contract.ScreenState
+import com.puzzle.profile.graph.basicprofile.contract.BasicProfileIntent
+import com.puzzle.profile.graph.basicprofile.contract.BasicProfileState
+import com.puzzle.profile.graph.basicprofile.contract.InputState
+import com.puzzle.profile.graph.basicprofile.contract.NickNameGuideMessage
+import com.puzzle.profile.graph.basicprofile.contract.ScreenState
 import com.puzzle.profile.graph.register.bottomsheet.ContactBottomSheet
 import com.puzzle.profile.graph.register.bottomsheet.JobBottomSheet
 import com.puzzle.profile.graph.register.bottomsheet.LocationBottomSheet
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun BasicProfileRoute(
@@ -218,6 +229,7 @@ private fun BasicProfileScreen(
             )
 
             NickNameContent(
+                scrollState = scrollState,
                 nickName = state.nickname,
                 nickNameGuideMessage = state.nickNameGuideMessage,
                 isCheckingButtonAvailable = state.isCheckingButtonEnabled,
@@ -229,6 +241,7 @@ private fun BasicProfileScreen(
             )
 
             SelfDescriptionContent(
+                scrollState = scrollState,
                 description = state.description,
                 descriptionInputState = state.descriptionInputState,
                 onDescribeMySelfChanged = onDescribeMySelfChanged,
@@ -238,6 +251,7 @@ private fun BasicProfileScreen(
             )
 
             BirthdateContent(
+                scrollState = scrollState,
                 birthdate = state.birthdate,
                 birthdateInputState = state.birthdateInputState,
                 onBirthdayChanged = onBirthdayChanged,
@@ -256,6 +270,7 @@ private fun BasicProfileScreen(
             )
 
             HeightContent(
+                scrollState = scrollState,
                 height = state.height,
                 heightInputState = state.heightInputState,
                 onHeightChanged = onHeightChanged,
@@ -265,6 +280,7 @@ private fun BasicProfileScreen(
             )
 
             WeightContent(
+                scrollState = scrollState,
                 weight = state.weight,
                 weightInputState = state.weightInputState,
                 onWeightChanged = onWeightChanged,
@@ -299,6 +315,7 @@ private fun BasicProfileScreen(
             )
 
             SnsPlatformContent(
+                scrollState = scrollState,
                 contacts = state.contacts,
                 screenState = state.profileScreenState,
                 onContactChange = onContactChange,
@@ -315,6 +332,7 @@ private fun BasicProfileScreen(
 
 @Composable
 private fun ColumnScope.SnsPlatformContent(
+    scrollState: ScrollState,
     contacts: List<Contact>,
     screenState: ScreenState,
     onContactChange: (Int, Contact) -> Unit,
@@ -323,8 +341,18 @@ private fun ColumnScope.SnsPlatformContent(
     onAddContactClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val isSaveFailed: Boolean =
-        screenState == ScreenState.SAVE_FAILED && contacts.isEmpty()
+    val isSaveFailed: Boolean = (screenState == ScreenState.SAVE_FAILED && contacts.isEmpty())
+    val scope = rememberCoroutineScope()
+    var previousContacts = remember { contacts }
+
+    LaunchedEffect(contacts) {
+        if (previousContacts.isNotEmpty() && contacts.size > previousContacts.size) {
+            scrollState.animateScrollTo(Int.MAX_VALUE)
+        }
+
+        previousContacts = contacts
+    }
+
 
     SectionTitle(title = "연락처")
 
@@ -346,12 +374,21 @@ private fun ColumnScope.SnsPlatformContent(
             onDropDownClick = { onSnsPlatformChange(idx) },
             onDeleteClick = { onDeleteClick(idx) },
             isMandatory = (idx == 0),
-            modifier = modifier,
+            modifier = modifier.onFocusChanged {
+                if (it.isFocused) {
+                    scope.launch {
+                        delay(300L)
+                        scrollState.animateScrollTo(Int.MAX_VALUE)
+                    }
+                }
+            },
         )
     }
 
     AnimatedVisibility(
         visible = contacts.size < 4,
+        enter = fadeIn() + expandVertically(),
+        exit = fadeOut() + shrinkVertically(),
         modifier = Modifier.fillMaxWidth(),
     ) {
         if (isSaveFailed) {
@@ -452,8 +489,7 @@ private fun JobContent(
     onJobDropDownClicked: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val isSaveFailed: Boolean =
-        jobInputState == InputState.WARNIING && job.isEmpty()
+    val isSaveFailed: Boolean = (jobInputState == InputState.WARNIING && job.isEmpty())
 
     SectionTitle(title = "직업")
 
@@ -481,11 +517,14 @@ private fun JobContent(
 
 @Composable
 private fun WeightContent(
+    scrollState: ScrollState,
     weight: String,
     weightInputState: InputState,
     onWeightChanged: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val density = LocalDensity.current
+
     SectionTitle(title = "몸무게")
 
     PieceTextInputDefault(
@@ -503,11 +542,16 @@ private fun WeightContent(
                 color = PieceTheme.colors.dark3,
             )
         },
-        modifier = modifier,
+        modifier = modifier.animateScrollWhenFocus(
+            scrollState = scrollState,
+            verticalWeightPx = with(density) { -200.dp.roundToPx() },
+        ),
     )
 
     AnimatedVisibility(
-        visible = weightInputState == InputState.WARNIING
+        visible = (weightInputState == InputState.WARNIING),
+        enter = fadeIn() + expandVertically(),
+        exit = fadeOut() + shrinkVertically(),
     ) {
         Text(
             text = when {
@@ -525,11 +569,14 @@ private fun WeightContent(
 
 @Composable
 private fun HeightContent(
+    scrollState: ScrollState,
     height: String,
     heightInputState: InputState,
     onHeightChanged: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val density = LocalDensity.current
+
     SectionTitle(title = "키")
 
     PieceTextInputDefault(
@@ -547,11 +594,16 @@ private fun HeightContent(
                 color = PieceTheme.colors.dark3,
             )
         },
-        modifier = modifier,
+        modifier = modifier.animateScrollWhenFocus(
+            scrollState = scrollState,
+            verticalWeightPx = with(density) { -200.dp.roundToPx() },
+        ),
     )
 
     AnimatedVisibility(
-        visible = heightInputState == InputState.WARNIING
+        visible = (heightInputState == InputState.WARNIING),
+        enter = fadeIn() + expandVertically(),
+        exit = fadeOut() + shrinkVertically(),
     ) {
         Text(
             text = when {
@@ -574,8 +626,7 @@ private fun LocationContent(
     onLocationDropDownClicked: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val isSaveFailed: Boolean =
-        locationInputState == InputState.WARNIING && location.isBlank()
+    val isSaveFailed: Boolean = (locationInputState == InputState.WARNIING && location.isBlank())
 
     SectionTitle(title = "활동 지역")
 
@@ -586,7 +637,9 @@ private fun LocationContent(
     )
 
     AnimatedVisibility(
-        visible = isSaveFailed
+        visible = isSaveFailed,
+        enter = fadeIn() + expandVertically(),
+        exit = fadeOut() + shrinkVertically(),
     ) {
         Text(
             text = "필수 항목을 입력해 주세요.",
@@ -601,11 +654,13 @@ private fun LocationContent(
 
 @Composable
 private fun BirthdateContent(
+    scrollState: ScrollState,
     birthdate: String,
     birthdateInputState: InputState,
     onBirthdayChanged: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val density = LocalDensity.current
     val isSaveFailed: Boolean = birthdateInputState == InputState.WARNIING
     var isInputFocused by remember { mutableStateOf(false) }
     val isGuideMessageVisible = isInputFocused || birthdate.isNotBlank() || isSaveFailed
@@ -629,10 +684,19 @@ private fun BirthdateContent(
                 )
             }
         },
-        modifier = modifier.onFocusChanged { isInputFocused = it.isFocused },
+        modifier = modifier
+            .onFocusChanged { isInputFocused = it.isFocused }
+            .animateScrollWhenFocus(
+                scrollState = scrollState,
+                verticalWeightPx = with(density) { -200.dp.roundToPx() },
+            ),
     )
 
-    AnimatedVisibility(visible = isGuideMessageVisible) {
+    AnimatedVisibility(
+        visible = isGuideMessageVisible,
+        enter = fadeIn() + expandVertically(),
+        exit = fadeOut() + shrinkVertically(),
+    ) {
         Text(
             text = if (isSaveFailed && birthdate.isBlank()) {
                 "필수 항목을 입력해 주세요."
@@ -654,11 +718,13 @@ private fun BirthdateContent(
 
 @Composable
 private fun SelfDescriptionContent(
+    scrollState: ScrollState,
     description: String,
     descriptionInputState: InputState,
     onDescribeMySelfChanged: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val density = LocalDensity.current
     val isSaveFailed: Boolean = descriptionInputState == InputState.WARNIING
     var isInputFocused by remember { mutableStateOf(false) }
     val isGuidanceVisibe: Boolean = isInputFocused || description.isNotBlank() || isSaveFailed
@@ -683,10 +749,19 @@ private fun SelfDescriptionContent(
                 )
             }
         },
-        modifier = modifier.onFocusChanged { isInputFocused = it.isFocused },
+        modifier = modifier
+            .onFocusChanged { isInputFocused = it.isFocused }
+            .animateScrollWhenFocus(
+                scrollState = scrollState,
+                verticalWeightPx = with(density) { -200.dp.roundToPx() },
+            ),
     )
 
-    AnimatedVisibility(visible = isGuidanceVisibe) {
+    AnimatedVisibility(
+        visible = isGuidanceVisibe,
+        enter = fadeIn() + expandVertically(),
+        exit = fadeOut() + shrinkVertically(),
+    ) {
         Row(
             modifier = Modifier
                 .padding(top = 8.dp)
@@ -727,6 +802,7 @@ private fun SelfDescriptionContent(
 
 @Composable
 private fun NickNameContent(
+    scrollState: ScrollState,
     nickName: String,
     nickNameGuideMessage: NickNameGuideMessage,
     isCheckingButtonAvailable: Boolean,
@@ -734,6 +810,7 @@ private fun NickNameContent(
     onNickNameChanged: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val density = LocalDensity.current
     val focusManager = LocalFocusManager.current
     var isInputFocused by remember { mutableStateOf(false) }
     val isGuideMessageVisible: Boolean = isInputFocused ||
@@ -777,7 +854,10 @@ private fun NickNameContent(
             },
             modifier = Modifier
                 .weight(1f)
-                .onFocusChanged { isInputFocused = it.isFocused },
+                .onFocusChanged { isInputFocused = it.isFocused }
+                .animateScrollWhenFocus(
+                    scrollState = scrollState,
+                    verticalWeightPx = with(density) { 28.dp.roundToPx() }),
         )
 
         PieceSolidButton(
@@ -791,7 +871,11 @@ private fun NickNameContent(
         )
     }
 
-    AnimatedVisibility(visible = isGuideMessageVisible) {
+    AnimatedVisibility(
+        visible = isGuideMessageVisible,
+        enter = fadeIn() + expandVertically(),
+        exit = fadeOut() + shrinkVertically(),
+    ) {
         Row(
             modifier = Modifier
                 .padding(top = 8.dp)
@@ -878,7 +962,9 @@ private fun PhotoContent(
         }
 
         AnimatedVisibility(
-            visible = isSaveFailed
+            visible = isSaveFailed,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
         ) {
             Text(
                 text = stringResource(R.string.basic_profile_required_field),

@@ -94,7 +94,9 @@ private fun ValuePickCards(
             )
         }
 
-        itemsIndexed(valuePicks) { idx, item ->
+        itemsIndexed(
+            items = valuePicks,
+        ) { idx, item ->
             ValuePickCard(
                 item = item,
                 onContentChange = onContentChange,

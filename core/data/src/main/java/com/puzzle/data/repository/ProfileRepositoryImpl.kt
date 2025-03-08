@@ -15,7 +15,6 @@ import com.puzzle.domain.model.profile.ValuePickQuestion
 import com.puzzle.domain.model.profile.ValueTalkAnswer
 import com.puzzle.domain.model.profile.ValueTalkQuestion
 import com.puzzle.domain.repository.ProfileRepository
-import com.puzzle.domain.usecase.profile.GetMyValueTalksUseCase
 import com.puzzle.network.api.sse.SseClient
 import com.puzzle.network.model.UNKNOWN_INT
 import com.puzzle.network.model.profile.SseAiSummaryResponse
