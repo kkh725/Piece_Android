@@ -135,7 +135,10 @@ class MainViewModel @Inject constructor(
 
     internal fun checkRedirection() = viewModelScope.launch {
         // 토큰이 만료 되었을경우 종료
-        authRepository.checkTokenHealth().onFailure { return@launch }
+        authRepository.checkTokenHealth().onFailure {
+            navigationHelper.navigate(TopLevelTo(route = OnboardingRoute))
+            return@launch
+        }
 
         // 토큰이 만료되지 않을경우 UserRole에 따라 화면 분기
         val userRole = userRepository.getUserRole().first()
@@ -145,7 +148,7 @@ class MainViewModel @Inject constructor(
 
             PENDING, USER -> navigationHelper.navigate(TopLevelTo(route = MatchingGraphDest.MatchingRoute))
 
-            NONE -> navigationHelper.navigate(TopLevelTo(route = OnboardingRoute))
+            NONE -> navigationHelper.navigate(TopLevelTo(route = AuthGraphDest.VerificationRoute))
         }
     }
 

@@ -211,8 +211,7 @@ private fun AppBottomBar(
     }
 }
 
-private
-val HIDDEN_BOTTOM_NAV_ROUTES = setOf(
+private val HIDDEN_BOTTOM_NAV_ROUTES = setOf(
     OnboardingRoute::class,
     AuthGraph::class,
     MatchingGraphDest.BlockRoute::class,
