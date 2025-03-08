@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -16,21 +17,27 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.focus.onFocusEvent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 
 fun Modifier.addFocusCleaner(
     focusManager: FocusManager,
@@ -143,3 +150,25 @@ fun Modifier.blur(
     isBlur: Boolean,
     radius: Dp = 5.dp,
 ): Modifier = composed { if (isBlur) this.blur(radius) else this }
+
+@Composable
+fun Modifier.animateScrollWhenFocus(
+    scrollState: ScrollState,
+    verticalWeight: Int = 0
+): Modifier = composed {
+    var scrollToPosition by remember { mutableFloatStateOf(0f) }
+    val scope = rememberCoroutineScope()
+
+    this
+        .onGloballyPositioned { coordinates ->
+            val itemTop = coordinates.positionInParent().y
+            val itemHeight = coordinates.size.height
+
+            scrollToPosition = itemTop + itemHeight + verticalWeight
+        }
+        .onFocusEvent {
+            if (it.isFocused) {
+                scope.launch { scrollState.animateScrollTo(scrollToPosition.toInt()) }
+            }
+        }
+}
