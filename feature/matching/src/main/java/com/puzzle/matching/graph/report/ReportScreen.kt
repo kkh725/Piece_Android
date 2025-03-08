@@ -1,6 +1,10 @@
 package com.puzzle.matching.graph.report
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -147,7 +151,11 @@ internal fun ReportScreen(
         )
 
         var isKeyboardVisible by remember { mutableStateOf(false) }
-        AnimatedVisibility(visible = !isKeyboardVisible) {
+        AnimatedVisibility(
+            visible = !isKeyboardVisible,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
+        ) {
             Column {
                 Text(
                     text = stringResource(R.string.report_main_title, userName),
@@ -196,7 +204,11 @@ internal fun ReportScreen(
             modifier = Modifier.padding(start = 20.dp, end = 20.dp),
         )
 
-        AnimatedVisibility(state.selectedReason == ReportState.ReportReason.OTHER) {
+        AnimatedVisibility(
+            state.selectedReason == ReportState.ReportReason.OTHER,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
+        ) {
             PieceTextInputLong(
                 value = textInput,
                 onValueChange = { input -> textInput = input },

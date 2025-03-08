@@ -1,6 +1,10 @@
 package com.puzzle.setting.graph.withdraw.page
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -44,7 +48,11 @@ internal fun ColumnScope.ReasonPage(
     val keyboardController = LocalSoftwareKeyboardController.current
 
     var isKeyboardVisible by remember { mutableStateOf(false) }
-    AnimatedVisibility(visible = !isKeyboardVisible) {
+    AnimatedVisibility(
+        visible = !isKeyboardVisible,
+        enter = fadeIn() + expandVertically(),
+        exit = fadeOut() + shrinkVertically(),
+    ) {
         Column {
             Text(
                 text = stringResource(R.string.reason_page_header),

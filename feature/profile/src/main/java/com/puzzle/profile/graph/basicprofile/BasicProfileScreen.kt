@@ -962,7 +962,9 @@ private fun PhotoContent(
         }
 
         AnimatedVisibility(
-            visible = isSaveFailed
+            visible = isSaveFailed,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
         ) {
             Text(
                 text = stringResource(R.string.basic_profile_required_field),
