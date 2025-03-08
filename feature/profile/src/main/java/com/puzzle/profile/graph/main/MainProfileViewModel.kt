@@ -59,6 +59,7 @@ class MainProfileViewModel @AssistedInject constructor(
                     location = it.location,
                     job = it.job,
                     smokingStatus = it.smokingStatus,
+                    imageUrl = it.imageUrl,
                 )
             }
         }.onFailure { errorHelper.sendError(it) }

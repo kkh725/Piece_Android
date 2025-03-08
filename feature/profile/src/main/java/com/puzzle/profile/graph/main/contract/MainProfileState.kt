@@ -13,4 +13,5 @@ data class MainProfileState(
     val location: String = "",
     val job: String = "",
     val smokingStatus: String = "",
+    val imageUrl: String = "",
 ) : MavericksState
