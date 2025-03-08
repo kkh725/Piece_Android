@@ -103,7 +103,6 @@ private fun ValueTalkCards(
 
         itemsIndexed(
             items = valueTalks,
-            key = { _, item -> item.id },
         ) { idx, item ->
             ValueTalkCard(
                 item = item,

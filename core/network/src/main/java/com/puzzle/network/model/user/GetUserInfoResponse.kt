@@ -15,6 +15,6 @@ data class GetUserInfoResponse(
     fun toDomain() = UserInfo(
         userId = userId ?: UNKNOWN_INT,
         userRole = UserRole.create(role),
-        profileStatus = ProfileStatus.create(role),
+        profileStatus = ProfileStatus.create(profileStatus),
     )
 }

@@ -8,6 +8,7 @@ import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.toBirthDate
+import com.puzzle.common.toCompactDateString
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.error.HttpResponseException
 import com.puzzle.domain.model.profile.Contact
@@ -94,19 +95,19 @@ class RegisterProfileViewModel @AssistedInject constructor(
         getMyValuePicksUseCase()
             .onSuccess { myValuePicks ->
                 setState {
-                    copy(
-                        valuePicks = valuePicks.map { valuePick ->
-                            myValuePicks.find { it.id == valuePick.id }?.let { myValuePick ->
-                                ValuePickRegisterRO(
-                                    id = myValuePick.id,
-                                    category = myValuePick.category,
-                                    question = myValuePick.question,
-                                    answerOptions = myValuePick.answerOptions,
-                                    selectedAnswer = myValuePick.selectedAnswer,
-                                )
-                            } ?: valuePick
-                        }
-                    )
+                    val newValuePicks = valuePicks.map { valuePick ->
+                        myValuePicks.find { it.id == valuePick.id }?.let { myValuePick ->
+                            ValuePickRegisterRO(
+                                id = myValuePick.id,
+                                category = myValuePick.category,
+                                question = myValuePick.question,
+                                answerOptions = myValuePick.answerOptions,
+                                selectedAnswer = myValuePick.selectedAnswer,
+                            )
+                        } ?: valuePick
+                    }
+
+                    copy(valuePicks = newValuePicks.toList())
                 }
             }.onFailure { errorHelper.sendError(it) }
     }
@@ -115,20 +116,20 @@ class RegisterProfileViewModel @AssistedInject constructor(
         getMyValueTalksUseCase()
             .onSuccess { myValueTalks ->
                 setState {
-                    copy(
-                        valueTalks = valueTalks.map { valueTalk ->
-                            myValueTalks.find { it.id == valueTalk.id }?.let { myValueTalk ->
-                                ValueTalkRegisterRO(
-                                    id = myValueTalk.id,
-                                    category = myValueTalk.category,
-                                    title = myValueTalk.title,
-                                    guides = myValueTalk.guides,
-                                    placeholder = myValueTalk.placeholder,
-                                    answer = myValueTalk.answer,
-                                )
-                            } ?: valueTalk
-                        }
-                    )
+                    val newValueTalks = valueTalks.map { valueTalk ->
+                        myValueTalks.find { it.id == valueTalk.id }?.let { myValueTalk ->
+                            ValueTalkRegisterRO(
+                                id = myValueTalk.id,
+                                category = myValueTalk.category,
+                                title = myValueTalk.title,
+                                guides = myValueTalk.guides,
+                                placeholder = myValueTalk.placeholder,
+                                answer = myValueTalk.answer,
+                            )
+                        } ?: valueTalk
+                    }
+
+                    copy(valueTalks = newValueTalks.toList())
                 }
             }.onFailure { errorHelper.sendError(it) }
     }
@@ -140,7 +141,8 @@ class RegisterProfileViewModel @AssistedInject constructor(
                     copy(
                         description = myProfileBasic.description,
                         nickname = myProfileBasic.nickname,
-                        birthdate = myProfileBasic.birthdate,
+                        nickNameGuideMessage = NickNameGuideMessage.AVAILABLE,
+                        birthdate = myProfileBasic.birthdate.toCompactDateString(),
                         height = myProfileBasic.height.toString(),
                         weight = myProfileBasic.weight.toString(),
                         location = myProfileBasic.location,

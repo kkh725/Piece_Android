@@ -18,6 +18,6 @@ enum class ProfileStatus {
     ;
 
     companion object {
-        fun create(name: String?): ProfileStatus = entries.find { it.name == name } ?: UNKNOWN
+        fun create(name: String?): ProfileStatus = ProfileStatus.entries.find { it.name == name } ?: UNKNOWN
     }
 }
