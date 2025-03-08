@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -120,7 +121,8 @@ private fun ValueTalkScreen(
         modifier = modifier
             .fillMaxSize()
             .background(PieceTheme.colors.white)
-            .addFocusCleaner(focusManager),
+            .addFocusCleaner(focusManager)
+            .imePadding(),
     ) {
         PieceSubTopBar(
             title = when (state.screenState) {
@@ -271,7 +273,7 @@ private fun ValueTalkCard(
                     .fillMaxWidth()
                     .animateScrollWhenFocus(
                         listState = listState,
-                        verticalWeightPx = with(density) { -100.dp.roundToPx() },
+                        verticalWeightPx = with(density) { -250.dp.roundToPx() },
                     ),
             )
 

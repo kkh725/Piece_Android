@@ -346,7 +346,7 @@ private fun ColumnScope.SnsPlatformContent(
     var previousContacts = remember { contacts }
 
     LaunchedEffect(contacts) {
-        if (contacts.size > previousContacts.size) {
+        if (previousContacts.isNotEmpty() && contacts.size > previousContacts.size) {
             scrollState.animateScrollTo(Int.MAX_VALUE)
         }
 
