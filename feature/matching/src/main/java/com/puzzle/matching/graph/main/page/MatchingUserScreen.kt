@@ -75,7 +75,7 @@ internal fun MatchingUserScreen(
                 PieceDialogDefaultTop(
                     title = buildAnnotatedString {
                         withStyle(style = SpanStyle(color = PieceTheme.colors.primaryDefault)) {
-                            append("수줍은 수달")
+                            append(matchInfo.nickname)
                         }
                         append("님과의\n인연을 이어가시겠습니까?")
                     },

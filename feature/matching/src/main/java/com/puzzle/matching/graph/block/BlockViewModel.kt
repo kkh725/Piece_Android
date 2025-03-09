@@ -39,7 +39,7 @@ class BlockViewModel @AssistedInject constructor(
         intents.send(intent)
     }
 
-    private suspend fun processIntent(intent: BlockIntent) {
+    private fun processIntent(intent: BlockIntent) {
         when (intent) {
             BlockIntent.OnBackClick -> navigationHelper.navigate(NavigationEvent.Up)
             is BlockIntent.OnBlockButtonClick -> blockUser(intent.userId)

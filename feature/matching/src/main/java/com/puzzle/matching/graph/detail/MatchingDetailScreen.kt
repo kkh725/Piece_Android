@@ -112,7 +112,7 @@ private fun MatchingDetailScreen(
                     PieceDialogDefaultTop(
                         title = buildAnnotatedString {
                             withStyle(style = SpanStyle(color = PieceTheme.colors.primaryDefault)) {
-                                append("수줍은 수달")
+                                append(state.profile?.nickname)
                             }
                             append("님과의\n인연을 이어가시겠습니까?")
                         },
@@ -137,7 +137,7 @@ private fun MatchingDetailScreen(
                 dialogTop = {
                     PieceDialogDefaultTop(
                         title = buildAnnotatedString {
-                            append("수줍은 수달님과의\n인연을 ")
+                            append("${state.profile?.nickname}님과의\n인연을 ")
                             withStyle(style = SpanStyle(color = PieceTheme.colors.error)) {
                                 append("거절")
                             }
