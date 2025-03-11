@@ -46,7 +46,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 internal fun ReportRoute(
-    matchId: Int,
+    userId: Int,
     userName: String,
     viewModel: ReportViewModel = mavericksViewModel(),
 ) {
@@ -60,7 +60,7 @@ internal fun ReportRoute(
         onReportClick = { reason ->
             viewModel.onIntent(
                 ReportIntent.OnReportButtonClick(
-                    userId = matchId,
+                    userId = userId,
                     reason = reason,
                 )
             )

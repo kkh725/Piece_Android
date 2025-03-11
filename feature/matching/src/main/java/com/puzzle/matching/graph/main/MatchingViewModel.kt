@@ -22,6 +22,7 @@ import com.puzzle.domain.repository.UserRepository
 import com.puzzle.matching.graph.main.contract.MatchingIntent
 import com.puzzle.matching.graph.main.contract.MatchingState
 import com.puzzle.navigation.MatchingGraphDest
+import com.puzzle.navigation.MatchingGraphDest.MatchingDetailRoute
 import com.puzzle.navigation.NavigationEvent.To
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.navigation.NotificationRoute
@@ -72,11 +73,7 @@ class MatchingViewModel @AssistedInject constructor(
         when (intent) {
             MatchingIntent.OnButtonClick -> processOnButtonClick()
             is MatchingIntent.OnMatchingDetailClick -> withState {
-                navigationHelper.navigate(
-                    To(
-                        MatchingGraphDest.MatchingDetailRoute(it.matchInfo!!.matchId)
-                    )
-                )
+                navigationHelper.navigate(To(MatchingDetailRoute(it.matchInfo!!.matchedUserId)))
             }
 
             MatchingIntent.OnEditProfileClick -> moveToProfileRegisterScreen()
@@ -177,7 +174,7 @@ class MatchingViewModel @AssistedInject constructor(
                 }.onFailure { errorHelper.sendError(it) }
 
             navigationHelper.navigate(
-                To(MatchingGraphDest.MatchingDetailRoute(it.matchInfo!!.matchId))
+                To(MatchingDetailRoute(it.matchInfo!!.matchId))
             )
         }
     }

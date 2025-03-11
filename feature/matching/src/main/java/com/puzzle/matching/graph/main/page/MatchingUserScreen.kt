@@ -382,6 +382,7 @@ private fun PreviewMatchingUserScreen() {
             isNotificationEnabled = true,
             matchInfo = MatchInfo(
                 matchId = 1,
+                matchedUserId = 1,
                 matchStatus = WAITING,
                 description = "음악과 요리를 좋아하는",
                 nickname = "수줍은 수달",
@@ -411,6 +412,7 @@ private fun PreviewMatchingUserScreen2() {
             isNotificationEnabled = true,
             matchInfo = MatchInfo(
                 matchId = 1,
+                matchedUserId = 1,
                 matchStatus = RESPONDED,
                 description = "음악과 요리를 좋아하는",
                 nickname = "수줍은 수달",
@@ -440,6 +442,7 @@ private fun PreviewMatchingUserScreen3() {
             isNotificationEnabled = true,
             matchInfo = MatchInfo(
                 matchId = 1,
+                matchedUserId = 1,
                 matchStatus = GREEN_LIGHT,
                 description = "음악과 요리를 좋아하는",
                 nickname = "수줍은 수달",
@@ -469,6 +472,7 @@ private fun PreviewMatchingUserScreen4() {
             isNotificationEnabled = true,
             matchInfo = MatchInfo(
                 matchId = 1,
+                matchedUserId = 1,
                 matchStatus = BEFORE_OPEN,
                 description = "음악과 요리를 좋아하는",
                 nickname = "수줍은 수달",

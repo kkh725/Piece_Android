@@ -9,6 +9,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class GetMatchInfoResponse(
     val matchId: Int?,
+    val matchedUserId: Int?,
     val matchStatus: String?,
     val description: String?,
     val nickname: String?,
@@ -20,6 +21,7 @@ data class GetMatchInfoResponse(
 ) {
     fun toDomain() = MatchInfo(
         matchId = matchId ?: UNKNOWN_INT,
+        matchedUserId = matchedUserId ?: UNKNOWN_INT,
         matchStatus = MatchStatus.create(matchStatus),
         description = description ?: "",
         nickname = nickname ?: UNKNOWN_STRING,

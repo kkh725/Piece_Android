@@ -98,12 +98,12 @@ class MatchingDetailViewModel @AssistedInject constructor(
         }
     }
 
-    private fun onBlockClick(matchId: Int) {
+    private fun onBlockClick(userId: Int) {
         withState {
             navigationHelper.navigate(
                 NavigationEvent.To(
                     MatchingGraphDest.BlockRoute(
-                        matchId = matchId,
+                        userId = userId,
                         userName = it.profile!!.nickname,
                     )
                 )
@@ -113,12 +113,12 @@ class MatchingDetailViewModel @AssistedInject constructor(
         }
     }
 
-    private fun onReportClick(matchId: Int) {
+    private fun onReportClick(userId: Int) {
         withState {
             navigationHelper.navigate(
                 NavigationEvent.To(
                     MatchingGraphDest.ReportRoute(
-                        matchId = matchId,
+                        userId = userId,
                         userName = it.profile!!.nickname,
                     )
                 )

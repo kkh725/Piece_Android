@@ -8,6 +8,7 @@ import java.time.ZonedDateTime
 
 data class MatchInfo(
     val matchId: Int,
+    val matchedUserId: Int,
     val matchStatus: MatchStatus,
     val description: String,
     val nickname: String,

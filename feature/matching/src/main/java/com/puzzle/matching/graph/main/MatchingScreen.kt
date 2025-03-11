@@ -140,6 +140,7 @@ private fun PreviewMatchingUserScreen() {
             isNotificationEnabled = true,
             matchInfo = MatchInfo(
                 matchId = 1,
+                matchedUserId = 1,
                 matchStatus = WAITING,
                 description = "음악과 요리를 좋아하는",
                 nickname = "수줍은 수달",
