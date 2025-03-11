@@ -389,6 +389,7 @@ private fun PreviewMatchingUserScreen() {
                 birthYear = "02",
                 location = "광주광역시",
                 job = "학생",
+                blocked = false,
                 matchedValueCount = 7,
                 matchedValueList = listOf(
                     "바깥 데이트 스킨십도 가능",
@@ -419,6 +420,7 @@ private fun PreviewMatchingUserScreen2() {
                 birthYear = "02",
                 location = "광주광역시",
                 job = "학생",
+                blocked = false,
                 matchedValueCount = 7,
                 matchedValueList = listOf(
                     "바깥 데이트 스킨십도 가능",
@@ -449,6 +451,7 @@ private fun PreviewMatchingUserScreen3() {
                 birthYear = "02",
                 location = "광주광역시",
                 job = "학생",
+                blocked = false,
                 matchedValueCount = 7,
                 matchedValueList = listOf(
                     "바깥 데이트 스킨십도 가능",
@@ -479,6 +482,7 @@ private fun PreviewMatchingUserScreen4() {
                 birthYear = "02",
                 location = "광주광역시",
                 job = "학생",
+                blocked = false,
                 matchedValueCount = 7,
                 matchedValueList = listOf(
                     "바깥 데이트 스킨십도 가능",

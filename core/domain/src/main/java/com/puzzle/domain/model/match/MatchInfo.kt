@@ -17,6 +17,7 @@ data class MatchInfo(
     val job: String,
     val matchedValueCount: Int,
     val matchedValueList: List<String>,
+    val blocked: Boolean,
     val remainMatchingUpdateTimeInSec: Long = System.currentTimeMillis() / SECOND_IN_MILLIS,
 ) {
     companion object {
@@ -52,7 +53,7 @@ enum class MatchStatus {
     // 둘다 수락
     MATCHED,
 
-    // 내가 차단했을 때
+    // 내가 거절했을 때
     REFUSED,
 
     // 오류

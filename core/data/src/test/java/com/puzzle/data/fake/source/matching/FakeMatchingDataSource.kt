@@ -86,6 +86,8 @@ class FakeMatchingDataSource : MatchingDataSource {
             birthYear = "1995",
             location = "서울특별시",
             job = "음악 프로듀서",
+            matchedUserId = 1,
+            blocked = false,
             matchedValueCount = 3,
             matchedValueList = listOf("음악", "여행", "독서")
         )

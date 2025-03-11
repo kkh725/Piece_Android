@@ -16,6 +16,7 @@ data class GetMatchInfoResponse(
     val birthYear: String?,
     val location: String?,
     val job: String?,
+    val blocked: Boolean?,
     val matchedValueCount: Int?,
     val matchedValueList: List<String>?,
 ) {
@@ -28,6 +29,7 @@ data class GetMatchInfoResponse(
         birthYear = birthYear ?: UNKNOWN_STRING,
         location = location ?: UNKNOWN_STRING,
         job = job ?: UNKNOWN_STRING,
+        blocked = blocked ?: false,
         matchedValueCount = matchedValueCount ?: UNKNOWN_INT,
         matchedValueList = matchedValueList ?: emptyList(),
     )

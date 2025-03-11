@@ -17,7 +17,6 @@ import com.puzzle.domain.model.user.ProfileStatus
 import com.puzzle.domain.model.user.UserRole
 import com.puzzle.domain.repository.ConfigureRepository
 import com.puzzle.domain.repository.MatchingRepository
-import com.puzzle.domain.repository.ProfileRepository
 import com.puzzle.domain.repository.UserRepository
 import com.puzzle.matching.graph.main.contract.MatchingIntent
 import com.puzzle.matching.graph.main.contract.MatchingState
@@ -128,8 +127,17 @@ class MatchingViewModel @AssistedInject constructor(
         .onSuccess {
             setState { copy(matchInfo = it) }
 
+            if (it.blocked) {
+                startWaitingTimer()
+                return@onSuccess
+            }
+
             when (it.matchStatus) {
-                MatchStatus.REFUSED -> startWaitingTimer()
+                MatchStatus.REFUSED -> {
+                    startWaitingTimer()
+                    return@onSuccess
+                }
+
                 MatchStatus.BEFORE_OPEN -> {
                     eventHelper.sendEvent(
                         PieceEvent.ShowSnackBar(
