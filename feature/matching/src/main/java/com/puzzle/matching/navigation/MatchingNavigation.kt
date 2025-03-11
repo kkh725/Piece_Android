@@ -23,7 +23,10 @@ fun NavGraphBuilder.matchingNavGraph() {
 
         composable<MatchingGraphDest.MatchingDetailRoute> { backStackEntry ->
             val matchingDetail = backStackEntry.toRoute<MatchingGraphDest.MatchingDetailRoute>()
-            MatchingDetailRoute(matchId = matchingDetail.matchId)
+            MatchingDetailRoute(
+                matchId = matchingDetail.matchId,
+                userId = matchingDetail.userId,
+            )
         }
 
         composable<MatchingGraphDest.ReportRoute> { backStackEntry ->
@@ -37,7 +40,7 @@ fun NavGraphBuilder.matchingNavGraph() {
         composable<MatchingGraphDest.BlockRoute> { backStackEntry ->
             val block = backStackEntry.toRoute<MatchingGraphDest.BlockRoute>()
             BlockRoute(
-                userId = block.userId,
+                matchId = block.matchId,
                 userName = block.userName,
             )
         }

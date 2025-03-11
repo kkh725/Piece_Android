@@ -52,8 +52,8 @@ class BlockViewModel @AssistedInject constructor(
         }
     }
 
-    private fun blockUser(userId: Int) = viewModelScope.launch {
-        matchingRepository.blockUser(userId = userId)
+    private fun blockUser(matchId: Int) = viewModelScope.launch {
+        matchingRepository.blockUser(matchId = matchId)
             .onSuccess { setState { copy(isBlockDone = true) } }
             .onFailure { errorHelper.sendError(it) }
     }

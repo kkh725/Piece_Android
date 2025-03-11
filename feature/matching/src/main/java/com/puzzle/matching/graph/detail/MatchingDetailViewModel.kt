@@ -68,7 +68,7 @@ class MatchingDetailViewModel @AssistedInject constructor(
             MatchingDetailIntent.OnPreviousPageClick -> setPreviousPage()
             MatchingDetailIntent.OnNextPageClick -> setNextPage()
             is MatchingDetailIntent.OnBlockClick -> onBlockClick(intent.matchId)
-            is MatchingDetailIntent.OnReportClick -> onReportClick(intent.matchId)
+            is MatchingDetailIntent.OnReportClick -> onReportClick(intent.userId)
             MatchingDetailIntent.OnAcceptClick -> acceptMatching()
             MatchingDetailIntent.OnDeclineClick -> declineMatching()
         }
@@ -98,12 +98,12 @@ class MatchingDetailViewModel @AssistedInject constructor(
         }
     }
 
-    private fun onBlockClick(userId: Int) {
+    private fun onBlockClick(matchId: Int) {
         withState {
             navigationHelper.navigate(
                 NavigationEvent.To(
                     MatchingGraphDest.BlockRoute(
-                        userId = userId,
+                        matchId = matchId,
                         userName = it.profile!!.nickname,
                     )
                 )

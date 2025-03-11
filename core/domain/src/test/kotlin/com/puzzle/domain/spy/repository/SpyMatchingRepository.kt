@@ -42,7 +42,7 @@ class SpyMatchingRepository : MatchingRepository {
         TODO("Not yet implemented")
     }
 
-    override suspend fun blockUser(userId: Int): Result<Unit> {
+    override suspend fun blockUser(matchId: Int): Result<Unit> {
         TODO("Not yet implemented")
     }
 

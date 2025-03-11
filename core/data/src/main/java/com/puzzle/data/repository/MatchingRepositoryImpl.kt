@@ -19,7 +19,6 @@ import com.puzzle.network.source.matching.MatchingDataSource
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 class MatchingRepositoryImpl @Inject constructor(
@@ -32,7 +31,7 @@ class MatchingRepositoryImpl @Inject constructor(
     override suspend fun refuseMatch(): Result<Unit> =
         matchingDataSource.refuseMatch()
 
-    override suspend fun blockUser(userId: Int): Result<Unit> = matchingDataSource.blockUser(userId)
+    override suspend fun blockUser(matchId: Int): Result<Unit> = matchingDataSource.blockUser(matchId)
 
     override suspend fun blockContacts(phoneNumbers: List<String>): Result<Unit> =
         matchingDataSource.blockContacts(phoneNumbers)

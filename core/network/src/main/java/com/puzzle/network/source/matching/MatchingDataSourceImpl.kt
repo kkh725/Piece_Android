@@ -23,8 +23,8 @@ class MatchingDataSourceImpl @Inject constructor(
     override suspend fun reportUser(userId: Int, reason: String): Result<Unit> =
         pieceApi.reportUser(ReportUserRequest(userId = userId, reason = reason)).unwrapData()
 
-    override suspend fun blockUser(userId: Int): Result<Unit> =
-        pieceApi.blockUser(userId).unwrapData()
+    override suspend fun blockUser(matchId: Int): Result<Unit> =
+        pieceApi.blockUser(matchId).unwrapData()
 
     override suspend fun blockContacts(phoneNumbers: List<String>): Result<Unit> =
         pieceApi.blockContacts(BlockContactsRequest(phoneNumbers)).unwrapData()

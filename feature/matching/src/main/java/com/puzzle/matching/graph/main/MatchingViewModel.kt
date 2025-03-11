@@ -42,7 +42,6 @@ class MatchingViewModel @AssistedInject constructor(
     @Assisted initialState: MatchingState,
     private val configureRepository: ConfigureRepository,
     private val matchingRepository: MatchingRepository,
-    private val profileRepository: ProfileRepository,
     private val userRepository: UserRepository,
     private val timer: Timer,
     private val eventHelper: EventHelper,
@@ -73,7 +72,14 @@ class MatchingViewModel @AssistedInject constructor(
         when (intent) {
             MatchingIntent.OnButtonClick -> processOnButtonClick()
             is MatchingIntent.OnMatchingDetailClick -> withState {
-                navigationHelper.navigate(To(MatchingDetailRoute(it.matchInfo!!.matchedUserId)))
+                navigationHelper.navigate(
+                    To(
+                        MatchingDetailRoute(
+                            userId = it.matchInfo!!.matchedUserId,
+                            matchId = it.matchInfo.matchId,
+                        )
+                    )
+                )
             }
 
             MatchingIntent.OnEditProfileClick -> moveToProfileRegisterScreen()
@@ -174,7 +180,12 @@ class MatchingViewModel @AssistedInject constructor(
                 }.onFailure { errorHelper.sendError(it) }
 
             navigationHelper.navigate(
-                To(MatchingDetailRoute(it.matchInfo!!.matchId))
+                To(
+                    MatchingDetailRoute(
+                        matchId = it.matchInfo!!.matchId,
+                        userId = it.matchInfo.matchedUserId,
+                    )
+                )
             )
         }
     }

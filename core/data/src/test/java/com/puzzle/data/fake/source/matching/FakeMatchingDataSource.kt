@@ -72,7 +72,7 @@ class FakeMatchingDataSource : MatchingDataSource {
     override suspend fun reportUser(userId: Int, reason: String): Result<Unit> =
         Result.success(Unit)
 
-    override suspend fun blockUser(userId: Int): Result<Unit> = Result.success(Unit)
+    override suspend fun blockUser(matchId: Int): Result<Unit> = Result.success(Unit)
 
     override suspend fun blockContacts(phoneNumbers: List<String>): Result<Unit> =
         Result.success(Unit)

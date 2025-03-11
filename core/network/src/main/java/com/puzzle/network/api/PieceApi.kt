@@ -97,8 +97,8 @@ interface PieceApi {
     @POST("/api/reports")
     suspend fun reportUser(@Body reportUserRequest: ReportUserRequest): Result<ApiResponse<Unit>>
 
-    @POST("/api/matches/blocks/users/{userId}")
-    suspend fun blockUser(@Path("userId") userId: Int): Result<ApiResponse<Unit>>
+    @POST("/api/matches/{matchId}/blocks")
+    suspend fun blockUser(@Path("matchId") userId: Int): Result<ApiResponse<Unit>>
 
     @GET("/api/matches/contacts")
     suspend fun getMatchesContacts(): Result<ApiResponse<GetContactsResponse>>
