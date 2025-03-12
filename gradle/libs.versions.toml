@@ -36,6 +36,8 @@ ksp = "2.1.0-1.0.29"
 hilt = "2.55"
 # https://developer.android.com/jetpack/androidx/releases/hilt
 hiltNavigationCompose = "1.2.0"
+# https://developer.android.com/training/dependency-injection/hilt-testing
+hiltTesting = "2.51.1"
 
 ## Network
 # https://square.github.io/okhttp/
