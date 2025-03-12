@@ -60,14 +60,14 @@ class MatchingScreenTest {
     )
 
     @Test
-    fun 데이터가_로딩중일때_로딩화면이_표시된다() {
+    fun 데이터가_로딩중일_때에는_로딩화면이_표시된다() {
         // given
         val state = MatchingState(isLoading = true)
 
         // when
         setMatchingScreenContent(state)
 
-        // then: 로딩 화면(testTag "LoadingScreen")이 표시되어야 함
+        // then
         composeTestRule.onNodeWithTag("LoadingScreen")
             .assertExists()
     }
@@ -89,7 +89,7 @@ class MatchingScreenTest {
     }
 
     @Test
-    fun 프로필_심사를_마쳤지만_매칭이_아직_되지_않았을_경우_대기화면이_표시된다() {
+    fun 프로필심사를_마쳤지만_매칭이_되지_않았을_경우_대기화면이_표시된다() {
         // given
         val state = MatchingState(
             isLoading = false,
@@ -106,7 +106,7 @@ class MatchingScreenTest {
     }
 
     @Test
-    fun 상대방을_차단_하였을_경우_대기화면이_표시된다() {
+    fun 상대방을_차단하였을_경우_대기화면이_표시된다() {
         // given
         val matchInfo = generateMatchInfo(blocked = true)
         val state = MatchingState(
@@ -124,7 +124,7 @@ class MatchingScreenTest {
     }
 
     @Test
-    fun 매칭_정보가_있을경우_매칭화면이_표시된다() {
+    fun 매칭정보가_있을_경우_매칭화면이_표시된다() {
         // given
         val matchInfo = generateMatchInfo(
             blocked = false,
