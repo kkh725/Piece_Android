@@ -8,7 +8,7 @@ plugins {
 
 android {
     defaultConfig {
-        testInstrumentationRunner = "com.puzzle.piece.PieceTestRunner"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 }
 
