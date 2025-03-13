@@ -4,6 +4,7 @@ import com.airbnb.mvrx.MavericksState
 import com.puzzle.common.formatTimeToHourMinuteSecond
 import com.puzzle.domain.model.match.MatchInfo
 import com.puzzle.domain.model.match.MatchStatus
+import com.puzzle.domain.model.user.RejectReason
 import com.puzzle.domain.model.user.UserRole
 
 data class MatchingState(
@@ -11,8 +12,7 @@ data class MatchingState(
     val isNotificationEnabled: Boolean = false,
     val userRole: UserRole? = null,
     val matchInfo: MatchInfo? = null,
-    val isImageRejected: Boolean = false,
-    val isDescriptionRejected: Boolean = false,
+    val rejectReason: RejectReason = RejectReason(reasonImage = false, reasonValues = false),
     val remainWaitingTimeInSec: Long = 0L,
 ) : MavericksState {
     val formattedRemainWaitingTime: String = formatTimeToHourMinuteSecond(remainWaitingTimeInSec)

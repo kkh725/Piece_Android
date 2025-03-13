@@ -50,8 +50,8 @@ internal fun MatchingScreen(
         MatchingStatus.LOADING -> MatchingLoadingScreen(isNotificationEnabled = state.isNotificationEnabled)
         MatchingStatus.PENDING -> MatchingPendingScreen(
             isNotificationEnabled = state.isNotificationEnabled,
-            isImageRejected = state.isImageRejected,
-            isDescriptionRejected = state.isDescriptionRejected,
+            isImageRejected = state.rejectReason.reasonImage,
+            isDescriptionRejected = state.rejectReason.reasonValues,
             onCheckMyProfileClick = onCheckMyProfileClick,
             onNotificationClick = onNotificationClick,
             onEditProfileClick = onEditProfileClick,

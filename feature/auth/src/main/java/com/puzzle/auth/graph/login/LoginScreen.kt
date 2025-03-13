@@ -194,10 +194,7 @@ private fun handleGoogleSignIn(
     onSuccess: (String) -> Unit,
     onFailure: (Throwable) -> Unit,
 ) {
-    if (task == null) {
-        onFailure(IllegalStateException("GoogleSignInTask is Null"))
-        return
-    }
+    if (task == null) return
 
     try {
         val account = task.result

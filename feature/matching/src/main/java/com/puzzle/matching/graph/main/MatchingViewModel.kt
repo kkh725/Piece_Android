@@ -113,14 +113,8 @@ class MatchingViewModel @AssistedInject constructor(
 
     private suspend fun getRejectReason() {
         userRepository.getRejectReason()
-            .onSuccess {
-                setState {
-                    copy(
-                        isImageRejected = it.reasonImage,
-                        isDescriptionRejected = it.reasonValues
-                    )
-                }
-            }.onFailure { errorHelper.sendError(it) }
+            .onSuccess { setState { copy(rejectReason = it) } }
+            .onFailure { errorHelper.sendError(it) }
     }
 
     private suspend fun getMatchInfo() = matchingRepository.getMatchInfo()

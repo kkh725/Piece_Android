@@ -31,7 +31,7 @@ class MatchingScreenTest {
         }
     }
 
-    private fun generateMatchInfo(
+    private fun mockMatchInfo(
         matchId: Int = 1,
         matchedUserId: Int = 1,
         matchStatus: MatchStatus = WAITING,
@@ -108,7 +108,7 @@ class MatchingScreenTest {
     @Test
     fun 상대방을_차단하였을_경우_대기화면이_표시된다() {
         // given
-        val matchInfo = generateMatchInfo(blocked = true)
+        val matchInfo = mockMatchInfo(blocked = true)
         val state = MatchingState(
             isLoading = false,
             userRole = UserRole.USER,
@@ -126,7 +126,7 @@ class MatchingScreenTest {
     @Test
     fun 매칭정보가_있을_경우_매칭화면이_표시된다() {
         // given
-        val matchInfo = generateMatchInfo(
+        val matchInfo = mockMatchInfo(
             blocked = false,
             matchedValueCount = 3,
             matchedValueList = listOf("Value1", "Value2", "Value3"),
