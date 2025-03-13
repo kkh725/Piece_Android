@@ -29,4 +29,6 @@ dependencies {
     implementation(libs.findLibrary("androidx.compose.navigation").get())
     implementation(libs.findLibrary("androidx.lifecycle.viewModelCompose").get())
     implementation(libs.findLibrary("androidx.lifecycle.runtimeCompose").get())
+    androidTestImplementation(libs.findLibrary("androidx.compose.ui.test").get())
+    debugImplementation(libs.findLibrary("androidx.compose.ui.test.manifest").get())
 }

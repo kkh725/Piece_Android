@@ -23,6 +23,5 @@ internal fun Project.configureHiltAndroid() {
         "implementation"(libs.findLibrary("hilt.android").get())
         "implementation"(libs.findLibrary("hilt.navigation.compose").get())
         "ksp"(libs.findLibrary("hilt.android.compiler").get())
-        "kspAndroidTest"(libs.findLibrary("hilt.android.compiler").get())
     }
 }

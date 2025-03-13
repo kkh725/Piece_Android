@@ -1,9 +1,12 @@
 package com.puzzle.common
 
+import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
+import java.util.Locale
 
 /**
  * String?을 LocalDateTime으로 변환합니다.
@@ -52,3 +55,30 @@ fun LocalDateTime.toBlockSyncFormattedTime(): String {
 fun String.toCompactDateString(): String {
     return this.replace("-", "")
 }
+
+fun getRemainingTimeInSec(): Long {
+    val zoneId = ZoneId.of(SEOUL_TIME_ZONE)
+    val now = LocalDateTime.now(zoneId)
+    val today10PM = now.withHour(22).withMinute(0).withSecond(0).withNano(0)
+    val targetTime = if (now.isBefore(today10PM)) today10PM else today10PM.plusDays(1)
+    return Duration.between(now, targetTime).seconds
+}
+
+fun formatTimeToHourMinuteSecond(totalSeconds: Long): String {
+    val hours = totalSeconds / HOUR_IN_SECONCD
+    val minutes = (totalSeconds % HOUR_IN_SECONCD) / MINUTE_IN_SECONCD
+    val seconds = totalSeconds % MINUTE_IN_SECONCD
+    return String.format(Locale.KOREA, " %02d:%02d:%02d ", hours, minutes, seconds)
+}
+
+fun formatTimeToMinuteSecond(totalSeconds: Long): String {
+    val minutes = totalSeconds / 60
+    val seconds = totalSeconds % 60
+    return String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds)
+}
+
+
+const val SECOND_IN_MILLIS: Long = 1000L
+const val HOUR_IN_SECONCD = 3600
+const val MINUTE_IN_SECONCD = 60
+const val SEOUL_TIME_ZONE = "Asia/Seoul"

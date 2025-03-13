@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
@@ -41,7 +42,8 @@ internal fun MatchingWaitingScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(PieceTheme.colors.black)
-            .padding(horizontal = 20.dp),
+            .padding(horizontal = 20.dp)
+            .testTag("WaitingScreen"),
     ) {
         PieceMainTopBar(
             title = stringResource(R.string.matching_title),

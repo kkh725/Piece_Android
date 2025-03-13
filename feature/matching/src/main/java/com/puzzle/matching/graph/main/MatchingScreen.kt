@@ -8,11 +8,10 @@ import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.match.MatchInfo
-import com.puzzle.domain.model.match.MatchStatus
 import com.puzzle.domain.model.match.MatchStatus.WAITING
-import com.puzzle.domain.model.user.UserRole
 import com.puzzle.matching.graph.main.contract.MatchingIntent
 import com.puzzle.matching.graph.main.contract.MatchingState
+import com.puzzle.matching.graph.main.contract.MatchingState.MatchingStatus
 import com.puzzle.matching.graph.main.page.MatchingLoadingScreen
 import com.puzzle.matching.graph.main.page.MatchingPendingScreen
 import com.puzzle.matching.graph.main.page.MatchingUserScreen
@@ -47,52 +46,32 @@ internal fun MatchingScreen(
     onEditProfileClick: () -> Unit,
     onNotificationClick: () -> Unit,
 ) {
-    if (state.isLoading) {
-        MatchingLoadingScreen(isNotificationEnabled = state.isNotificationEnabled)
-    } else {
-        when (state.userRole) {
-            UserRole.PENDING -> MatchingPendingScreen(
-                isNotificationEnabled = state.isNotificationEnabled,
-                isImageRejected = state.isImageRejected,
-                isDescriptionRejected = state.isDescriptionRejected,
-                onCheckMyProfileClick = onCheckMyProfileClick,
-                onNotificationClick = onNotificationClick,
-                onEditProfileClick = onEditProfileClick,
-            )
+    when (state.matchingStatus) {
+        MatchingStatus.LOADING -> MatchingLoadingScreen(isNotificationEnabled = state.isNotificationEnabled)
+        MatchingStatus.PENDING -> MatchingPendingScreen(
+            isNotificationEnabled = state.isNotificationEnabled,
+            isImageRejected = state.rejectReason.reasonImage,
+            isDescriptionRejected = state.rejectReason.reasonValues,
+            onCheckMyProfileClick = onCheckMyProfileClick,
+            onNotificationClick = onNotificationClick,
+            onEditProfileClick = onEditProfileClick,
+        )
 
-            UserRole.USER -> {
-                if (state.matchInfo == null || state.matchInfo.blocked) {
-                    MatchingWaitingScreen(
-                        isNotificationEnabled = state.isNotificationEnabled,
-                        onNotificationClick = onNotificationClick,
-                        onCheckMyProfileClick = onCheckMyProfileClick,
-                        remainTime = state.formattedRemainWaitingTime,
-                    )
-                } else {
-                    when (state.matchInfo.matchStatus) {
-                        MatchStatus.REFUSED -> MatchingWaitingScreen(
-                            isNotificationEnabled = state.isNotificationEnabled,
-                            onCheckMyProfileClick = onCheckMyProfileClick,
-                            onNotificationClick = onNotificationClick,
-                            remainTime = state.formattedRemainWaitingTime
-                        )
+        MatchingStatus.WAITING -> MatchingWaitingScreen(
+            isNotificationEnabled = state.isNotificationEnabled,
+            onNotificationClick = onNotificationClick,
+            onCheckMyProfileClick = onCheckMyProfileClick,
+            remainTime = state.formattedRemainWaitingTime,
+        )
 
-                        MatchStatus.UNKNOWN -> MatchingLoadingScreen(isNotificationEnabled = state.isNotificationEnabled)
-
-                        else -> MatchingUserScreen(
-                            isNotificationEnabled = state.isNotificationEnabled,
-                            matchInfo = state.matchInfo,
-                            remainTime = state.formattedRemainMatchingStartTime,
-                            onButtonClick = onButtonClick,
-                            onNotificationClick = onNotificationClick,
-                            onMatchingDetailClick = onMatchingDetailClick,
-                        )
-                    }
-                }
-            }
-
-            else -> MatchingLoadingScreen(isNotificationEnabled = state.isNotificationEnabled)
-        }
+        MatchingStatus.USER -> MatchingUserScreen(
+            isNotificationEnabled = state.isNotificationEnabled,
+            matchInfo = state.matchInfo!!,
+            remainTime = state.formattedRemainWaitingTime,
+            onButtonClick = onButtonClick,
+            onNotificationClick = onNotificationClick,
+            onMatchingDetailClick = onMatchingDetailClick,
+        )
     }
 }
 
