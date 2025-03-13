@@ -1,11 +1,13 @@
 package com.puzzle.matching.graph.main
 
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.match.MatchInfo
 import com.puzzle.domain.model.match.MatchStatus
 import com.puzzle.domain.model.match.MatchStatus.WAITING
+import com.puzzle.domain.model.user.RejectReason
 import com.puzzle.domain.model.user.UserRole
 import com.puzzle.matching.graph.main.contract.MatchingState
 import org.junit.Rule
@@ -69,7 +71,7 @@ class MatchingScreenTest {
 
         // then
         composeTestRule.onNodeWithTag("LoadingScreen")
-            .assertExists()
+            .assertIsDisplayed()
     }
 
     @Test
@@ -85,7 +87,7 @@ class MatchingScreenTest {
 
         // then
         composeTestRule.onNodeWithTag("PendingScreen")
-            .assertExists()
+            .assertIsDisplayed()
     }
 
     @Test
@@ -102,7 +104,7 @@ class MatchingScreenTest {
 
         // then
         composeTestRule.onNodeWithTag("WaitingScreen")
-            .assertExists()
+            .assertIsDisplayed()
     }
 
     @Test
@@ -120,7 +122,7 @@ class MatchingScreenTest {
 
         // then
         composeTestRule.onNodeWithTag("WaitingScreen")
-            .assertExists()
+            .assertIsDisplayed()
     }
 
     @Test
@@ -143,6 +145,60 @@ class MatchingScreenTest {
 
         // then
         composeTestRule.onNodeWithTag("UserScreen")
-            .assertExists()
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun 프로필_이미지가_부적격할_경우_프로필_이미지_수정_가이드_텍스트가_표시된다() {
+        // given
+        val state = MatchingState(
+            isLoading = false,
+            userRole = UserRole.PENDING,
+            rejectReason = RejectReason(reasonImage = true, reasonValues = false)
+        )
+
+        // when
+        setMatchingScreenContent(state)
+
+        // then
+        composeTestRule.onNodeWithTag("EditPhotoGuide")
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun 가치관Talk이_부적격할_경우_가치관Talk_수정_가이드_텍스트가_표시된다() {
+        // given
+        val state = MatchingState(
+            isLoading = false,
+            userRole = UserRole.PENDING,
+            rejectReason = RejectReason(reasonImage = false, reasonValues = true)
+        )
+
+        // when
+        setMatchingScreenContent(state)
+
+        // then
+        composeTestRule.onNodeWithTag("EditValueTalkGuide")
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun 가치관Talk과_프로필_이미지가_부적격할_경우_두_개의_가이드_텍스트가_표시된다() {
+        // given
+        val state = MatchingState(
+            isLoading = false,
+            userRole = UserRole.PENDING,
+            rejectReason = RejectReason(reasonImage = true, reasonValues = true)
+        )
+
+        // when
+        setMatchingScreenContent(state)
+
+        // then
+        composeTestRule.onNodeWithTag("EditValueTalkGuide")
+            .assertIsDisplayed()
+
+        composeTestRule.onNodeWithTag("EditPhotoGuide")
+            .assertIsDisplayed()
     }
 }

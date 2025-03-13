@@ -176,6 +176,7 @@ private fun EditPhotoGuideText() {
         modifier = Modifier
             .fillMaxWidth()
             .background(PieceTheme.colors.light3)
+            .testTag("EditPhotoGuide")
     )
 }
 
@@ -197,6 +198,7 @@ private fun EditValueTalkGuideText() {
         modifier = Modifier
             .fillMaxWidth()
             .background(PieceTheme.colors.light3)
+            .testTag("EditValueTalkGuide")
     )
 }
 
