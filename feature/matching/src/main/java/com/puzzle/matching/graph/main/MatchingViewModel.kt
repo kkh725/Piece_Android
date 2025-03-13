@@ -127,17 +127,8 @@ class MatchingViewModel @AssistedInject constructor(
         .onSuccess {
             setState { copy(matchInfo = it) }
 
-            if (it.blocked) {
-                startWaitingTimer()
-                return@onSuccess
-            }
-
             when (it.matchStatus) {
-                MatchStatus.REFUSED -> {
-                    startWaitingTimer()
-                    return@onSuccess
-                }
-
+                MatchStatus.REFUSED -> Unit
                 MatchStatus.BEFORE_OPEN -> {
                     eventHelper.sendEvent(
                         PieceEvent.ShowSnackBar(
@@ -145,23 +136,22 @@ class MatchingViewModel @AssistedInject constructor(
                             type = SnackBarType.Matching
                         )
                     )
-                    startMatchingValidTimer()
+
+                    matchingRepository.loadOpponentProfile()
                 }
 
-                else -> startMatchingValidTimer()
+                else -> matchingRepository.loadOpponentProfile()
             }
 
-            // MatchingHome 화면에서 사전에 MatchingDetail에서 필요한 데이터를 케싱해놓습니다.
-            matchingRepository.loadOpponentProfile()
+            startTimer()
         }.onFailure {
             if (it is HttpResponseException) {
                 // 1. 회원가입하고 처음 매칭을 하는데 아직 오후 10시가 안되었을 때
-                // 2. 내가 차단했을 때
-                // 3. 상대방 아이디가 없어졌을 때
+                // 2. 상대방 아이디가 없어졌을 때
                 if (it.status == HttpResponseStatus.NotFound) {
-                    startWaitingTimer()
+                    startTimer()
+                    return@onFailure
                 }
-                return@onFailure
             }
 
             errorHelper.sendError(it)
@@ -170,8 +160,8 @@ class MatchingViewModel @AssistedInject constructor(
     private fun processOnButtonClick() = withState { state ->
         when (state.matchInfo?.matchStatus) {
             MatchStatus.BEFORE_OPEN -> checkMatchingPiece()
-            MatchStatus.WAITING -> acceptMatchingInResponsed()
-            MatchStatus.GREEN_LIGHT -> acceptMatchingInMatced()
+            MatchStatus.WAITING -> acceptMatchingInWaiting()
+            MatchStatus.GREEN_LIGHT -> acceptMatchingInGreenLight()
             MatchStatus.MATCHED -> navigateToContactScreen()
             else -> Unit
         }
@@ -198,7 +188,7 @@ class MatchingViewModel @AssistedInject constructor(
         }
     }
 
-    private fun acceptMatchingInResponsed() = viewModelScope.launch {
+    private fun acceptMatchingInWaiting() = viewModelScope.launch {
         matchingRepository.acceptMatching()
             .onSuccess {
                 setState { copy(matchInfo = matchInfo?.copy(matchStatus = MatchStatus.RESPONDED)) }
@@ -209,42 +199,22 @@ class MatchingViewModel @AssistedInject constructor(
             }.onFailure { errorHelper.sendError(it) }
     }
 
-    private fun acceptMatchingInMatced() = viewModelScope.launch {
+    private fun acceptMatchingInGreenLight() = viewModelScope.launch {
         matchingRepository.acceptMatching()
             .onSuccess {
                 setState { copy(matchInfo = matchInfo?.copy(matchStatus = MatchStatus.MATCHED)) }
             }.onFailure { errorHelper.sendError(it) }
     }
 
-    private fun startWaitingTimer() {
-        timerJob?.cancel()
-
-        timerJob = viewModelScope.launch {
-            timer.startTimer(getRemainingTimeInSec())
-                .collect { remainTimeInSec ->
-                    setState { copy(remainWaitingTimeInSec = remainTimeInSec) }
-
-                    if (remainTimeInSec == 0L) {
-                        getMatchInfo()
-
-                        timerJob?.cancel()
-                    }
-                }
-        }
-    }
-
-    private fun startMatchingValidTimer() {
+    private fun startTimer() {
         timerJob?.cancel()
 
         timerJob = viewModelScope.launch {
             timer.startTimer(getRemainingTimeInSec())
                 .collect { remainTimeInSec ->
                     setState {
-                        if (matchInfo != null) {
-                            copy(matchInfo = matchInfo.copy(remainMatchingUpdateTimeInSec = remainTimeInSec))
-                        } else {
-                            this
-                        }
+                        if (matchInfo != null) copy(remainWaitingTimeInSec = remainTimeInSec)
+                        else this
                     }
 
                     if (remainTimeInSec == 0L) {
