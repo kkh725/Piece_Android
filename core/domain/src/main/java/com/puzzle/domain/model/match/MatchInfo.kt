@@ -1,10 +1,6 @@
 package com.puzzle.domain.model.match
 
-import com.puzzle.domain.model.match.MatchInfo.Companion.SECOND_IN_MILLIS
-import java.time.Duration
-import java.time.Instant
-import java.time.ZoneId
-import java.time.ZonedDateTime
+import com.puzzle.common.SECOND_IN_MILLIS
 
 data class MatchInfo(
     val matchId: Int,
@@ -19,24 +15,8 @@ data class MatchInfo(
     val matchedValueList: List<String>,
     val blocked: Boolean,
     val remainMatchingUpdateTimeInSec: Long = System.currentTimeMillis() / SECOND_IN_MILLIS,
-) {
-    companion object {
-        const val SECOND_IN_MILLIS: Long = 1000L
-    }
-}
+)
 
-fun getRemainingTimeInSec(startTimeInSec: Long): Long {
-    val startTimeInMillis = startTimeInSec * SECOND_IN_MILLIS
-    val zoneId = ZoneId.of("Asia/Seoul")
-    val now = ZonedDateTime.ofInstant(Instant.ofEpochMilli(startTimeInMillis), zoneId)
-    val today10PM = now.withHour(22).withMinute(0).withSecond(0).withNano(0)
-    val targetTime = if (now.isBefore(today10PM)) today10PM else today10PM.plusDays(1)
-    return Duration.between(now, targetTime).seconds
-}
-
-/**
- * [매칭 API 명세](https://yapp25app3.atlassian.net/wiki/spaces/APP3/pages/17268751/API)
- */
 enum class MatchStatus {
     // 자신이 매칭 조각 열람 전
     BEFORE_OPEN,

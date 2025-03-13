@@ -1,7 +1,11 @@
 package com.puzzle.common
 
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 
@@ -52,3 +56,14 @@ fun LocalDateTime.toBlockSyncFormattedTime(): String {
 fun String.toCompactDateString(): String {
     return this.replace("-", "")
 }
+
+fun getRemainingTimeInSec(): Long {
+    val zoneId = ZoneId.of(SEOUL_TIME_ZONE)
+    val now = LocalDateTime.now(zoneId)
+    val today10PM = now.withHour(22).withMinute(0).withSecond(0).withNano(0)
+    val targetTime = if (now.isBefore(today10PM)) today10PM else today10PM.plusDays(1)
+    return Duration.between(now, targetTime).seconds
+}
+
+const val SECOND_IN_MILLIS: Long = 1000L
+const val SEOUL_TIME_ZONE = "Asia/Seoul"

@@ -7,12 +7,12 @@ import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.event.SnackBarType
+import com.puzzle.common.getRemainingTimeInSec
 import com.puzzle.domain.model.auth.Timer
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.error.HttpResponseException
 import com.puzzle.domain.model.error.HttpResponseStatus
 import com.puzzle.domain.model.match.MatchStatus
-import com.puzzle.domain.model.match.getRemainingTimeInSec
 import com.puzzle.domain.model.user.ProfileStatus
 import com.puzzle.domain.model.user.UserRole
 import com.puzzle.domain.repository.ConfigureRepository
@@ -145,10 +145,10 @@ class MatchingViewModel @AssistedInject constructor(
                             type = SnackBarType.Matching
                         )
                     )
-                    startMatchingValidTimer(startTimeInSec = it.remainMatchingUpdateTimeInSec)
+                    startMatchingValidTimer()
                 }
 
-                else -> startMatchingValidTimer(startTimeInSec = it.remainMatchingUpdateTimeInSec)
+                else -> startMatchingValidTimer()
             }
 
             // MatchingHome 화면에서 사전에 MatchingDetail에서 필요한 데이터를 케싱해놓습니다.
@@ -219,9 +219,8 @@ class MatchingViewModel @AssistedInject constructor(
     private fun startWaitingTimer() {
         timerJob?.cancel()
 
-        val currentTimeInSec = (System.currentTimeMillis() / 1000L)
         timerJob = viewModelScope.launch {
-            timer.startTimer(getRemainingTimeInSec(currentTimeInSec))
+            timer.startTimer(getRemainingTimeInSec())
                 .collect { remainTimeInSec ->
                     setState { copy(remainWaitingTimeInSec = remainTimeInSec) }
 
@@ -234,11 +233,11 @@ class MatchingViewModel @AssistedInject constructor(
         }
     }
 
-    private fun startMatchingValidTimer(startTimeInSec: Long) {
+    private fun startMatchingValidTimer() {
         timerJob?.cancel()
 
         timerJob = viewModelScope.launch {
-            timer.startTimer(getRemainingTimeInSec(startTimeInSec))
+            timer.startTimer(getRemainingTimeInSec())
                 .collect { remainTimeInSec ->
                     setState {
                         if (matchInfo != null) {
