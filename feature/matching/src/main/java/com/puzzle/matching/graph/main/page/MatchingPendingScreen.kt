@@ -175,8 +175,7 @@ private fun EditPhotoGuideText() {
         textAlign = TextAlign.Center,
         modifier = Modifier
             .fillMaxWidth()
-            .background(PieceTheme.colors.light3)
-            .testTag("EditPhotoGuide")
+            .background(PieceTheme.colors.light3),
     )
 }
 
@@ -197,8 +196,7 @@ private fun EditValueTalkGuideText() {
         textAlign = TextAlign.Center,
         modifier = Modifier
             .fillMaxWidth()
-            .background(PieceTheme.colors.light3)
-            .testTag("EditValueTalkGuide")
+            .background(PieceTheme.colors.light3),
     )
 }
 

@@ -3,6 +3,7 @@ package com.puzzle.matching.graph.main
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.match.MatchInfo
 import com.puzzle.domain.model.match.MatchStatus
@@ -161,7 +162,7 @@ class MatchingScreenTest {
         setMatchingScreenContent(state)
 
         // then
-        composeTestRule.onNodeWithTag("EditPhotoGuide")
+        composeTestRule.onNodeWithText("얼굴이 잘나온 사진으로 변경해주세요")
             .assertIsDisplayed()
     }
 
@@ -178,7 +179,7 @@ class MatchingScreenTest {
         setMatchingScreenContent(state)
 
         // then
-        composeTestRule.onNodeWithTag("EditValueTalkGuide")
+        composeTestRule.onNodeWithText("가치관 talk을 좀 더 정성스럽게 써주세요")
             .assertIsDisplayed()
     }
 
@@ -195,10 +196,10 @@ class MatchingScreenTest {
         setMatchingScreenContent(state)
 
         // then
-        composeTestRule.onNodeWithTag("EditValueTalkGuide")
+        composeTestRule.onNodeWithText("가치관 talk을 좀 더 정성스럽게 써주세요")
             .assertIsDisplayed()
 
-        composeTestRule.onNodeWithTag("EditPhotoGuide")
+        composeTestRule.onNodeWithText("얼굴이 잘나온 사진으로 변경해주세요")
             .assertIsDisplayed()
     }
 }
