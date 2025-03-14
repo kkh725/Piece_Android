@@ -6,6 +6,7 @@ import com.airbnb.mvrx.hilt.AssistedViewModelFactory
 import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.notification.Notification
+import com.puzzle.domain.repository.NotificationRepository
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.notification.contract.NotificationIntent
@@ -23,6 +24,7 @@ import kotlinx.coroutines.launch
 
 class NotificationViewModel @AssistedInject constructor(
     @Assisted initialState: NotificationState,
+    private val notificationRepository: NotificationRepository,
     private val navigationHelper: NavigationHelper,
     private val errorHelper: ErrorHelper,
 ) : MavericksViewModel<NotificationState>(initialState) {

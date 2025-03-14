@@ -1,6 +1,8 @@
 package com.puzzle.data.repository
 
+import com.puzzle.domain.model.notification.Notification
 import com.puzzle.domain.repository.NotificationRepository
+import com.puzzle.network.model.notification.GetNotificationResponse
 import com.puzzle.network.source.notification.NotificationDataSource
 import javax.inject.Inject
 
@@ -13,4 +15,9 @@ class NotificationRepositoryImpl @Inject constructor(
     override suspend fun readNotification(id: String): Result<Unit> {
         return Result.success(Unit)
     }
+
+    override suspend fun getNotifications(cursor: Int): Result<List<Notification>> =
+        notificationDataSource.getNotifications(cursor).mapCatching {
+            it.map(GetNotificationResponse::toDomain)
+        }
 }
