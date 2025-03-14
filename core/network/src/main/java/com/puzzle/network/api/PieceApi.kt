@@ -183,5 +183,5 @@ interface PieceApi {
     suspend fun postDeviceToken(@Body postDeviceTokenRequest: PostDeviceTokenRequest): Result<ApiResponse<Unit>>
 
     @GET("/api/notifications")
-    suspend fun getNotifications(@Query("cursor") cursor: Int): Result<ApiResponse<List<GetNotificationResponse>>>
+    suspend fun getNotifications(@Query("cursor") cursor: Int?): Result<ApiResponse<List<GetNotificationResponse>>>
 }

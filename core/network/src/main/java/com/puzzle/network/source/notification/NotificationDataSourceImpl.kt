@@ -38,6 +38,6 @@ class NotificationDataSourceImpl @Inject constructor(
         }
     }
 
-    override suspend fun getNotifications(cursor: Int): Result<List<GetNotificationResponse>> =
+    override suspend fun getNotifications(cursor: Int?): Result<List<GetNotificationResponse>> =
         pieceApi.getNotifications(cursor).unwrapData()
 }

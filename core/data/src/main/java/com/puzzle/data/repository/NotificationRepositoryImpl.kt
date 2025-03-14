@@ -16,7 +16,7 @@ class NotificationRepositoryImpl @Inject constructor(
         return Result.success(Unit)
     }
 
-    override suspend fun getNotifications(cursor: Int): Result<List<Notification>> =
+    override suspend fun getNotifications(cursor: Int?): Result<List<Notification>> =
         notificationDataSource.getNotifications(cursor).mapCatching {
             it.map(GetNotificationResponse::toDomain)
         }

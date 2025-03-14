@@ -9,11 +9,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -29,6 +36,7 @@ import com.puzzle.domain.model.notification.Notification
 import com.puzzle.domain.model.notification.NotificationType
 import com.puzzle.notification.contract.NotificationIntent
 import com.puzzle.notification.contract.NotificationState
+import com.puzzle.notification.contract.NotificationState.PagingState
 
 @Composable
 internal fun NotificationRoute(
@@ -40,6 +48,7 @@ internal fun NotificationRoute(
         state = state,
         onNotificationClick = { viewModel.onIntent(NotificationIntent.OnItemClick(it)) },
         onBackClick = { viewModel.onIntent(NotificationIntent.OnBackClick) },
+        OnListEndReached = { viewModel.onIntent(NotificationIntent.OnListEndReached) }
     )
 }
 
@@ -48,8 +57,23 @@ private fun NotificationScreen(
     state: NotificationState,
     onNotificationClick: (Notification) -> Unit,
     onBackClick: () -> Unit,
+    OnListEndReached: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val listState = rememberLazyListState()
+
+    val shouldStartPaginate by remember(state.pagingState) {
+        derivedStateOf {
+            state.pagingState == PagingState.IDLE && listState.firstVisibleItemIndex +
+                    listState.layoutInfo.visibleItemsInfo.size >= state.notifications.size - 10
+        }
+    }
+
+    LaunchedEffect(shouldStartPaginate) {
+        if (shouldStartPaginate) OnListEndReached()
+    }
+
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -63,16 +87,41 @@ private fun NotificationScreen(
                 .padding(horizontal = 20.dp),
         )
 
-        LazyColumn(modifier = Modifier.weight(1f)) {
-            items(
-                items = state.notifications,
-                key = { it.id },
-            ) { item ->
-                NotificationItem(
-                    notification = item,
-                    onItemClick = onNotificationClick,
-                )
-            }
+        when (state.pagingState) {
+            PagingState.LOADING -> CircularProgressIndicator(
+                color = PieceTheme.colors.primaryDefault,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            )
+
+            else -> NotificationList(
+                listState = listState,
+                notifications = state.notifications,
+                onNotificationClick = onNotificationClick,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun NotificationList(
+    listState: LazyListState,
+    notifications: List<Notification>,
+    onNotificationClick: (Notification) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyColumn(
+        state = listState,
+        modifier = modifier
+    ) {
+        items(
+            items = notifications,
+            key = { it.id },
+        ) { item ->
+            NotificationItem(
+                notification = item,
+                onItemClick = onNotificationClick,
+            )
         }
     }
 }
@@ -192,6 +241,7 @@ private fun NotificationScreenPreview() {
             ),
             onNotificationClick = {},
             onBackClick = {},
+            OnListEndReached = {},
         )
     }
 }
