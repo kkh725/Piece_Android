@@ -54,7 +54,7 @@ internal fun LoginRoute(
         )
     }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(viewModel) {
         lifecycleOwner.repeatOnStarted {
             viewModel.sideEffects.collect { sideEffect ->
                 when (sideEffect) {
