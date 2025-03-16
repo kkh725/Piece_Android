@@ -1,5 +1,6 @@
 package com.puzzle.matching.graph.main
 
+import android.util.Log
 import com.airbnb.mvrx.MavericksViewModel
 import com.airbnb.mvrx.MavericksViewModelFactory
 import com.airbnb.mvrx.hilt.AssistedViewModelFactory
@@ -206,10 +207,7 @@ class MatchingViewModel @AssistedInject constructor(
         timerJob = viewModelScope.launch {
             timer.startTimer(getRemainingTimeInSec())
                 .collect { remainTimeInSec ->
-                    setState {
-                        if (matchInfo != null) copy(remainWaitingTimeInSec = remainTimeInSec)
-                        else this
-                    }
+                    setState { copy(remainWaitingTimeInSec = remainTimeInSec) }
 
                     if (remainTimeInSec == 0L) {
                         getMatchInfo()
@@ -219,6 +217,8 @@ class MatchingViewModel @AssistedInject constructor(
                 }
         }
     }
+
+    internal fun stopTimer() = timerJob?.cancel()
 
     override fun onCleared() {
         super.onCleared()

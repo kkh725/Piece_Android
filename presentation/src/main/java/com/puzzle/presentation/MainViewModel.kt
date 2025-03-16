@@ -152,7 +152,7 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    internal fun readNotification(notificationId: String) = viewModelScope.launch {
+    internal fun readNotification(notificationId: Int) = viewModelScope.launch {
         notificationRepository.readNotification(notificationId)
             .onFailure { errorHelper.sendError(it) }
     }

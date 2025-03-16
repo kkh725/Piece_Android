@@ -16,6 +16,6 @@ data class NotificationState(
     }
 
     companion object {
-        const val PAGING_SIZE = 30
+        const val PAGING_SIZE = 10
     }
 }

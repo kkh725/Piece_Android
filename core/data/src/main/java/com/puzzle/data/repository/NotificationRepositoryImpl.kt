@@ -12,9 +12,8 @@ class NotificationRepositoryImpl @Inject constructor(
     override suspend fun updateDeviceToken(token: String): Result<Unit> =
         notificationDataSource.updateDeviceToken(token)
 
-    override suspend fun readNotification(id: String): Result<Unit> {
-        return Result.success(Unit)
-    }
+    override suspend fun readNotification(id: Int): Result<Unit> =
+        notificationDataSource.readNotification(id)
 
     override suspend fun getNotifications(cursor: Int?): Result<List<Notification>> =
         notificationDataSource.getNotifications(cursor).mapCatching {

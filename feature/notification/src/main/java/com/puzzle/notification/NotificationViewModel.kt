@@ -97,14 +97,16 @@ class NotificationViewModel @AssistedInject constructor(
 
     private fun checkAlarm(notification: Notification) {
         viewModelScope.launch {
-            // 알림 읽기 API 호출
-            setState {
-                copy(
-                    notifications = notifications.map { item ->
-                        if (item.id == notification.id) item.copy(isRead = true) else item
+            notificationRepository.readNotification(notification.id)
+                .onSuccess {
+                    setState {
+                        copy(
+                            notifications = notifications.map { item ->
+                                if (item.id == notification.id) item.copy(isRead = true) else item
+                            }
+                        )
                     }
-                )
-            }
+                }.onFailure { errorHelper.sendError(it) }
         }
     }
 
