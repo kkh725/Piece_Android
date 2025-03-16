@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.LifecycleStartEffect
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
 import com.puzzle.designsystem.foundation.PieceTheme
@@ -22,9 +23,11 @@ internal fun MatchingRoute(
     viewModel: MatchingViewModel = mavericksViewModel(),
 ) {
     val state by viewModel.collectAsState()
-
-    LaunchedEffect(viewModel) {
+    
+    LifecycleStartEffect(viewModel) {
         viewModel.initMatchInfo()
+
+        onStopOrDispose { viewModel.stopTimer() }
     }
 
     MatchingScreen(

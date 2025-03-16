@@ -44,14 +44,9 @@ data class RegisterProfileState(
     val valuePicks: List<ValuePickRegisterRO> = emptyList(),
     val valueTalks: List<ValueTalkRegisterRO> = emptyList(),
 ) : MavericksState {
-    val isValuePickComplete: Boolean =
-        valuePicks.find { it.selectedAnswer == null } == null
-
-    val isValueTalkComplete: Boolean =
-        valueTalks.find { it.answer.isBlank() } == null
-
-    val usingSnsPlatforms = contacts.map { it.type }
-        .toSet()
+    val isValuePickComplete: Boolean = valuePicks.find { it.selectedAnswer == null } == null
+    val isValueTalkComplete: Boolean = valueTalks.find { it.answer.isBlank() } == null
+    val usingSnsPlatforms = contacts.map { it.type }.toSet()
 
     val isInputFieldIncomplete: Boolean = contacts.isEmpty() ||
             descriptionInputState == InputState.WARNIING ||

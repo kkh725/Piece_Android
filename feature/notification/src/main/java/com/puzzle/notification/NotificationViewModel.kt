@@ -6,10 +6,18 @@ import com.airbnb.mvrx.hilt.AssistedViewModelFactory
 import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.notification.Notification
+import com.puzzle.domain.repository.NotificationRepository
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.notification.contract.NotificationIntent
 import com.puzzle.notification.contract.NotificationState
+import com.puzzle.notification.contract.NotificationState.Companion.PAGING_SIZE
+import com.puzzle.notification.contract.NotificationState.PagingState
+import com.puzzle.notification.contract.NotificationState.PagingState.END
+import com.puzzle.notification.contract.NotificationState.PagingState.ERROR
+import com.puzzle.notification.contract.NotificationState.PagingState.IDLE
+import com.puzzle.notification.contract.NotificationState.PagingState.LOADING
+import com.puzzle.notification.contract.NotificationState.PagingState.PAGINATING
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -19,10 +27,13 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import java.net.ConnectException
+import java.net.UnknownHostException
 
 
 class NotificationViewModel @AssistedInject constructor(
     @Assisted initialState: NotificationState,
+    private val notificationRepository: NotificationRepository,
     private val navigationHelper: NavigationHelper,
     private val errorHelper: ErrorHelper,
 ) : MavericksViewModel<NotificationState>(initialState) {
@@ -38,23 +49,64 @@ class NotificationViewModel @AssistedInject constructor(
         _intents.send(intent)
     }
 
-    private suspend fun processIntent(intent: NotificationIntent) {
+    private fun processIntent(intent: NotificationIntent) {
         when (intent) {
             is NotificationIntent.OnItemClick -> checkAlarm(intent.notification)
             NotificationIntent.OnBackClick -> navigationHelper.navigate(NavigationEvent.Up)
+            NotificationIntent.OnListEndReached -> loadNotifications()
         }
     }
 
+    private fun loadNotifications() {
+        withState { state ->
+            viewModelScope.launch {
+                if (state.pagingState == IDLE || state.pagingState == PagingState.ERROR) {
+
+                    setState {
+                        copy(pagingState = if (state.notifications.isEmpty()) LOADING else PAGINATING)
+                    }
+
+                    notificationRepository.getNotifications(state.notifications.lastOrNull()?.id)
+                        .onSuccess { newNotifications ->
+                            setState {
+                                copy(
+                                    notifications = state.notifications
+                                        .plus(newNotifications)
+                                        .toList(),
+                                    pagingState = if (newNotifications.size == PAGING_SIZE) IDLE else END
+                                )
+                            }
+                        }.onFailure { error ->
+                            setState { copy(pagingState = ERROR) }
+
+                            if (error is ConnectException) {
+                                return@onFailure
+                            }
+
+                            if (error is UnknownHostException) {
+                                return@onFailure
+                            }
+
+                            errorHelper.sendError(error)
+                        }
+                }
+            }
+        }
+    }
+
+
     private fun checkAlarm(notification: Notification) {
         viewModelScope.launch {
-            // 알림 읽기 API 호출
-            setState {
-                copy(
-                    notifications = notifications.map { item ->
-                        if (item.id == notification.id) item.copy(isRead = true) else item
+            notificationRepository.readNotification(notification.id)
+                .onSuccess {
+                    setState {
+                        copy(
+                            notifications = notifications.map { item ->
+                                if (item.id == notification.id) item.copy(isRead = true) else item
+                            }
+                        )
                     }
-                )
-            }
+                }.onFailure { errorHelper.sendError(it) }
         }
     }
 

@@ -28,8 +28,7 @@ data class BasicProfileState(
     val isSnsActive: Boolean = false,
     val contacts: List<Contact> = emptyList(),
 ) : MavericksState {
-    val usingSnsPlatforms = contacts.map { it.type }
-        .toSet()
+    val usingSnsPlatforms = contacts.map { it.type }.toSet()
 
     val isInputFieldIncomplete: Boolean = contacts.isEmpty() ||
             descriptionInputState == InputState.WARNIING ||
@@ -42,14 +41,13 @@ data class BasicProfileState(
             (nickNameGuideMessage != NickNameGuideMessage.AVAILABLE
                     && nickNameGuideMessage != NickNameGuideMessage.DEFAULT)
 
-    val nickNameStateInSavingProfile: NickNameGuideMessage =
-        when {
-            nickNameGuideMessage == NickNameGuideMessage.AVAILABLE -> NickNameGuideMessage.DEFAULT
-            nickNameGuideMessage == NickNameGuideMessage.DEFAULT -> nickNameGuideMessage
-            nickname.isBlank() -> NickNameGuideMessage.REQUIRED_FIELD
-            nickNameGuideMessage == NickNameGuideMessage.LENGTH_GUIDE -> NickNameGuideMessage.DUPLICATE_CHECK_REQUIRED
-            else -> nickNameGuideMessage
-        }
+    val nickNameStateInSavingProfile: NickNameGuideMessage = when {
+        nickNameGuideMessage == NickNameGuideMessage.AVAILABLE -> NickNameGuideMessage.DEFAULT
+        nickNameGuideMessage == NickNameGuideMessage.DEFAULT -> nickNameGuideMessage
+        nickname.isBlank() -> NickNameGuideMessage.REQUIRED_FIELD
+        nickNameGuideMessage == NickNameGuideMessage.LENGTH_GUIDE -> NickNameGuideMessage.DUPLICATE_CHECK_REQUIRED
+        else -> nickNameGuideMessage
+    }
 }
 
 enum class ScreenState {
@@ -102,36 +100,31 @@ enum class InputState {
         const val MAX_HEIGHT_INPUT_LENGTH: Int = 3
 
         fun getInputState(fieldValue: String?): InputState =
-            if (fieldValue.isNullOrBlank()) WARNIING
-            else DEFAULT
+            if (fieldValue.isNullOrBlank()) WARNIING else DEFAULT
 
         fun getInputState(fieldValue: Boolean?): InputState =
-            if (fieldValue == null) WARNIING
-            else DEFAULT
+            if (fieldValue == null) WARNIING else DEFAULT
 
         fun getInputState(fieldValue: List<Contact>): InputState =
             if (fieldValue.isEmpty() || fieldValue.find { it.content.isBlank() } != null) WARNIING
             else DEFAULT
 
-        fun getBirthDateInputState(fieldValue: String?): InputState =
-            when {
-                fieldValue.isNullOrBlank() -> WARNIING
-                !fieldValue.isValidBirthDateFormat() -> WARNIING
-                else -> DEFAULT
-            }
+        fun getBirthDateInputState(fieldValue: String?): InputState = when {
+            fieldValue.isNullOrBlank() -> WARNIING
+            !fieldValue.isValidBirthDateFormat() -> WARNIING
+            else -> DEFAULT
+        }
 
-        fun getHeightInputState(fieldValue: String?, isInSave: Boolean): InputState =
-            when {
-                fieldValue.isNullOrBlank() -> if (isInSave) WARNIING else DEFAULT
-                fieldValue.length > MAX_HEIGHT_INPUT_LENGTH -> WARNIING
-                else -> DEFAULT
-            }
+        fun getHeightInputState(fieldValue: String?, isInSave: Boolean): InputState = when {
+            fieldValue.isNullOrBlank() -> if (isInSave) WARNIING else DEFAULT
+            fieldValue.length > MAX_HEIGHT_INPUT_LENGTH -> WARNIING
+            else -> DEFAULT
+        }
 
-        fun getWeightInputState(fieldValue: String?, isInSave: Boolean): InputState =
-            when {
-                fieldValue.isNullOrBlank() -> if (isInSave) WARNIING else DEFAULT
-                fieldValue.length > MAX_WEIGHT_INPUT_LENGTH -> WARNIING
-                else -> DEFAULT
-            }
+        fun getWeightInputState(fieldValue: String?, isInSave: Boolean): InputState = when {
+            fieldValue.isNullOrBlank() -> if (isInSave) WARNIING else DEFAULT
+            fieldValue.length > MAX_WEIGHT_INPUT_LENGTH -> WARNIING
+            else -> DEFAULT
+        }
     }
 }

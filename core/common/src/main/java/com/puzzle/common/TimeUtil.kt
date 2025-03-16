@@ -56,6 +56,9 @@ fun String.toCompactDateString(): String {
     return this.replace("-", "")
 }
 
+/**
+ * 가장 가까운 이후의 오후 10시까지 남은 초를 구합니다.
+ */
 fun getRemainingTimeInSec(): Long {
     val zoneId = ZoneId.of(SEOUL_TIME_ZONE)
     val now = LocalDateTime.now(zoneId)
@@ -65,20 +68,19 @@ fun getRemainingTimeInSec(): Long {
 }
 
 fun formatTimeToHourMinuteSecond(totalSeconds: Long): String {
-    val hours = totalSeconds / HOUR_IN_SECONCD
-    val minutes = (totalSeconds % HOUR_IN_SECONCD) / MINUTE_IN_SECONCD
-    val seconds = totalSeconds % MINUTE_IN_SECONCD
+    val hours = totalSeconds / HOUR_IN_SECOND
+    val minutes = (totalSeconds % HOUR_IN_SECOND) / MINUTE_IN_SECOND
+    val seconds = totalSeconds % MINUTE_IN_SECOND
     return String.format(Locale.KOREA, " %02d:%02d:%02d ", hours, minutes, seconds)
 }
 
 fun formatTimeToMinuteSecond(totalSeconds: Long): String {
-    val minutes = totalSeconds / 60
-    val seconds = totalSeconds % 60
+    val minutes = totalSeconds / MINUTE_IN_SECOND
+    val seconds = totalSeconds % MINUTE_IN_SECOND
     return String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds)
 }
 
-
 const val SECOND_IN_MILLIS: Long = 1000L
-const val HOUR_IN_SECONCD = 3600
-const val MINUTE_IN_SECONCD = 60
+const val HOUR_IN_SECOND = 3600
+const val MINUTE_IN_SECOND = 60
 const val SEOUL_TIME_ZONE = "Asia/Seoul"

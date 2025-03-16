@@ -15,6 +15,7 @@ import com.puzzle.network.model.matching.GetOpponentProfileImageResponse
 import com.puzzle.network.model.matching.GetOpponentValuePicksResponse
 import com.puzzle.network.model.matching.GetOpponentValueTalksResponse
 import com.puzzle.network.model.matching.ReportUserRequest
+import com.puzzle.network.model.notification.GetNotificationResponse
 import com.puzzle.network.model.notification.PostDeviceTokenRequest
 import com.puzzle.network.model.profile.GetMyProfileBasicResponse
 import com.puzzle.network.model.profile.GetMyValuePicksResponse
@@ -181,4 +182,9 @@ interface PieceApi {
     @POST("/api/users/fcm-token")
     suspend fun postDeviceToken(@Body postDeviceTokenRequest: PostDeviceTokenRequest): Result<ApiResponse<Unit>>
 
+    @GET("/api/notifications")
+    suspend fun getNotifications(@Query("cursor") cursor: Int?): Result<ApiResponse<List<GetNotificationResponse>>>
+
+    @PUT("/api/notifications/{notificationId}/read")
+    suspend fun readNotification(@Path("notificationId") id: Int): Result<ApiResponse<Unit>>
 }

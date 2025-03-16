@@ -2,7 +2,7 @@ package com.puzzle.domain.model.notification
 
 data class Notification(
     val notificationType: NotificationType,
-    val id: String,
+    val id: Int,
     val title: String,
     val body: String,
     val dateTime: String,
