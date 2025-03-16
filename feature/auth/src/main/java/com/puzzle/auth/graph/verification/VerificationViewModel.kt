@@ -129,6 +129,8 @@ class VerificationViewModel @AssistedInject constructor(
         }
     }
 
+    internal fun stopTimer() = timerJob?.cancel()
+
     override fun onCleared() {
         super.onCleared()
         timerJob?.cancel()

@@ -41,6 +41,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
 import com.puzzle.auth.graph.verification.contract.VerificationIntent
@@ -60,6 +62,10 @@ internal fun VerificationRoute(
     viewModel: VerificationViewModel = mavericksViewModel()
 ) {
     val state by viewModel.collectAsState()
+
+    LifecycleEventEffect(Lifecycle.Event.ON_DESTROY) {
+        viewModel.stopTimer()
+    }
 
     VerificationScreen(
         state = state,
