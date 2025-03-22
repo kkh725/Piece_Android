@@ -63,9 +63,8 @@ class ContactViewModel @AssistedInject constructor(
         }
 
         val isFirstMatchingJob = launch {
-            matchingRepository.isFirstMatching().onSuccess { response ->
-                setState { copy(isFirstMatching = response) }
-            }.onFailure { errorHelper.sendError(it) }
+            val response = matchingRepository.isFirstMatching()
+            setState { copy(isFirstMatching = response) }
         }
 
         opponentProfileJob.join()

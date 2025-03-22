@@ -124,12 +124,14 @@ class MatchingViewModel @AssistedInject constructor(
             when (it.matchStatus) {
                 MatchStatus.REFUSED -> Unit
                 MatchStatus.BEFORE_OPEN -> {
-                    eventHelper.sendEvent(
-                        PieceEvent.ShowSnackBar(
-                            msg = "새로운 매칭 조각이 도착했어요",
-                            type = SnackBarType.Matching
+                    if (isNewMatching()) {
+                        eventHelper.sendEvent(
+                            PieceEvent.ShowSnackBar(
+                                msg = "새로운 매칭 조각이 도착했어요",
+                                type = SnackBarType.Matching
+                            )
                         )
-                    )
+                    }
 
                     matchingRepository.loadOpponentProfile()
                 }
@@ -150,6 +152,8 @@ class MatchingViewModel @AssistedInject constructor(
 
             errorHelper.sendError(it)
         }
+
+    private suspend fun isNewMatching() = matchingRepository.isNewMatching()
 
     private fun processOnButtonClick() = withState { state ->
         when (state.matchInfo?.matchStatus) {

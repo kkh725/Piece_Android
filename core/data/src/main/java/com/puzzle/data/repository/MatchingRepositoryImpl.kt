@@ -106,7 +106,8 @@ class MatchingRepositoryImpl @Inject constructor(
         matchingDataSource.checkMatchingPiece()
 
     override suspend fun acceptMatching(): Result<Unit> = matchingDataSource.acceptMatching()
-    override suspend fun isFirstMatching(): Result<Boolean> = suspendRunCatching {
-        localMatchingDataSource.isFirstMatchingChecked.first()
-    }
+    override suspend fun isFirstMatching(): Boolean =
+        localMatchingDataSource.consumeIsFirstMatching()
+
+    override suspend fun isNewMatching(): Boolean = localMatchingDataSource.consumeIsNewMatching()
 }

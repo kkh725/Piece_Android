@@ -5,7 +5,8 @@ import kotlinx.coroutines.flow.Flow
 
 interface LocalMatchingDataSource {
     val opponentProfile: Flow<OpponentProfile?>
-    val isFirstMatchingChecked: Flow<Boolean>
     suspend fun setOpponentProfile(opponentProfile: OpponentProfile)
     suspend fun clearOpponentProfile()
+    suspend fun consumeIsNewMatching(): Boolean
+    suspend fun consumeIsFirstMatching(): Boolean
 }

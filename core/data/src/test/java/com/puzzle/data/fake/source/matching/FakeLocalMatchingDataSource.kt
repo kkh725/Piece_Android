@@ -13,11 +13,11 @@ class FakeLocalMatchingDataSource : LocalMatchingDataSource {
             ?: throw NoSuchElementException("No value present in DataStore")
     }
 
-    override val isFirstMatchingChecked: Flow<Boolean> = flow { emit(true) }
-
     override suspend fun setOpponentProfile(opponentProfile: OpponentProfile) {
         storedOpponentProfile = opponentProfile
     }
 
     override suspend fun clearOpponentProfile() {}
+    override suspend fun consumeIsNewMatching(): Boolean = true
+    override suspend fun consumeIsFirstMatching(): Boolean = true
 }
