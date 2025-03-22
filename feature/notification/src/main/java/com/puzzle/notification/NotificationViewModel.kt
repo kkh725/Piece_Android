@@ -7,16 +7,16 @@ import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.notification.Notification
 import com.puzzle.domain.repository.NotificationRepository
+import com.puzzle.navigation.MatchingGraphDest
 import com.puzzle.navigation.NavigationEvent
+import com.puzzle.navigation.NavigationEvent.To
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.notification.contract.NotificationIntent
 import com.puzzle.notification.contract.NotificationState
 import com.puzzle.notification.contract.NotificationState.Companion.PAGING_SIZE
-import com.puzzle.notification.contract.NotificationState.PagingState
 import com.puzzle.notification.contract.NotificationState.PagingState.END
 import com.puzzle.notification.contract.NotificationState.PagingState.ERROR
 import com.puzzle.notification.contract.NotificationState.PagingState.IDLE
-import com.puzzle.notification.contract.NotificationState.PagingState.LOADING
 import com.puzzle.notification.contract.NotificationState.PagingState.PAGINATING
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -51,7 +51,7 @@ class NotificationViewModel @AssistedInject constructor(
 
     private fun processIntent(intent: NotificationIntent) {
         when (intent) {
-            is NotificationIntent.OnItemClick -> checkAlarm(intent.notification)
+            is NotificationIntent.OnItemClick -> readNotification(intent.notification)
             NotificationIntent.OnBackClick -> navigationHelper.navigate(NavigationEvent.Up)
             NotificationIntent.OnListEndReached -> loadNotifications()
         }
@@ -60,17 +60,17 @@ class NotificationViewModel @AssistedInject constructor(
     private fun loadNotifications() {
         withState { state ->
             viewModelScope.launch {
-                if (state.pagingState == IDLE || state.pagingState == PagingState.ERROR) {
+                if (state.pagingState == IDLE || state.pagingState == ERROR) {
 
-                    setState {
-                        copy(pagingState = if (state.notifications.isEmpty()) LOADING else PAGINATING)
-                    }
+                    setState { copy(pagingState = PAGINATING) }
 
-                    notificationRepository.getNotifications(state.notifications.lastOrNull()?.id)
+                    notificationRepository.getNotifications(state.notifications?.lastOrNull()?.id)
                         .onSuccess { newNotifications ->
                             setState {
+                                val oldNotifications = state.notifications ?: emptyList()
+
                                 copy(
-                                    notifications = state.notifications
+                                    notifications = oldNotifications
                                         .plus(newNotifications)
                                         .toList(),
                                     pagingState = if (newNotifications.size == PAGING_SIZE) IDLE else END
@@ -95,17 +95,19 @@ class NotificationViewModel @AssistedInject constructor(
     }
 
 
-    private fun checkAlarm(notification: Notification) {
+    private fun readNotification(notification: Notification) {
         viewModelScope.launch {
             notificationRepository.readNotification(notification.id)
                 .onSuccess {
                     setState {
                         copy(
-                            notifications = notifications.map { item ->
+                            notifications = notifications?.map { item ->
                                 if (item.id == notification.id) item.copy(isRead = true) else item
                             }
                         )
                     }
+
+                    navigationHelper.navigate(To(MatchingGraphDest.MatchingRoute))
                 }.onFailure { errorHelper.sendError(it) }
         }
     }
