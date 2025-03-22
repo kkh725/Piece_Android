@@ -3,6 +3,7 @@
 package com.puzzle.presentation.ui
 
 import android.app.Activity
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -45,6 +46,8 @@ import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.puzzle.analytics.TrackScreenViewEvent
+import com.puzzle.common.event.PieceEvent
+import com.puzzle.common.event.SnackBarType
 import com.puzzle.common.ui.ANIMATION_DURATION
 import com.puzzle.common.ui.NoRippleInteractionSource
 import com.puzzle.designsystem.R
@@ -54,6 +57,7 @@ import com.puzzle.designsystem.foundation.NavigationBarColor
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.designsystem.foundation.StatusBarColor
 import com.puzzle.navigation.AuthGraph
+import com.puzzle.navigation.AuthGraphDest
 import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.MatchingGraphDest
 import com.puzzle.navigation.NotificationRoute

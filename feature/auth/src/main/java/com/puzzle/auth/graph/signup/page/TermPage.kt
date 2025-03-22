@@ -31,12 +31,12 @@ internal fun ColumnScope.TermPage(
     checkAllTerms: () -> Unit,
     checkTerm: (Int) -> Unit,
     showTermDetail: (Int) -> Unit,
-    onBackClick: () -> Unit,
     onNextClick: () -> Unit,
 ) {
     PieceSubBackTopBar(
         title = "",
-        onBackClick = onBackClick,
+        isShowBackButton = false,
+        onBackClick = {},
     )
 
     Text(
@@ -117,7 +117,6 @@ private fun TermPagePreview() {
                 checkAllTerms = {},
                 checkTerm = {},
                 showTermDetail = {},
-                onBackClick = {},
                 onNextClick = {},
             )
         }

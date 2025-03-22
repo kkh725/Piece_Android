@@ -31,7 +31,7 @@ class SignUpViewModel @AssistedInject constructor(
     private val matchingRepository: MatchingRepository,
     private val navigationHelper: NavigationHelper,
     private val errorHelper: ErrorHelper,
-    private val eventHelper: EventHelper,
+    internal val eventHelper: EventHelper,
 ) : MavericksViewModel<SignUpState>(initialState) {
     private val _intents = Channel<SignUpIntent>(BUFFERED)
 

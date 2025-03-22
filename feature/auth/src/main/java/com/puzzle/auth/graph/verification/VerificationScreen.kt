@@ -63,7 +63,7 @@ internal fun VerificationRoute(
 ) {
     val state by viewModel.collectAsState()
 
-    LifecycleEventEffect(Lifecycle.Event.ON_DESTROY) {
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
         viewModel.stopTimer()
     }
 

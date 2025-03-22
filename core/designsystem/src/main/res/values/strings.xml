@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="back_description">뒤로 가기를 한 번 더 누르시면 앱이 종료돼요</string>
+
     <!-- Onboarding -->
     <string name="skip">건너뛰기</string>
     <string name="start">시작하기</string>
@@ -108,7 +110,6 @@
     <string name="maching_contact_insta_id">인스타 아이디</string>
     <string name="maching_contact_phone_number">전화번호</string>
     <string name="maching_contact_null"> </string>
-
 
     <!-- Report -->
     <string name="report">신고하기</string>

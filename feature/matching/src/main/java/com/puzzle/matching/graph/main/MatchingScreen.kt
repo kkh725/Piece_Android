@@ -1,12 +1,19 @@
 package com.puzzle.matching.graph.main
 
+import android.app.Activity
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
+import com.puzzle.common.event.PieceEvent
+import com.puzzle.common.event.SnackBarType
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.match.MatchInfo
 import com.puzzle.domain.model.match.MatchStatus.WAITING
@@ -23,11 +30,27 @@ internal fun MatchingRoute(
     viewModel: MatchingViewModel = mavericksViewModel(),
 ) {
     val state by viewModel.collectAsState()
-    
+    var backPressedTime by remember { mutableLongStateOf(0L) }
+    val context = LocalContext.current
+
     LifecycleStartEffect(viewModel) {
         viewModel.initMatchInfo()
 
         onStopOrDispose { viewModel.stopTimer() }
+    }
+
+    BackHandler {
+        if (System.currentTimeMillis() - backPressedTime <= 2000L) {
+            (context as Activity).finish()
+        } else {
+            viewModel.eventHelper.sendEvent(
+                PieceEvent.ShowSnackBar(
+                    msg = context.getString(com.puzzle.designsystem.R.string.back_description),
+                    type = SnackBarType.TextOnly,
+                )
+            )
+        }
+        backPressedTime = System.currentTimeMillis()
     }
 
     MatchingScreen(

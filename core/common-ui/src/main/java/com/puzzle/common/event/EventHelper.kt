@@ -22,7 +22,7 @@ class EventHelper @Inject constructor() {
 sealed class PieceEvent {
     data class ShowSnackBar(
         val msg: String,
-        val type: SnackBarType = SnackBarType.Info
+        val type: SnackBarType = SnackBarType.Info,
     ) : PieceEvent()
 
     data object HideSnackBar : PieceEvent()

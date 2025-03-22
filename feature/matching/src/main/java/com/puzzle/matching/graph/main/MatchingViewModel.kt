@@ -1,6 +1,5 @@
 package com.puzzle.matching.graph.main
 
-import android.util.Log
 import com.airbnb.mvrx.MavericksViewModel
 import com.airbnb.mvrx.MavericksViewModelFactory
 import com.airbnb.mvrx.hilt.AssistedViewModelFactory
@@ -44,8 +43,8 @@ class MatchingViewModel @AssistedInject constructor(
     private val matchingRepository: MatchingRepository,
     private val userRepository: UserRepository,
     private val timer: Timer,
-    private val eventHelper: EventHelper,
     private val errorHelper: ErrorHelper,
+    internal val eventHelper: EventHelper,
     internal val navigationHelper: NavigationHelper,
 ) : MavericksViewModel<MatchingState>(initialState) {
     private val intents = Channel<MatchingIntent>(BUFFERED)
