@@ -15,4 +15,5 @@ interface MatchingRepository {
     suspend fun loadOpponentProfile(): Result<Unit>
     suspend fun checkMatchingPiece(): Result<Unit>
     suspend fun acceptMatching(): Result<Unit>
+    suspend fun isFirstMatching(): Result<Boolean>
 }

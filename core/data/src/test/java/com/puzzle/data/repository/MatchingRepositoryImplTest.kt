@@ -23,31 +23,8 @@ class MatchingRepositoryImplTest {
     private lateinit var fakeMatchingDataSource: FakeMatchingDataSource
     private lateinit var fakeLocalMatchingDataSource: FakeLocalMatchingDataSource
 
-    @BeforeEach
-    fun setUp() {
-        fakeMatchingDataSource = FakeMatchingDataSource()
-        fakeLocalMatchingDataSource = FakeLocalMatchingDataSource()
-        matchingRepository = MatchingRepositoryImpl(
-            localMatchingDataSource = fakeLocalMatchingDataSource,
-            matchingDataSource = fakeMatchingDataSource
-        )
-    }
-
-    @Test
-    fun `매칭된 상대방 정보는 로컬에 저장한다`() = runTest {
-        // given
-        val expectedOpponentProfile = dummyOpponentProfile
-        setOpponentProfile(expectedOpponentProfile)
-
-        // When
-        matchingRepository.loadOpponentProfile().getOrThrow()
-
-        // Then
-        val storedProfile = fakeLocalMatchingDataSource.opponentProfile.first()
-        assertEquals(expectedOpponentProfile, storedProfile)
-    }
-
     private val dummyOpponentProfile = OpponentProfile(
+        matchId = 1,
         description = "안녕하세요",
         nickname = "테스트",
         age = 25,
@@ -118,5 +95,29 @@ class MatchingRepositoryImplTest {
             ),
             GetOpponentProfileImageResponse(imageUrl = opponentProfile.imageUrl)
         )
+    }
+
+    @BeforeEach
+    fun setUp() {
+        fakeMatchingDataSource = FakeMatchingDataSource()
+        fakeLocalMatchingDataSource = FakeLocalMatchingDataSource()
+        matchingRepository = MatchingRepositoryImpl(
+            localMatchingDataSource = fakeLocalMatchingDataSource,
+            matchingDataSource = fakeMatchingDataSource
+        )
+    }
+
+    @Test
+    fun `매칭된 상대방 정보는 로컬에 저장한다`() = runTest {
+        // given
+        val expectedOpponentProfile = dummyOpponentProfile
+        setOpponentProfile(expectedOpponentProfile)
+
+        // When
+        matchingRepository.loadOpponentProfile().getOrThrow()
+
+        // Then
+        val storedProfile = fakeLocalMatchingDataSource.opponentProfile.first()
+        assertEquals(expectedOpponentProfile, storedProfile)
     }
 }

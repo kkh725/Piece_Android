@@ -61,4 +61,8 @@ class SpyMatchingRepository : MatchingRepository {
     override suspend fun acceptMatching(): Result<Unit> {
         TODO("Not yet implemented")
     }
+
+    override suspend fun isFirstMatching(): Result<Boolean> {
+        TODO("Not yet implemented")
+    }
 }

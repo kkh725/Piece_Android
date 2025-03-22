@@ -2,6 +2,7 @@ package com.puzzle.datastore.datasource.matching
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.google.gson.Gson
@@ -9,6 +10,8 @@ import com.puzzle.datastore.util.getValue
 import com.puzzle.datastore.util.setValue
 import com.puzzle.domain.model.profile.OpponentProfile
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Named
@@ -26,7 +29,17 @@ class LocalMatchingDataSourceImpl @Inject constructor(
             }
         }
 
+    override val isFirstMatchingChecked: Flow<Boolean> = flow {
+        val current = dataStore.getValue(IS_FIRST_MATCHING_CHECKED, true).first()
+        emit(current)
+        if (current) { dataStore.setValue(IS_FIRST_MATCHING_CHECKED, false) }
+    }
+
     override suspend fun setOpponentProfile(opponentProfile: OpponentProfile) {
+        if (this.opponentProfile.first()?.matchId != opponentProfile.matchId) {
+            dataStore.setValue(IS_FIRST_MATCHING_CHECKED, true)
+        }
+
         val jsonString = gson.toJson(opponentProfile)
         dataStore.setValue(OPPONENT_PROFILE, jsonString)
     }
@@ -37,5 +50,6 @@ class LocalMatchingDataSourceImpl @Inject constructor(
 
     companion object {
         private val OPPONENT_PROFILE = stringPreferencesKey("OPPONENT_PROFILE")
+        private val IS_FIRST_MATCHING_CHECKED = booleanPreferencesKey("IS_FIRST_MATCHING_CHECKED")
     }
 }

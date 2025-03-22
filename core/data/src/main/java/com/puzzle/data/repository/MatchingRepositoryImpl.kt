@@ -28,10 +28,10 @@ class MatchingRepositoryImpl @Inject constructor(
     override suspend fun reportUser(userId: Int, reason: String): Result<Unit> =
         matchingDataSource.reportUser(userId = userId, reason = reason)
 
-    override suspend fun refuseMatch(): Result<Unit> =
-        matchingDataSource.refuseMatch()
+    override suspend fun refuseMatch(): Result<Unit> = matchingDataSource.refuseMatch()
 
-    override suspend fun blockUser(matchId: Int): Result<Unit> = matchingDataSource.blockUser(matchId)
+    override suspend fun blockUser(matchId: Int): Result<Unit> =
+        matchingDataSource.blockUser(matchId)
 
     override suspend fun blockContacts(phoneNumbers: List<String>): Result<Unit> =
         matchingDataSource.blockContacts(phoneNumbers)
@@ -68,6 +68,7 @@ class MatchingRepositoryImpl @Inject constructor(
             val imageUrl = profileImageDeferred.await().getOrThrow()
 
             val result = OpponentProfile(
+                matchId = profileBasic.matchId,
                 description = profileBasic.description,
                 nickname = profileBasic.nickname,
                 age = profileBasic.age,
@@ -105,4 +106,7 @@ class MatchingRepositoryImpl @Inject constructor(
         matchingDataSource.checkMatchingPiece()
 
     override suspend fun acceptMatching(): Result<Unit> = matchingDataSource.acceptMatching()
+    override suspend fun isFirstMatching(): Result<Boolean> = suspendRunCatching {
+        localMatchingDataSource.isFirstMatchingChecked.first()
+    }
 }
