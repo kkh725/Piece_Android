@@ -281,6 +281,7 @@ internal fun MatchingUserScreen(
                     onClick = {
                         when (matchInfo.matchStatus) {
                             BEFORE_OPEN -> onButtonClick()
+                            MATCHED -> onButtonClick()
                             else -> isShowDialog = true
                         }
                     },
