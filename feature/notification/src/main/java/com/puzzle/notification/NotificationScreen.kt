@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -48,7 +49,7 @@ internal fun NotificationRoute(
         state = state,
         onNotificationClick = { viewModel.onIntent(NotificationIntent.OnItemClick(it)) },
         onBackClick = { viewModel.onIntent(NotificationIntent.OnBackClick) },
-        OnListEndReached = { viewModel.onIntent(NotificationIntent.OnListEndReached) }
+        onListEndReached = { viewModel.onIntent(NotificationIntent.OnListEndReached) }
     )
 }
 
@@ -57,7 +58,7 @@ private fun NotificationScreen(
     state: NotificationState,
     onNotificationClick: (Notification) -> Unit,
     onBackClick: () -> Unit,
-    OnListEndReached: () -> Unit,
+    onListEndReached: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
@@ -65,12 +66,13 @@ private fun NotificationScreen(
     val shouldStartPaginate by remember(state.pagingState) {
         derivedStateOf {
             state.pagingState == PagingState.IDLE && listState.firstVisibleItemIndex +
-                    listState.layoutInfo.visibleItemsInfo.size >= state.notifications.size - 10
+                    listState.layoutInfo.visibleItemsInfo.size >=
+                    (state.notifications?.size ?: 0) - 10
         }
     }
 
     LaunchedEffect(shouldStartPaginate) {
-        if (shouldStartPaginate) OnListEndReached()
+        if (shouldStartPaginate) onListEndReached()
     }
 
 
@@ -87,19 +89,21 @@ private fun NotificationScreen(
                 .padding(horizontal = 20.dp),
         )
 
-        when (state.pagingState) {
-            PagingState.LOADING -> CircularProgressIndicator(
-                color = PieceTheme.colors.primaryDefault,
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-            )
-
-            else -> NotificationList(
-                listState = listState,
-                notifications = state.notifications,
-                onNotificationClick = onNotificationClick,
-                modifier = Modifier.weight(1f),
-            )
-        }
+        state.notifications?.let { notifications ->
+            if (notifications.isNotEmpty()) {
+                NotificationList(
+                    listState = listState,
+                    notifications = notifications,
+                    onNotificationClick = onNotificationClick,
+                    modifier = Modifier.weight(1f),
+                )
+            } else {
+                NotificationNoDataScreen()
+            }
+        } ?: CircularProgressIndicator(
+            color = PieceTheme.colors.primaryDefault,
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+        )
     }
 }
 
@@ -190,6 +194,30 @@ private fun NotificationItem(
     }
 }
 
+@Composable
+private fun NotificationNoDataScreen() {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.fillMaxSize()
+    ) {
+        Spacer(modifier = Modifier.weight(2f))
+
+        Image(
+            painter = painterResource(R.drawable.ic_notification_nodata),
+            contentDescription = null,
+            modifier = Modifier.size(240.dp),
+        )
+
+        Text(
+            text = "받은 알림이 없어요",
+            style = PieceTheme.typography.headingSM,
+            color = PieceTheme.colors.dark2,
+        )
+
+        Spacer(modifier = Modifier.weight(5f))
+    }
+}
+
 @Preview
 @Composable
 private fun NotificationScreenPreview() {
@@ -241,7 +269,7 @@ private fun NotificationScreenPreview() {
             ),
             onNotificationClick = {},
             onBackClick = {},
-            OnListEndReached = {},
+            onListEndReached = {},
         )
     }
 }
