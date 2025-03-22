@@ -148,7 +148,7 @@ class MainViewModel @Inject constructor(
 
             PENDING, USER -> navigationHelper.navigate(TopLevelTo(route = MatchingGraphDest.MatchingRoute))
 
-            NONE -> navigationHelper.navigate(TopLevelTo(route = AuthGraphDest.VerificationRoute))
+            NONE -> navigationHelper.navigate(To(route = AuthGraphDest.VerificationRoute))
         }
     }
 

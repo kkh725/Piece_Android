@@ -1,7 +1,9 @@
 package com.puzzle.auth.graph.signup
 
+import android.app.Activity
 import android.content.Context
 import android.provider.ContactsContract
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -12,8 +14,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -26,6 +31,8 @@ import com.puzzle.auth.graph.signup.page.AvoidAcquaintancesPage
 import com.puzzle.auth.graph.signup.page.SignUpCompletedPage
 import com.puzzle.auth.graph.signup.page.TermDetailPage
 import com.puzzle.auth.graph.signup.page.TermPage
+import com.puzzle.common.event.PieceEvent
+import com.puzzle.common.event.SnackBarType
 import com.puzzle.common.ui.ANIMATION_DURATION
 
 @Composable
@@ -34,6 +41,25 @@ internal fun SignUpRoute(
 ) {
     val state by viewModel.collectAsState()
     val context = LocalContext.current
+    var backPressedTime by remember { mutableLongStateOf(0L) }
+
+    BackHandler(
+        enabled = (state.signUpPage == SignUpState.SignUpPage.TermPage ||
+                state.signUpPage == SignUpState.SignUpPage.SignUpCompleted)
+    ) {
+        if (System.currentTimeMillis() - backPressedTime <= 2000L) {
+            (context as Activity).finish()
+        } else {
+            viewModel.eventHelper.sendEvent(
+                PieceEvent.ShowSnackBar(
+                    msg = context.getString(com.puzzle.designsystem.R.string.back_description),
+                    type = SnackBarType.TextOnly,
+                )
+            )
+        }
+        backPressedTime = System.currentTimeMillis()
+    }
+
 
     SignUpScreen(
         state = state,
@@ -88,7 +114,6 @@ private fun SignUpScreen(
                         setSelectedTermIdx(it)
                         onTermDetailClick()
                     },
-                    onBackClick = onBackClick,
                     onNextClick = onNextClick,
                 )
 
