@@ -13,9 +13,11 @@ class FakeLocalMatchingDataSource : LocalMatchingDataSource {
             ?: throw NoSuchElementException("No value present in DataStore")
     }
 
-    override suspend fun setOpponentProfile(profile: OpponentProfile) {
-        storedOpponentProfile = profile
+    override suspend fun setOpponentProfile(opponentProfile: OpponentProfile) {
+        storedOpponentProfile = opponentProfile
     }
 
     override suspend fun clearOpponentProfile() {}
+    override suspend fun consumeIsNewMatching(): Boolean = true
+    override suspend fun consumeIsFirstMatching(): Boolean = true
 }

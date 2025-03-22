@@ -40,7 +40,6 @@ class ContactViewModel @AssistedInject constructor(
     }
 
     private fun initContactInfo() = viewModelScope.launch {
-        setState { copy(isLoading = true) }
         val opponentProfileJob = launch {
             getOpponentProfileUseCase().onSuccess { response ->
                 setState {
@@ -52,7 +51,7 @@ class ContactViewModel @AssistedInject constructor(
             }.onFailure { errorHelper.sendError(it) }
         }
 
-        val opponentContactsDeferred = launch {
+        val opponentContactsJob = launch {
             matchingRepository.getOpponentContacts().onSuccess { response ->
                 setState {
                     copy(
@@ -63,17 +62,21 @@ class ContactViewModel @AssistedInject constructor(
             }.onFailure { errorHelper.sendError(it) }
         }
 
-        opponentProfileJob.join()
-        opponentContactsDeferred.join()
+        val isFirstMatchingJob = launch {
+            val response = matchingRepository.isFirstMatching()
+            setState { copy(isFirstMatching = response) }
+        }
 
-        setState { copy(isLoading = false) }
+        opponentProfileJob.join()
+        opponentContactsJob.join()
+        isFirstMatchingJob.join()
     }
 
     internal fun onIntent(intent: ContactIntent) = viewModelScope.launch {
         intents.send(intent)
     }
 
-    private suspend fun processIntent(intent: ContactIntent) {
+    private fun processIntent(intent: ContactIntent) {
         when (intent) {
             ContactIntent.OnCloseClick -> navigationHelper.navigate(NavigationEvent.Up)
             is ContactIntent.OnContactClick -> updateSelectedContact(intent.selectedContact)

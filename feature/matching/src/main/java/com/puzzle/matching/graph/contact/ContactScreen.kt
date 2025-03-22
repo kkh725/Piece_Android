@@ -40,7 +40,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil3.compose.AsyncImage
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
@@ -48,7 +47,6 @@ import com.airbnb.lottie.compose.rememberLottieComposition
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
 import com.puzzle.common.ui.clickable
-import com.puzzle.common.ui.repeatOnStarted
 import com.puzzle.common.ui.windowInsetsPadding
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceSubCloseTopBar
@@ -84,8 +82,10 @@ private fun ContactScreen(
 ) {
     var isMatchingAnimationEnd by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
-        delay(3000L)
+    LaunchedEffect(state.isFirstMatching) {
+        if (state.isFirstMatching) {
+            delay(3000L)
+        }
         isMatchingAnimationEnd = true
     }
 
@@ -137,12 +137,14 @@ private fun ContactScreen(
                 )
             }
 
-            val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.anim_matching_success))
-            LottieAnimation(
-                composition = composition,
-                contentScale = ContentScale.FillHeight,
-                modifier = Modifier.size(500.dp),
-            )
+            if (state.isFirstMatching) {
+                val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.anim_matching_success))
+                LottieAnimation(
+                    composition = composition,
+                    contentScale = ContentScale.FillHeight,
+                    modifier = Modifier.size(500.dp),
+                )
+            }
         }
 
         state.selectedContact?.let { selectedContact ->

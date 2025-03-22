@@ -384,6 +384,7 @@ private fun MatchingDetailScreenPreview() {
         MatchingDetailScreen(
             MatchingDetailState(
                 profile = OpponentProfile(
+                    matchId = 1,
                     description = "음악과 요리를 좋아하는",
                     nickname = "수줍은 수달",
                     birthYear = "00",

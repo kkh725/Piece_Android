@@ -1,6 +1,7 @@
 package com.puzzle.domain.model.profile
 
 data class OpponentProfile(
+    val matchId: Int,
     val description: String,
     val nickname: String,
     val age: Int,
@@ -16,6 +17,7 @@ data class OpponentProfile(
 )
 
 data class OpponentProfileBasic(
+    val matchId: Int,
     val description: String,
     val nickname: String,
     val age: Int,

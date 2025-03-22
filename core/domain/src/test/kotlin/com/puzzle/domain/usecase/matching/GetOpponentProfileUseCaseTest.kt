@@ -10,6 +10,22 @@ class GetOpponentProfileUseCaseTest {
     private lateinit var spyMatchingRepository: SpyMatchingRepository
     private lateinit var getOpponentProfileUseCase: GetOpponentProfileUseCase
 
+    private val dummyOpponentProfile = OpponentProfile(
+        matchId = 1,
+        description = "Local Profile",
+        nickname = "LocalUser",
+        age = 25,
+        birthYear = "1998",
+        height = 170,
+        weight = 65,
+        location = "Seoul",
+        job = "Developer",
+        smokingStatus = "Non-smoker",
+        valuePicks = emptyList(),
+        valueTalks = emptyList(),
+        imageUrl = "local_image_url"
+    )
+
     @BeforeEach
     fun setup() {
         spyMatchingRepository = SpyMatchingRepository()
@@ -43,19 +59,4 @@ class GetOpponentProfileUseCaseTest {
         assertEquals(localProfile, result.getOrNull())
         assertEquals(0, spyMatchingRepository.loadOpponentProfileCallCount)
     }
-
-    private val dummyOpponentProfile = OpponentProfile(
-        description = "Local Profile",
-        nickname = "LocalUser",
-        age = 25,
-        birthYear = "1998",
-        height = 170,
-        weight = 65,
-        location = "Seoul",
-        job = "Developer",
-        smokingStatus = "Non-smoker",
-        valuePicks = emptyList(),
-        valueTalks = emptyList(),
-        imageUrl = "local_image_url"
-    )
 }

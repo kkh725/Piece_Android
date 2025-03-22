@@ -7,4 +7,6 @@ interface LocalMatchingDataSource {
     val opponentProfile: Flow<OpponentProfile?>
     suspend fun setOpponentProfile(opponentProfile: OpponentProfile)
     suspend fun clearOpponentProfile()
+    suspend fun consumeIsNewMatching(): Boolean
+    suspend fun consumeIsFirstMatching(): Boolean
 }

@@ -19,6 +19,7 @@ data class GetOpponentProfileBasicResponse(
     val smokingStatus: String?,
 ) {
     fun toDomain() = OpponentProfileBasic(
+        matchId = matchId ?: UNKNOWN_INT,
         description = description ?: UNKNOWN_STRING,
         nickname = nickname ?: UNKNOWN_STRING,
         age = age ?: UNKNOWN_INT,
