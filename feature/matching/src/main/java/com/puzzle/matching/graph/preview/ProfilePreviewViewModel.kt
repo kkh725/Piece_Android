@@ -29,7 +29,6 @@ class ProfilePreviewViewModel @AssistedInject constructor(
     private val getMyProfileBasicUseCase: GetMyProfileBasicUseCase,
     private val getMyValueTalksUseCase: GetMyValueTalksUseCase,
     private val getMyValuePicksUseCase: GetMyValuePicksUseCase,
-    private val profileRepository: ProfileRepository,
     private val navigationHelper: NavigationHelper,
     private val errorHelper: ErrorHelper,
 ) : MavericksViewModel<ProfilePreviewState>(initialState) {
