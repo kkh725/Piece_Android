@@ -296,17 +296,18 @@ private fun MatchingDetailContent(
                         onMoreClick = onMoreClick,
                     )
 
-                    MatchingDetailPage.ValueTalkPage -> ValueTalkPage(
-                        nickName = profile.nickname,
-                        selfDescription = profile.description,
-                        talkCards = profile.valueTalks,
-                        onMoreClick = onMoreClick,
-                    )
-
                     MatchingDetailPage.ValuePickPage -> ValuePickPage(
                         nickName = profile.nickname,
                         selfDescription = profile.description,
                         pickCards = profile.valuePicks,
+                        onMoreClick = onMoreClick,
+                    )
+
+                    MatchingDetailPage.ValueTalkPage -> ValueTalkPage(
+                        nickName = profile.nickname,
+                        selfDescription = profile.description,
+                        talkCards = profile.valueTalks,
+                        matchStatus = state.matchStatus,
                         onDeclineClick = onDeclineClick,
                         onMoreClick = onMoreClick,
                     )
