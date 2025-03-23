@@ -91,7 +91,7 @@ internal fun MatchingDetailRoute(viewModel: MatchingDetailViewModel = mavericksV
 }
 
 @Composable
-private fun MatchingDetailScreen(
+internal fun MatchingDetailScreen(
     state: MatchingDetailState,
     onCloseClick: () -> Unit,
     onPreviousPageClick: () -> Unit,
@@ -334,7 +334,7 @@ private fun MatchingDetailBottomBar(
         if (currentPage == MatchingDetailPage.ValueTalkPage) {
             Image(
                 painter = painterResource(id = R.drawable.ic_profile_image),
-                contentDescription = "이전 페이지 버튼",
+                contentDescription = "매칭 상대 프로필 이미지 확인하기",
                 modifier = Modifier
                     .size(52.dp)
                     .clickable { onShowPicturesClick() },
