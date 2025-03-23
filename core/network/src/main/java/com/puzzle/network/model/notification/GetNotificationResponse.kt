@@ -13,6 +13,7 @@ data class GetNotificationResponse(
     val isRead: Boolean?,
     val title: String?,
     val body: String?,
+    val dateTime: String?,
 ) {
     fun toDomain() = Notification(
         notificationType = NotificationType.create(notificationType),
@@ -20,6 +21,6 @@ data class GetNotificationResponse(
         isRead = isRead ?: false,
         title = title ?: UNKNOWN_STRING,
         body = body ?: UNKNOWN_STRING,
-        dateTime = UNKNOWN_STRING,
+        dateTime = dateTime ?: UNKNOWN_STRING,
     )
 }

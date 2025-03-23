@@ -1,5 +1,6 @@
 package com.puzzle.auth.graph.login
 
+import android.util.Log
 import com.airbnb.mvrx.MavericksViewModel
 import com.airbnb.mvrx.MavericksViewModelFactory
 import com.airbnb.mvrx.hilt.AssistedViewModelFactory
@@ -69,6 +70,8 @@ class LoginViewModel @AssistedInject constructor(
             oAuthProvider = oAuthProvider,
             oauthCredential = token,
         ).onSuccess { userRole ->
+            Log.d("test", userRole.toString())
+
             when (userRole) {
                 REGISTER -> {
                     navigationHelper.navigate(

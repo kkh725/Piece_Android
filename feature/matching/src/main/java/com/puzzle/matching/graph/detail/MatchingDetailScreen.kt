@@ -330,7 +330,7 @@ private fun MatchingDetailBottomBar(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier,
     ) {
-        if (currentPage == MatchingDetailPage.ValuePickPage) {
+        if (currentPage == MatchingDetailPage.ValueTalkPage) {
             Image(
                 painter = painterResource(id = R.drawable.ic_profile_image),
                 contentDescription = "이전 페이지 버튼",
@@ -360,7 +360,7 @@ private fun MatchingDetailBottomBar(
 
         Spacer(modifier = Modifier.width(8.dp))
 
-        if (currentPage == MatchingDetailPage.ValuePickPage) {
+        if (currentPage == MatchingDetailPage.ValueTalkPage) {
             PieceRoundingSolidButton(
                 label = stringResource(R.string.accept_matching),
                 onClick = onAcceptClick,
