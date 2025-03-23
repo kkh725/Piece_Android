@@ -204,10 +204,10 @@ private fun MyMatchingPiece(
     )
 
     MyMatchingPieceDetail(
-        imageId = R.drawable.ic_talk,
-        title = stringResource(R.string.main_profile_value_talk_title),
-        content = stringResource(R.string.main_profile_value_talk_content),
-        onMyMatchingPieceDetailClick = onValueTalkClick,
+        imageId = R.drawable.ic_question_default,
+        title = stringResource(R.string.main_profile_value_pick_title),
+        content = stringResource(R.string.main_profile_value_pick_content),
+        onMyMatchingPieceDetailClick = onValuePickClick,
         modifier = modifier.padding(vertical = 16.dp),
     )
 
@@ -218,10 +218,10 @@ private fun MyMatchingPiece(
     )
 
     MyMatchingPieceDetail(
-        imageId = R.drawable.ic_question_default,
-        title = stringResource(R.string.main_profile_value_pick_title),
-        content = stringResource(R.string.main_profile_value_pick_content),
-        onMyMatchingPieceDetailClick = onValuePickClick,
+        imageId = R.drawable.ic_talk,
+        title = stringResource(R.string.main_profile_value_talk_title),
+        content = stringResource(R.string.main_profile_value_talk_content),
+        onMyMatchingPieceDetailClick = onValueTalkClick,
         modifier = modifier.padding(vertical = 16.dp),
     )
 }
