@@ -49,6 +49,7 @@ import com.puzzle.designsystem.component.PieceRoundingSolidButton
 import com.puzzle.designsystem.component.PieceSubCloseTopBar
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.designsystem.foundation.StatusBarColor
+import com.puzzle.domain.model.match.MatchStatus
 import com.puzzle.domain.model.profile.OpponentProfile
 import com.puzzle.matching.graph.detail.bottomsheet.MatchingDetailMoreBottomSheet
 import com.puzzle.matching.graph.detail.common.constant.DialogType
@@ -118,8 +119,8 @@ private fun MatchingDetailScreen(
                 },
                 dialogBottom = {
                     PieceDialogBottom(
-                        leftButtonText = "뒤로",
-                        rightButtonText = "매칭 수락하기",
+                        leftButtonText = stringResource(R.string.back),
+                        rightButtonText = stringResource(R.string.accept_matching),
                         onLeftButtonClick = { isShowDialog = false },
                         onRightButtonClick = {
                             isShowDialog = false
@@ -145,8 +146,8 @@ private fun MatchingDetailScreen(
                 },
                 dialogBottom = {
                     PieceDialogBottom(
-                        leftButtonText = "뒤로",
-                        rightButtonText = "매칭 거절하기",
+                        leftButtonText = stringResource(R.string.back),
+                        rightButtonText = stringResource(R.string.refuse_matching),
                         onLeftButtonClick = { isShowDialog = false },
                         onRightButtonClick = {
                             isShowDialog = false
@@ -159,7 +160,8 @@ private fun MatchingDetailScreen(
 
             DialogType.PROFILE_IMAGE_DETAIL -> PieceImageDialog(
                 imageUri = state.profile?.imageUrl,
-                buttonLabel = "매칭 수락하기",
+                buttonLabel = stringResource(R.string.accept_matching),
+                buttonEnabled = state.matchStatus != MatchStatus.RESPONDED && state.matchStatus != MatchStatus.MATCHED,
                 onApproveClick = { dialogType = DialogType.ACCEPT_MATCHING },
                 onDismissRequest = { isShowDialog = false },
             )
@@ -218,6 +220,7 @@ private fun MatchingDetailScreen(
         if (!isShowDialog || dialogType != DialogType.PROFILE_IMAGE_DETAIL) {
             MatchingDetailBottomBar(
                 currentPage = state.currentPage,
+                matchStatus = state.matchStatus,
                 onNextPageClick = onNextPageClick,
                 onPreviousPageClick = onPreviousPageClick,
                 onShowPicturesClick = {
@@ -316,6 +319,7 @@ private fun MatchingDetailContent(
 @Composable
 private fun MatchingDetailBottomBar(
     currentPage: MatchingDetailPage,
+    matchStatus: MatchStatus?,
     onPreviousPageClick: () -> Unit,
     onNextPageClick: () -> Unit,
     onShowPicturesClick: () -> Unit,
@@ -359,6 +363,7 @@ private fun MatchingDetailBottomBar(
         if (currentPage == MatchingDetailPage.ValueTalkPage) {
             PieceRoundingSolidButton(
                 label = stringResource(R.string.accept_matching),
+                enabled = matchStatus != MatchStatus.MATCHED && matchStatus != MatchStatus.RESPONDED,
                 onClick = onAcceptClick,
             )
         } else {
@@ -379,6 +384,9 @@ private fun MatchingDetailScreenPreview() {
     PieceTheme {
         MatchingDetailScreen(
             MatchingDetailState(
+                matchId = 1,
+                userId = 1,
+                matchStatus = MatchStatus.WAITING,
                 profile = OpponentProfile(
                     matchId = 1,
                     description = "음악과 요리를 좋아하는",
@@ -411,6 +419,7 @@ private fun BottomNavigationOnBasicInfoStatePreview() {
     PieceTheme {
         MatchingDetailBottomBar(
             currentPage = MatchingDetailPage.BasicInfoPage,
+            matchStatus = MatchStatus.WAITING,
             {},
             {},
             {},
@@ -425,6 +434,7 @@ private fun BottomNavigationOnValueTalkStatePreview() {
     PieceTheme {
         MatchingDetailBottomBar(
             currentPage = MatchingDetailPage.ValueTalkPage,
+            matchStatus = MatchStatus.WAITING,
             {},
             {},
             {},
@@ -439,6 +449,7 @@ private fun BottomNavigationOnValuePickStatePreview() {
     PieceTheme {
         MatchingDetailBottomBar(
             currentPage = MatchingDetailPage.ValuePickPage,
+            matchStatus = MatchStatus.WAITING,
             {},
             {},
             {},

@@ -8,7 +8,7 @@ data class MatchingDetailState(
     val isLoading: Boolean = false,
     val matchId: Int = 0,
     val userId: Int = 0,
-    val matchStatus: MatchStatus,
+    val matchStatus: MatchStatus? = null,
     val currentPage: MatchingDetailPage = MatchingDetailPage.BasicInfoPage,
     val profile: OpponentProfile? = null,
 ) : MavericksState {

@@ -71,7 +71,7 @@ class MatchingViewModel @AssistedInject constructor(
         when (intent) {
             MatchingIntent.OnButtonClick -> processOnButtonClick()
             is MatchingIntent.OnMatchingDetailClick -> withState {
-                navigationHelper.navigate(To(MatchingDetailRoute()))
+                navigationHelper.navigate(To(MatchingDetailRoute))
             }
 
             MatchingIntent.OnEditProfileClick -> moveToProfileRegisterScreen()
@@ -168,7 +168,7 @@ class MatchingViewModel @AssistedInject constructor(
                     setState { copy(matchInfo = matchInfo?.copy(matchStatus = MatchStatus.WAITING)) }
                 }.onFailure { errorHelper.sendError(it) }
 
-            navigationHelper.navigate(To(MatchingDetailRoute()))
+            navigationHelper.navigate(To(MatchingDetailRoute))
         }
     }
 
