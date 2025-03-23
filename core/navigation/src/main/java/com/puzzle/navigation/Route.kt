@@ -40,7 +40,7 @@ sealed class MatchingGraphDest : Route {
     data object MatchingRoute : MatchingGraphDest()
 
     @Serializable
-    data class MatchingDetailRoute(val matchId: Int, val userId: Int) : MatchingGraphDest()
+    data object MatchingDetailRoute : MatchingGraphDest()
 
     @Serializable
     data class ReportRoute(val userId: Int, val userName: String) : MatchingGraphDest()

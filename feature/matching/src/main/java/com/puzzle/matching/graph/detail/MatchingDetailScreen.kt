@@ -60,11 +60,7 @@ import com.puzzle.matching.graph.detail.page.ValuePickPage
 import com.puzzle.matching.graph.detail.page.ValueTalkPage
 
 @Composable
-internal fun MatchingDetailRoute(
-    matchId: Int,
-    userId: Int,
-    viewModel: MatchingDetailViewModel = mavericksViewModel()
-) {
+internal fun MatchingDetailRoute(viewModel: MatchingDetailViewModel = mavericksViewModel()) {
     val state by viewModel.collectAsState()
 
     MatchingDetailScreen(
@@ -78,10 +74,10 @@ internal fun MatchingDetailRoute(
                     {
                         MatchingDetailMoreBottomSheet(
                             onReportClicked = {
-                                viewModel.onIntent(MatchingDetailIntent.OnReportClick(userId))
+                                viewModel.onIntent(MatchingDetailIntent.OnReportClick)
                             },
                             onBlockClicked = {
-                                viewModel.onIntent(MatchingDetailIntent.OnBlockClick(matchId))
+                                viewModel.onIntent(MatchingDetailIntent.OnBlockClick)
                             },
                         )
                     }

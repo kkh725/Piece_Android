@@ -21,12 +21,8 @@ fun NavGraphBuilder.matchingNavGraph() {
             MatchingRoute()
         }
 
-        composable<MatchingGraphDest.MatchingDetailRoute> { backStackEntry ->
-            val matchingDetail = backStackEntry.toRoute<MatchingGraphDest.MatchingDetailRoute>()
-            MatchingDetailRoute(
-                matchId = matchingDetail.matchId,
-                userId = matchingDetail.userId,
-            )
+        composable<MatchingGraphDest.MatchingDetailRoute> {
+            MatchingDetailRoute()
         }
 
         composable<MatchingGraphDest.ReportRoute> { backStackEntry ->
