@@ -102,8 +102,8 @@ data class RegisterProfileState(
 
     enum class Page(val title: String) {
         BASIC_PROFILE(title = ""),
-        VALUE_TALK(title = "가치관 Talk"),
         VALUE_PICK(title = "가치관 Pick"),
+        VALUE_TALK(title = "가치관 Talk"),
         SUMMATION(title = ""),
         FINISH(title = "")
         ;
@@ -111,8 +111,8 @@ data class RegisterProfileState(
         fun getBottomButtonTextId(): Int? =
             when (this) {
                 BASIC_PROFILE -> R.string.next
-                VALUE_TALK -> R.string.next
-                VALUE_PICK -> R.string.generate_profile
+                VALUE_TALK -> R.string.generate_profile
+                VALUE_PICK -> R.string.next
                 FINISH -> R.string.check_my_profile
                 SUMMATION -> null
             }
@@ -120,17 +120,17 @@ data class RegisterProfileState(
         fun getNextPage(): Page? =
             when (this) {
                 BASIC_PROFILE -> VALUE_TALK
-                VALUE_TALK -> VALUE_PICK
-                VALUE_PICK -> SUMMATION
+                VALUE_PICK -> VALUE_TALK
+                VALUE_TALK -> SUMMATION
                 SUMMATION -> FINISH
                 else -> null
             }
 
         fun getPreviousPage(): Page? =
             when (this) {
-                FINISH -> VALUE_PICK
-                VALUE_PICK -> VALUE_TALK
-                VALUE_TALK -> BASIC_PROFILE
+                FINISH -> VALUE_TALK
+                VALUE_TALK -> VALUE_PICK
+                VALUE_PICK -> BASIC_PROFILE
                 else -> null
             }
 

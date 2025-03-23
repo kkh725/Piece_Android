@@ -25,12 +25,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.puzzle.common.ui.CollapsingHeaderNestedScrollConnection
+import com.puzzle.common.ui.clickable
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.foundation.PieceTheme
+import com.puzzle.domain.model.match.MatchStatus
 import com.puzzle.domain.model.profile.OpponentValueTalk
 import com.puzzle.matching.graph.detail.common.component.BasicInfoHeader
 
@@ -39,6 +44,8 @@ internal fun ValueTalkPage(
     nickName: String,
     selfDescription: String,
     talkCards: List<OpponentValueTalk>,
+    matchStatus: MatchStatus?,
+    onDeclineClick: () -> Unit,
     onMoreClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -79,7 +86,11 @@ internal fun ValueTalkPage(
                 Modifier.height(spaceHeight)
             )
 
-            ValueTalkCards(talkCards)
+            ValueTalkCards(
+                talkCards = talkCards,
+                matchStatus = matchStatus,
+                onDeclineClick = onDeclineClick,
+            )
         }
 
         // 6) 실제 헤더 뷰
@@ -106,7 +117,11 @@ internal fun ValueTalkPage(
 }
 
 @Composable
-private fun ValueTalkCards(talkCards: List<OpponentValueTalk>) {
+private fun ValueTalkCards(
+    talkCards: List<OpponentValueTalk>,
+    matchStatus: MatchStatus?,
+    onDeclineClick: () -> Unit,
+) {
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -121,7 +136,22 @@ private fun ValueTalkCards(talkCards: List<OpponentValueTalk>) {
         }
 
         item {
-            Spacer(Modifier.height(60.dp))
+            if (matchStatus != MatchStatus.MATCHED && matchStatus != MatchStatus.RESPONDED) {
+                Text(
+                    text = stringResource(R.string.valuepick_refuse),
+                    style = PieceTheme.typography.bodyMM.copy(
+                        textDecoration = TextDecoration.Underline
+                    ),
+                    color = PieceTheme.colors.dark3,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 60.dp)
+                        .clickable { onDeclineClick() },
+                )
+            } else {
+                Spacer(modifier = Modifier.height(60.dp))
+            }
         }
     }
 }
@@ -193,6 +223,8 @@ private fun ProfileValueTalkPagePreview() {
             nickName = "수줍은 수달",
             selfDescription = "음악과 요리를 좋아하는",
             onMoreClick = {},
+            onDeclineClick = {},
+            matchStatus = MatchStatus.WAITING,
             talkCards = listOf(
                 OpponentValueTalk(
                     category = "꿈과 목표",

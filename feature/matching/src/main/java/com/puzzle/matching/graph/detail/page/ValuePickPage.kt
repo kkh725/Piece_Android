@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
@@ -40,13 +40,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.puzzle.common.ui.ANIMATION_DURATION
 import com.puzzle.common.ui.CollapsingHeaderNestedScrollConnection
-import com.puzzle.common.ui.clickable
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceSubButton
 import com.puzzle.designsystem.foundation.PieceTheme
@@ -59,7 +57,6 @@ internal fun ValuePickPage(
     nickName: String,
     selfDescription: String,
     pickCards: List<OpponentValuePick>,
-    onDeclineClick: () -> Unit,
     onMoreClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -98,7 +95,6 @@ internal fun ValuePickPage(
                 ValuePickTabContent(
                     tabIndex = tabIndex.intValue,
                     pickCards = pickCards,
-                    onDeclineClick = onDeclineClick,
                 )
             }
         }
@@ -131,7 +127,6 @@ internal fun ValuePickPage(
 private fun ValuePickTabContent(
     tabIndex: Int,
     pickCards: List<OpponentValuePick>,
-    onDeclineClick: () -> Unit,
 ) {
     AnimatedContent(
         targetState = tabIndex,
@@ -141,56 +136,31 @@ private fun ValuePickTabContent(
         modifier = Modifier.fillMaxSize(),
     ) {
         when (it) {
-            0 -> ValuePickCards(
-                pickCards = pickCards,
-                onDeclineClick = onDeclineClick,
-            )
+            0 -> ValuePickCards(pickCards = pickCards)
 
-            1 -> ValuePickCards(
-                pickCards = pickCards.filter { it.isSameWithMe },
-                onDeclineClick = onDeclineClick,
-            )
+            1 -> ValuePickCards(pickCards = pickCards.filter { it.isSameWithMe })
 
-            2 -> ValuePickCards(
-                pickCards = pickCards.filterNot { it.isSameWithMe },
-                onDeclineClick = onDeclineClick,
-            )
+            2 -> ValuePickCards(pickCards = pickCards.filterNot { it.isSameWithMe })
         }
     }
 }
 
 @Composable
-private fun ValuePickCards(
-    pickCards: List<OpponentValuePick>,
-    onDeclineClick: () -> Unit,
-) {
+private fun ValuePickCards(pickCards: List<OpponentValuePick>) {
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .background(PieceTheme.colors.light3)
             .padding(horizontal = 20.dp),
     ) {
-        itemsIndexed(pickCards) { idx, item ->
+        items(items = pickCards) { item ->
             ValuePickCard(
                 opponentValuePick = item,
                 modifier = Modifier.padding(top = 20.dp)
             )
         }
 
-        item {
-            Text(
-                text = stringResource(R.string.valuepick_refuse),
-                style = PieceTheme.typography.bodyMM.copy(
-                    textDecoration = TextDecoration.Underline
-                ),
-                color = PieceTheme.colors.dark3,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 60.dp)
-                    .clickable { onDeclineClick() },
-            )
-        }
+        item { Spacer(modifier = Modifier.height(60.dp)) }
     }
 }
 
@@ -355,7 +325,6 @@ private fun ProfileValuePickPagePreview() {
                     isSameWithMe = false,
                 ),
             ),
-            onDeclineClick = {},
             onMoreClick = {},
         )
     }

@@ -78,7 +78,7 @@ private fun ProfilePreviewScreen(
     if (showDialog) {
         PieceImageDialog(
             imageUri = state.myProfileBasic?.imageUrl,
-            buttonLabel = "매칭 수락하기",
+            buttonLabel = stringResource(R.string.accept_matching),
             onDismissRequest = { showDialog = false },
             isApproveButtonShow = false,
         )
@@ -169,32 +169,29 @@ private fun ProfilePreviewContent(
                 modifier = Modifier.fillMaxSize(),
             ) {
                 when (it) {
-                    ProfilePreviewState.Page.BasicInfoPage ->
-                        BasicInfoPage(
-                            nickName = state.myProfileBasic.nickname,
-                            selfDescription = state.myProfileBasic.description,
-                            birthYear = state.myProfileBasic.birthdate,
-                            age = state.myProfileBasic.age,
-                            height = state.myProfileBasic.height,
-                            weight = state.myProfileBasic.weight,
-                            location = state.myProfileBasic.location,
-                            job = state.myProfileBasic.job,
-                            smokingStatus = state.myProfileBasic.smokingStatus,
-                        )
+                    ProfilePreviewState.Page.BasicInfoPage -> BasicInfoPage(
+                        nickName = state.myProfileBasic.nickname,
+                        selfDescription = state.myProfileBasic.description,
+                        birthYear = state.myProfileBasic.birthdate,
+                        age = state.myProfileBasic.age,
+                        height = state.myProfileBasic.height,
+                        weight = state.myProfileBasic.weight,
+                        location = state.myProfileBasic.location,
+                        job = state.myProfileBasic.job,
+                        smokingStatus = state.myProfileBasic.smokingStatus,
+                    )
 
-                    ProfilePreviewState.Page.ValueTalkPage ->
-                        ValueTalkPage(
-                            nickName = state.myProfileBasic.nickname,
-                            selfDescription = state.myProfileBasic.description,
-                            talkCards = state.myValueTalks,
-                        )
+                    ProfilePreviewState.Page.ValueTalkPage -> ValueTalkPage(
+                        nickName = state.myProfileBasic.nickname,
+                        selfDescription = state.myProfileBasic.description,
+                        talkCards = state.myValueTalks,
+                    )
 
-                    ProfilePreviewState.Page.ValuePickPage ->
-                        ValuePickPage(
-                            nickName = state.myProfileBasic.nickname,
-                            selfDescription = state.myProfileBasic.description,
-                            pickCards = state.myValuePicks,
-                        )
+                    ProfilePreviewState.Page.ValuePickPage -> ValuePickPage(
+                        nickName = state.myProfileBasic.nickname,
+                        selfDescription = state.myProfileBasic.description,
+                        pickCards = state.myValuePicks,
+                    )
                 }
             }
         } else {
@@ -255,7 +252,7 @@ private fun ProfilePreviewBottomBar(
 
         Spacer(modifier = Modifier.width(8.dp))
 
-        if (currentPage == ProfilePreviewState.Page.ValuePickPage) {
+        if (currentPage == ProfilePreviewState.Page.ValueTalkPage) {
             Image(
                 painter = painterResource(id = R.drawable.ic_right_disable),
                 contentDescription = "다음 페이지 버튼",

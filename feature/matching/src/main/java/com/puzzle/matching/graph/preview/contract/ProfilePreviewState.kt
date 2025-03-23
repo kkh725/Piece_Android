@@ -14,22 +14,22 @@ data class ProfilePreviewState(
 
     enum class Page(val title: String) {
         BasicInfoPage(title = ""),
-        ValueTalkPage(title = "가치관 Talk"),
         ValuePickPage(title = "가치관 Pick"),
+        ValueTalkPage(title = "가치관 Talk"),
         ;
 
         fun getNextPage(): Page? =
             when (this) {
-                BasicInfoPage -> ValueTalkPage
-                ValueTalkPage -> ValuePickPage
-                ValuePickPage -> null
+                BasicInfoPage -> ValuePickPage
+                ValuePickPage -> ValueTalkPage
+                ValueTalkPage -> null
             }
 
         fun getPreviousPage(): Page? =
             when (this) {
                 BasicInfoPage -> null
-                ValueTalkPage -> BasicInfoPage
-                ValuePickPage -> ValueTalkPage
+                ValuePickPage -> BasicInfoPage
+                ValueTalkPage -> ValuePickPage
             }
     }
 }

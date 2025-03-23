@@ -46,13 +46,32 @@ class MatchingDetailViewModel @AssistedInject constructor(
     private fun initMatchDetailInfo() = viewModelScope.launch {
         setState { copy(isLoading = true) }
 
-        getOpponentProfileUseCase().onSuccess { response ->
-            setState { copy(profile = response) }
-        }.onFailure {
-            errorHelper.sendError(it)
-        }.also {
-            setState { copy(isLoading = false) }
+        val opponentProfileJob = launch {
+            getOpponentProfileUseCase().onSuccess { response ->
+                setState { copy(profile = response) }
+            }.onFailure {
+                errorHelper.sendError(it)
+            }
         }
+
+        val matchInfoJob = launch {
+            matchingRepository.getMatchInfo().onSuccess { response ->
+                setState {
+                    copy(
+                        matchId = response.matchId,
+                        userId = response.matchedUserId,
+                        matchStatus = response.matchStatus,
+                    )
+                }
+            }.onFailure {
+                errorHelper.sendError(it)
+            }
+        }
+
+        opponentProfileJob.join()
+        matchInfoJob.join()
+
+        setState { copy(isLoading = false) }
     }
 
     internal fun onIntent(intent: MatchingDetailIntent) = viewModelScope.launch {
@@ -67,8 +86,8 @@ class MatchingDetailViewModel @AssistedInject constructor(
 
             MatchingDetailIntent.OnPreviousPageClick -> setPreviousPage()
             MatchingDetailIntent.OnNextPageClick -> setNextPage()
-            is MatchingDetailIntent.OnBlockClick -> onBlockClick(intent.matchId)
-            is MatchingDetailIntent.OnReportClick -> onReportClick(intent.userId)
+            is MatchingDetailIntent.OnBlockClick -> onBlockClick()
+            is MatchingDetailIntent.OnReportClick -> onReportClick()
             MatchingDetailIntent.OnAcceptClick -> acceptMatching()
             MatchingDetailIntent.OnDeclineClick -> declineMatching()
         }
@@ -98,12 +117,12 @@ class MatchingDetailViewModel @AssistedInject constructor(
         }
     }
 
-    private fun onBlockClick(matchId: Int) {
+    private fun onBlockClick() {
         withState {
             navigationHelper.navigate(
                 NavigationEvent.To(
                     MatchingGraphDest.BlockRoute(
-                        matchId = matchId,
+                        matchId = it.matchId,
                         userName = it.profile!!.nickname,
                     )
                 )
@@ -113,12 +132,12 @@ class MatchingDetailViewModel @AssistedInject constructor(
         }
     }
 
-    private fun onReportClick(userId: Int) {
+    private fun onReportClick() {
         withState {
             navigationHelper.navigate(
                 NavigationEvent.To(
                     MatchingGraphDest.ReportRoute(
-                        userId = userId,
+                        userId = it.userId,
                         userName = it.profile!!.nickname,
                     )
                 )

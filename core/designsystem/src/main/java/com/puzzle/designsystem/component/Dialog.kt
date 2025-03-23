@@ -198,6 +198,7 @@ fun PieceImageDialog(
     onDismissRequest: () -> Unit,
     onApproveClick: () -> Unit = {},
     isApproveButtonShow: Boolean = true,
+    buttonEnabled: Boolean = true,
 ) {
     Dialog(
         onDismissRequest = onDismissRequest,
@@ -229,6 +230,7 @@ fun PieceImageDialog(
                 PieceRoundingSolidButton(
                     label = buttonLabel,
                     onClick = onApproveClick,
+                    enabled = buttonEnabled,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .padding(bottom = 10.dp),

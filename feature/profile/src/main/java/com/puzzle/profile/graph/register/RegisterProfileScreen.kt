@@ -261,17 +261,17 @@ private fun RegisterProfileScreen(
                     onDeleteClick = onDeleteContactClick,
                 )
 
-                RegisterProfileState.Page.VALUE_TALK -> ValueTalkPage(
-                    valueTalks = valueTalks,
-                    onValueTalkContentChange = { updatedValueTalks ->
-                        valueTalks = updatedValueTalks
-                    },
-                )
-
                 RegisterProfileState.Page.VALUE_PICK -> ValuePickPage(
                     valuePicks = valuePicks,
                     onValuePickContentChange = { updatedValuePicks ->
                         valuePicks = updatedValuePicks
+                    },
+                )
+
+                RegisterProfileState.Page.VALUE_TALK -> ValueTalkPage(
+                    valueTalks = valueTalks,
+                    onValueTalkContentChange = { updatedValueTalks ->
+                        valueTalks = updatedValueTalks
                     },
                 )
 
@@ -287,7 +287,7 @@ private fun RegisterProfileScreen(
             PieceSolidButton(
                 label = when (state.currentPage) {
                     RegisterProfileState.Page.FINISH -> stringResource(R.string.check_my_profile)
-                    RegisterProfileState.Page.VALUE_PICK ->
+                    RegisterProfileState.Page.VALUE_TALK ->
                         if (state.userRole == UserRole.PENDING) stringResource(R.string.edit_profile)
                         else stringResource(R.string.generate_profile)
 
