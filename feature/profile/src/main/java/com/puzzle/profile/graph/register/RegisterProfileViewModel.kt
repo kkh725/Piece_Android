@@ -243,8 +243,8 @@ class RegisterProfileViewModel @AssistedInject constructor(
     private fun saveProfile(state: RegisterProfileState) {
         when (state.currentPage) {
             RegisterProfileState.Page.BASIC_PROFILE -> saveBasicProfile(state)
-            RegisterProfileState.Page.VALUE_TALK -> saveValueTalk(state)
             RegisterProfileState.Page.VALUE_PICK -> saveValuePick(state)
+            RegisterProfileState.Page.VALUE_TALK -> saveValueTalk(state)
             RegisterProfileState.Page.SUMMATION -> Unit
             RegisterProfileState.Page.FINISH -> navigateToProfilePreview()
         }
@@ -264,13 +264,6 @@ class RegisterProfileViewModel @AssistedInject constructor(
 
         state.currentPage.getNextPage()?.let { nextPage ->
             setState { copy(currentPage = nextPage) }
-        }
-
-        viewModelScope.launch {
-            when (state.userRole) {
-                UserRole.PENDING -> updateProfile(state)
-                else -> uploadProfile(state)
-            }
         }
     }
 
@@ -307,12 +300,12 @@ class RegisterProfileViewModel @AssistedInject constructor(
                 exception.msg?.let { message ->
                     eventHelper.sendEvent(PieceEvent.ShowSnackBar(msg = message))
                 }
-                setState { copy(currentPage = RegisterProfileState.Page.VALUE_PICK) }
+                setState { copy(currentPage = RegisterProfileState.Page.VALUE_TALK) }
                 return@onFailure
             }
 
             errorHelper.sendError(exception)
-            setState { copy(currentPage = RegisterProfileState.Page.VALUE_PICK) }
+            setState { copy(currentPage = RegisterProfileState.Page.VALUE_TALK) }
         }
     }
 
@@ -349,12 +342,12 @@ class RegisterProfileViewModel @AssistedInject constructor(
                 exception.msg?.let { message ->
                     eventHelper.sendEvent(PieceEvent.ShowSnackBar(msg = message))
                 }
-                setState { copy(currentPage = RegisterProfileState.Page.VALUE_PICK) }
+                setState { copy(currentPage = RegisterProfileState.Page.VALUE_TALK) }
                 return@onFailure
             }
 
             errorHelper.sendError(exception)
-            setState { copy(currentPage = RegisterProfileState.Page.VALUE_PICK) }
+            setState { copy(currentPage = RegisterProfileState.Page.VALUE_TALK) }
         }
     }
 
@@ -387,6 +380,13 @@ class RegisterProfileViewModel @AssistedInject constructor(
 
         state.currentPage.getNextPage()?.let { nextPage ->
             setState { copy(currentPage = nextPage) }
+        }
+
+        viewModelScope.launch {
+            when (state.userRole) {
+                UserRole.PENDING -> updateProfile(state)
+                else -> uploadProfile(state)
+            }
         }
     }
 
