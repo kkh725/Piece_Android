@@ -6,25 +6,27 @@ import com.puzzle.domain.model.terms.Term
 import com.puzzle.domain.repository.TermsRepository
 import com.puzzle.network.model.UNKNOWN_INT
 import com.puzzle.network.source.term.TermDataSource
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
 
 class TermsRepositoryImpl @Inject constructor(
     private val termDataSource: TermDataSource,
     private val localTermDataSource: LocalTermDataSource,
 ) : TermsRepository {
-    override suspend fun loadTerms(): Result<Unit> = suspendRunCatching {
+    override suspend fun getTerms(): Result<List<Term>> = suspendRunCatching {
+        val localTerms = localTermDataSource.terms.firstOrNull()
+        localTerms ?: loadTerms().getOrThrow()
+    }
+
+    override suspend fun agreeTerms(ids: List<Int>): Result<Unit> = termDataSource.agreeTerms(ids)
+
+    private suspend fun loadTerms(): Result<List<Term>> = suspendRunCatching {
         val terms = termDataSource.loadTerms()
             .getOrThrow()
             .toDomain()
             .filter { it.id != UNKNOWN_INT }
 
         localTermDataSource.setTerms(terms)
+        terms
     }
-
-    override suspend fun retrieveTerms(): Result<List<Term>> = suspendRunCatching {
-        localTermDataSource.terms.first()
-    }
-
-    override suspend fun agreeTerms(ids: List<Int>): Result<Unit> = termDataSource.agreeTerms(ids)
 }

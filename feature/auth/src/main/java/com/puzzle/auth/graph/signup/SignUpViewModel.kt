@@ -67,7 +67,7 @@ class SignUpViewModel @AssistedInject constructor(
     }
 
     private fun fetchTerms() = viewModelScope.launch {
-        termsRepository.retrieveTerms().onSuccess {
+        termsRepository.getTerms().onSuccess {
             setState { copy(terms = it) }
         }.onFailure { errorHelper.sendError(it) }
     }

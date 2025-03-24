@@ -69,12 +69,11 @@ class ProfileRepositoryImplTest {
         )
 
         // when
-        profileRepository.loadValueTalkQuestions()
+        val actual = profileRepository.getValueTalkQuestions().getOrThrow()
 
         // then
-        val storedTalks = localProfileDataSource.valueTalkQuestions.first()
-        assertTrue(storedTalks.all { it.id != null })
-        assertTrue(storedTalks.size == 1)
+        assertTrue(actual.all { it.id != null })
+        assertTrue(actual.size == 1)
     }
 
     @Test
@@ -99,10 +98,10 @@ class ProfileRepositoryImplTest {
         profileDataSource.setValueTalks(validValueTalks)
 
         // when
-        profileRepository.loadValueTalkQuestions()
+        profileRepository.getValueTalkQuestions()
 
         // then
-        val storedTalks = localProfileDataSource.valueTalkQuestions.first()
+        val storedTalks = localProfileDataSource.valueTalkQuestions.first()!!
         assertTrue(storedTalks.size == validValueTalks.size)
         assertTrue(storedTalks.zip(validValueTalks).all { (stored, response) ->
             stored.id == response.id &&
@@ -256,7 +255,7 @@ class ProfileRepositoryImplTest {
         profileRepository.updateAiSummary(profileTalkId = 1, summary = "변경된 요약")
 
         // then
-        val storedValueTalks = localProfileDataSource.myValueTalks.first()
+        val storedValueTalks = localProfileDataSource.myValueTalks.first()!!
         assertEquals(originValueTalks.map { it.id }, storedValueTalks.map { it.id })
         assertEquals(storedValueTalks.first { it.id == 1 }.summary, "변경된 요약")
     }

@@ -44,12 +44,11 @@ class TermsRepositoryImplTest {
         termDataSource.setTerms(invalidTerms)
 
         // when
-        termsRepository.loadTerms()
+        val actual = termsRepository.getTerms().getOrThrow()
 
         // then
-        val storedTerms = localTermDataSource.terms.first()
-        assertTrue(storedTerms.all { it.id != UNKNOWN_INT })
-        assertTrue(storedTerms.size == 1)
+        assertTrue(actual.all { it.id != UNKNOWN_INT })
+        assertTrue(actual.size == 1)
     }
 
     @Test
@@ -74,13 +73,13 @@ class TermsRepositoryImplTest {
         termDataSource.setTerms(validTerms)
 
         // when
-        termsRepository.loadTerms()
+        termsRepository.getTerms()
 
         // then
-        val storedTerms = localTermDataSource.terms.first()
-        assertTrue(storedTerms.size == validTerms.size)
+        val actual = localTermDataSource.terms.first()!!
+        assertTrue(actual.size == validTerms.size)
         assertTrue(
-            storedTerms.zip(validTerms).all { (stored, response) ->
+            actual.zip(validTerms).all { (stored, response) ->
                 stored.id == response.termId &&
                         stored.title == response.title &&
                         stored.content == response.content &&

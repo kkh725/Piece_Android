@@ -119,7 +119,7 @@ class MainViewModel @Inject constructor(
     }
 
     private suspend fun loadTerms() {
-        termsRepository.loadTerms()
+        termsRepository.getTerms()
             .onFailure { errorHelper.sendError(it) }
     }
 
