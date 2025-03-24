@@ -9,7 +9,6 @@ import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.MatchingRepository
-import com.puzzle.domain.usecase.matching.GetOpponentProfileUseCase
 import com.puzzle.matching.graph.detail.contract.MatchingDetailIntent
 import com.puzzle.matching.graph.detail.contract.MatchingDetailState
 import com.puzzle.navigation.MatchingGraphDest
@@ -27,7 +26,6 @@ import kotlinx.coroutines.launch
 
 class MatchingDetailViewModel @AssistedInject constructor(
     @Assisted initialState: MatchingDetailState,
-    private val getOpponentProfileUseCase: GetOpponentProfileUseCase,
     private val matchingRepository: MatchingRepository,
     private val navigationHelper: NavigationHelper,
     private val eventHelper: EventHelper,
@@ -47,7 +45,7 @@ class MatchingDetailViewModel @AssistedInject constructor(
         setState { copy(isLoading = true) }
 
         val opponentProfileJob = launch {
-            getOpponentProfileUseCase().onSuccess { response ->
+            matchingRepository.getOpponentProfile().onSuccess { response ->
                 setState { copy(profile = response) }
             }.onFailure {
                 errorHelper.sendError(it)

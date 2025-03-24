@@ -37,56 +37,74 @@ class ProfileRepositoryImpl @Inject constructor(
     override val aiSummary: Flow<AiSummary> =
         sseClient.aiSummaryResponse.map(SseAiSummaryResponse::toDomain)
 
-    override suspend fun loadValuePickQuestions(): Result<Unit> = suspendRunCatching {
-        val valuePickQuestions = profileDataSource.loadValuePickQuestions()
-            .getOrThrow()
-            .toDomain()
-            .filter { it.id != UNKNOWN_INT }
+    override suspend fun getValuePickQuestions(): Result<List<ValuePickQuestion>> =
+        suspendRunCatching {
+            val localValuePickQuestions = localProfileDataSource.valuePickQuestions.firstOrNull()
+            localValuePickQuestions ?: loadValuePickQuestions().getOrThrow()
+        }
 
-        localProfileDataSource.setValuePickQuestions(valuePickQuestions)
+    override suspend fun getValueTalkQuestions(): Result<List<ValueTalkQuestion>> =
+        suspendRunCatching {
+            val localValueTalkQuestions = localProfileDataSource.valueTalkQuestions.firstOrNull()
+            localValueTalkQuestions ?: loadValueTalkQuestions().getOrThrow()
+        }
+
+    override suspend fun getMyProfileBasic(): Result<MyProfileBasic> = suspendRunCatching {
+        val localMyProfileBasic = localProfileDataSource.myProfileBasic.firstOrNull()
+        localMyProfileBasic ?: loadMyProfileBasic().getOrThrow()
     }
 
-    override suspend fun loadValueTalkQuestions(): Result<Unit> = suspendRunCatching {
-        val valueTalkQuestions = profileDataSource.loadValueTalkQuestions()
-            .getOrThrow()
-            .toDomain()
-            .filter { it.id != UNKNOWN_INT }
-
-        localProfileDataSource.setValueTalkQuestions(valueTalkQuestions)
+    override suspend fun getMyValueTalks(): Result<List<MyValueTalk>> = suspendRunCatching {
+        val localMyValueTalks = localProfileDataSource.myValueTalks.firstOrNull()
+        localMyValueTalks ?: loadMyValueTalks().getOrThrow()
     }
 
-    override suspend fun retrieveValuePickQuestion(): List<ValuePickQuestion>? =
-        localProfileDataSource.valuePickQuestions.firstOrNull()
+    override suspend fun getMyValuePicks(): Result<List<MyValuePick>> = suspendRunCatching {
+        val localMyValuePicks = localProfileDataSource.myValuePicks.firstOrNull()
+        localMyValuePicks ?: loadMyValuePicks().getOrThrow()
+    }
 
-    override suspend fun retrieveValueTalkQuestion(): List<ValueTalkQuestion>? =
-        localProfileDataSource.valueTalkQuestions.firstOrNull()
+    private suspend fun loadValuePickQuestions(): Result<List<ValuePickQuestion>> =
+        suspendRunCatching {
+            val valuePickQuestions = profileDataSource.loadValuePickQuestions()
+                .getOrThrow()
+                .toDomain()
+                .filter { it.id != UNKNOWN_INT }
 
-    override suspend fun retrieveMyProfileBasic(): MyProfileBasic? =
-        localProfileDataSource.myProfileBasic.firstOrNull()
+            localProfileDataSource.setValuePickQuestions(valuePickQuestions)
+            valuePickQuestions
+        }
 
-    override suspend fun loadMyValueTalks(): Result<Unit> = suspendRunCatching {
+    private suspend fun loadValueTalkQuestions(): Result<List<ValueTalkQuestion>> =
+        suspendRunCatching {
+            val valueTalkQuestions = profileDataSource.loadValueTalkQuestions()
+                .getOrThrow()
+                .toDomain()
+                .filter { it.id != UNKNOWN_INT }
+
+            localProfileDataSource.setValueTalkQuestions(valueTalkQuestions)
+            valueTalkQuestions
+        }
+
+    private suspend fun loadMyValueTalks(): Result<List<MyValueTalk>> = suspendRunCatching {
         val valueTalks = profileDataSource.getMyValueTalks().getOrThrow().toDomain()
 
         localProfileDataSource.setMyValueTalks(valueTalks)
+        valueTalks
     }
 
-    override suspend fun retrieveMyValueTalks(): List<MyValueTalk>? =
-        localProfileDataSource.myValueTalks.firstOrNull()
-
-    override suspend fun loadMyValuePicks(): Result<Unit> = suspendRunCatching {
+    private suspend fun loadMyValuePicks(): Result<List<MyValuePick>> = suspendRunCatching {
         val valuePicks = profileDataSource.getMyValuePicks().getOrThrow().toDomain()
 
         localProfileDataSource.setMyValuePicks(valuePicks)
+        valuePicks
     }
 
-    override suspend fun retrieveMyValuePicks(): List<MyValuePick>? =
-        localProfileDataSource.myValuePicks.firstOrNull()
-
-
-    override suspend fun loadMyProfileBasic(): Result<Unit> = suspendRunCatching {
+    private suspend fun loadMyProfileBasic(): Result<MyProfileBasic> = suspendRunCatching {
         val profileBasic = profileDataSource.getMyProfileBasic().getOrThrow().toDomain()
 
         localProfileDataSource.setMyProfileBasic(profileBasic)
+        profileBasic
     }
 
     override suspend fun updateMyValueTalks(valueTalks: List<MyValueTalk>): Result<List<MyValueTalk>> =
@@ -144,7 +162,7 @@ class ProfileRepositoryImpl @Inject constructor(
                 profileTalkId = profileTalkId,
                 summary = summary,
             ).onSuccess {
-                val oldValueTalks = retrieveMyValueTalks() ?: emptyList()
+                val oldValueTalks = localProfileDataSource.myValueTalks.firstOrNull() ?: emptyList()
                 val newValueTalks = oldValueTalks.map { valueTalk ->
                     if (valueTalk.id == profileTalkId) valueTalk.copy(summary = summary)
                     else valueTalk

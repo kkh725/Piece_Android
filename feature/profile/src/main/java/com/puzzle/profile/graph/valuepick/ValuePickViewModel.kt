@@ -7,7 +7,6 @@ import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.profile.MyValuePick
 import com.puzzle.domain.repository.ProfileRepository
-import com.puzzle.domain.usecase.profile.GetMyValuePicksUseCase
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.profile.graph.valuepick.contract.ValuePickIntent
@@ -24,7 +23,6 @@ import kotlinx.coroutines.launch
 
 class ValuePickViewModel @AssistedInject constructor(
     @Assisted initialState: ValuePickState,
-    private val getMyValuePicksUseCase: GetMyValuePicksUseCase,
     private val profileRepository: ProfileRepository,
     internal val navigationHelper: NavigationHelper,
     private val errorHelper: ErrorHelper,
@@ -40,7 +38,7 @@ class ValuePickViewModel @AssistedInject constructor(
     }
 
     private fun initValuePick() = viewModelScope.launch {
-        getMyValuePicksUseCase().onSuccess {
+        profileRepository.getMyValuePicks().onSuccess {
             setState { copy(valuePicks = it) }
         }.onFailure { errorHelper.sendError(it) }
     }

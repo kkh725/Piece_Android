@@ -18,11 +18,6 @@ import com.puzzle.domain.model.profile.ValueTalkAnswer
 import com.puzzle.domain.model.user.UserRole
 import com.puzzle.domain.repository.ProfileRepository
 import com.puzzle.domain.repository.UserRepository
-import com.puzzle.domain.usecase.profile.GetMyProfileBasicUseCase
-import com.puzzle.domain.usecase.profile.GetMyValuePicksUseCase
-import com.puzzle.domain.usecase.profile.GetMyValueTalksUseCase
-import com.puzzle.domain.usecase.profile.GetValuePickQuestionsUseCase
-import com.puzzle.domain.usecase.profile.GetValueTalkQuestionsUseCase
 import com.puzzle.navigation.MatchingGraphDest
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
@@ -50,11 +45,6 @@ import kotlinx.coroutines.launch
 
 class RegisterProfileViewModel @AssistedInject constructor(
     @Assisted initialState: RegisterProfileState,
-    private val getMyProfileBasicUseCase: GetMyProfileBasicUseCase,
-    private val getMyValueTalksUseCase: GetMyValueTalksUseCase,
-    private val getMyValuePicksUseCase: GetMyValuePicksUseCase,
-    private val getValuePickQuestionsUseCase: GetValuePickQuestionsUseCase,
-    private val getValueTalkQuestionsUseCase: GetValueTalkQuestionsUseCase,
     private val profileRepository: ProfileRepository,
     private val userRepository: UserRepository,
     internal val navigationHelper: NavigationHelper,
@@ -72,8 +62,8 @@ class RegisterProfileViewModel @AssistedInject constructor(
     }
 
     private fun initProfileData() = viewModelScope.launch {
-        val valuePickJob = launch { retrieveValuePickQuestions() }
-        val valueTalkJob = launch { retrieveValueTalkQuestions() }
+        val valuePickJob = launch { getValuePickQuestions() }
+        val valueTalkJob = launch { getValueTalkQuestions() }
         valuePickJob.join()
         valueTalkJob.join()
 
@@ -92,72 +82,69 @@ class RegisterProfileViewModel @AssistedInject constructor(
     }
 
     private suspend fun updateValuePicks() {
-        getMyValuePicksUseCase()
-            .onSuccess { myValuePicks ->
-                setState {
-                    val newValuePicks = valuePicks.map { valuePick ->
-                        myValuePicks.find { it.id == valuePick.id }?.let { myValuePick ->
-                            ValuePickRegisterRO(
-                                id = myValuePick.id,
-                                category = myValuePick.category,
-                                question = myValuePick.question,
-                                answerOptions = myValuePick.answerOptions,
-                                selectedAnswer = myValuePick.selectedAnswer,
-                            )
-                        } ?: valuePick
-                    }
-
-                    copy(valuePicks = newValuePicks.toList())
+        profileRepository.getMyValuePicks().onSuccess { myValuePicks ->
+            setState {
+                val newValuePicks = valuePicks.map { valuePick ->
+                    myValuePicks.find { it.id == valuePick.id }?.let { myValuePick ->
+                        ValuePickRegisterRO(
+                            id = myValuePick.id,
+                            category = myValuePick.category,
+                            question = myValuePick.question,
+                            answerOptions = myValuePick.answerOptions,
+                            selectedAnswer = myValuePick.selectedAnswer,
+                        )
+                    } ?: valuePick
                 }
-            }.onFailure { errorHelper.sendError(it) }
+
+                copy(valuePicks = newValuePicks.toList())
+            }
+        }.onFailure { errorHelper.sendError(it) }
     }
 
     private suspend fun updateValueTalks() {
-        getMyValueTalksUseCase()
-            .onSuccess { myValueTalks ->
-                setState {
-                    val newValueTalks = valueTalks.map { valueTalk ->
-                        myValueTalks.find { it.id == valueTalk.id }?.let { myValueTalk ->
-                            ValueTalkRegisterRO(
-                                id = myValueTalk.id,
-                                category = myValueTalk.category,
-                                title = myValueTalk.title,
-                                guides = myValueTalk.guides,
-                                placeholder = myValueTalk.placeholder,
-                                answer = myValueTalk.answer,
-                            )
-                        } ?: valueTalk
-                    }
-
-                    copy(valueTalks = newValueTalks.toList())
+        profileRepository.getMyValueTalks().onSuccess { myValueTalks ->
+            setState {
+                val newValueTalks = valueTalks.map { valueTalk ->
+                    myValueTalks.find { it.id == valueTalk.id }?.let { myValueTalk ->
+                        ValueTalkRegisterRO(
+                            id = myValueTalk.id,
+                            category = myValueTalk.category,
+                            title = myValueTalk.title,
+                            guides = myValueTalk.guides,
+                            placeholder = myValueTalk.placeholder,
+                            answer = myValueTalk.answer,
+                        )
+                    } ?: valueTalk
                 }
-            }.onFailure { errorHelper.sendError(it) }
+
+                copy(valueTalks = newValueTalks.toList())
+            }
+        }.onFailure { errorHelper.sendError(it) }
     }
 
     private suspend fun updateProfileBasic() {
-        getMyProfileBasicUseCase()
-            .onSuccess { myProfileBasic ->
-                setState {
-                    copy(
-                        description = myProfileBasic.description,
-                        nickname = myProfileBasic.nickname,
-                        nickNameGuideMessage = NickNameGuideMessage.AVAILABLE,
-                        birthdate = myProfileBasic.birthdate.toCompactDateString(),
-                        height = myProfileBasic.height.toString(),
-                        weight = myProfileBasic.weight.toString(),
-                        location = myProfileBasic.location,
-                        job = myProfileBasic.job,
-                        isSmoke = myProfileBasic.isSmoke(),
-                        isSnsActive = myProfileBasic.isSnsActive(),
-                        imageUrl = myProfileBasic.imageUrl,
-                        contacts = myProfileBasic.contacts,
-                    )
-                }
-            }.onFailure { errorHelper.sendError(it) }
+        profileRepository.getMyProfileBasic().onSuccess { myProfileBasic ->
+            setState {
+                copy(
+                    description = myProfileBasic.description,
+                    nickname = myProfileBasic.nickname,
+                    nickNameGuideMessage = NickNameGuideMessage.AVAILABLE,
+                    birthdate = myProfileBasic.birthdate.toCompactDateString(),
+                    height = myProfileBasic.height.toString(),
+                    weight = myProfileBasic.weight.toString(),
+                    location = myProfileBasic.location,
+                    job = myProfileBasic.job,
+                    isSmoke = myProfileBasic.isSmoke(),
+                    isSnsActive = myProfileBasic.isSnsActive(),
+                    imageUrl = myProfileBasic.imageUrl,
+                    contacts = myProfileBasic.contacts,
+                )
+            }
+        }.onFailure { errorHelper.sendError(it) }
     }
 
-    private suspend fun retrieveValuePickQuestions() {
-        getValuePickQuestionsUseCase().onSuccess { valuePickQuestions ->
+    private suspend fun getValuePickQuestions() {
+        profileRepository.getValuePickQuestions().onSuccess { valuePickQuestions ->
             setState {
                 copy(
                     valuePicks = valuePickQuestions.map {
@@ -174,8 +161,8 @@ class RegisterProfileViewModel @AssistedInject constructor(
         }.onFailure { errorHelper.sendError(it) }
     }
 
-    private suspend fun retrieveValueTalkQuestions() {
-        getValueTalkQuestionsUseCase().onSuccess { valueTalkQuestions ->
+    private suspend fun getValueTalkQuestions() {
+        profileRepository.getValueTalkQuestions().onSuccess { valueTalkQuestions ->
             val result = valueTalkQuestions.map {
                 ValueTalkRegisterRO(
                     id = it.id,
@@ -353,15 +340,15 @@ class RegisterProfileViewModel @AssistedInject constructor(
 
     private suspend fun loadMyProfile() = coroutineScope {
         val profileBasicJob = launch {
-            profileRepository.loadMyProfileBasic()
+            profileRepository.getMyProfileBasic()
                 .onFailure { errorHelper.sendError(it) }
         }
         val valueTalksJob = launch {
-            profileRepository.loadMyValuePicks()
+            profileRepository.getMyValuePicks()
                 .onFailure { errorHelper.sendError(it) }
         }
         val valuePicksJob = launch {
-            profileRepository.loadMyValueTalks()
+            profileRepository.getMyValueTalks()
                 .onFailure { errorHelper.sendError(it) }
         }
 

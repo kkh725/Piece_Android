@@ -13,31 +13,22 @@ import kotlinx.coroutines.flow.flow
 
 class FakeLocalProfileDataSource : LocalProfileDataSource {
     private var _valuePickQuestions: List<ValuePickQuestion>? = null
-    override val valuePickQuestions: Flow<List<ValuePickQuestion>>
-        get() = flow {
-            _valuePickQuestions?.let { emit(it) }
-                ?: throw NoSuchElementException("No value present in DataStore")
-        }
+    override val valuePickQuestions: Flow<List<ValuePickQuestion>?>
+        get() = flow { _valuePickQuestions?.let { emit(it) } }
 
     private var _valueTalkQuestions: List<ValueTalkQuestion>? = null
-    override val valueTalkQuestions: Flow<List<ValueTalkQuestion>>
-        get() = flow {
-            _valueTalkQuestions?.let { emit(it) }
-                ?: throw NoSuchElementException("No value present in DataStore")
-        }
+    override val valueTalkQuestions: Flow<List<ValueTalkQuestion>?>
+        get() = flow { _valueTalkQuestions?.let { emit(it) } }
 
     private var _myProfileBasic: MyProfileBasic? = null
-    override val myProfileBasic: Flow<MyProfileBasic>
-        get() = flow {
-            _myProfileBasic?.let { emit(it) }
-                ?: throw NoSuchElementException("No value present in DataStore")
-        }
+    override val myProfileBasic: Flow<MyProfileBasic?>
+        get() = flow { _myProfileBasic?.let { emit(it) } }
 
-    private val _myValuePicks = MutableStateFlow<List<MyValuePick>>(emptyList())
-    override val myValuePicks: Flow<List<MyValuePick>> = _myValuePicks.asStateFlow()
+    private val _myValuePicks = MutableStateFlow<List<MyValuePick>?>(null)
+    override val myValuePicks: Flow<List<MyValuePick>?> = _myValuePicks.asStateFlow()
 
-    private val _myValueTalks = MutableStateFlow<List<MyValueTalk>>(emptyList())
-    override val myValueTalks: Flow<List<MyValueTalk>> = _myValueTalks.asStateFlow()
+    private val _myValueTalks = MutableStateFlow<List<MyValueTalk>?>(null)
+    override val myValueTalks: Flow<List<MyValueTalk>?> = _myValueTalks.asStateFlow()
 
     override suspend fun setValuePickQuestions(valuePicks: List<ValuePickQuestion>) {
         _valuePickQuestions = valuePicks

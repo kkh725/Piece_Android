@@ -115,7 +115,7 @@ class MatchingViewModel @AssistedInject constructor(
             setState { copy(matchInfo = it) }
 
             when (it.matchStatus) {
-                MatchStatus.REFUSED -> Unit
+                MatchStatus.REFUSED -> return@onSuccess
                 MatchStatus.BEFORE_OPEN -> {
                     if (isNewMatching()) {
                         eventHelper.sendEvent(
@@ -125,13 +125,12 @@ class MatchingViewModel @AssistedInject constructor(
                             )
                         )
                     }
-
-                    matchingRepository.loadOpponentProfile()
                 }
 
-                else -> matchingRepository.loadOpponentProfile()
+                else -> Unit
             }
 
+            matchingRepository.getOpponentProfile()
             startTimer()
         }.onFailure {
             if (it is HttpResponseException) {

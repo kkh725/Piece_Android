@@ -7,7 +7,6 @@ import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.profile.MyValueTalk
 import com.puzzle.domain.repository.ProfileRepository
-import com.puzzle.domain.usecase.profile.GetMyValueTalksUseCase
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.profile.graph.valuetalk.contract.ValueTalkIntent
@@ -24,7 +23,6 @@ import kotlinx.coroutines.launch
 
 class ValueTalkViewModel @AssistedInject constructor(
     @Assisted initialState: ValueTalkState,
-    private val getMyValueTalksUseCase: GetMyValueTalksUseCase,
     private val profileRepository: ProfileRepository,
     internal val navigationHelper: NavigationHelper,
     private val errorHelper: ErrorHelper,
@@ -41,7 +39,7 @@ class ValueTalkViewModel @AssistedInject constructor(
     }
 
     private fun initValueTalk() = viewModelScope.launch {
-        getMyValueTalksUseCase().onSuccess {
+        profileRepository.getMyValueTalks().onSuccess {
             setState { copy(valueTalks = it) }
         }.onFailure { errorHelper.sendError(it) }
 

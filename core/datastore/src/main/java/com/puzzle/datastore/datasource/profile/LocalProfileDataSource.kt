@@ -8,11 +8,11 @@ import com.puzzle.domain.model.profile.ValueTalkQuestion
 import kotlinx.coroutines.flow.Flow
 
 interface LocalProfileDataSource {
-    val valuePickQuestions: Flow<List<ValuePickQuestion>>
-    val valueTalkQuestions: Flow<List<ValueTalkQuestion>>
-    val myProfileBasic: Flow<MyProfileBasic>
-    val myValuePicks: Flow<List<MyValuePick>>
-    val myValueTalks: Flow<List<MyValueTalk>>
+    val valuePickQuestions: Flow<List<ValuePickQuestion>?>
+    val valueTalkQuestions: Flow<List<ValueTalkQuestion>?>
+    val myProfileBasic: Flow<MyProfileBasic?>
+    val myValuePicks: Flow<List<MyValuePick>?>
+    val myValueTalks: Flow<List<MyValueTalk>?>
     suspend fun setValueTalkQuestions(valueTalks: List<ValueTalkQuestion>)
     suspend fun setValuePickQuestions(valuePicks: List<ValuePickQuestion>)
     suspend fun setMyProfileBasic(profileBasic: MyProfileBasic)

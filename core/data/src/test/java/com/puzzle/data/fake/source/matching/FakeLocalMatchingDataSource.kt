@@ -8,9 +8,8 @@ import kotlinx.coroutines.flow.flow
 class FakeLocalMatchingDataSource : LocalMatchingDataSource {
     private var storedOpponentProfile: OpponentProfile? = null
 
-    override val opponentProfile: Flow<OpponentProfile> = flow {
+    override val opponentProfile: Flow<OpponentProfile?> = flow {
         storedOpponentProfile?.let { emit(it) }
-            ?: throw NoSuchElementException("No value present in DataStore")
     }
 
     override suspend fun setOpponentProfile(opponentProfile: OpponentProfile) {

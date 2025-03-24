@@ -6,7 +6,7 @@ import com.airbnb.mvrx.hilt.AssistedViewModelFactory
 import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.ConfigureRepository
-import com.puzzle.domain.usecase.profile.GetMyProfileBasicUseCase
+import com.puzzle.domain.repository.ProfileRepository
 import com.puzzle.navigation.NavigationEvent.To
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.navigation.NotificationRoute
@@ -26,7 +26,7 @@ import kotlinx.coroutines.launch
 class MainProfileViewModel @AssistedInject constructor(
     @Assisted initialState: MainProfileState,
     private val configureRepository: ConfigureRepository,
-    private val getMyProfileBasicUseCase: GetMyProfileBasicUseCase,
+    private val profileRepository: ProfileRepository,
     internal val navigationHelper: NavigationHelper,
     private val errorHelper: ErrorHelper,
 ) : MavericksViewModel<MainProfileState>(initialState) {
@@ -47,7 +47,7 @@ class MainProfileViewModel @AssistedInject constructor(
                 .onFailure { errorHelper.sendError(it) }
         }
 
-        getMyProfileBasicUseCase().onSuccess {
+        profileRepository.getMyProfileBasic().onSuccess {
             setState {
                 copy(
                     selfDescription = it.description,
@@ -69,7 +69,7 @@ class MainProfileViewModel @AssistedInject constructor(
         intents.send(intent)
     }
 
-    private suspend fun processIntent(intent: MainProfileIntent) {
+    private fun processIntent(intent: MainProfileIntent) {
         when (intent) {
             MainProfileIntent.OnValueTalkClick -> moveToValueTalkScreen()
             MainProfileIntent.OnBasicProfileClick -> moveToBasicProfileScreen()
