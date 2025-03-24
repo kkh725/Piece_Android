@@ -3,7 +3,6 @@
 package com.puzzle.presentation.ui
 
 import android.app.Activity
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -41,13 +40,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.navigation.NavDestination
-import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.puzzle.analytics.TrackScreenViewEvent
-import com.puzzle.common.event.PieceEvent
-import com.puzzle.common.event.SnackBarType
 import com.puzzle.common.ui.ANIMATION_DURATION
 import com.puzzle.common.ui.NoRippleInteractionSource
 import com.puzzle.designsystem.R
@@ -56,21 +51,17 @@ import com.puzzle.designsystem.component.PieceSnackBarHost
 import com.puzzle.designsystem.foundation.NavigationBarColor
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.designsystem.foundation.StatusBarColor
-import com.puzzle.navigation.AuthGraph
-import com.puzzle.navigation.AuthGraphDest
 import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.MatchingGraphDest
-import com.puzzle.navigation.NotificationRoute
-import com.puzzle.navigation.OnboardingRoute
-import com.puzzle.navigation.ProfileGraphDest
 import com.puzzle.navigation.ProfileGraphDest.MainProfileRoute
 import com.puzzle.navigation.Route
 import com.puzzle.navigation.SettingGraph
-import com.puzzle.navigation.SettingGraphDest
 import com.puzzle.navigation.getRouteClassName
+import com.puzzle.navigation.isRouteInHierarchy
+import com.puzzle.navigation.shouldFullScreen
+import com.puzzle.navigation.shouldHideBottomBar
 import com.puzzle.presentation.navigation.AppNavHost
 import com.puzzle.presentation.navigation.TopLevelDestination
-import kotlin.reflect.KClass
 
 @Composable
 fun App(
@@ -91,7 +82,7 @@ fun App(
         containerColor = PieceTheme.colors.white,
         bottomBar = {
             AnimatedVisibility(
-                visible = currentDestination?.shouldHideBottomNavigation() == false,
+                visible = currentDestination?.shouldHideBottomBar() == false,
                 enter = fadeIn(tween(ANIMATION_DURATION)) +
                         expandVertically(tween(ANIMATION_DURATION)),
                 exit = fadeOut(tween(ANIMATION_DURATION)) +
@@ -106,7 +97,7 @@ fun App(
         },
         floatingActionButton = {
             AnimatedVisibility(
-                visible = currentDestination?.shouldHideBottomNavigation() == false,
+                visible = currentDestination?.shouldHideBottomBar() == false,
                 enter = fadeIn(tween(ANIMATION_DURATION)) +
                         expandVertically(tween(ANIMATION_DURATION)),
                 exit = fadeOut(tween(ANIMATION_DURATION)) +
@@ -129,16 +120,10 @@ fun App(
         },
         floatingActionButtonPosition = FabPosition.Center,
     ) { innerPadding ->
-        val contentModifier = when {
-            currentDestination?.route?.startsWith(
-                MatchingGraphDest.MatchingDetailRoute::class.qualifiedName ?: ""
-            ) == true || currentDestination?.route?.startsWith(
-                MatchingGraphDest.ContactRoute::class.qualifiedName ?: ""
-            ) == true || currentDestination?.route?.startsWith(
-                MatchingGraphDest.ProfilePreviewRoute::class.qualifiedName ?: ""
-            ) == true -> Modifier.consumeWindowInsets(innerPadding)
-
-            else -> Modifier.padding(innerPadding)
+        val contentModifier = if (currentDestination?.shouldFullScreen() == true) {
+            Modifier.consumeWindowInsets(innerPadding)
+        } else {
+            Modifier.padding(innerPadding)
         }
 
         AppNavHost(
@@ -215,33 +200,6 @@ private fun AppBottomBar(
     }
 }
 
-private val HIDDEN_BOTTOM_NAV_ROUTES = setOf(
-    OnboardingRoute::class,
-    AuthGraph::class,
-    MatchingGraphDest.BlockRoute::class,
-    MatchingGraphDest.ReportRoute::class,
-    MatchingGraphDest.ContactRoute::class,
-    MatchingGraphDest.ProfilePreviewRoute::class,
-    MatchingGraphDest.MatchingDetailRoute::class,
-    ProfileGraphDest.RegisterProfileRoute::class,
-    ProfileGraphDest.ValueTalkProfileRoute::class,
-    ProfileGraphDest.ValuePickProfileRoute::class,
-    ProfileGraphDest.BasicProfileRoute::class,
-    SettingGraphDest.WithdrawRoute::class,
-    SettingGraphDest.WebViewRoute::class,
-    NotificationRoute::class,
-)
-
-private fun NavDestination?.shouldHideBottomNavigation(): Boolean =
-    this?.hierarchy?.any { destination ->
-        HIDDEN_BOTTOM_NAV_ROUTES.any {
-            destination.route?.startsWith(it.qualifiedName ?: "") == true
-        }
-    } ?: false
-
-private fun NavDestination?.isRouteInHierarchy(route: KClass<*>): Boolean =
-    this?.hierarchy?.any { it.hasRoute(route) } == true
-
 @Composable
 private fun SystemBarColor(currentDestination: NavDestination?) {
     val view = LocalView.current
@@ -260,17 +218,10 @@ private fun SystemBarColor(currentDestination: NavDestination?) {
 private fun SetStatusBarColor(currentDestination: NavDestination?) {
     val statusBarColor by animateColorAsState(
         targetValue = when {
+            currentDestination?.shouldFullScreen() == true -> Color.Transparent
             currentDestination?.route?.startsWith(
                 MatchingGraphDest.MatchingRoute::class.qualifiedName ?: ""
             ) == true -> PieceTheme.colors.black
-
-            currentDestination?.route?.startsWith(
-                MatchingGraphDest.MatchingDetailRoute::class.qualifiedName ?: ""
-            ) == true || currentDestination?.route?.startsWith(
-                MatchingGraphDest.ContactRoute::class.qualifiedName ?: ""
-            ) == true || currentDestination?.route?.startsWith(
-                MatchingGraphDest.ProfilePreviewRoute::class.qualifiedName ?: ""
-            ) == true -> Color.Transparent
 
             else -> PieceTheme.colors.white
         },
@@ -284,17 +235,8 @@ private fun SetStatusBarColor(currentDestination: NavDestination?) {
 @Composable
 private fun SetNavigationBarColor(currentDestination: NavDestination?) {
     val navigationBarColor: Color by animateColorAsState(
-        targetValue = when {
-            currentDestination?.route?.startsWith(
-                MatchingGraphDest.MatchingDetailRoute::class.qualifiedName ?: ""
-            ) == true || currentDestination?.route?.startsWith(
-                MatchingGraphDest.ContactRoute::class.qualifiedName ?: ""
-            ) == true || currentDestination?.route?.startsWith(
-                MatchingGraphDest.ProfilePreviewRoute::class.qualifiedName ?: ""
-            ) == true -> Color.Transparent
-
-            else -> PieceTheme.colors.white
-        },
+        targetValue = if (currentDestination?.shouldFullScreen() == true) Color.Transparent
+        else PieceTheme.colors.white,
         animationSpec = tween(ANIMATION_DURATION),
         label = "NavigationBarColorAnimation"
     )
