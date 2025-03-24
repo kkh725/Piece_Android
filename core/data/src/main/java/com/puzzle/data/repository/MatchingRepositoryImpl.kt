@@ -18,7 +18,7 @@ import com.puzzle.network.model.profile.ContactResponse
 import com.puzzle.network.source.matching.MatchingDataSource
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
 
 class MatchingRepositoryImpl @Inject constructor(
@@ -46,16 +46,12 @@ class MatchingRepositoryImpl @Inject constructor(
     override suspend fun getMatchInfo(): Result<MatchInfo> =
         matchingDataSource.getMatchInfo().mapCatching(GetMatchInfoResponse::toDomain)
 
-    override suspend fun retrieveOpponentProfile(): Result<OpponentProfile> {
-        val profile = localMatchingDataSource.opponentProfile.first()
-        return if (profile != null) {
-            Result.success(profile)
-        } else {
-            Result.failure(NullPointerException("OpponentProfile is null"))
-        }
+    override suspend fun getOpponentProfile(): Result<OpponentProfile> = suspendRunCatching {
+        val localProfile = localMatchingDataSource.opponentProfile.firstOrNull()
+        localProfile ?: loadOpponentProfile().getOrThrow()
     }
 
-    override suspend fun loadOpponentProfile(): Result<Unit> = suspendRunCatching {
+    private suspend fun loadOpponentProfile(): Result<OpponentProfile> = suspendRunCatching {
         coroutineScope {
             val valueTalksDeferred = async { getOpponentValueTalks() }
             val valuePicksDeferred = async { getOpponentValuePicks() }
@@ -67,7 +63,7 @@ class MatchingRepositoryImpl @Inject constructor(
             val profileBasic = profileBasicDeferred.await().getOrThrow()
             val imageUrl = profileImageDeferred.await().getOrThrow()
 
-            val result = OpponentProfile(
+            val opponentProfile = OpponentProfile(
                 matchId = profileBasic.matchId,
                 description = profileBasic.description,
                 nickname = profileBasic.nickname,
@@ -82,7 +78,8 @@ class MatchingRepositoryImpl @Inject constructor(
                 valueTalks = valueTalks,
                 imageUrl = imageUrl,
             )
-            localMatchingDataSource.setOpponentProfile(result)
+            localMatchingDataSource.setOpponentProfile(opponentProfile)
+            opponentProfile
         }
     }
 
