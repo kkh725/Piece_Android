@@ -7,7 +7,6 @@ import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.profile.Contact
 import com.puzzle.domain.repository.MatchingRepository
-import com.puzzle.domain.usecase.matching.GetOpponentProfileUseCase
 import com.puzzle.matching.graph.contact.contract.ContactIntent
 import com.puzzle.matching.graph.contact.contract.ContactState
 import com.puzzle.navigation.NavigationEvent
@@ -24,7 +23,6 @@ import kotlinx.coroutines.launch
 
 class ContactViewModel @AssistedInject constructor(
     @Assisted initialState: ContactState,
-    private val getOpponentProfileUseCase: GetOpponentProfileUseCase,
     private val matchingRepository: MatchingRepository,
     internal val navigationHelper: NavigationHelper,
     private val errorHelper: ErrorHelper,
@@ -41,7 +39,7 @@ class ContactViewModel @AssistedInject constructor(
 
     private fun initContactInfo() = viewModelScope.launch {
         val opponentProfileJob = launch {
-            getOpponentProfileUseCase().onSuccess { response ->
+            matchingRepository.getOpponentProfile().onSuccess { response ->
                 setState {
                     copy(
                         nickName = response.nickname,

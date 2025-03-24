@@ -124,12 +124,12 @@ class MainViewModel @Inject constructor(
     }
 
     private suspend fun loadValuePicks() {
-        profileRepository.loadValuePickQuestions()
+        profileRepository.getValuePickQuestions()
             .onFailure { errorHelper.sendError(it) }
     }
 
     private suspend fun loadValueTalks() {
-        profileRepository.loadValueTalkQuestions()
+        profileRepository.getValueTalkQuestions()
             .onFailure { errorHelper.sendError(it) }
     }
 

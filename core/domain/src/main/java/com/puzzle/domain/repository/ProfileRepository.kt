@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.Flow
 interface ProfileRepository {
     val aiSummary: Flow<AiSummary>
     suspend fun getValuePickQuestions(): Result<List<ValuePickQuestion>>
-    suspend fun getValueTalkQuestion(): Result<List<ValueTalkQuestion>>
+    suspend fun getValueTalkQuestions(): Result<List<ValueTalkQuestion>>
     suspend fun getMyProfileBasic(): Result<MyProfileBasic>
     suspend fun getMyValueTalks(): Result<List<MyValueTalk>>
     suspend fun getMyValuePicks(): Result<List<MyValuePick>>
