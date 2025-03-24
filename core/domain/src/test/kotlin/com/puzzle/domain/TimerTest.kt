@@ -19,26 +19,22 @@ class TimerTest {
 
     @Test
     fun `타이머는 1초마다 남은 시간을 방출한다`() = runTest {
-        // given
-        val expected = listOf(5, 4, 3, 2, 1, TIMEOUT_FLAG)
-
         // when
         val flow = timer.startTimer(5)
 
         // then
+        val expected = listOf(5, 4, 3, 2, 1, TIMEOUT_FLAG)
         val actual = flow.toList()
         Assertions.assertEquals(expected, actual)
     }
 
     @Test
     fun `시간이 완료되면 타이머가 완료되었음을 나타내는 플래그를 방출한다`() = runTest {
-        // given
-        val expected = listOf(1, TIMEOUT_FLAG)
-
         // when
         val flow = Timer().startTimer(1)
 
         // then
+        val expected = listOf(1, TIMEOUT_FLAG)
         val actual = flow.toList()
         Assertions.assertEquals(expected, actual)
     }

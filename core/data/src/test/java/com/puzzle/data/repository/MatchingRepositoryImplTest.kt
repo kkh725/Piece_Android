@@ -114,7 +114,7 @@ class MatchingRepositoryImplTest {
         setOpponentProfile(expectedOpponentProfile)
 
         // When
-        matchingRepository.loadOpponentProfile().getOrThrow()
+        matchingRepository.getOpponentProfile().getOrThrow()
 
         // Then
         val storedProfile = fakeLocalMatchingDataSource.opponentProfile.first()

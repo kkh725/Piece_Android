@@ -13,21 +13,11 @@ import kotlinx.coroutines.flow.Flow
 
 interface ProfileRepository {
     val aiSummary: Flow<AiSummary>
-
-    suspend fun loadValuePickQuestions(): Result<Unit>
-    suspend fun retrieveValuePickQuestion(): List<ValuePickQuestion>?
-
-    suspend fun loadValueTalkQuestions(): Result<Unit>
-    suspend fun retrieveValueTalkQuestion(): List<ValueTalkQuestion>?
-
-    suspend fun loadMyProfileBasic(): Result<Unit>
-    suspend fun retrieveMyProfileBasic(): MyProfileBasic?
-
-    suspend fun loadMyValueTalks(): Result<Unit>
-    suspend fun retrieveMyValueTalks(): List<MyValueTalk>?
-
-    suspend fun loadMyValuePicks(): Result<Unit>
-    suspend fun retrieveMyValuePicks(): List<MyValuePick>?
+    suspend fun getValuePickQuestions(): Result<List<ValuePickQuestion>>
+    suspend fun getValueTalkQuestions(): Result<List<ValueTalkQuestion>>
+    suspend fun getMyProfileBasic(): Result<MyProfileBasic>
+    suspend fun getMyValueTalks(): Result<List<MyValueTalk>>
+    suspend fun getMyValuePicks(): Result<List<MyValuePick>>
 
     suspend fun updateMyValueTalks(valueTalks: List<MyValueTalk>): Result<List<MyValueTalk>>
     suspend fun updateMyValuePicks(valuePicks: List<MyValuePick>): Result<List<MyValuePick>>

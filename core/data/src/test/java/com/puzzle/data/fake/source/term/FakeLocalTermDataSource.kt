@@ -6,12 +6,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
 class FakeLocalTermDataSource : LocalTermDataSource {
-    private var storedTerms: List<Term>? = emptyList()
-
-    override val terms: Flow<List<Term>> = flow {
-        storedTerms?.let { emit(it) }
-            ?: throw NoSuchElementException("No value present in DataStore")
-    }
+    private var storedTerms: List<Term>? = null
+    override val terms: Flow<List<Term>?> = flow { storedTerms?.let { emit(it) } }
 
     override suspend fun setTerms(terms: List<Term>) {
         storedTerms = terms

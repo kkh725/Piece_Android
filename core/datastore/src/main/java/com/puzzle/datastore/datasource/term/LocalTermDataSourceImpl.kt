@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import com.puzzle.datastore.util.fromJsonOrNull
 import com.puzzle.datastore.util.getValue
 import com.puzzle.datastore.util.setValue
 import com.puzzle.domain.model.terms.Term
@@ -20,14 +21,8 @@ class LocalTermDataSourceImpl @Inject constructor(
     @Named("term") private val dataStore: DataStore<Preferences>,
     private val gson: Gson,
 ) : LocalTermDataSource {
-    override val terms: Flow<List<Term>> = dataStore.getValue(TERM, "")
-        .map { jsonString ->
-            try {
-                gson.fromJson(jsonString, object : TypeToken<List<Term>>() {}.type)
-            } catch (e: Exception) {
-                emptyList()
-            }
-        }
+    override val terms: Flow<List<Term>?> = dataStore.getValue(TERM, "")
+        .map { gson.fromJsonOrNull(it) }
 
     override suspend fun setTerms(terms: List<Term>) {
         val jsonString = gson.toJson(terms)
