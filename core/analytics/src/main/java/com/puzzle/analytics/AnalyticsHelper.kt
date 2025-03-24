@@ -8,9 +8,14 @@ import com.puzzle.analytics.AnalyticsEvent.PropertiesKeys.SCREEN_NAME
 import com.puzzle.analytics.AnalyticsEvent.Types.BUTTON_CLICK
 import com.puzzle.analytics.AnalyticsEvent.Types.SCREEN_VIEW
 
-abstract class AnalyticsHelper {
-    abstract fun logEvent(event: AnalyticsEvent)
-    abstract fun setUserId(userId: String?)
+interface AnalyticsHelper {
+    fun logEvent(event: AnalyticsEvent)
+    fun setUserId(userId: String?)
+}
+
+class NoOpAnalyticsHelper : AnalyticsHelper {
+    override fun logEvent(event: AnalyticsEvent) = Unit
+    override fun setUserId(userId: String?) = Unit
 }
 
 val LocalAnalyticsHelper = staticCompositionLocalOf<AnalyticsHelper> {
