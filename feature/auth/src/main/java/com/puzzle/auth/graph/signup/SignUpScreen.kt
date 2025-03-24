@@ -4,11 +4,6 @@ import android.app.Activity
 import android.content.Context
 import android.provider.ContactsContract
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -33,7 +28,7 @@ import com.puzzle.auth.graph.signup.page.TermDetailPage
 import com.puzzle.auth.graph.signup.page.TermPage
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.event.SnackBarType
-import com.puzzle.common.ui.ANIMATION_DURATION
+import com.puzzle.common.ui.PiecePageTransitionAnimation
 
 @Composable
 internal fun SignUpRoute(
@@ -93,11 +88,8 @@ private fun SignUpScreen(
 ) {
     val (selectedTermIdx, setSelectedTermIdx) = rememberSaveable { mutableStateOf<Int?>(null) }
 
-    AnimatedContent(
+    PiecePageTransitionAnimation(
         targetState = state.signUpPage,
-        transitionSpec = {
-            fadeIn(tween(ANIMATION_DURATION)) togetherWith fadeOut(tween(ANIMATION_DURATION))
-        },
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 20.dp),

@@ -1,10 +1,5 @@
 package com.puzzle.setting.graph.withdraw
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,7 +16,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
-import com.puzzle.common.ui.ANIMATION_DURATION
+import com.puzzle.common.ui.PiecePageTransitionAnimation
 import com.puzzle.common.ui.addFocusCleaner
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceSubBackTopBar
@@ -59,11 +54,8 @@ private fun WithdrawScreen(
 ) {
     val focusManager = LocalFocusManager.current
 
-    AnimatedContent(
+    PiecePageTransitionAnimation(
         targetState = state.currentPage,
-        transitionSpec = {
-            fadeIn(tween(ANIMATION_DURATION)) togetherWith fadeOut(tween(ANIMATION_DURATION))
-        },
         modifier = modifier.fillMaxSize(),
     ) {
         Column(

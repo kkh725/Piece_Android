@@ -1,10 +1,5 @@
 package com.puzzle.matching.graph.report
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,6 +24,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
+import com.puzzle.common.ui.PieceVisibleAnimation
 import com.puzzle.common.ui.addFocusCleaner
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceDialog
@@ -151,11 +147,7 @@ internal fun ReportScreen(
         )
 
         var isKeyboardVisible by remember { mutableStateOf(false) }
-        AnimatedVisibility(
-            visible = !isKeyboardVisible,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically(),
-        ) {
+        PieceVisibleAnimation(visible = !isKeyboardVisible) {
             Column {
                 Text(
                     text = stringResource(R.string.report_main_title, userName),
@@ -204,11 +196,7 @@ internal fun ReportScreen(
             modifier = Modifier.padding(start = 20.dp, end = 20.dp),
         )
 
-        AnimatedVisibility(
-            state.selectedReason == ReportState.ReportReason.OTHER,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically(),
-        ) {
+        PieceVisibleAnimation(visible = state.selectedReason == ReportState.ReportReason.OTHER) {
             PieceTextInputLong(
                 value = textInput,
                 onValueChange = { input -> textInput = input },

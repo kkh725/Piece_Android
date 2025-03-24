@@ -73,7 +73,7 @@ interface PieceApi {
     @GET("/api/login/token/health-check")
     suspend fun checkTokenHealth(@Query("token") token: String): Result<ApiResponse<Unit>>
 
-    @POST("/api/auth/refresh")
+    @HTTP(method = "GET", path = "/api/login/token/refresh", hasBody = true)
     suspend fun refreshToken(@Body refreshTokenRequest: RefreshTokenRequest): Result<ApiResponse<RefreshTokenResponse>>
 
     @POST("/api/profiles/check-nickname")

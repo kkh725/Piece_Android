@@ -27,6 +27,7 @@ import com.puzzle.analytics.LocalAnalyticsHelper
 import com.puzzle.common.event.BottomSheetComposable
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.ui.repeatOnStarted
+import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceModalBottomSheet
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.user.UserRole
@@ -38,7 +39,6 @@ import com.puzzle.navigation.ProfileGraphDest
 import com.puzzle.navigation.Route
 import com.puzzle.presentation.network.NetworkMonitor
 import com.puzzle.presentation.network.NetworkScreen
-import com.puzzle.presentation.ui.App
 import com.puzzle.presentation.update.ForceUpdateDialog
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -138,7 +138,11 @@ class MainActivity : ComponentActivity() {
                                 navController = navController,
                                 navigateToBottomNaviDestination = { bottomNaviDestination ->
                                     if (isPendingUser(bottomNaviDestination, userRole)) {
-                                        eventHelper.sendEvent(PieceEvent.ShowSnackBar(msg = "아직 심사 중입니다."))
+                                        eventHelper.sendEvent(
+                                            PieceEvent.ShowSnackBar(
+                                                msg = getString(R.string.profile_block_descriptioin)
+                                            )
+                                        )
                                     } else {
                                         navigationHelper.navigate(BottomNaviTo(bottomNaviDestination))
                                     }
