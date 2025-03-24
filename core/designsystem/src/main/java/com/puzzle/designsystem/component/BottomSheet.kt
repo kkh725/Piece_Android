@@ -3,7 +3,6 @@
 package com.puzzle.designsystem.component
 
 import androidx.annotation.DrawableRes
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,6 +31,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.puzzle.common.ui.PieceVisibleAnimation
 import com.puzzle.common.ui.clickable
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.foundation.PieceTheme
@@ -183,7 +183,7 @@ fun PieceBottomSheetListItemExpandable(
             }
         }
 
-        AnimatedVisibility(
+        PieceVisibleAnimation(
             visible = checked,
             modifier = Modifier.fillMaxWidth(),
         ) {

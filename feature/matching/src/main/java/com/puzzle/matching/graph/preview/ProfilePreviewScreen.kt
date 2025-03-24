@@ -1,11 +1,5 @@
 package com.puzzle.matching.graph.preview
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -33,9 +27,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
-import com.puzzle.common.ui.ANIMATION_DURATION
+import com.puzzle.common.ui.PiecePageTransitionAnimation
 import com.puzzle.common.ui.blur
 import com.puzzle.common.ui.clickable
+import com.puzzle.common.ui.pieceColorTransitionAnimation
 import com.puzzle.common.ui.windowInsetsPadding
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceImageDialog
@@ -161,11 +156,8 @@ private fun ProfilePreviewContent(
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         if (state.myProfileBasic != null && state.myValuePicks.isNotEmpty() && state.myValueTalks.isNotEmpty()) {
-            AnimatedContent(
+            PiecePageTransitionAnimation(
                 targetState = currentPage,
-                transitionSpec = {
-                    fadeIn(tween(ANIMATION_DURATION)) togetherWith fadeOut(tween(ANIMATION_DURATION))
-                },
                 modifier = Modifier.fillMaxSize(),
             ) {
                 when (it) {
@@ -284,13 +276,11 @@ private fun BackgroundImage(modifier: Modifier = Modifier) {
 
 @Composable
 private fun SetStatusBarColor(page: ProfilePreviewState.Page) {
-    val statusBarColor by animateColorAsState(
+    val statusBarColor by pieceColorTransitionAnimation(
         targetValue = when (page) {
             ProfilePreviewState.Page.BasicInfoPage -> Color.Transparent
             else -> PieceTheme.colors.white
-        },
-        animationSpec = tween(ANIMATION_DURATION),
-        label = "StatusBarColorAnimation"
+        }
     )
 
     StatusBarColor(statusBarColor)

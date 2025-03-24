@@ -39,7 +39,6 @@ import com.puzzle.navigation.ProfileGraphDest
 import com.puzzle.navigation.Route
 import com.puzzle.presentation.network.NetworkMonitor
 import com.puzzle.presentation.network.NetworkScreen
-import com.puzzle.presentation.ui.App
 import com.puzzle.presentation.update.ForceUpdateDialog
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch

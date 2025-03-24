@@ -1,15 +1,8 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
 
-package com.puzzle.presentation.ui
+package com.puzzle.presentation
 
 import android.app.Activity
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -43,8 +36,9 @@ import androidx.navigation.NavDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.puzzle.analytics.TrackScreenViewEvent
-import com.puzzle.common.ui.ANIMATION_DURATION
 import com.puzzle.common.ui.NoRippleInteractionSource
+import com.puzzle.common.ui.PieceBottomBarAnimation
+import com.puzzle.common.ui.pieceColorTransitionAnimation
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceSnackBar
 import com.puzzle.designsystem.component.PieceSnackBarHost
@@ -81,12 +75,8 @@ fun App(
         },
         containerColor = PieceTheme.colors.white,
         bottomBar = {
-            AnimatedVisibility(
+            PieceBottomBarAnimation(
                 visible = currentDestination?.shouldHideBottomBar() == false,
-                enter = fadeIn(tween(ANIMATION_DURATION)) +
-                        expandVertically(tween(ANIMATION_DURATION)),
-                exit = fadeOut(tween(ANIMATION_DURATION)) +
-                        shrinkVertically(tween(ANIMATION_DURATION)),
                 modifier = Modifier.navigationBarsPadding(),
             ) {
                 AppBottomBar(
@@ -96,13 +86,7 @@ fun App(
             }
         },
         floatingActionButton = {
-            AnimatedVisibility(
-                visible = currentDestination?.shouldHideBottomBar() == false,
-                enter = fadeIn(tween(ANIMATION_DURATION)) +
-                        expandVertically(tween(ANIMATION_DURATION)),
-                exit = fadeOut(tween(ANIMATION_DURATION)) +
-                        shrinkVertically(tween(ANIMATION_DURATION)),
-            ) {
+            PieceBottomBarAnimation(visible = currentDestination?.shouldHideBottomBar() == false) {
                 FloatingActionButton(
                     onClick = { navigateToBottomNaviDestination(MatchingGraph) },
                     containerColor = PieceTheme.colors.white,
@@ -216,7 +200,7 @@ private fun SystemBarColor(currentDestination: NavDestination?) {
 
 @Composable
 private fun SetStatusBarColor(currentDestination: NavDestination?) {
-    val statusBarColor by animateColorAsState(
+    val statusBarColor by pieceColorTransitionAnimation(
         targetValue = when {
             currentDestination?.shouldFullScreen() == true -> Color.Transparent
             currentDestination?.route?.startsWith(
@@ -224,9 +208,7 @@ private fun SetStatusBarColor(currentDestination: NavDestination?) {
             ) == true -> PieceTheme.colors.black
 
             else -> PieceTheme.colors.white
-        },
-        animationSpec = tween(ANIMATION_DURATION),
-        label = "StatusBarColorAnimation"
+        }
     )
 
     StatusBarColor(statusBarColor)
@@ -234,11 +216,9 @@ private fun SetStatusBarColor(currentDestination: NavDestination?) {
 
 @Composable
 private fun SetNavigationBarColor(currentDestination: NavDestination?) {
-    val navigationBarColor: Color by animateColorAsState(
+    val navigationBarColor: Color by pieceColorTransitionAnimation(
         targetValue = if (currentDestination?.shouldFullScreen() == true) Color.Transparent
         else PieceTheme.colors.white,
-        animationSpec = tween(ANIMATION_DURATION),
-        label = "NavigationBarColorAnimation"
     )
 
     NavigationBarColor(navigationBarColor)

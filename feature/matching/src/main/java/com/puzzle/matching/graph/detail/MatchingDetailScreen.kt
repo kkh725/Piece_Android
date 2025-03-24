@@ -1,11 +1,5 @@
 package com.puzzle.matching.graph.detail
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -35,9 +29,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
-import com.puzzle.common.ui.ANIMATION_DURATION
+import com.puzzle.common.ui.PiecePageTransitionAnimation
 import com.puzzle.common.ui.blur
 import com.puzzle.common.ui.clickable
+import com.puzzle.common.ui.pieceColorTransitionAnimation
 import com.puzzle.common.ui.windowInsetsPadding
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceDialog
@@ -254,13 +249,11 @@ private fun BackgroundImage() {
 
 @Composable
 private fun SetStatusBarColor(page: MatchingDetailPage) {
-    val statusBarColor by animateColorAsState(
+    val statusBarColor by pieceColorTransitionAnimation(
         targetValue = when (page) {
             MatchingDetailPage.BasicInfoPage -> Color.Transparent
             else -> PieceTheme.colors.white
-        },
-        animationSpec = tween(ANIMATION_DURATION),
-        label = "StatusBarColorAnimation"
+        }
     )
 
     StatusBarColor(statusBarColor)
@@ -275,11 +268,8 @@ private fun MatchingDetailContent(
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         state.profile?.let { profile ->
-            AnimatedContent(
+            PiecePageTransitionAnimation(
                 targetState = state.currentPage,
-                transitionSpec = {
-                    fadeIn(tween(ANIMATION_DURATION)) togetherWith fadeOut(tween(ANIMATION_DURATION))
-                },
                 modifier = Modifier.fillMaxSize(),
             ) {
                 when (it) {

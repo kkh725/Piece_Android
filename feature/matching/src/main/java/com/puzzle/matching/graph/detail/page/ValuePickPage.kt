@@ -1,10 +1,5 @@
 package com.puzzle.matching.graph.detail.page
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -43,8 +38,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import com.puzzle.common.ui.ANIMATION_DURATION
 import com.puzzle.common.ui.CollapsingHeaderNestedScrollConnection
+import com.puzzle.common.ui.PiecePageTransitionAnimation
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceSubButton
 import com.puzzle.designsystem.foundation.PieceTheme
@@ -128,18 +123,13 @@ private fun ValuePickTabContent(
     tabIndex: Int,
     pickCards: List<OpponentValuePick>,
 ) {
-    AnimatedContent(
+    PiecePageTransitionAnimation(
         targetState = tabIndex,
-        transitionSpec = {
-            fadeIn(tween(ANIMATION_DURATION)) togetherWith fadeOut(tween(ANIMATION_DURATION))
-        },
         modifier = Modifier.fillMaxSize(),
     ) {
         when (it) {
             0 -> ValuePickCards(pickCards = pickCards)
-
             1 -> ValuePickCards(pickCards = pickCards.filter { it.isSameWithMe })
-
             2 -> ValuePickCards(pickCards = pickCards.filterNot { it.isSameWithMe })
         }
     }

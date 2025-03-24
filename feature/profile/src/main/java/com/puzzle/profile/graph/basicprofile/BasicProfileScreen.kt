@@ -4,11 +4,6 @@ import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -53,6 +48,7 @@ import androidx.core.text.isDigitsOnly
 import coil3.compose.AsyncImage
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
+import com.puzzle.common.ui.PieceVisibleAnimation
 import com.puzzle.common.ui.addFocusCleaner
 import com.puzzle.common.ui.animateScrollWhenFocus
 import com.puzzle.common.ui.throttledClickable
@@ -385,10 +381,8 @@ private fun ColumnScope.SnsPlatformContent(
         )
     }
 
-    AnimatedVisibility(
+    PieceVisibleAnimation(
         visible = contacts.size < 4,
-        enter = fadeIn() + expandVertically(),
-        exit = fadeOut() + shrinkVertically(),
         modifier = Modifier.fillMaxWidth(),
     ) {
         if (isSaveFailed) {
@@ -499,9 +493,7 @@ private fun JobContent(
         modifier = modifier
     )
 
-    AnimatedVisibility(
-        visible = isSaveFailed
-    ) {
+    PieceVisibleAnimation(visible = isSaveFailed) {
         if (isSaveFailed) {
             Text(
                 text = "필수 항목을 입력해 주세요.",
@@ -548,11 +540,7 @@ private fun WeightContent(
         ),
     )
 
-    AnimatedVisibility(
-        visible = (weightInputState == InputState.WARNIING),
-        enter = fadeIn() + expandVertically(),
-        exit = fadeOut() + shrinkVertically(),
-    ) {
+    PieceVisibleAnimation(visible = weightInputState == InputState.WARNIING) {
         Text(
             text = when {
                 weight.isBlank() -> "필수 항목을 입력해 주세요."
@@ -600,11 +588,7 @@ private fun HeightContent(
         ),
     )
 
-    AnimatedVisibility(
-        visible = (heightInputState == InputState.WARNIING),
-        enter = fadeIn() + expandVertically(),
-        exit = fadeOut() + shrinkVertically(),
-    ) {
+    PieceVisibleAnimation(visible = heightInputState == InputState.WARNIING) {
         Text(
             text = when {
                 height.isBlank() -> "필수 항목을 입력해 주세요."
@@ -636,11 +620,7 @@ private fun LocationContent(
         modifier = modifier,
     )
 
-    AnimatedVisibility(
-        visible = isSaveFailed,
-        enter = fadeIn() + expandVertically(),
-        exit = fadeOut() + shrinkVertically(),
-    ) {
+    PieceVisibleAnimation(visible = isSaveFailed) {
         Text(
             text = "필수 항목을 입력해 주세요.",
             maxLines = 1,
@@ -692,11 +672,7 @@ private fun BirthdateContent(
             ),
     )
 
-    AnimatedVisibility(
-        visible = isGuideMessageVisible,
-        enter = fadeIn() + expandVertically(),
-        exit = fadeOut() + shrinkVertically(),
-    ) {
+    PieceVisibleAnimation(visible = isGuideMessageVisible) {
         Text(
             text = if (isSaveFailed && birthdate.isBlank()) {
                 "필수 항목을 입력해 주세요."
@@ -757,11 +733,7 @@ private fun SelfDescriptionContent(
             ),
     )
 
-    AnimatedVisibility(
-        visible = isGuidanceVisibe,
-        enter = fadeIn() + expandVertically(),
-        exit = fadeOut() + shrinkVertically(),
-    ) {
+    PieceVisibleAnimation(visible = isGuidanceVisibe) {
         Row(
             modifier = Modifier
                 .padding(top = 8.dp)
@@ -871,11 +843,7 @@ private fun NickNameContent(
         )
     }
 
-    AnimatedVisibility(
-        visible = isGuideMessageVisible,
-        enter = fadeIn() + expandVertically(),
-        exit = fadeOut() + shrinkVertically(),
-    ) {
+    PieceVisibleAnimation(visible = isGuideMessageVisible) {
         Row(
             modifier = Modifier
                 .padding(top = 8.dp)
@@ -961,11 +929,7 @@ private fun PhotoContent(
             )
         }
 
-        AnimatedVisibility(
-            visible = isSaveFailed,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically(),
-        ) {
+        PieceVisibleAnimation(visible = isSaveFailed) {
             Text(
                 text = stringResource(R.string.basic_profile_required_field),
                 maxLines = 1,
