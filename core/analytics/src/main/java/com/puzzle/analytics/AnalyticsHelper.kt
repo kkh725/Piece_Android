@@ -8,12 +8,33 @@ import com.puzzle.analytics.AnalyticsEvent.PropertiesKeys.SCREEN_NAME
 import com.puzzle.analytics.AnalyticsEvent.Types.BUTTON_CLICK
 import com.puzzle.analytics.AnalyticsEvent.Types.SCREEN_VIEW
 
-interface AnalyticsHelper {
-    fun logEvent(event: AnalyticsEvent)
-    fun setUserId(userId: String?)
+abstract class AnalyticsHelper {
+    abstract fun logEvent(event: AnalyticsEvent)
+    abstract fun setUserId(userId: String?)
+
+    fun trackClickEvent(
+        key: Any? = Unit,
+        screenName: String,
+        buttonName: String,
+        properties: MutableMap<String, Any?>? = null,
+    ) {
+        val eventProperties = mutableMapOf<String, Any?>(
+            SCREEN_NAME to screenName,
+            BUTTON_NAME to buttonName,
+        )
+
+        properties?.let { eventProperties.putAll(it) }
+
+        logEvent(
+            AnalyticsEvent(
+                type = BUTTON_CLICK,
+                properties = eventProperties
+            )
+        )
+    }
 }
 
-class NoOpAnalyticsHelper : AnalyticsHelper {
+class NoOpAnalyticsHelper : AnalyticsHelper() {
     override fun logEvent(event: AnalyticsEvent) = Unit
     override fun setUserId(userId: String?) = Unit
 }
@@ -24,7 +45,7 @@ val LocalAnalyticsHelper = staticCompositionLocalOf<AnalyticsHelper> {
 
 @Composable
 fun TrackScreenViewEvent(
-    key: Any?,
+    key: Any? = Unit,
     screenName: String?,
     analyticsHelper: AnalyticsHelper = LocalAnalyticsHelper.current,
 ) = LaunchedEffect(key) {
@@ -38,27 +59,4 @@ fun TrackScreenViewEvent(
             ),
         )
     }
-}
-
-@Composable
-fun TrackClickEvent(
-    key: Any?,
-    screenName: String,
-    buttonName: String,
-    properties: MutableMap<String, Any?>? = null,
-    analyticsHelper: AnalyticsHelper = LocalAnalyticsHelper.current,
-) = LaunchedEffect(key) {
-    val eventProperties = mutableMapOf<String, Any?>(
-        SCREEN_NAME to screenName,
-        BUTTON_NAME to buttonName,
-    )
-
-    properties?.let { eventProperties.putAll(it) }
-
-    analyticsHelper.logEvent(
-        AnalyticsEvent(
-            type = BUTTON_CLICK,
-            properties = eventProperties
-        )
-    )
 }
