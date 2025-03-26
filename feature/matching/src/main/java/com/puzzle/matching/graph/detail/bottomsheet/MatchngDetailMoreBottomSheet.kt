@@ -7,9 +7,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.common.ui.clickable
+import com.puzzle.designsystem.R
 import com.puzzle.designsystem.foundation.PieceTheme
 
 @Composable
@@ -23,7 +26,7 @@ internal fun MatchingDetailMoreBottomSheet(
             .padding(top = 12.dp, start = 20.dp, end = 20.dp),
     ) {
         Text(
-            text = "차단하기",
+            text = stringResource(R.string.block),
             textAlign = TextAlign.Start,
             style = PieceTheme.typography.bodyMM,
             color = PieceTheme.colors.black,
@@ -34,7 +37,7 @@ internal fun MatchingDetailMoreBottomSheet(
         )
 
         Text(
-            text = "신고하기",
+            text = stringResource(R.string.report),
             textAlign = TextAlign.Start,
             style = PieceTheme.typography.bodyMM,
             color = PieceTheme.colors.black,
@@ -44,4 +47,6 @@ internal fun MatchingDetailMoreBottomSheet(
                 .clickable { onReportClicked() }
         )
     }
+
+    TrackScreenViewEvent(screenName = "report_block_select_bottomsheet")
 }

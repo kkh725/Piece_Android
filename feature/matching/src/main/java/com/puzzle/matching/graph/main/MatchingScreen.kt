@@ -12,11 +12,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
+import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.event.SnackBarType
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.match.MatchInfo
 import com.puzzle.domain.model.match.MatchStatus.WAITING
+import com.puzzle.matching.graph.detail.contract.MatchingDetailState.MatchingDetailPage
 import com.puzzle.matching.graph.main.contract.MatchingIntent
 import com.puzzle.matching.graph.main.contract.MatchingState
 import com.puzzle.matching.graph.main.contract.MatchingState.MatchingStatus
@@ -99,6 +101,16 @@ internal fun MatchingScreen(
             onMatchingDetailClick = onMatchingDetailClick,
         )
     }
+
+    TrackScreenViewEvent(
+        key = state.matchingStatus,
+        screenName = when (state.matchingStatus) {
+            MatchingStatus.LOADING -> "match_main_loading"
+            MatchingStatus.PENDING -> "match_main_no_match"
+            MatchingStatus.WAITING -> "match_main_reviewing"
+            MatchingStatus.USER -> "match_main_home"
+        }
+    )
 }
 
 @Preview

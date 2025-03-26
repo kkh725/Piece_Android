@@ -13,7 +13,7 @@ import com.puzzle.designsystem.component.PieceDialogDefaultTop
 import com.puzzle.designsystem.foundation.PieceTheme
 
 @Composable
-fun AcceptMatchingDialog(
+internal fun AcceptMatchingDialog(
     nickname: String?,
     onDismissRequest: () -> Unit,
     onAcceptClick: () -> Unit,
@@ -44,5 +44,5 @@ fun AcceptMatchingDialog(
         onDismissRequest = onDismissRequest,
     )
 
-    TrackScreenViewEvent(screenName = "match_detail_accept_popup")
+    TrackScreenViewEvent(screenName = "match_main_accpet_popup")
 }

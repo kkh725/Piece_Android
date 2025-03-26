@@ -21,15 +21,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
+import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.designsystem.R
-import com.puzzle.designsystem.component.PieceDialog
-import com.puzzle.designsystem.component.PieceDialogBottom
-import com.puzzle.designsystem.component.PieceDialogDefaultTop
 import com.puzzle.designsystem.component.PieceSolidButton
 import com.puzzle.designsystem.component.PieceSubBackTopBar
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.matching.graph.block.contract.BlockIntent
 import com.puzzle.matching.graph.block.contract.BlockState
+import com.puzzle.matching.graph.block.dialog.BlockDialog
+import com.puzzle.matching.graph.block.dialog.BlockDoneDialog
 
 @Composable
 internal fun BlockRoute(
@@ -59,46 +59,20 @@ internal fun BlockScreen(
     var isBlockDialogShow by remember { mutableStateOf(false) }
 
     if (isBlockDialogShow) {
-        PieceDialog(
+        BlockDialog(
+            userName = userName,
             onDismissRequest = { isBlockDialogShow = false },
-            dialogTop = {
-                PieceDialogDefaultTop(
-                    title = stringResource(R.string.block_dialog_title, userName),
-                    subText = stringResource(R.string.block_dialog_subtitle),
-                )
-            },
-            dialogBottom = {
-                PieceDialogBottom(
-                    leftButtonText = stringResource(R.string.cancel),
-                    rightButtonText = stringResource(R.string.block),
-                    onLeftButtonClick = { isBlockDialogShow = false },
-                    onRightButtonClick = {
-                        isBlockDialogShow = false
-                        onBlockButtonClick()
-                    },
-                )
+            onBlockClick = {
+                isBlockDialogShow = false
+                onBlockButtonClick()
             },
         )
     }
 
     if (state.isBlockDone) {
-        PieceDialog(
-            onDismissRequest = {},
-            dialogTop = {
-                PieceDialogDefaultTop(
-                    title = stringResource(R.string.block_done_title, userName),
-                    subText = stringResource(R.string.block_done_subtitle),
-                )
-            },
-            dialogBottom = {
-                PieceSolidButton(
-                    label = stringResource(R.string.report_home),
-                    onClick = { onBlockDoneClick() },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 20.dp, top = 12.dp),
-                )
-            },
+        BlockDoneDialog(
+            userName = userName,
+            onBlockDoneClick = onBlockDoneClick,
         )
     }
 

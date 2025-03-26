@@ -3,8 +3,10 @@ package com.puzzle.analytics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.puzzle.analytics.AnalyticsEvent.PropertiesKeys.ACTION_NAME
 import com.puzzle.analytics.AnalyticsEvent.PropertiesKeys.BUTTON_NAME
 import com.puzzle.analytics.AnalyticsEvent.PropertiesKeys.SCREEN_NAME
+import com.puzzle.analytics.AnalyticsEvent.Types.ACTION
 import com.puzzle.analytics.AnalyticsEvent.Types.BUTTON_CLICK
 import com.puzzle.analytics.AnalyticsEvent.Types.SCREEN_VIEW
 
@@ -27,6 +29,26 @@ abstract class AnalyticsHelper {
         logEvent(
             AnalyticsEvent(
                 type = BUTTON_CLICK,
+                properties = eventProperties
+            )
+        )
+    }
+
+    fun trackActionEvent(
+        screenName: String,
+        actionName: String,
+        properties: MutableMap<String, Any?>? = null,
+    ) {
+        val eventProperties = mutableMapOf<String, Any?>(
+            SCREEN_NAME to screenName,
+            ACTION_NAME to actionName,
+        )
+
+        properties?.let { eventProperties.putAll(it) }
+
+        logEvent(
+            AnalyticsEvent(
+                type = ACTION,
                 properties = eventProperties
             )
         )

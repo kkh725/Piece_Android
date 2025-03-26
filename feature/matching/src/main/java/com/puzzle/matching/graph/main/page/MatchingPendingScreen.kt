@@ -27,11 +27,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.puzzle.common.ui.throttledClickable
 import com.puzzle.designsystem.R
-import com.puzzle.designsystem.component.PieceDialog
-import com.puzzle.designsystem.component.PieceDialogIconTop
 import com.puzzle.designsystem.component.PieceMainTopBar
 import com.puzzle.designsystem.component.PieceSolidButton
 import com.puzzle.designsystem.foundation.PieceTheme
+import com.puzzle.matching.graph.main.dialog.ProfileRejectDialog
 
 @Composable
 internal fun MatchingPendingScreen(
@@ -43,27 +42,12 @@ internal fun MatchingPendingScreen(
     onNotificationClick: () -> Unit,
 ) {
     if (isImageRejected || isDescriptionRejected) {
-        PieceDialog(
-            dialogTop = {
-                PieceDialogIconTop(
-                    iconId = R.drawable.ic_notice,
-                    title = stringResource(R.string.please_edit_profile),
-                    descriptionComposable = {
-                        if (isImageRejected) EditPhotoGuideText()
-                        if (isDescriptionRejected) EditValueTalkGuideText()
-                    },
-                )
+        ProfileRejectDialog(
+            descriptionComposable = {
+                if (isImageRejected) EditPhotoGuideText()
+                if (isDescriptionRejected) EditValueTalkGuideText()
             },
-            dialogBottom = {
-                PieceSolidButton(
-                    label = stringResource(R.string.edit_profile),
-                    onClick = onEditProfileClick,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 12.dp, bottom = 20.dp),
-                )
-            },
-            onDismissRequest = {}
+            onEditButtonClick = onEditProfileClick,
         )
     }
 

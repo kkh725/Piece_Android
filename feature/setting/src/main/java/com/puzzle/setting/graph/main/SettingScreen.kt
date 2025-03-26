@@ -62,6 +62,7 @@ import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.auth.OAuthProvider
 import com.puzzle.setting.graph.main.contract.SettingIntent
 import com.puzzle.setting.graph.main.contract.SettingState
+import com.puzzle.setting.graph.main.dialog.LogoutDialog
 import kotlinx.coroutines.launch
 
 
@@ -116,24 +117,11 @@ private fun SettingScreen(
     var isLogoutDialogShow by remember { mutableStateOf(false) }
 
     if (isLogoutDialogShow) {
-        PieceDialog(
+        LogoutDialog(
             onDismissRequest = { isLogoutDialogShow = false },
-            dialogTop = {
-                PieceDialogDefaultTop(
-                    title = stringResource(R.string.setting_logout),
-                    subText = stringResource(R.string.setting_logout_description),
-                )
-            },
-            dialogBottom = {
-                PieceDialogBottom(
-                    leftButtonText = stringResource(R.string.cancel),
-                    rightButtonText = stringResource(R.string.confirm),
-                    onLeftButtonClick = { isLogoutDialogShow = false },
-                    onRightButtonClick = {
-                        isLogoutDialogShow = false
-                        onLogoutClick()
-                    },
-                )
+            onLogoutClick = {
+                isLogoutDialogShow = false
+                onLogoutClick()
             },
         )
     }

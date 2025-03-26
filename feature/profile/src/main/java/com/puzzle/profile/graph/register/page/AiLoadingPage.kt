@@ -26,7 +26,7 @@ import com.puzzle.designsystem.R
 import com.puzzle.designsystem.foundation.PieceTheme
 
 @Composable
-internal fun SummationPage() {
+internal fun AiLoadingPage() {
     Column(modifier = Modifier.fillMaxSize()) {
         Text(
             text = buildAnnotatedString {

@@ -32,9 +32,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.foundation.PieceTheme
@@ -56,7 +56,7 @@ fun PieceSolidButton(
             disabledContainerColor = PieceTheme.colors.light1,
             disabledContentColor = PieceTheme.colors.white,
         ),
-        contentPadding = PaddingValues(vertical = 14.dp),
+        contentPadding = PaddingValues(vertical = 14.dp, horizontal = 12.dp),
         modifier = modifier
             .height(52.dp)
             .widthIn(min = 100.dp),
@@ -74,11 +74,12 @@ fun PieceOutlinedButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    shape: Shape = RoundedCornerShape(8.dp),
 ) {
     Button(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(8.dp),
+        shape = shape,
         border = BorderStroke(width = 1.dp, color = PieceTheme.colors.primaryDefault),
         colors = ButtonDefaults.buttonColors(
             containerColor = PieceTheme.colors.white,

@@ -23,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +37,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.puzzle.analytics.LocalAnalyticsHelper
 import com.puzzle.common.ui.animateScrollWhenFocus
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceTextInputLong
@@ -50,7 +52,21 @@ internal fun ValueTalkPage(
     valueTalks: List<ValueTalkRegisterRO>,
     onValueTalkContentChange: (List<ValueTalkRegisterRO>) -> Unit,
 ) {
+    val analyticsHelper = LocalAnalyticsHelper.current
     var isContentEdited: Boolean by remember { mutableStateOf(false) }
+    val startTime = remember { System.currentTimeMillis() }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            val endTime = System.currentTimeMillis()
+
+            analyticsHelper.trackActionEvent(
+                screenName = "value_talk_input",
+                actionName = "value_talk_duration",
+                properties = mutableMapOf("duration" to endTime - startTime),
+            )
+        }
+    }
 
     ValueTalkCards(
         valueTalks = valueTalks,

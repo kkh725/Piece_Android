@@ -234,7 +234,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
             RegisterProfileState.Page.BASIC_PROFILE -> saveBasicProfile(state)
             RegisterProfileState.Page.VALUE_PICK -> saveValuePick(state)
             RegisterProfileState.Page.VALUE_TALK -> saveValueTalk(state)
-            RegisterProfileState.Page.SUMMATION -> Unit
+            RegisterProfileState.Page.AI_LOADING -> Unit
             RegisterProfileState.Page.COMPLETE -> navigateToProfilePreview()
         }
     }
