@@ -1,0 +1,49 @@
+package com.puzzle.matching.graph.detail.dialog
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import com.puzzle.analytics.TrackScreenViewEvent
+import com.puzzle.designsystem.R
+import com.puzzle.designsystem.component.PieceDialog
+import com.puzzle.designsystem.component.PieceDialogBottom
+import com.puzzle.designsystem.component.PieceDialogDefaultTop
+import com.puzzle.designsystem.foundation.PieceTheme
+
+@Composable
+fun DeclineMatchingDialog(
+    nickname: String?,
+    onDismissRequest: () -> Unit,
+    onDeclineClick: () -> Unit,
+) {
+    PieceDialog(
+        dialogTop = {
+            PieceDialogDefaultTop(
+                title = buildAnnotatedString {
+                    append("${nickname}님과의\n인연을 ")
+                    withStyle(style = SpanStyle(color = PieceTheme.colors.error)) {
+                        append("거절")
+                    }
+                    append("하시겠습니까?")
+                },
+                subText = "매칭을 거절하면 이후에 되돌릴 수 없으니\n신중히 선택해 주세요.",
+            )
+        },
+        dialogBottom = {
+            PieceDialogBottom(
+                leftButtonText = stringResource(R.string.back),
+                rightButtonText = stringResource(R.string.refuse_matching),
+                onLeftButtonClick = onDismissRequest,
+                onRightButtonClick = {
+                    onDismissRequest()
+                    onDeclineClick()
+                },
+            )
+        },
+        onDismissRequest = onDismissRequest,
+    )
+
+    TrackScreenViewEvent(screenName = "match_detail_reject_popup")
+}

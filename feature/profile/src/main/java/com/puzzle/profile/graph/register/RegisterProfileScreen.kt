@@ -27,9 +27,6 @@ import com.puzzle.common.ui.PiecePageTransitionAnimation
 import com.puzzle.common.ui.addFocusCleaner
 import com.puzzle.common.ui.blur
 import com.puzzle.designsystem.R
-import com.puzzle.designsystem.component.PieceDialog
-import com.puzzle.designsystem.component.PieceDialogBottom
-import com.puzzle.designsystem.component.PieceDialogIconTop
 import com.puzzle.designsystem.component.PiecePageIndicator
 import com.puzzle.designsystem.component.PieceSolidButton
 import com.puzzle.designsystem.component.PieceSubBackTopBar
@@ -41,6 +38,7 @@ import com.puzzle.profile.graph.register.bottomsheet.JobBottomSheet
 import com.puzzle.profile.graph.register.bottomsheet.LocationBottomSheet
 import com.puzzle.profile.graph.register.contract.RegisterProfileIntent
 import com.puzzle.profile.graph.register.contract.RegisterProfileState
+import com.puzzle.profile.graph.register.dialog.ProfileWarningDialog
 import com.puzzle.profile.graph.register.model.ValuePickRegisterRO
 import com.puzzle.profile.graph.register.model.ValueTalkRegisterRO
 import com.puzzle.profile.graph.register.page.BasicProfilePage
@@ -176,31 +174,12 @@ private fun RegisterProfileScreen(
         BackHandler { showDialog = true }
     }
 
-    TrackScreenViewEvent(
-        key = showDialog,
-        screenName = if (showDialog) "basic_info_exit_popup" else null,
-    )
-
     if (showDialog) {
-        PieceDialog(
-            onDismissRequest = { showDialog = false },
-            dialogTop = {
-                PieceDialogIconTop(
-                    iconId = R.drawable.ic_notice,
-                    title = stringResource(R.string.profile_warning_title),
-                    subText = stringResource(R.string.profile_warning_description),
-                )
-            },
-            dialogBottom = {
-                PieceDialogBottom(
-                    leftButtonText = stringResource(R.string.back),
-                    rightButtonText = stringResource(R.string.profile_continue),
-                    onLeftButtonClick = {
-                        showDialog = false
-                        onBackClick()
-                    },
-                    onRightButtonClick = { showDialog = false },
-                )
+        ProfileWarningDialog(
+            onBackClick = { showDialog = false },
+            onDismiss = {
+                showDialog = false
+                onBackClick()
             },
         )
     }
