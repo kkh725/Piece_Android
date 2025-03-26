@@ -13,7 +13,7 @@ import com.puzzle.domain.repository.MatchingRepository
 import com.puzzle.domain.repository.TermsRepository
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
-import com.puzzle.navigation.ProfileGraphDest
+import com.puzzle.navigation.ProfileGraph
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -61,7 +61,7 @@ class SignUpViewModel @AssistedInject constructor(
 
             is SignUpIntent.OnAvoidAcquaintancesClick -> blockContacts(intent.phoneNumbers)
             is SignUpIntent.OnGenerateProfileClick -> navigationHelper.navigate(
-                NavigationEvent.To(ProfileGraphDest.RegisterProfileRoute)
+                NavigationEvent.To(ProfileGraph.RegisterProfileRoute)
             )
         }
     }

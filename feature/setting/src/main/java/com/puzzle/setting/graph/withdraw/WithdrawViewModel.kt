@@ -6,7 +6,7 @@ import com.airbnb.mvrx.hilt.AssistedViewModelFactory
 import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.AuthRepository
-import com.puzzle.navigation.AuthGraph
+import com.puzzle.navigation.AuthGraphBaseRoute
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.setting.graph.withdraw.contract.WithdrawIntent
@@ -71,7 +71,7 @@ class WithdrawViewModel @AssistedInject constructor(
             }
 
             authRepository.withdraw(reason)
-                .onSuccess { navigationHelper.navigate(NavigationEvent.TopLevelTo(AuthGraph)) }
+                .onSuccess { navigationHelper.navigate(NavigationEvent.TopLevelTo(AuthGraphBaseRoute)) }
                 .onFailure { errorHelper.sendError(it) }
         }
     }

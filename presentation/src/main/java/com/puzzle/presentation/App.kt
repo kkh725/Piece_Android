@@ -46,11 +46,11 @@ import com.puzzle.designsystem.foundation.NavigationBarColor
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.designsystem.foundation.StatusBarColor
 import com.puzzle.navigation.MatchingGraph
-import com.puzzle.navigation.MatchingGraphDest
-import com.puzzle.navigation.ProfileGraphDest.MainProfileRoute
+import com.puzzle.navigation.MatchingGraphBaseRoute
+import com.puzzle.navigation.ProfileGraph.MainProfileRoute
 import com.puzzle.navigation.Route
-import com.puzzle.navigation.SettingGraph
-import com.puzzle.navigation.getRouteClassName
+import com.puzzle.navigation.SettingGraphBaseRoute
+import com.puzzle.navigation.getRouteName
 import com.puzzle.navigation.isRouteInHierarchy
 import com.puzzle.navigation.shouldFullScreen
 import com.puzzle.navigation.shouldHideBottomBar
@@ -88,7 +88,7 @@ fun App(
         floatingActionButton = {
             PieceBottomBarAnimation(visible = currentDestination?.shouldHideBottomBar() == false) {
                 PieceTopShadowFab(
-                    onClick = { navigateToBottomNaviDestination(MatchingGraph) },
+                    onClick = { navigateToBottomNaviDestination(MatchingGraphBaseRoute) },
                     iconResId = R.drawable.ic_matching,
                 )
             }
@@ -109,10 +109,12 @@ fun App(
 
     SystemBarColor(currentDestination)
 
-    TrackScreenViewEvent(
-        key = currentDestination,
-        screenName = getRouteClassName(currentDestination?.route)
-    )
+    currentDestination?.getRouteName()?.let { screenName ->
+        TrackScreenViewEvent(
+            key = currentDestination,
+            screenName = screenName,
+        )
+    }
 }
 
 @Composable
@@ -182,7 +184,7 @@ private fun AppBottomBar(
                     onClick = {
                         when (topLevelRoute) {
                             TopLevelDestination.MATCHING -> navigateToBottomNaviDestination(
-                                MatchingGraph
+                                MatchingGraphBaseRoute
                             )
 
                             TopLevelDestination.PROFILE -> navigateToBottomNaviDestination(
@@ -190,7 +192,7 @@ private fun AppBottomBar(
                             )
 
                             TopLevelDestination.SETTING -> navigateToBottomNaviDestination(
-                                SettingGraph
+                                SettingGraphBaseRoute
                             )
                         }
                     },
@@ -220,7 +222,7 @@ private fun SetStatusBarColor(currentDestination: NavDestination?) {
         targetValue = when {
             currentDestination?.shouldFullScreen() == true -> Color.Transparent
             currentDestination?.route?.startsWith(
-                MatchingGraphDest.MatchingRoute::class.qualifiedName ?: ""
+                MatchingGraph.MatchingRoute::class.qualifiedName ?: ""
             ) == true -> PieceTheme.colors.black
 
             else -> PieceTheme.colors.white

@@ -31,11 +31,11 @@ import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceModalBottomSheet
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.user.UserRole
-import com.puzzle.navigation.AuthGraph
-import com.puzzle.navigation.MatchingGraphDest
+import com.puzzle.navigation.AuthGraphBaseRoute
+import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationEvent.BottomNaviTo
-import com.puzzle.navigation.ProfileGraphDest
+import com.puzzle.navigation.ProfileGraph
 import com.puzzle.navigation.Route
 import com.puzzle.presentation.network.NetworkMonitor
 import com.puzzle.presentation.network.NetworkScreen
@@ -68,7 +68,7 @@ class MainActivity : ComponentActivity() {
                 viewModel.readNotification(notificationId.toIntOrNull() ?: return@let)
             }
 
-            viewModel.navigationHelper.navigate(NavigationEvent.To(MatchingGraphDest.MatchingRoute))
+            viewModel.navigationHelper.navigate(NavigationEvent.To(MatchingGraph.MatchingRoute))
         } else {
             // 앱을 직졉 켰을경우,
             viewModel.checkRedirection()
@@ -165,7 +165,7 @@ class MainActivity : ComponentActivity() {
         intent.getStringExtra("notificationId")?.let { notificationId ->
             viewModel.readNotification(notificationId.toIntOrNull() ?: return@let)
         }
-        viewModel.navigationHelper.navigate(NavigationEvent.To(MatchingGraphDest.MatchingRoute))
+        viewModel.navigationHelper.navigate(NavigationEvent.To(MatchingGraph.MatchingRoute))
     }
 
     private fun handleNavigationEvent(
@@ -179,7 +179,7 @@ class MainActivity : ComponentActivity() {
                         popUpTo(
                             navController.currentBackStackEntry?.destination?.route
                                 ?: navController.graph.startDestinationRoute
-                                ?: AuthGraph.toString()
+                                ?: AuthGraphBaseRoute.toString()
                         ) { inclusive = true }
                     }
                     launchSingleTop = true
@@ -207,7 +207,7 @@ class MainActivity : ComponentActivity() {
 
             is BottomNaviTo -> {
                 val topLevelNavOptions = navOptions {
-                    popUpTo(MatchingGraphDest.MatchingRoute) {
+                    popUpTo(MatchingGraph.MatchingRoute) {
                         saveState = true
                     }
                     launchSingleTop = true
@@ -229,6 +229,6 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun isPendingUser(bottomNaviDestination: Route, userRole: UserRole): Boolean =
-        bottomNaviDestination == ProfileGraphDest.MainProfileRoute &&
+        bottomNaviDestination == ProfileGraph.MainProfileRoute &&
                 userRole != UserRole.USER
 }

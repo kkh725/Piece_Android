@@ -2,7 +2,7 @@ package com.puzzle.onboarding
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.puzzle.navigation.AuthGraphDest
+import com.puzzle.navigation.AuthGraph
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.onboarding.contract.OnboardingIntent
@@ -35,7 +35,7 @@ class OnboardingViewModel @Inject constructor(
         when (intent) {
             is OnboardingIntent.OnStartClick -> navigationHelper.navigate(
                 NavigationEvent.To(
-                    route = AuthGraphDest.LoginRoute,
+                    route = AuthGraph.LoginRoute,
                     popUpTo = true,
                 )
             )

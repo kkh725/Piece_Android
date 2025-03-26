@@ -15,8 +15,8 @@ import com.puzzle.domain.model.user.UserRole.REGISTER
 import com.puzzle.domain.model.user.UserRole.USER
 import com.puzzle.domain.repository.AuthRepository
 import com.puzzle.domain.repository.UserRepository
-import com.puzzle.navigation.AuthGraphDest
-import com.puzzle.navigation.MatchingGraphDest
+import com.puzzle.navigation.AuthGraph
+import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
 import dagger.assisted.Assisted
@@ -73,7 +73,7 @@ class LoginViewModel @AssistedInject constructor(
                 REGISTER -> {
                     navigationHelper.navigate(
                         NavigationEvent.To(
-                            route = AuthGraphDest.SignUpRoute,
+                            route = AuthGraph.SignUpRoute,
                             popUpTo = true,
                         )
                     )
@@ -82,7 +82,7 @@ class LoginViewModel @AssistedInject constructor(
                 PENDING, USER -> {
                     navigationHelper.navigate(
                         NavigationEvent.To(
-                            route = MatchingGraphDest.MatchingRoute,
+                            route = MatchingGraph.MatchingRoute,
                             popUpTo = true,
                         )
                     )
@@ -90,7 +90,7 @@ class LoginViewModel @AssistedInject constructor(
 
                 NONE -> navigationHelper.navigate(
                     NavigationEvent.To(
-                        route = AuthGraphDest.VerificationRoute,
+                        route = AuthGraph.VerificationRoute,
                         popUpTo = true,
                     )
                 )

@@ -8,7 +8,7 @@ import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.MatchingRepository
 import com.puzzle.matching.graph.block.contract.BlockIntent
 import com.puzzle.matching.graph.block.contract.BlockState
-import com.puzzle.navigation.MatchingGraphDest
+import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
 import dagger.assisted.Assisted
@@ -45,7 +45,7 @@ class BlockViewModel @AssistedInject constructor(
             is BlockIntent.OnBlockButtonClick -> blockUser(intent.userId)
             BlockIntent.OnBlockDoneClick -> navigationHelper.navigate(
                 NavigationEvent.To(
-                    route = MatchingGraphDest.MatchingRoute,
+                    route = MatchingGraph.MatchingRoute,
                     popUpTo = true,
                 )
             )

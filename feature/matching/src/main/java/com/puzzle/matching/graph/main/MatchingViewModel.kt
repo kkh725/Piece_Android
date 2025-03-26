@@ -20,12 +20,12 @@ import com.puzzle.domain.repository.MatchingRepository
 import com.puzzle.domain.repository.UserRepository
 import com.puzzle.matching.graph.main.contract.MatchingIntent
 import com.puzzle.matching.graph.main.contract.MatchingState
-import com.puzzle.navigation.MatchingGraphDest
-import com.puzzle.navigation.MatchingGraphDest.MatchingDetailRoute
+import com.puzzle.navigation.MatchingGraph
+import com.puzzle.navigation.MatchingGraph.MatchingDetailRoute
 import com.puzzle.navigation.NavigationEvent.To
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.navigation.NotificationRoute
-import com.puzzle.navigation.ProfileGraphDest
+import com.puzzle.navigation.ProfileGraph
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -76,7 +76,7 @@ class MatchingViewModel @AssistedInject constructor(
 
             MatchingIntent.OnEditProfileClick -> moveToProfileRegisterScreen()
             MatchingIntent.OnCheckMyProfileClick -> navigationHelper.navigate(
-                To(MatchingGraphDest.ProfilePreviewRoute)
+                To(MatchingGraph.ProfilePreviewRoute)
             )
 
             MatchingIntent.OnNotificationClick -> navigationHelper.navigate(To(NotificationRoute))
@@ -101,7 +101,7 @@ class MatchingViewModel @AssistedInject constructor(
     }
 
     private fun moveToProfileRegisterScreen() {
-        navigationHelper.navigate(To(ProfileGraphDest.RegisterProfileRoute))
+        navigationHelper.navigate(To(ProfileGraph.RegisterProfileRoute))
     }
 
     private suspend fun getRejectReason() {
@@ -158,7 +158,7 @@ class MatchingViewModel @AssistedInject constructor(
     }
 
     private fun navigateToContactScreen() =
-        navigationHelper.navigate(To(MatchingGraphDest.ContactRoute))
+        navigationHelper.navigate(To(MatchingGraph.ContactRoute))
 
     private fun checkMatchingPiece() = withState {
         viewModelScope.launch {

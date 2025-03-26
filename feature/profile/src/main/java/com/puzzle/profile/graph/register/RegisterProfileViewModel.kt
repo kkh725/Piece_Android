@@ -19,7 +19,7 @@ import com.puzzle.domain.model.profile.ValueTalkAnswer
 import com.puzzle.domain.model.user.UserRole
 import com.puzzle.domain.repository.ProfileRepository
 import com.puzzle.domain.repository.UserRepository
-import com.puzzle.navigation.MatchingGraphDest
+import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.profile.graph.basicprofile.contract.InputState
@@ -240,7 +240,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
     }
 
     private fun navigateToProfilePreview() {
-        navigationHelper.navigate(NavigationEvent.TopLevelTo(MatchingGraphDest.ProfilePreviewRoute))
+        navigationHelper.navigate(NavigationEvent.TopLevelTo(MatchingGraph.ProfilePreviewRoute))
     }
 
     private fun saveValuePick(state: RegisterProfileState) {
@@ -601,7 +601,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
     }
 
     private fun navigateToHome() {
-        navigationHelper.navigate(NavigationEvent.TopLevelTo(MatchingGraphDest.MatchingRoute))
+        navigationHelper.navigate(NavigationEvent.TopLevelTo(MatchingGraph.MatchingRoute))
     }
 
     private fun showBottomSheet(content: @Composable () -> Unit) {

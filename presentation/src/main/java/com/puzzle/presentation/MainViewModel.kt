@@ -19,9 +19,9 @@ import com.puzzle.domain.repository.NotificationRepository
 import com.puzzle.domain.repository.ProfileRepository
 import com.puzzle.domain.repository.TermsRepository
 import com.puzzle.domain.repository.UserRepository
+import com.puzzle.navigation.AuthGraphBaseRoute
 import com.puzzle.navigation.AuthGraph
-import com.puzzle.navigation.AuthGraphDest
-import com.puzzle.navigation.MatchingGraphDest
+import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.NavigationEvent.To
 import com.puzzle.navigation.NavigationEvent.TopLevelTo
 import com.puzzle.navigation.NavigationHelper
@@ -84,7 +84,7 @@ class MainViewModel @Inject constructor(
 
     private fun handleHttpError(exception: HttpResponseException) {
         when (exception.status) {
-            HttpResponseStatus.Unauthorized -> navigationHelper.navigate(TopLevelTo(AuthGraph))
+            HttpResponseStatus.Unauthorized -> navigationHelper.navigate(TopLevelTo(AuthGraphBaseRoute))
 
             else -> exception.msg?.let { errorMsg ->
                 eventHelper.sendEvent(
@@ -148,11 +148,11 @@ class MainViewModel @Inject constructor(
         val userRole = userRepository.getUserRole().first()
         when (userRole) {
             REGISTER ->
-                navigationHelper.navigate(To(route = AuthGraphDest.SignUpRoute))
+                navigationHelper.navigate(To(route = AuthGraph.SignUpRoute))
 
-            PENDING, USER -> navigationHelper.navigate(TopLevelTo(route = MatchingGraphDest.MatchingRoute))
+            PENDING, USER -> navigationHelper.navigate(TopLevelTo(route = MatchingGraph.MatchingRoute))
 
-            NONE -> navigationHelper.navigate(To(route = AuthGraphDest.VerificationRoute))
+            NONE -> navigationHelper.navigate(To(route = AuthGraph.VerificationRoute))
         }
     }
 
