@@ -5,6 +5,7 @@ import com.airbnb.mvrx.MavericksViewModel
 import com.airbnb.mvrx.MavericksViewModelFactory
 import com.airbnb.mvrx.hilt.AssistedViewModelFactory
 import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
+import com.puzzle.analytics.AnalyticsHelper
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.toBirthDate
@@ -50,6 +51,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
     internal val navigationHelper: NavigationHelper,
     private val eventHelper: EventHelper,
     private val errorHelper: ErrorHelper,
+    private val analyticsHelper: AnalyticsHelper,
 ) : MavericksViewModel<RegisterProfileState>(initialState) {
     private val intents = Channel<RegisterProfileIntent>(BUFFERED)
 
@@ -245,6 +247,12 @@ class RegisterProfileViewModel @AssistedInject constructor(
         setState { copy(valuePicks = state.valuePicks) }
 
         if (!state.isValuePickComplete) {
+            analyticsHelper.trackClickEvent(
+                screenName = "register_value_pick",
+                buttonName = "profile_register_next",
+                properties = mutableMapOf("result" to false)
+            )
+
             eventHelper.sendEvent(PieceEvent.ShowSnackBar("모든 항목을 작성해 주세요"))
             return
         }
@@ -252,6 +260,12 @@ class RegisterProfileViewModel @AssistedInject constructor(
         state.currentPage.getNextPage()?.let { nextPage ->
             setState { copy(currentPage = nextPage) }
         }
+
+        analyticsHelper.trackClickEvent(
+            screenName = "register_value_pick",
+            buttonName = "profile_register_next",
+            properties = mutableMapOf("result" to true)
+        )
     }
 
     private suspend fun updateProfile(state: RegisterProfileState) {
@@ -361,6 +375,11 @@ class RegisterProfileViewModel @AssistedInject constructor(
         setState { copy(valueTalks = state.valueTalks) }
 
         if (!state.isValueTalkComplete) {
+            analyticsHelper.trackClickEvent(
+                screenName = "register_value_talk",
+                buttonName = "profile_register_next",
+                properties = mutableMapOf("result" to false)
+            )
             eventHelper.sendEvent(PieceEvent.ShowSnackBar("모든 항목을 작성해 주세요"))
             return
         }
@@ -368,6 +387,11 @@ class RegisterProfileViewModel @AssistedInject constructor(
         state.currentPage.getNextPage()?.let { nextPage ->
             setState { copy(currentPage = nextPage) }
         }
+        analyticsHelper.trackClickEvent(
+            screenName = "register_value_talk",
+            buttonName = "profile_register_next",
+            properties = mutableMapOf("result" to true)
+        )
 
         viewModelScope.launch {
             when (state.userRole) {
@@ -397,15 +421,27 @@ class RegisterProfileViewModel @AssistedInject constructor(
             isSnsActiveInputState = getInputState(state.isSnsActive),
             contactsInputState = getInputState(state.contacts)
         )
-
         setState { updatedState }
 
-        if (updatedState.isInputFieldIncomplete) return
+        if (updatedState.isInputFieldIncomplete) {
+            analyticsHelper.trackClickEvent(
+                screenName = "register_basic_profile",
+                buttonName = "profile_register_next",
+                properties = mutableMapOf("result" to false)
+            )
+            return
+        }
 
         // 닉네임이 중복 검사를 통과한 상태, 저장 API 호출 진행
         state.currentPage.getNextPage()?.let { nextPage ->
             setState { copy(currentPage = nextPage) }
         }
+
+        analyticsHelper.trackClickEvent(
+            screenName = "register_basic_profile",
+            buttonName = "profile_register_next",
+            properties = mutableMapOf("result" to true)
+        )
     }
 
     private fun checkNickNameDuplication() = withState { state ->
