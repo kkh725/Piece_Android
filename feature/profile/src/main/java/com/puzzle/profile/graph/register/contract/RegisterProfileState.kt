@@ -104,7 +104,7 @@ data class RegisterProfileState(
         BASIC_PROFILE(title = ""),
         VALUE_PICK(title = "가치관 Pick"),
         VALUE_TALK(title = "가치관 Talk"),
-        SUMMATION(title = ""),
+        AI_LOADING(title = ""),
         COMPLETE(title = "")
         ;
 
@@ -114,15 +114,15 @@ data class RegisterProfileState(
                 VALUE_TALK -> R.string.generate_profile
                 VALUE_PICK -> R.string.next
                 COMPLETE -> R.string.check_my_profile
-                SUMMATION -> null
+                AI_LOADING -> null
             }
 
         fun getNextPage(): Page? =
             when (this) {
                 BASIC_PROFILE -> VALUE_TALK
                 VALUE_PICK -> VALUE_TALK
-                VALUE_TALK -> SUMMATION
-                SUMMATION -> COMPLETE
+                VALUE_TALK -> AI_LOADING
+                AI_LOADING -> COMPLETE
                 else -> null
             }
 

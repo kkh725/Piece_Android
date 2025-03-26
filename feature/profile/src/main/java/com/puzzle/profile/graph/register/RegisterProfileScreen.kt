@@ -43,7 +43,7 @@ import com.puzzle.profile.graph.register.model.ValuePickRegisterRO
 import com.puzzle.profile.graph.register.model.ValueTalkRegisterRO
 import com.puzzle.profile.graph.register.page.BasicProfilePage
 import com.puzzle.profile.graph.register.page.CompletePage
-import com.puzzle.profile.graph.register.page.SummationPage
+import com.puzzle.profile.graph.register.page.AiLoadingPage
 import com.puzzle.profile.graph.register.page.ValuePickPage
 import com.puzzle.profile.graph.register.page.ValueTalkPage
 
@@ -196,7 +196,7 @@ private fun RegisterProfileScreen(
             onBackClick = onBackClick,
             isShowBackButton = state.currentPage !in setOf(
                 RegisterProfileState.Page.COMPLETE,
-                RegisterProfileState.Page.SUMMATION,
+                RegisterProfileState.Page.AI_LOADING,
                 RegisterProfileState.Page.BASIC_PROFILE
             ),
             modifier = Modifier.padding(horizontal = 20.dp),
@@ -204,7 +204,7 @@ private fun RegisterProfileScreen(
 
         if (state.currentPage !in setOf(
                 RegisterProfileState.Page.COMPLETE,
-                RegisterProfileState.Page.SUMMATION,
+                RegisterProfileState.Page.AI_LOADING,
             )
         ) {
             PiecePageIndicator(
@@ -251,7 +251,7 @@ private fun RegisterProfileScreen(
                     },
                 )
 
-                RegisterProfileState.Page.SUMMATION -> SummationPage()
+                RegisterProfileState.Page.AI_LOADING -> AiLoadingPage()
                 RegisterProfileState.Page.COMPLETE -> CompletePage(
                     userRole = state.userRole,
                     onHomeClick = onHomeClick
@@ -259,7 +259,7 @@ private fun RegisterProfileScreen(
             }
         }
 
-        if (!isImeVisible && state.currentPage != RegisterProfileState.Page.SUMMATION) {
+        if (!isImeVisible && state.currentPage != RegisterProfileState.Page.AI_LOADING) {
             PieceSolidButton(
                 label = when (state.currentPage) {
                     RegisterProfileState.Page.COMPLETE -> stringResource(R.string.check_my_profile)
@@ -293,7 +293,7 @@ private fun RegisterProfileScreen(
             RegisterProfileState.Page.BASIC_PROFILE -> "basic_info_main"
             RegisterProfileState.Page.VALUE_PICK -> "value_pick_input"
             RegisterProfileState.Page.VALUE_TALK -> "value_talk_input"
-            RegisterProfileState.Page.SUMMATION -> "profile_ai_loading"
+            RegisterProfileState.Page.AI_LOADING -> "profile_ai_loading"
             RegisterProfileState.Page.COMPLETE -> "profile_complete"
         }
     )
