@@ -56,6 +56,7 @@
     <string name="waiting_for_other_response">상대방의 응답을 기다려봐요!</string>
     <string name="other_accepted_matching">상대방이 매칭을 수락했어요!</string>
     <string name="connected_with_other">상대방과 연결되었어요!</string>
+    <string name="contact">연락처</string>
     <string name="check_contact">연락처 확인하기</string>
     <string name="check_photo">사진 보기</string>
     <string name="please_edit_profile">프로필을 수정해주세요</string>
@@ -94,7 +95,9 @@
     <string name="basicinfocard_height">키</string>
     <string name="basicinfocard_height_unit">cm</string>
     <string name="basicinfocard_location">활동 지역</string>
+    <string name="basicinfocard_location_hint">주로 활동하는 지역을 선택해주세요.</string>
     <string name="basicinfocard_job">직업</string>
+    <string name="basicinfocard_job_hint">자유롭게 작성해 주세요</string>
     <string name="basicinfocard_smokingStatus">흡연</string>
     <string name="basicinfocard_weight">몸무게</string>
     <string name="basicinfocard_weight_unit">kg</string>
@@ -207,6 +210,7 @@
     <string name="basic_profile_self_description_header">나를 표현하는 한 마디</string>
     <string name="basic_profile_self_description_guide">수식어 형태로 작성해 주세요</string>
     <string name="basic_profile_self_description_limit">20</string>
+    <string name="apply">적용하기</string>
 
     <!--Value Talk-->
     <string name="value_talk_profile_topbar_title">가치관 Talk</string>

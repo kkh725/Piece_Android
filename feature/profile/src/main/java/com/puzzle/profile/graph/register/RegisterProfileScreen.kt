@@ -176,6 +176,11 @@ private fun RegisterProfileScreen(
         BackHandler { showDialog = true }
     }
 
+    TrackScreenViewEvent(
+        key = showDialog,
+        screenName = if (showDialog) "basic_info_exit_popup" else null,
+    )
+
     if (showDialog) {
         PieceDialog(
             onDismissRequest = { showDialog = false },
@@ -305,12 +310,12 @@ private fun RegisterProfileScreen(
 
     TrackScreenViewEvent(
         key = state.currentPage,
-        screenName = when(state.currentPage){
-            RegisterProfileState.Page.BASIC_PROFILE -> "register_basic_profile"
-            RegisterProfileState.Page.VALUE_PICK -> "register_value_pick"
-            RegisterProfileState.Page.VALUE_TALK -> "register_value_talk"
-            RegisterProfileState.Page.SUMMATION -> "register_summation"
-            RegisterProfileState.Page.COMPLETE -> "register_complete"
+        screenName = when (state.currentPage) {
+            RegisterProfileState.Page.BASIC_PROFILE -> "basic_info_main"
+            RegisterProfileState.Page.VALUE_PICK -> "value_pick_input"
+            RegisterProfileState.Page.VALUE_TALK -> "value_talk_input"
+            RegisterProfileState.Page.SUMMATION -> "profile_ai_loading"
+            RegisterProfileState.Page.COMPLETE -> "profile_complete"
         }
     )
 }
