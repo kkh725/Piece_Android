@@ -235,7 +235,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
             RegisterProfileState.Page.VALUE_PICK -> saveValuePick(state)
             RegisterProfileState.Page.VALUE_TALK -> saveValueTalk(state)
             RegisterProfileState.Page.SUMMATION -> Unit
-            RegisterProfileState.Page.FINISH -> navigateToProfilePreview()
+            RegisterProfileState.Page.COMPLETE -> navigateToProfilePreview()
         }
     }
 
@@ -295,7 +295,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
             },
         ).onSuccess {
             loadMyProfile()
-            setState { copy(currentPage = RegisterProfileState.Page.FINISH) }
+            setState { copy(currentPage = RegisterProfileState.Page.COMPLETE) }
         }.onFailure { exception ->
             if (exception is HttpResponseException) {
                 exception.msg?.let { message ->
@@ -337,7 +337,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
             },
         ).onSuccess {
             loadMyProfile()
-            setState { copy(currentPage = RegisterProfileState.Page.FINISH) }
+            setState { copy(currentPage = RegisterProfileState.Page.COMPLETE) }
         }.onFailure { exception ->
             if (exception is HttpResponseException) {
                 exception.msg?.let { message ->
