@@ -13,7 +13,6 @@ abstract class AnalyticsHelper {
     abstract fun setUserId(userId: String?)
 
     fun trackClickEvent(
-        key: Any? = Unit,
         screenName: String,
         buttonName: String,
         properties: MutableMap<String, Any?>? = null,
