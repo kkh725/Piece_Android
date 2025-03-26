@@ -14,6 +14,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -21,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.puzzle.analytics.LocalAnalyticsHelper
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.matching.graph.detail.common.component.BasicInfoHeader
@@ -39,6 +45,21 @@ internal fun BasicInfoPage(
     onMoreClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val analyticsHelper = LocalAnalyticsHelper.current
+    val startTime = remember { System.currentTimeMillis() }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            val endTime = System.currentTimeMillis()
+
+            analyticsHelper.trackActionEvent(
+                screenName = "match_detail_basic_profile",
+                actionName = "match_detail_basic_profile_duration",
+                properties = mutableMapOf("duration" to endTime - startTime),
+            )
+        }
+    }
+
     Column(modifier = modifier) {
         BasicInfoName(
             nickName = nickName,
