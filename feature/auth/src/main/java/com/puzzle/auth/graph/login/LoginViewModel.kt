@@ -7,6 +7,7 @@ import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
 import com.puzzle.auth.graph.login.contract.LoginIntent
 import com.puzzle.auth.graph.login.contract.LoginSideEffect
 import com.puzzle.auth.graph.login.contract.LoginState
+import com.puzzle.common.event.EventHelper
 import com.puzzle.domain.model.auth.OAuthProvider
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.user.UserRole.NONE
@@ -32,9 +33,9 @@ import kotlinx.coroutines.launch
 class LoginViewModel @AssistedInject constructor(
     @Assisted initialState: LoginState,
     private val authRepository: AuthRepository,
-    private val userRepository: UserRepository,
     private val navigationHelper: NavigationHelper,
-    internal val errorHelper: ErrorHelper,
+    private val errorHelper: ErrorHelper,
+    internal val eventHelper: EventHelper,
 ) : MavericksViewModel<LoginState>(initialState) {
     private val _intents = Channel<LoginIntent>(BUFFERED)
 

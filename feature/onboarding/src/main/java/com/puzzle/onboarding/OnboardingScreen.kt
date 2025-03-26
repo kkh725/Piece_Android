@@ -1,5 +1,7 @@
 package com.puzzle.onboarding
 
+import android.app.Activity
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -21,10 +23,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -33,6 +40,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.puzzle.analytics.TrackScreenViewEvent
+import com.puzzle.common.event.PieceEvent
+import com.puzzle.common.event.SnackBarType
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceSolidButton
 import com.puzzle.designsystem.foundation.PieceTheme
@@ -41,6 +50,23 @@ import kotlinx.coroutines.launch
 
 @Composable
 internal fun OnboardingRoute(viewModel: OnboardingViewModel = hiltViewModel()) {
+    val context = LocalContext.current
+    var backPressedTime by remember { mutableLongStateOf(0L) }
+
+    BackHandler {
+        if (System.currentTimeMillis() - backPressedTime <= 2000L) {
+            (context as Activity).finish()
+        } else {
+            viewModel.eventHelper.sendEvent(
+                PieceEvent.ShowSnackBar(
+                    msg = context.getString(com.puzzle.designsystem.R.string.back_description),
+                    type = SnackBarType.TextOnly,
+                )
+            )
+        }
+        backPressedTime = System.currentTimeMillis()
+    }
+
     OnboardingScreen(onStartButtonClick = { viewModel.onIntent(OnboardingIntent.OnStartClick) })
 }
 

@@ -1,6 +1,8 @@
 package com.puzzle.auth.graph.login
 
+import android.app.Activity
 import android.content.Context
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -13,6 +15,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -24,6 +30,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.airbnb.mvrx.compose.mavericksViewModel
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount
@@ -32,6 +39,8 @@ import com.kakao.sdk.common.model.ClientError
 import com.kakao.sdk.user.UserApiClient
 import com.puzzle.auth.graph.login.contract.LoginIntent
 import com.puzzle.auth.graph.login.contract.LoginSideEffect
+import com.puzzle.common.event.PieceEvent
+import com.puzzle.common.event.SnackBarType
 import com.puzzle.common.ui.repeatOnStarted
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceLoginButton
@@ -44,6 +53,22 @@ internal fun LoginRoute(
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    var backPressedTime by remember { mutableLongStateOf(0L) }
+
+    BackHandler {
+        if (System.currentTimeMillis() - backPressedTime <= 2000L) {
+            (context as Activity).finish()
+        } else {
+            viewModel.eventHelper.sendEvent(
+                PieceEvent.ShowSnackBar(
+                    msg = context.getString(com.puzzle.designsystem.R.string.back_description),
+                    type = SnackBarType.TextOnly,
+                )
+            )
+        }
+        backPressedTime = System.currentTimeMillis()
+    }
+
     val authResultLauncher = rememberLauncherForActivityResult(
         contract = GoogleApiContract()
     ) { task ->

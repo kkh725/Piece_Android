@@ -2,6 +2,7 @@ package com.puzzle.onboarding
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.puzzle.common.event.EventHelper
 import com.puzzle.navigation.AuthGraph
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
@@ -18,6 +19,7 @@ import javax.inject.Inject
 @HiltViewModel
 class OnboardingViewModel @Inject constructor(
     internal val navigationHelper: NavigationHelper,
+    internal val eventHelper: EventHelper,
 ) : ViewModel() {
     private val intents = Channel<OnboardingIntent>(BUFFERED)
 
