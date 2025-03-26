@@ -158,8 +158,6 @@ private fun ContactScreen(
             )
         }
     }
-
-    TrackScreenViewEvent(screenName = "contact_share_result")
 }
 
 @Composable

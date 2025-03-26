@@ -203,8 +203,6 @@ internal fun ReportScreen(
                 .padding(bottom = 10.dp, top = 12.dp, start = 20.dp, end = 20.dp),
         )
     }
-
-    TrackScreenViewEvent(screenName = "block_intro")
 }
 
 @Preview

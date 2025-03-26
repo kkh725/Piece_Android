@@ -168,8 +168,6 @@ internal fun BlockScreen(
                 .padding(bottom = 10.dp, top = 12.dp),
         )
     }
-
-    TrackScreenViewEvent(screenName = "report_reason")
 }
 
 @Preview

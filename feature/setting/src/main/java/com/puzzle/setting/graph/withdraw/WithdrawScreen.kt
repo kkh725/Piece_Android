@@ -16,6 +16,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
+import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.common.ui.PiecePageTransitionAnimation
 import com.puzzle.common.ui.addFocusCleaner
 import com.puzzle.designsystem.R
@@ -99,6 +100,14 @@ private fun WithdrawScreen(
             }
         }
     }
+
+    TrackScreenViewEvent(
+        key = state.currentPage,
+        screenName = when (state.currentPage) {
+            WithdrawState.WithdrawPage.REASON -> "withdrawal_reason"
+            WithdrawState.WithdrawPage.CONFIRM -> "withdrawal_confirm"
+        }
+    )
 }
 
 @Preview
