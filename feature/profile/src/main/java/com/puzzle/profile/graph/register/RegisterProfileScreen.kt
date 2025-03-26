@@ -20,8 +20,11 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
+import com.puzzle.analytics.LocalAnalyticsHelper
 import com.puzzle.common.ui.PiecePageTransitionAnimation
 import com.puzzle.common.ui.addFocusCleaner
 import com.puzzle.common.ui.blur
@@ -164,6 +167,7 @@ private fun RegisterProfileScreen(
     onCheckMyProfileClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val analyticsHelper = LocalAnalyticsHelper.current
     val focusManager = LocalFocusManager.current
     val isImeVisible = WindowInsets.isImeVisible
 
@@ -172,7 +176,22 @@ private fun RegisterProfileScreen(
     var showDialog by remember { mutableStateOf(false) }
 
     if (state.currentPage == RegisterProfileState.Page.BASIC_PROFILE) {
-        BackHandler { showDialog = true }
+        BackHandler {
+            showDialog = true
+
+            analyticsHelper.trackClickEvent(
+                screenName = "register_basic_profile",
+                buttonName = "android_back",
+            )
+        }
+
+        LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+            // 홐키 외에 전화가 오거나 알림을 클릭했을 때에도 호출될 수 있음
+            analyticsHelper.trackClickEvent(
+                screenName = "register_basic_profile",
+                buttonName = "android_home",
+            )
+        }
     }
 
     if (showDialog) {
