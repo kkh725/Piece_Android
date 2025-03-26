@@ -6,7 +6,7 @@ import com.puzzle.domain.model.terms.Term
 data class SignUpState(
     val terms: List<Term> = emptyList(),
     val termsCheckedInfo: Map<Int, Boolean> = emptyMap(),
-    val signUpPage: SignUpPage = SignUpPage.TermPage,
+    val currentPage: SignUpPage = SignUpPage.TermPage,
     val isBlockContactsDone: Boolean = false,
 ) : MavericksState {
     val areAllRequiredTermsAgreed = terms.filter { it.required }

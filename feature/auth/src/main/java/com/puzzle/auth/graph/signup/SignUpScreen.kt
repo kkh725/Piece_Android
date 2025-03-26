@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
+import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.auth.graph.signup.contract.SignUpIntent
 import com.puzzle.auth.graph.signup.contract.SignUpState
 import com.puzzle.auth.graph.signup.page.AccessRightsPage
@@ -39,8 +40,8 @@ internal fun SignUpRoute(
     var backPressedTime by remember { mutableLongStateOf(0L) }
 
     BackHandler(
-        enabled = (state.signUpPage == SignUpState.SignUpPage.TermPage ||
-                state.signUpPage == SignUpState.SignUpPage.SignUpCompleted)
+        enabled = (state.currentPage == SignUpState.SignUpPage.TermPage ||
+                state.currentPage == SignUpState.SignUpPage.SignUpCompleted)
     ) {
         if (System.currentTimeMillis() - backPressedTime <= 2000L) {
             (context as Activity).finish()
@@ -89,7 +90,7 @@ private fun SignUpScreen(
     val (selectedTermIdx, setSelectedTermIdx) = rememberSaveable { mutableStateOf<Int?>(null) }
 
     PiecePageTransitionAnimation(
-        targetState = state.signUpPage,
+        targetState = state.currentPage,
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 20.dp),
@@ -134,6 +135,17 @@ private fun SignUpScreen(
             }
         }
     }
+
+    TrackScreenViewEvent(
+        key = state.currentPage,
+        screenName = when (state.currentPage) {
+            SignUpState.SignUpPage.TermPage -> "signup_terms"
+            SignUpState.SignUpPage.TermDetailPage -> "signup_terms_detail"
+            SignUpState.SignUpPage.AccessRightsPage -> "signup_permission"
+            SignUpState.SignUpPage.AvoidAcquaintancesPage -> "signup_avoidance"
+            SignUpState.SignUpPage.SignUpCompleted -> "signup_complete"
+        }
+    )
 }
 
 private fun readContactPhoneNumbers(context: Context): List<String> {
