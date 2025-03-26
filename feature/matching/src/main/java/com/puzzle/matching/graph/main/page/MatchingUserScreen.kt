@@ -57,6 +57,7 @@ import com.puzzle.domain.model.match.MatchStatus.GREEN_LIGHT
 import com.puzzle.domain.model.match.MatchStatus.MATCHED
 import com.puzzle.domain.model.match.MatchStatus.RESPONDED
 import com.puzzle.domain.model.match.MatchStatus.WAITING
+import com.puzzle.matching.graph.detail.dialog.AcceptMatchingDialog
 
 @Composable
 internal fun MatchingUserScreen(
@@ -71,33 +72,15 @@ internal fun MatchingUserScreen(
     var isShowDialog by remember { mutableStateOf(false) }
 
     if (isShowDialog) {
-        PieceDialog(
-            dialogTop = {
-                PieceDialogDefaultTop(
-                    title = buildAnnotatedString {
-                        withStyle(style = SpanStyle(color = PieceTheme.colors.primaryDefault)) {
-                            append(matchInfo.nickname)
-                        }
-                        append("님과의\n인연을 이어가시겠습니까?")
-                    },
-                    subText = "서로 매칭을 수락하면, 연락처가 공개됩니다.",
-                )
+        AcceptMatchingDialog(
+            nickname = matchInfo.nickname,
+            onDismissRequest = { isShowDialog = false},
+            onAcceptClick = {
+                isShowDialog = false
+                onButtonClick()
             },
-            dialogBottom = {
-                PieceDialogBottom(
-                    leftButtonText = "뒤로",
-                    rightButtonText = "매칭 수락하기",
-                    onLeftButtonClick = { isShowDialog = false },
-                    onRightButtonClick = {
-                        isShowDialog = false
-                        onButtonClick()
-                    },
-                )
-            },
-            onDismissRequest = { isShowDialog = false },
         )
     }
-
 
     Column(
         modifier = Modifier
