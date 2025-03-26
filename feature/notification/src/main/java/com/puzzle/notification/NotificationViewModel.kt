@@ -7,7 +7,7 @@ import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.notification.Notification
 import com.puzzle.domain.repository.NotificationRepository
-import com.puzzle.navigation.MatchingGraphDest
+import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationEvent.To
 import com.puzzle.navigation.NavigationHelper
@@ -107,7 +107,7 @@ class NotificationViewModel @AssistedInject constructor(
                         )
                     }
 
-                    navigationHelper.navigate(To(MatchingGraphDest.MatchingRoute))
+                    navigationHelper.navigate(To(MatchingGraph.MatchingRoute))
                 }.onFailure { errorHelper.sendError(it) }
         }
     }

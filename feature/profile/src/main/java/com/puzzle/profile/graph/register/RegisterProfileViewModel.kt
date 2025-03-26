@@ -5,6 +5,7 @@ import com.airbnb.mvrx.MavericksViewModel
 import com.airbnb.mvrx.MavericksViewModelFactory
 import com.airbnb.mvrx.hilt.AssistedViewModelFactory
 import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
+import com.puzzle.analytics.AnalyticsHelper
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.toBirthDate
@@ -18,7 +19,7 @@ import com.puzzle.domain.model.profile.ValueTalkAnswer
 import com.puzzle.domain.model.user.UserRole
 import com.puzzle.domain.repository.ProfileRepository
 import com.puzzle.domain.repository.UserRepository
-import com.puzzle.navigation.MatchingGraphDest
+import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.profile.graph.basicprofile.contract.InputState
@@ -50,6 +51,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
     internal val navigationHelper: NavigationHelper,
     private val eventHelper: EventHelper,
     private val errorHelper: ErrorHelper,
+    private val analyticsHelper: AnalyticsHelper,
 ) : MavericksViewModel<RegisterProfileState>(initialState) {
     private val intents = Channel<RegisterProfileIntent>(BUFFERED)
 
@@ -233,18 +235,24 @@ class RegisterProfileViewModel @AssistedInject constructor(
             RegisterProfileState.Page.VALUE_PICK -> saveValuePick(state)
             RegisterProfileState.Page.VALUE_TALK -> saveValueTalk(state)
             RegisterProfileState.Page.SUMMATION -> Unit
-            RegisterProfileState.Page.FINISH -> navigateToProfilePreview()
+            RegisterProfileState.Page.COMPLETE -> navigateToProfilePreview()
         }
     }
 
     private fun navigateToProfilePreview() {
-        navigationHelper.navigate(NavigationEvent.TopLevelTo(MatchingGraphDest.ProfilePreviewRoute))
+        navigationHelper.navigate(NavigationEvent.TopLevelTo(MatchingGraph.ProfilePreviewRoute))
     }
 
     private fun saveValuePick(state: RegisterProfileState) {
         setState { copy(valuePicks = state.valuePicks) }
 
         if (!state.isValuePickComplete) {
+            analyticsHelper.trackClickEvent(
+                screenName = "register_value_pick",
+                buttonName = "profile_register_next",
+                properties = mutableMapOf("result" to false)
+            )
+
             eventHelper.sendEvent(PieceEvent.ShowSnackBar("모든 항목을 작성해 주세요"))
             return
         }
@@ -252,6 +260,12 @@ class RegisterProfileViewModel @AssistedInject constructor(
         state.currentPage.getNextPage()?.let { nextPage ->
             setState { copy(currentPage = nextPage) }
         }
+
+        analyticsHelper.trackClickEvent(
+            screenName = "register_value_pick",
+            buttonName = "profile_register_next",
+            properties = mutableMapOf("result" to true)
+        )
     }
 
     private suspend fun updateProfile(state: RegisterProfileState) {
@@ -281,7 +295,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
             },
         ).onSuccess {
             loadMyProfile()
-            setState { copy(currentPage = RegisterProfileState.Page.FINISH) }
+            setState { copy(currentPage = RegisterProfileState.Page.COMPLETE) }
         }.onFailure { exception ->
             if (exception is HttpResponseException) {
                 exception.msg?.let { message ->
@@ -323,7 +337,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
             },
         ).onSuccess {
             loadMyProfile()
-            setState { copy(currentPage = RegisterProfileState.Page.FINISH) }
+            setState { copy(currentPage = RegisterProfileState.Page.COMPLETE) }
         }.onFailure { exception ->
             if (exception is HttpResponseException) {
                 exception.msg?.let { message ->
@@ -361,6 +375,11 @@ class RegisterProfileViewModel @AssistedInject constructor(
         setState { copy(valueTalks = state.valueTalks) }
 
         if (!state.isValueTalkComplete) {
+            analyticsHelper.trackClickEvent(
+                screenName = "register_value_talk",
+                buttonName = "profile_register_next",
+                properties = mutableMapOf("result" to false)
+            )
             eventHelper.sendEvent(PieceEvent.ShowSnackBar("모든 항목을 작성해 주세요"))
             return
         }
@@ -368,6 +387,11 @@ class RegisterProfileViewModel @AssistedInject constructor(
         state.currentPage.getNextPage()?.let { nextPage ->
             setState { copy(currentPage = nextPage) }
         }
+        analyticsHelper.trackClickEvent(
+            screenName = "register_value_talk",
+            buttonName = "profile_register_next",
+            properties = mutableMapOf("result" to true)
+        )
 
         viewModelScope.launch {
             when (state.userRole) {
@@ -397,15 +421,27 @@ class RegisterProfileViewModel @AssistedInject constructor(
             isSnsActiveInputState = getInputState(state.isSnsActive),
             contactsInputState = getInputState(state.contacts)
         )
-
         setState { updatedState }
 
-        if (updatedState.isInputFieldIncomplete) return
+        if (updatedState.isInputFieldIncomplete) {
+            analyticsHelper.trackClickEvent(
+                screenName = "register_basic_profile",
+                buttonName = "profile_register_next",
+                properties = mutableMapOf("result" to false)
+            )
+            return
+        }
 
         // 닉네임이 중복 검사를 통과한 상태, 저장 API 호출 진행
         state.currentPage.getNextPage()?.let { nextPage ->
             setState { copy(currentPage = nextPage) }
         }
+
+        analyticsHelper.trackClickEvent(
+            screenName = "register_basic_profile",
+            buttonName = "profile_register_next",
+            properties = mutableMapOf("result" to true)
+        )
     }
 
     private fun checkNickNameDuplication() = withState { state ->
@@ -565,7 +601,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
     }
 
     private fun navigateToHome() {
-        navigationHelper.navigate(NavigationEvent.TopLevelTo(MatchingGraphDest.MatchingRoute))
+        navigationHelper.navigate(NavigationEvent.TopLevelTo(MatchingGraph.MatchingRoute))
     }
 
     private fun showBottomSheet(content: @Composable () -> Unit) {

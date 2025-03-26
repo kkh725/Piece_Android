@@ -1,7 +1,6 @@
 package com.puzzle.profile.graph.register.page
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,15 +16,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.puzzle.analytics.LocalAnalyticsHelper
+import com.puzzle.common.ui.throttledClickable
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.user.UserRole
 
 @Composable
-internal fun FinishPage(
+internal fun CompletePage(
     userRole: UserRole,
     onHomeClick: () -> Unit,
 ) {
+    val analyticsHelper = LocalAnalyticsHelper.current
+
     Column(modifier = Modifier.fillMaxSize()) {
         Text(
             text = if (userRole == UserRole.PENDING) stringResource(R.string.finish_edit_profile_header)
@@ -73,8 +76,13 @@ internal fun FinishPage(
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
                 .padding(bottom = 20.dp)
-                .clickable {
+                .throttledClickable(1500L) {
                     onHomeClick()
+
+                    analyticsHelper.trackClickEvent(
+                        screenName = "register_profile_complete",
+                        buttonName = "home",
+                    )
                 },
         )
     }
@@ -84,7 +92,7 @@ internal fun FinishPage(
 @Composable
 private fun FinishPagePreview() {
     PieceTheme {
-        FinishPage(
+        CompletePage(
             userRole = UserRole.REGISTER,
             onHomeClick = {},
         )

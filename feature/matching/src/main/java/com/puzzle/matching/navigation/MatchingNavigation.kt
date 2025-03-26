@@ -10,42 +10,42 @@ import com.puzzle.matching.graph.detail.MatchingDetailRoute
 import com.puzzle.matching.graph.main.MatchingRoute
 import com.puzzle.matching.graph.preview.ProfilePreviewRoute
 import com.puzzle.matching.graph.report.ReportRoute
+import com.puzzle.navigation.MatchingGraphBaseRoute
 import com.puzzle.navigation.MatchingGraph
-import com.puzzle.navigation.MatchingGraphDest
 
 fun NavGraphBuilder.matchingNavGraph() {
-    navigation<MatchingGraph>(
-        startDestination = MatchingGraphDest.MatchingRoute,
+    navigation<MatchingGraphBaseRoute>(
+        startDestination = MatchingGraph.MatchingRoute,
     ) {
-        composable<MatchingGraphDest.MatchingRoute> {
+        composable<MatchingGraph.MatchingRoute> {
             MatchingRoute()
         }
 
-        composable<MatchingGraphDest.MatchingDetailRoute> {
+        composable<MatchingGraph.MatchingDetailRoute> {
             MatchingDetailRoute()
         }
 
-        composable<MatchingGraphDest.ReportRoute> { backStackEntry ->
-            val report = backStackEntry.toRoute<MatchingGraphDest.ReportRoute>()
+        composable<MatchingGraph.ReportRoute> { backStackEntry ->
+            val report = backStackEntry.toRoute<MatchingGraph.ReportRoute>()
             ReportRoute(
                 userId = report.userId,
                 userName = report.userName,
             )
         }
 
-        composable<MatchingGraphDest.BlockRoute> { backStackEntry ->
-            val block = backStackEntry.toRoute<MatchingGraphDest.BlockRoute>()
+        composable<MatchingGraph.BlockRoute> { backStackEntry ->
+            val block = backStackEntry.toRoute<MatchingGraph.BlockRoute>()
             BlockRoute(
                 matchId = block.matchId,
                 userName = block.userName,
             )
         }
 
-        composable<MatchingGraphDest.ContactRoute> {
+        composable<MatchingGraph.ContactRoute> {
             ContactRoute()
         }
 
-        composable<MatchingGraphDest.ProfilePreviewRoute> {
+        composable<MatchingGraph.ProfilePreviewRoute> {
             ProfilePreviewRoute()
         }
     }

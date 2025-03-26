@@ -10,11 +10,11 @@ import com.puzzle.domain.repository.AuthRepository
 import com.puzzle.domain.repository.ConfigureRepository
 import com.puzzle.domain.repository.MatchingRepository
 import com.puzzle.domain.repository.UserRepository
-import com.puzzle.navigation.AuthGraph
+import com.puzzle.navigation.AuthGraphBaseRoute
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationEvent.To
 import com.puzzle.navigation.NavigationHelper
-import com.puzzle.navigation.SettingGraphDest
+import com.puzzle.navigation.SettingGraph
 import com.puzzle.setting.BuildConfig
 import com.puzzle.setting.graph.main.contract.SettingIntent
 import com.puzzle.setting.graph.main.contract.SettingState
@@ -113,12 +113,12 @@ class SettingViewModel @AssistedInject constructor(
     }
 
     private fun moveToWithdrawScreen() =
-        navigationHelper.navigate(To(SettingGraphDest.WithdrawRoute))
+        navigationHelper.navigate(To(SettingGraph.WithdrawRoute))
 
     private fun navigateToWebView(title: String, url: String) =
         navigationHelper.navigate(
             To(
-                SettingGraphDest.WebViewRoute(
+                SettingGraph.WebViewRoute(
                     title = title,
                     url = url
                 )
@@ -127,7 +127,7 @@ class SettingViewModel @AssistedInject constructor(
 
     private suspend fun logout() {
         authRepository.logout()
-            .onSuccess { navigationHelper.navigate(NavigationEvent.TopLevelTo(AuthGraph)) }
+            .onSuccess { navigationHelper.navigate(NavigationEvent.TopLevelTo(AuthGraphBaseRoute)) }
             .onFailure { errorHelper.sendError(it) }
     }
 

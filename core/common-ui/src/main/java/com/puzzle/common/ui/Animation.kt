@@ -3,6 +3,7 @@ package com.puzzle.common.ui
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -24,15 +25,13 @@ fun PieceBottomBarAnimation(
     visible: Boolean,
     modifier: Modifier = Modifier,
     contents: @Composable () -> Unit,
+) = AnimatedVisibility(
+    visible = visible,
+    enter = fadeIn(tween(ANIMATION_DURATION)) + expandVertically(tween(ANIMATION_DURATION)),
+    exit = fadeOut(tween(ANIMATION_DURATION)) + shrinkVertically(tween(ANIMATION_DURATION)),
+    modifier = modifier,
 ) {
-    AnimatedVisibility(
-        visible = visible,
-        enter = fadeIn(tween(ANIMATION_DURATION)) + expandVertically(tween(ANIMATION_DURATION)),
-        exit = fadeOut(tween(ANIMATION_DURATION)) + shrinkVertically(tween(ANIMATION_DURATION)),
-        modifier = modifier,
-    ) {
-        contents()
-    }
+    contents()
 }
 
 @Composable
@@ -40,32 +39,27 @@ fun <S> PiecePageTransitionAnimation(
     targetState: S,
     modifier: Modifier = Modifier,
     content: @Composable() AnimatedContentScope.(targetState: S) -> Unit
-) {
-    AnimatedContent(
-        targetState = targetState,
-        transitionSpec = {
-            fadeIn(tween(ANIMATION_DURATION)) togetherWith fadeOut(tween(ANIMATION_DURATION))
-        },
-        content = content,
-        modifier = modifier,
-    )
-}
+) = AnimatedContent(
+    targetState = targetState,
+    transitionSpec = {
+        fadeIn(tween(ANIMATION_DURATION)) togetherWith fadeOut(tween(ANIMATION_DURATION))
+    },
+    content = content,
+    modifier = modifier,
+)
 
 @Composable
 fun PieceVisibleAnimation(
     visible: Boolean,
     modifier: Modifier = Modifier,
-    contents: @Composable () -> Unit,
-) {
-    AnimatedVisibility(
-        visible = visible,
-        enter = fadeIn() + expandVertically(),
-        exit = fadeOut() + shrinkVertically(),
-        modifier = modifier,
-    ) {
-        contents()
-    }
-}
+    content: @Composable AnimatedVisibilityScope.() -> Unit,
+) = AnimatedVisibility(
+    visible = visible,
+    enter = fadeIn() + expandVertically(),
+    exit = fadeOut() + shrinkVertically(),
+    content = content,
+    modifier = modifier,
+)
 
 @Composable
 fun pieceColorTransitionAnimation(targetValue: Color) = animateColorAsState(

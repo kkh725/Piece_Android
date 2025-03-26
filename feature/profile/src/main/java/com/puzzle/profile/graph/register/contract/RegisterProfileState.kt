@@ -105,7 +105,7 @@ data class RegisterProfileState(
         VALUE_PICK(title = "가치관 Pick"),
         VALUE_TALK(title = "가치관 Talk"),
         SUMMATION(title = ""),
-        FINISH(title = "")
+        COMPLETE(title = "")
         ;
 
         fun getBottomButtonTextId(): Int? =
@@ -113,7 +113,7 @@ data class RegisterProfileState(
                 BASIC_PROFILE -> R.string.next
                 VALUE_TALK -> R.string.generate_profile
                 VALUE_PICK -> R.string.next
-                FINISH -> R.string.check_my_profile
+                COMPLETE -> R.string.check_my_profile
                 SUMMATION -> null
             }
 
@@ -122,13 +122,13 @@ data class RegisterProfileState(
                 BASIC_PROFILE -> VALUE_TALK
                 VALUE_PICK -> VALUE_TALK
                 VALUE_TALK -> SUMMATION
-                SUMMATION -> FINISH
+                SUMMATION -> COMPLETE
                 else -> null
             }
 
         fun getPreviousPage(): Page? =
             when (this) {
-                FINISH -> VALUE_TALK
+                COMPLETE -> VALUE_TALK
                 VALUE_TALK -> VALUE_PICK
                 VALUE_PICK -> BASIC_PROFILE
                 else -> null

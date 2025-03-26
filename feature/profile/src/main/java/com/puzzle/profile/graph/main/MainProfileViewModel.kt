@@ -10,7 +10,7 @@ import com.puzzle.domain.repository.ProfileRepository
 import com.puzzle.navigation.NavigationEvent.To
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.navigation.NotificationRoute
-import com.puzzle.navigation.ProfileGraphDest
+import com.puzzle.navigation.ProfileGraph
 import com.puzzle.profile.graph.main.contract.MainProfileIntent
 import com.puzzle.profile.graph.main.contract.MainProfileState
 import dagger.assisted.Assisted
@@ -79,15 +79,15 @@ class MainProfileViewModel @AssistedInject constructor(
     }
 
     private fun moveToValuePickScreen() {
-        navigationHelper.navigate(To(ProfileGraphDest.ValuePickProfileRoute))
+        navigationHelper.navigate(To(ProfileGraph.ValuePickProfileRoute))
     }
 
     private fun moveToBasicProfileScreen() {
-        navigationHelper.navigate(To(ProfileGraphDest.BasicProfileRoute))
+        navigationHelper.navigate(To(ProfileGraph.BasicProfileRoute))
     }
 
     private fun moveToValueTalkScreen() {
-        navigationHelper.navigate(To(ProfileGraphDest.ValueTalkProfileRoute))
+        navigationHelper.navigate(To(ProfileGraph.ValueTalkProfileRoute))
     }
 
     @AssistedFactory

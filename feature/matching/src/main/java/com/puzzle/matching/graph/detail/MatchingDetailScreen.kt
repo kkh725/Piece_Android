@@ -22,24 +22,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
+import com.puzzle.analytics.LocalAnalyticsHelper
+import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.common.ui.PiecePageTransitionAnimation
 import com.puzzle.common.ui.blur
 import com.puzzle.common.ui.clickable
 import com.puzzle.common.ui.pieceColorTransitionAnimation
 import com.puzzle.common.ui.windowInsetsPadding
 import com.puzzle.designsystem.R
-import com.puzzle.designsystem.component.PieceDialog
-import com.puzzle.designsystem.component.PieceDialogBottom
-import com.puzzle.designsystem.component.PieceDialogDefaultTop
-import com.puzzle.designsystem.component.PieceImageDialog
 import com.puzzle.designsystem.component.PieceLoading
+import com.puzzle.designsystem.component.PieceOutlinedButton
 import com.puzzle.designsystem.component.PieceRoundingSolidButton
 import com.puzzle.designsystem.component.PieceSubCloseTopBar
 import com.puzzle.designsystem.foundation.PieceTheme
@@ -51,6 +47,9 @@ import com.puzzle.matching.graph.detail.common.constant.DialogType
 import com.puzzle.matching.graph.detail.contract.MatchingDetailIntent
 import com.puzzle.matching.graph.detail.contract.MatchingDetailState
 import com.puzzle.matching.graph.detail.contract.MatchingDetailState.MatchingDetailPage
+import com.puzzle.matching.graph.detail.dialog.AcceptMatchingDialog
+import com.puzzle.matching.graph.detail.dialog.DeclineMatchingDialog
+import com.puzzle.matching.graph.detail.dialog.ProfileImageDialog
 import com.puzzle.matching.graph.detail.page.BasicInfoPage
 import com.puzzle.matching.graph.detail.page.ValuePickPage
 import com.puzzle.matching.graph.detail.page.ValueTalkPage
@@ -100,65 +99,29 @@ internal fun MatchingDetailScreen(
 
     if (isShowDialog) {
         when (dialogType) {
-            DialogType.ACCEPT_MATCHING -> PieceDialog(
-                dialogTop = {
-                    PieceDialogDefaultTop(
-                        title = buildAnnotatedString {
-                            withStyle(style = SpanStyle(color = PieceTheme.colors.primaryDefault)) {
-                                append(state.profile?.nickname)
-                            }
-                            append("님과의\n인연을 이어가시겠습니까?")
-                        },
-                        subText = "서로 매칭을 수락하면, 연락처가 공개됩니다.",
-                    )
-                },
-                dialogBottom = {
-                    PieceDialogBottom(
-                        leftButtonText = stringResource(R.string.back),
-                        rightButtonText = stringResource(R.string.accept_matching),
-                        onLeftButtonClick = { isShowDialog = false },
-                        onRightButtonClick = {
-                            isShowDialog = false
-                            onAcceptClick()
-                        },
-                    )
-                },
+            DialogType.ACCEPT_MATCHING -> AcceptMatchingDialog(
+                nickname = state.profile?.nickname.orEmpty(),
                 onDismissRequest = { isShowDialog = false },
+                onAcceptClick = {
+                    isShowDialog = false
+                    onAcceptClick()
+                }
             )
 
-            DialogType.DECLINE_MATCHING -> PieceDialog(
-                dialogTop = {
-                    PieceDialogDefaultTop(
-                        title = buildAnnotatedString {
-                            append("${state.profile?.nickname}님과의\n인연을 ")
-                            withStyle(style = SpanStyle(color = PieceTheme.colors.error)) {
-                                append("거절")
-                            }
-                            append("하시겠습니까?")
-                        },
-                        subText = "매칭을 거절하면 이후에 되돌릴 수 없으니\n신중히 선택해 주세요.",
-                    )
-                },
-                dialogBottom = {
-                    PieceDialogBottom(
-                        leftButtonText = stringResource(R.string.back),
-                        rightButtonText = stringResource(R.string.refuse_matching),
-                        onLeftButtonClick = { isShowDialog = false },
-                        onRightButtonClick = {
-                            isShowDialog = false
-                            onDeclineClick()
-                        },
-                    )
-                },
+            DialogType.DECLINE_MATCHING -> DeclineMatchingDialog(
+                nickname = state.profile?.nickname.orEmpty(),
                 onDismissRequest = { isShowDialog = false },
+                onDeclineClick = {
+                    isShowDialog = false
+                    onDeclineClick()
+                }
             )
 
-            DialogType.PROFILE_IMAGE_DETAIL -> PieceImageDialog(
-                imageUri = state.profile?.imageUrl,
-                buttonLabel = stringResource(R.string.accept_matching),
-                buttonEnabled = state.matchStatus != MatchStatus.RESPONDED && state.matchStatus != MatchStatus.MATCHED,
-                onApproveClick = { dialogType = DialogType.ACCEPT_MATCHING },
+            DialogType.PROFILE_IMAGE_DETAIL -> ProfileImageDialog(
+                imageUri = state.profile?.imageUrl.orEmpty(),
+                matchStatus = state.matchStatus,
                 onDismissRequest = { isShowDialog = false },
+                onApproveClick = { dialogType = DialogType.ACCEPT_MATCHING }
             )
         }
     }
@@ -235,6 +198,15 @@ internal fun MatchingDetailScreen(
             )
         }
     }
+
+    TrackScreenViewEvent(
+        key = state.currentPage,
+        screenName = when (state.currentPage) {
+            MatchingDetailPage.BasicInfoPage -> "match_detail_basic_profile"
+            MatchingDetailPage.ValuePickPage -> "match_detail_value_pick"
+            MatchingDetailPage.ValueTalkPage -> "match_detail_value_talk"
+        }
+    )
 }
 
 @Composable
@@ -317,17 +289,37 @@ private fun MatchingDetailBottomBar(
     onAcceptClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val analyticsHelper = LocalAnalyticsHelper.current
+
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier,
     ) {
-        if (currentPage == MatchingDetailPage.ValueTalkPage) {
+        if (currentPage == MatchingDetailPage.ValueTalkPage || currentPage == MatchingDetailPage.ValuePickPage) {
             Image(
                 painter = painterResource(id = R.drawable.ic_profile_image),
                 contentDescription = "매칭 상대 프로필 이미지 확인하기",
                 modifier = Modifier
                     .size(52.dp)
-                    .clickable { onShowPicturesClick() },
+                    .clickable {
+                        onShowPicturesClick()
+                        analyticsHelper.trackClickEvent(
+                            screenName = if (currentPage == MatchingDetailPage.ValueTalkPage) "match_detail_value_talk"
+                            else "match_detail_value_pick",
+                            buttonName = "photo_view"
+                        )
+                    },
+            )
+        } else {
+            PieceOutlinedButton(
+                label = stringResource(R.string.check_photo),
+                onClick = {
+                    onShowPicturesClick()
+                    analyticsHelper.trackClickEvent(
+                        screenName = "match_detail_basic_info",
+                        buttonName = "photo_view"
+                    )
+                },
             )
         }
 

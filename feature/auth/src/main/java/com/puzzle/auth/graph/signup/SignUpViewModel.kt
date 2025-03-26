@@ -13,7 +13,7 @@ import com.puzzle.domain.repository.MatchingRepository
 import com.puzzle.domain.repository.TermsRepository
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
-import com.puzzle.navigation.ProfileGraphDest
+import com.puzzle.navigation.ProfileGraph
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -61,7 +61,7 @@ class SignUpViewModel @AssistedInject constructor(
 
             is SignUpIntent.OnAvoidAcquaintancesClick -> blockContacts(intent.phoneNumbers)
             is SignUpIntent.OnGenerateProfileClick -> navigationHelper.navigate(
-                NavigationEvent.To(ProfileGraphDest.RegisterProfileRoute)
+                NavigationEvent.To(ProfileGraph.RegisterProfileRoute)
             )
         }
     }
@@ -87,7 +87,7 @@ class SignUpViewModel @AssistedInject constructor(
 
         copy(
             termsCheckedInfo = updatedTermsCheckedInfo,
-            signUpPage = SignUpState.SignUpPage.TermPage,
+            currentPage = SignUpState.SignUpPage.TermPage,
         )
     }
 
@@ -102,22 +102,22 @@ class SignUpViewModel @AssistedInject constructor(
     }
 
     private fun onTermDetailClick() = setState {
-        copy(signUpPage = SignUpState.SignUpPage.TermDetailPage)
+        copy(currentPage = SignUpState.SignUpPage.TermDetailPage)
     }
 
     private fun onBackClick() = withState { state ->
-        if (state.signUpPage == SignUpState.SignUpPage.TermPage) {
+        if (state.currentPage == SignUpState.SignUpPage.TermPage) {
             navigationHelper.navigate(NavigationEvent.Up)
             return@withState
         }
 
-        SignUpState.SignUpPage.getPreviousPage(state.signUpPage)?.let {
-            setState { copy(signUpPage = it) }
+        SignUpState.SignUpPage.getPreviousPage(state.currentPage)?.let {
+            setState { copy(currentPage = it) }
         }
     }
 
     private fun onNextClick() = withState { state ->
-        if (state.signUpPage == SignUpState.SignUpPage.TermPage) {
+        if (state.currentPage == SignUpState.SignUpPage.TermPage) {
             viewModelScope.launch {
                 val agreeTermsIds = state.termsCheckedInfo.filter { it.value }
                     .map { it.key }
@@ -125,16 +125,16 @@ class SignUpViewModel @AssistedInject constructor(
 
                 termsRepository.agreeTerms(agreeTermsIds)
                     .onSuccess {
-                        SignUpState.SignUpPage.getNextPage(state.signUpPage)?.let {
-                            setState { copy(signUpPage = it) }
+                        SignUpState.SignUpPage.getNextPage(state.currentPage)?.let {
+                            setState { copy(currentPage = it) }
                         }
                     }.onFailure {
                         errorHelper.sendError(it)
                     }
             }
         } else {
-            SignUpState.SignUpPage.getNextPage(state.signUpPage)?.let {
-                setState { copy(signUpPage = it) }
+            SignUpState.SignUpPage.getNextPage(state.currentPage)?.let {
+                setState { copy(currentPage = it) }
             }
         }
     }

@@ -5,74 +5,74 @@ import kotlinx.serialization.Serializable
 sealed interface Route
 
 @Serializable
-data object AuthGraph : Route
+data object AuthGraphBaseRoute : Route
 
-sealed class AuthGraphDest : Route {
+sealed class AuthGraph : Route {
     @Serializable
-    data object LoginRoute : AuthGraphDest()
-
-    @Serializable
-    data object VerificationRoute : AuthGraphDest()
+    data object LoginRoute : AuthGraph()
 
     @Serializable
-    data object SignUpRoute : AuthGraphDest()
+    data object VerificationRoute : AuthGraph()
+
+    @Serializable
+    data object SignUpRoute : AuthGraph()
 }
 
 @Serializable
-data object SettingGraph : Route
+data object SettingGraphBaseRoute : Route
 
-sealed class SettingGraphDest : Route {
+sealed class SettingGraph : Route {
     @Serializable
-    data object SettingRoute : SettingGraphDest()
-
-    @Serializable
-    data object WithdrawRoute : SettingGraphDest()
+    data object SettingRoute : SettingGraph()
 
     @Serializable
-    data class WebViewRoute(val title: String, val url: String) : SettingGraphDest()
+    data object WithdrawRoute : SettingGraph()
+
+    @Serializable
+    data class WebViewRoute(val title: String, val url: String) : SettingGraph()
 }
 
 @Serializable
-data object MatchingGraph : Route
+data object MatchingGraphBaseRoute : Route
 
-sealed class MatchingGraphDest : Route {
+sealed class MatchingGraph : Route {
     @Serializable
-    data object MatchingRoute : MatchingGraphDest()
-
-    @Serializable
-    data object MatchingDetailRoute : MatchingGraphDest()
+    data object MatchingRoute : MatchingGraph()
 
     @Serializable
-    data class ReportRoute(val userId: Int, val userName: String) : MatchingGraphDest()
+    data object MatchingDetailRoute : MatchingGraph()
 
     @Serializable
-    data class BlockRoute(val matchId: Int, val userName: String) : MatchingGraphDest()
+    data class ReportRoute(val userId: Int, val userName: String) : MatchingGraph()
 
     @Serializable
-    data object ContactRoute : MatchingGraphDest()
+    data class BlockRoute(val matchId: Int, val userName: String) : MatchingGraph()
 
     @Serializable
-    data object ProfilePreviewRoute : MatchingGraphDest()
+    data object ContactRoute : MatchingGraph()
+
+    @Serializable
+    data object ProfilePreviewRoute : MatchingGraph()
 }
 
 @Serializable
-data object ProfileGraph : Route
+data object ProfileGraphBaseRoute : Route
 
-sealed class ProfileGraphDest : Route {
+sealed class ProfileGraph : Route {
     @Serializable
-    data object RegisterProfileRoute : Route
-
-    @Serializable
-    data object MainProfileRoute : Route
+    data object RegisterProfileRoute : ProfileGraph()
 
     @Serializable
-    data object ValueTalkProfileRoute : Route
+    data object MainProfileRoute : ProfileGraph()
 
     @Serializable
-    data object ValuePickProfileRoute : Route
+    data object ValueTalkProfileRoute : ProfileGraph()
 
     @Serializable
-    data object BasicProfileRoute : Route
+    data object ValuePickProfileRoute : ProfileGraph()
+
+    @Serializable
+    data object BasicProfileRoute : ProfileGraph()
 }
 
 @Serializable

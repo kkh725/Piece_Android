@@ -11,7 +11,7 @@ import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.MatchingRepository
 import com.puzzle.matching.graph.detail.contract.MatchingDetailIntent
 import com.puzzle.matching.graph.detail.contract.MatchingDetailState
-import com.puzzle.navigation.MatchingGraphDest
+import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
 import dagger.assisted.Assisted
@@ -96,7 +96,7 @@ class MatchingDetailViewModel @AssistedInject constructor(
             .onSuccess {
                 navigationHelper.navigate(
                     NavigationEvent.To(
-                        route = MatchingGraphDest.MatchingRoute,
+                        route = MatchingGraph.MatchingRoute,
                         popUpTo = true,
                     )
                 )
@@ -119,7 +119,7 @@ class MatchingDetailViewModel @AssistedInject constructor(
         withState {
             navigationHelper.navigate(
                 NavigationEvent.To(
-                    MatchingGraphDest.BlockRoute(
+                    MatchingGraph.BlockRoute(
                         matchId = it.matchId,
                         userName = it.profile!!.nickname,
                     )
@@ -134,7 +134,7 @@ class MatchingDetailViewModel @AssistedInject constructor(
         withState {
             navigationHelper.navigate(
                 NavigationEvent.To(
-                    MatchingGraphDest.ReportRoute(
+                    MatchingGraph.ReportRoute(
                         userId = it.userId,
                         userName = it.profile!!.nickname,
                     )
@@ -150,7 +150,7 @@ class MatchingDetailViewModel @AssistedInject constructor(
             .onSuccess {
                 navigationHelper.navigate(
                     NavigationEvent.To(
-                        route = MatchingGraphDest.MatchingRoute,
+                        route = MatchingGraph.MatchingRoute,
                         popUpTo = true,
                     )
                 )

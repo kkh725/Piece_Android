@@ -6,7 +6,7 @@ import javax.inject.Inject
 
 class AmplitudeAnalyticsHelper @Inject constructor(
     private val amplitude: Amplitude,
-) : AnalyticsHelper {
+) : AnalyticsHelper() {
     override fun logEvent(event: AnalyticsEvent) {
         amplitude.track(event = event.toAmplitudeEvent())
     }

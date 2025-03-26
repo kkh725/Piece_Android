@@ -13,7 +13,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceBottomSheetHeader
 import com.puzzle.designsystem.component.PieceBottomSheetListItemDefault
@@ -36,7 +38,7 @@ internal fun ContactBottomSheet(
             .pointerInput(Unit) {}
             .padding(horizontal = 20.dp),
     ) {
-        PieceBottomSheetHeader(title = "연락처")
+        PieceBottomSheetHeader(title = stringResource(R.string.contact))
 
         Column(
             modifier = Modifier
@@ -68,7 +70,7 @@ internal fun ContactBottomSheet(
         }
 
         PieceSolidButton(
-            label = "적용하기",
+            label = stringResource(R.string.apply),
             onClick = { onButtonClicked(tempContactType!!) },
             enabled = tempContactType != null,
             modifier = Modifier
@@ -76,4 +78,6 @@ internal fun ContactBottomSheet(
                 .padding(top = 12.dp, bottom = 10.dp),
         )
     }
+
+    TrackScreenViewEvent(screenName = "basic_info_contact_bottonsheet")
 }

@@ -6,20 +6,20 @@ import androidx.navigation.navigation
 import com.puzzle.auth.graph.login.LoginRoute
 import com.puzzle.auth.graph.signup.SignUpRoute
 import com.puzzle.auth.graph.verification.VerificationRoute
+import com.puzzle.navigation.AuthGraphBaseRoute
 import com.puzzle.navigation.AuthGraph
-import com.puzzle.navigation.AuthGraphDest
 
 fun NavGraphBuilder.authNavGraph() {
-    navigation<AuthGraph>(startDestination = AuthGraphDest.LoginRoute) {
-        composable<AuthGraphDest.LoginRoute> {
+    navigation<AuthGraphBaseRoute>(startDestination = AuthGraph.LoginRoute) {
+        composable<AuthGraph.LoginRoute> {
             LoginRoute()
         }
 
-        composable<AuthGraphDest.SignUpRoute> {
+        composable<AuthGraph.SignUpRoute> {
             SignUpRoute()
         }
 
-        composable<AuthGraphDest.VerificationRoute> {
+        composable<AuthGraph.VerificationRoute> {
             VerificationRoute()
         }
     }

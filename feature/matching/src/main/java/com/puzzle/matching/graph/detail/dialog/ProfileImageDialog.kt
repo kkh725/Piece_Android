@@ -1,0 +1,26 @@
+package com.puzzle.matching.graph.detail.dialog
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.puzzle.analytics.TrackScreenViewEvent
+import com.puzzle.designsystem.R
+import com.puzzle.designsystem.component.PieceImageDialog
+import com.puzzle.domain.model.match.MatchStatus
+
+@Composable
+fun ProfileImageDialog(
+    imageUri: String?,
+    matchStatus: MatchStatus?,
+    onDismissRequest: () -> Unit,
+    onApproveClick: () -> Unit,
+) {
+    PieceImageDialog(
+        imageUri = imageUri,
+        buttonLabel = stringResource(R.string.accept_matching),
+        buttonEnabled = matchStatus != MatchStatus.RESPONDED && matchStatus != MatchStatus.MATCHED,
+        onApproveClick = onApproveClick,
+        onDismissRequest = onDismissRequest,
+    )
+
+    TrackScreenViewEvent(screenName = "match_detail_photo")
+}

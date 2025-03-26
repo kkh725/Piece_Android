@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.PermissionStatus
 import com.google.accompanist.permissions.rememberPermissionState
+import com.puzzle.analytics.LocalAnalyticsHelper
 import com.puzzle.common.ui.clickable
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceSolidButton
@@ -55,6 +56,8 @@ internal fun AvoidAcquaintancesPage(
     goNextStep: () -> Unit,
     onAvoidAcquaintancesClick: () -> Unit,
 ) {
+    val analyticsHelper = LocalAnalyticsHelper.current
+
     BackHandler { onBackClick() }
 
     var showBlockContactsCompletePopUp by remember(isBlockContactsDone) {
@@ -136,6 +139,11 @@ internal fun AvoidAcquaintancesPage(
                     if (!showBlockContactsCompletePopUp) {
                         if (contactsPermission.status == PermissionStatus.Granted) {
                             onAvoidAcquaintancesClick()
+
+                            analyticsHelper.trackClickEvent(
+                                screenName = "avoidance_intro",
+                                buttonName = "avoidance_allow",
+                            )
                         } else {
                             handlePermission(
                                 context = context,

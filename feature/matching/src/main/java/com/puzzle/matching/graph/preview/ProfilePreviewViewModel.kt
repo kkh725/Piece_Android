@@ -8,7 +8,7 @@ import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.ProfileRepository
 import com.puzzle.matching.graph.preview.contract.ProfilePreviewIntent
 import com.puzzle.matching.graph.preview.contract.ProfilePreviewState
-import com.puzzle.navigation.MatchingGraphDest
+import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
 import dagger.assisted.Assisted
@@ -72,7 +72,7 @@ class ProfilePreviewViewModel @AssistedInject constructor(
     }
 
     private fun moveToBackScreen() = navigationHelper.navigate(
-        NavigationEvent.To(route = MatchingGraphDest.MatchingRoute, popUpTo = true)
+        NavigationEvent.To(route = MatchingGraph.MatchingRoute, popUpTo = true)
     )
 
     @AssistedFactory

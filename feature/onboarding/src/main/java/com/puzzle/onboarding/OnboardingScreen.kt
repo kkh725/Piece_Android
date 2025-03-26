@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceSolidButton
 import com.puzzle.designsystem.foundation.PieceTheme
@@ -49,6 +50,15 @@ internal fun OnboardingScreen(onStartButtonClick: () -> Unit) {
     val pagerState = rememberPagerState(
         initialPage = 0,
         pageCount = { 2 },
+    )
+
+    TrackScreenViewEvent(
+        key = pagerState.currentPage,
+        screenName = when (pagerState.currentPage) {
+            0 -> "onboarding_dailymatch"
+            1 -> "onboarding_safetynotice"
+            else -> null
+        }
     )
 
     Column(

@@ -22,13 +22,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
+import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.common.ui.PiecePageTransitionAnimation
 import com.puzzle.common.ui.addFocusCleaner
 import com.puzzle.common.ui.blur
 import com.puzzle.designsystem.R
-import com.puzzle.designsystem.component.PieceDialog
-import com.puzzle.designsystem.component.PieceDialogBottom
-import com.puzzle.designsystem.component.PieceDialogIconTop
 import com.puzzle.designsystem.component.PiecePageIndicator
 import com.puzzle.designsystem.component.PieceSolidButton
 import com.puzzle.designsystem.component.PieceSubBackTopBar
@@ -40,10 +38,11 @@ import com.puzzle.profile.graph.register.bottomsheet.JobBottomSheet
 import com.puzzle.profile.graph.register.bottomsheet.LocationBottomSheet
 import com.puzzle.profile.graph.register.contract.RegisterProfileIntent
 import com.puzzle.profile.graph.register.contract.RegisterProfileState
+import com.puzzle.profile.graph.register.dialog.ProfileWarningDialog
 import com.puzzle.profile.graph.register.model.ValuePickRegisterRO
 import com.puzzle.profile.graph.register.model.ValueTalkRegisterRO
 import com.puzzle.profile.graph.register.page.BasicProfilePage
-import com.puzzle.profile.graph.register.page.FinishPage
+import com.puzzle.profile.graph.register.page.CompletePage
 import com.puzzle.profile.graph.register.page.SummationPage
 import com.puzzle.profile.graph.register.page.ValuePickPage
 import com.puzzle.profile.graph.register.page.ValueTalkPage
@@ -176,25 +175,11 @@ private fun RegisterProfileScreen(
     }
 
     if (showDialog) {
-        PieceDialog(
-            onDismissRequest = { showDialog = false },
-            dialogTop = {
-                PieceDialogIconTop(
-                    iconId = R.drawable.ic_notice,
-                    title = stringResource(R.string.profile_warning_title),
-                    subText = stringResource(R.string.profile_warning_description),
-                )
-            },
-            dialogBottom = {
-                PieceDialogBottom(
-                    leftButtonText = stringResource(R.string.back),
-                    rightButtonText = stringResource(R.string.profile_continue),
-                    onLeftButtonClick = {
-                        showDialog = false
-                        onBackClick()
-                    },
-                    onRightButtonClick = { showDialog = false },
-                )
+        ProfileWarningDialog(
+            onBackClick = { showDialog = false },
+            onDismiss = {
+                showDialog = false
+                onBackClick()
             },
         )
     }
@@ -210,7 +195,7 @@ private fun RegisterProfileScreen(
             title = "",
             onBackClick = onBackClick,
             isShowBackButton = state.currentPage !in setOf(
-                RegisterProfileState.Page.FINISH,
+                RegisterProfileState.Page.COMPLETE,
                 RegisterProfileState.Page.SUMMATION,
                 RegisterProfileState.Page.BASIC_PROFILE
             ),
@@ -218,7 +203,7 @@ private fun RegisterProfileScreen(
         )
 
         if (state.currentPage !in setOf(
-                RegisterProfileState.Page.FINISH,
+                RegisterProfileState.Page.COMPLETE,
                 RegisterProfileState.Page.SUMMATION,
             )
         ) {
@@ -267,7 +252,7 @@ private fun RegisterProfileScreen(
                 )
 
                 RegisterProfileState.Page.SUMMATION -> SummationPage()
-                RegisterProfileState.Page.FINISH -> FinishPage(
+                RegisterProfileState.Page.COMPLETE -> CompletePage(
                     userRole = state.userRole,
                     onHomeClick = onHomeClick
                 )
@@ -277,7 +262,7 @@ private fun RegisterProfileScreen(
         if (!isImeVisible && state.currentPage != RegisterProfileState.Page.SUMMATION) {
             PieceSolidButton(
                 label = when (state.currentPage) {
-                    RegisterProfileState.Page.FINISH -> stringResource(R.string.check_my_profile)
+                    RegisterProfileState.Page.COMPLETE -> stringResource(R.string.check_my_profile)
                     RegisterProfileState.Page.VALUE_TALK ->
                         if (state.userRole == UserRole.PENDING) stringResource(R.string.edit_profile)
                         else stringResource(R.string.generate_profile)
@@ -286,7 +271,7 @@ private fun RegisterProfileScreen(
                 },
                 onClick = {
                     when (state.currentPage) {
-                        RegisterProfileState.Page.FINISH -> onCheckMyProfileClick()
+                        RegisterProfileState.Page.COMPLETE -> onCheckMyProfileClick()
                         else -> onSaveClick(
                             state.copy(
                                 valueTalks = valueTalks,
@@ -301,6 +286,17 @@ private fun RegisterProfileScreen(
             )
         }
     }
+
+    TrackScreenViewEvent(
+        key = state.currentPage,
+        screenName = when (state.currentPage) {
+            RegisterProfileState.Page.BASIC_PROFILE -> "basic_info_main"
+            RegisterProfileState.Page.VALUE_PICK -> "value_pick_input"
+            RegisterProfileState.Page.VALUE_TALK -> "value_talk_input"
+            RegisterProfileState.Page.SUMMATION -> "profile_ai_loading"
+            RegisterProfileState.Page.COMPLETE -> "profile_complete"
+        }
+    )
 }
 
 @Preview

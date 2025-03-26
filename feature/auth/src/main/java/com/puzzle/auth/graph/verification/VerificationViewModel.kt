@@ -10,7 +10,7 @@ import com.puzzle.domain.model.auth.Timer
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.error.HttpResponseException
 import com.puzzle.domain.repository.AuthRepository
-import com.puzzle.navigation.AuthGraphDest
+import com.puzzle.navigation.AuthGraph
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
 import dagger.assisted.Assisted
@@ -56,7 +56,7 @@ class VerificationViewModel @AssistedInject constructor(
             is VerificationIntent.OnBackClick -> navigationHelper.navigate(NavigationEvent.Up)
             is VerificationIntent.OnNextClick -> navigationHelper.navigate(
                 NavigationEvent.TopLevelTo(
-                    AuthGraphDest.SignUpRoute
+                    AuthGraph.SignUpRoute
                 )
             )
         }

@@ -8,7 +8,7 @@ import com.puzzle.auth.navigation.authNavGraph
 import com.puzzle.common.ui.pieceEnterTransitionAnimation
 import com.puzzle.common.ui.pieceExitTransitionAnimation
 import com.puzzle.matching.navigation.matchingNavGraph
-import com.puzzle.navigation.AuthGraph
+import com.puzzle.navigation.AuthGraphBaseRoute
 import com.puzzle.notification.navigation.notificationNavigation
 import com.puzzle.onboarding.navigation.onboardingNavigation
 import com.puzzle.profile.navigation.profileNavGraph
@@ -23,7 +23,7 @@ fun AppNavHost(
         navController = navController,
         popExitTransition = { pieceExitTransitionAnimation() },
         popEnterTransition = { pieceEnterTransitionAnimation() },
-        startDestination = AuthGraph,
+        startDestination = AuthGraphBaseRoute,
         modifier = modifier,
     ) {
         onboardingNavigation()

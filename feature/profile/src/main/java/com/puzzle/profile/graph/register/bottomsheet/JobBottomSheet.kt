@@ -21,7 +21,9 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.common.ui.addFocusCleaner
 import com.puzzle.common.ui.clickable
 import com.puzzle.designsystem.R
@@ -71,7 +73,7 @@ internal fun JobBottomSheet(
             .padding(horizontal = 20.dp)
             .imePadding(),
     ) {
-        PieceBottomSheetHeader(title = "직업")
+        PieceBottomSheetHeader(title = stringResource(R.string.basicinfocard_job))
 
         Column(
             modifier = Modifier
@@ -89,7 +91,7 @@ internal fun JobBottomSheet(
                         expandableContent = {
                             PieceTextInputDefault(
                                 value = tempOtherJob,
-                                hint = "자유롭게 작성해주세요",
+                                hint = stringResource(R.string.basicinfocard_job_hint),
                                 onValueChange = { tempOtherJob = it },
                                 modifier = Modifier
                                     .padding(bottom = 16.dp)
@@ -126,7 +128,7 @@ internal fun JobBottomSheet(
         }
 
         PieceSolidButton(
-            label = "적용하기",
+            label = stringResource(R.string.apply),
             onClick = {
                 updateSelectJob(
                     if (tempSelectedJob == Job.OTHER.displayName) tempOtherJob
@@ -140,4 +142,6 @@ internal fun JobBottomSheet(
                 .padding(top = 12.dp, bottom = 10.dp),
         )
     }
+
+    TrackScreenViewEvent(screenName = "basic_info_job_bottonsheet")
 }

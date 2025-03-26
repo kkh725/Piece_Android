@@ -8,7 +8,7 @@ import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.MatchingRepository
 import com.puzzle.matching.graph.report.contract.ReportIntent
 import com.puzzle.matching.graph.report.contract.ReportState
-import com.puzzle.navigation.MatchingGraphDest
+import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
 import dagger.assisted.Assisted
@@ -49,7 +49,7 @@ class ReportViewModel @AssistedInject constructor(
 
             ReportIntent.OnReportDoneClick -> navigationHelper.navigate(
                 NavigationEvent.To(
-                    route = MatchingGraphDest.MatchingRoute,
+                    route = MatchingGraph.MatchingRoute,
                     popUpTo = true,
                 )
             )

@@ -3,8 +3,8 @@ package com.puzzle.profile.navigation
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
+import com.puzzle.navigation.ProfileGraphBaseRoute
 import com.puzzle.navigation.ProfileGraph
-import com.puzzle.navigation.ProfileGraphDest
 import com.puzzle.profile.graph.basicprofile.BasicProfileRoute
 import com.puzzle.profile.graph.main.MainProfileRoute
 import com.puzzle.profile.graph.register.RegisterProfileRoute
@@ -12,24 +12,24 @@ import com.puzzle.profile.graph.valuepick.ValuePickRoute
 import com.puzzle.profile.graph.valuetalk.ValueTalkRoute
 
 fun NavGraphBuilder.profileNavGraph() {
-    navigation<ProfileGraph>(startDestination = ProfileGraphDest.RegisterProfileRoute) {
-        composable<ProfileGraphDest.MainProfileRoute> {
+    navigation<ProfileGraphBaseRoute>(startDestination = ProfileGraph.RegisterProfileRoute) {
+        composable<ProfileGraph.MainProfileRoute> {
             MainProfileRoute()
         }
 
-        composable<ProfileGraphDest.ValueTalkProfileRoute> {
+        composable<ProfileGraph.ValueTalkProfileRoute> {
             ValueTalkRoute()
         }
 
-        composable<ProfileGraphDest.ValuePickProfileRoute> {
+        composable<ProfileGraph.ValuePickProfileRoute> {
             ValuePickRoute()
         }
 
-        composable<ProfileGraphDest.BasicProfileRoute> {
+        composable<ProfileGraph.BasicProfileRoute> {
             BasicProfileRoute()
         }
 
-        composable<ProfileGraphDest.RegisterProfileRoute> {
+        composable<ProfileGraph.RegisterProfileRoute> {
             RegisterProfileRoute()
         }
     }

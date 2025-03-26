@@ -4,26 +4,26 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.toRoute
+import com.puzzle.navigation.SettingGraphBaseRoute
 import com.puzzle.navigation.SettingGraph
-import com.puzzle.navigation.SettingGraphDest
 import com.puzzle.setting.graph.main.SettingRoute
 import com.puzzle.setting.graph.webview.WebViewRoute
 import com.puzzle.setting.graph.withdraw.WithdrawRoute
 
 fun NavGraphBuilder.settingNavGraph() {
-    navigation<SettingGraph>(
-        startDestination = SettingGraphDest.SettingRoute,
+    navigation<SettingGraphBaseRoute>(
+        startDestination = SettingGraph.SettingRoute,
     ) {
-        composable<SettingGraphDest.SettingRoute> {
+        composable<SettingGraph.SettingRoute> {
             SettingRoute()
         }
 
-        composable<SettingGraphDest.WithdrawRoute> {
+        composable<SettingGraph.WithdrawRoute> {
             WithdrawRoute()
         }
 
-        composable<SettingGraphDest.WebViewRoute> { backStackEntry ->
-            val webView = backStackEntry.toRoute<SettingGraphDest.WebViewRoute>()
+        composable<SettingGraph.WebViewRoute> { backStackEntry ->
+            val webView = backStackEntry.toRoute<SettingGraph.WebViewRoute>()
             WebViewRoute(
                 title = webView.title,
                 url = webView.url,
