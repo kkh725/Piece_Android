@@ -24,12 +24,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
+import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.common.ui.PieceVisibleAnimation
 import com.puzzle.common.ui.addFocusCleaner
 import com.puzzle.designsystem.R
-import com.puzzle.designsystem.component.PieceDialog
-import com.puzzle.designsystem.component.PieceDialogBottom
-import com.puzzle.designsystem.component.PieceDialogDefaultTop
 import com.puzzle.designsystem.component.PieceRadio
 import com.puzzle.designsystem.component.PieceSolidButton
 import com.puzzle.designsystem.component.PieceSubBackTopBar
@@ -37,6 +35,8 @@ import com.puzzle.designsystem.component.PieceTextInputLong
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.matching.graph.report.contract.ReportIntent
 import com.puzzle.matching.graph.report.contract.ReportState
+import com.puzzle.matching.graph.report.dialog.ReportDialog
+import com.puzzle.matching.graph.report.dialog.ReportDoneDialog
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -81,49 +81,23 @@ internal fun ReportScreen(
 
     var isReportDialogShow by remember { mutableStateOf(false) }
     if (isReportDialogShow) {
-        PieceDialog(
+        ReportDialog(
+            userName = userName,
             onDismissRequest = { isReportDialogShow = false },
-            dialogTop = {
-                PieceDialogDefaultTop(
-                    title = stringResource(R.string.report_main_title, userName),
-                    subText = stringResource(R.string.report_subtitle),
-                )
-            },
-            dialogBottom = {
-                PieceDialogBottom(
-                    leftButtonText = stringResource(R.string.cancel),
-                    rightButtonText = stringResource(R.string.report),
-                    onLeftButtonClick = { isReportDialogShow = false },
-                    onRightButtonClick = {
-                        isReportDialogShow = false
-                        onReportClick(
-                            if (state.selectedReason == ReportState.ReportReason.OTHER) textInput
-                            else state.selectedReason?.label ?: ""
-                        )
-                    },
+            onReportClick = {
+                isReportDialogShow = false
+                onReportClick(
+                    if (state.selectedReason == ReportState.ReportReason.OTHER) textInput
+                    else state.selectedReason?.label ?: ""
                 )
             },
         )
     }
 
     if (state.isReportDone) {
-        PieceDialog(
-            onDismissRequest = {},
-            dialogTop = {
-                PieceDialogDefaultTop(
-                    title = stringResource(R.string.report_done_title, userName),
-                    subText = stringResource(R.string.report_done_subtitle),
-                )
-            },
-            dialogBottom = {
-                PieceSolidButton(
-                    label = stringResource(R.string.report_home),
-                    onClick = { onReportDoneClick() },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 20.dp, top = 12.dp),
-                )
-            },
+        ReportDoneDialog(
+            userName = userName,
+            onReportDoneClick = onReportDoneClick,
         )
     }
 
@@ -229,6 +203,8 @@ internal fun ReportScreen(
                 .padding(bottom = 10.dp, top = 12.dp, start = 20.dp, end = 20.dp),
         )
     }
+
+    TrackScreenViewEvent(screenName = "block_intro")
 }
 
 @Preview

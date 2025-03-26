@@ -46,6 +46,7 @@ import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
+import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.common.ui.clickable
 import com.puzzle.common.ui.windowInsetsPadding
 import com.puzzle.designsystem.R
@@ -157,6 +158,8 @@ private fun ContactScreen(
             )
         }
     }
+
+    TrackScreenViewEvent(screenName = "contact_share_result")
 }
 
 @Composable

@@ -27,6 +27,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
+import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.common.ui.PiecePageTransitionAnimation
 import com.puzzle.common.ui.blur
 import com.puzzle.common.ui.clickable
@@ -127,14 +128,10 @@ private fun ProfilePreviewScreen(
         ProfilePreviewBottomBar(
             currentPage = currentPage,
             onNextPageClick = {
-                currentPage.getNextPage()?.let { page ->
-                    currentPage = page
-                }
+                currentPage.getNextPage()?.let { page -> currentPage = page }
             },
             onPreviousPageClick = {
-                currentPage.getPreviousPage()?.let { page ->
-                    currentPage = page
-                }
+                currentPage.getPreviousPage()?.let { page -> currentPage = page }
             },
             onShowPicturesClick = { showDialog = true },
             modifier = Modifier
@@ -190,6 +187,15 @@ private fun ProfilePreviewContent(
             PieceLoading()
         }
     }
+
+    TrackScreenViewEvent(
+        key = currentPage,
+        screenName = when (currentPage) {
+            ProfilePreviewState.Page.BasicInfoPage -> "preview_self_basic_profile"
+            ProfilePreviewState.Page.ValuePickPage -> "preview_self_value_pick"
+            ProfilePreviewState.Page.ValueTalkPage -> "preview_self_value_talk"
+        }
+    )
 }
 
 @Composable
@@ -215,9 +221,7 @@ private fun ProfilePreviewBottomBar(
                 contentDescription = "이전 페이지 버튼",
                 modifier = Modifier
                     .size(52.dp)
-                    .clickable {
-                        onShowPicturesClick()
-                    },
+                    .clickable { onShowPicturesClick() },
             )
         }
 
@@ -236,9 +240,7 @@ private fun ProfilePreviewBottomBar(
                 contentDescription = "이전 페이지 버튼",
                 modifier = Modifier
                     .size(52.dp)
-                    .clickable {
-                        onPreviousPageClick()
-                    },
+                    .clickable { onPreviousPageClick() },
             )
         }
 
