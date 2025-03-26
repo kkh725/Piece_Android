@@ -34,6 +34,7 @@ import com.puzzle.common.ui.pieceColorTransitionAnimation
 import com.puzzle.common.ui.windowInsetsPadding
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceLoading
+import com.puzzle.designsystem.component.PieceOutlinedButton
 import com.puzzle.designsystem.component.PieceRoundingSolidButton
 import com.puzzle.designsystem.component.PieceSubCloseTopBar
 import com.puzzle.designsystem.foundation.PieceTheme
@@ -291,13 +292,18 @@ private fun MatchingDetailBottomBar(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier,
     ) {
-        if (currentPage == MatchingDetailPage.ValueTalkPage) {
+        if (currentPage == MatchingDetailPage.ValueTalkPage || currentPage == MatchingDetailPage.ValuePickPage) {
             Image(
                 painter = painterResource(id = R.drawable.ic_profile_image),
                 contentDescription = "매칭 상대 프로필 이미지 확인하기",
                 modifier = Modifier
                     .size(52.dp)
                     .clickable { onShowPicturesClick() },
+            )
+        } else {
+            PieceOutlinedButton(
+                label = stringResource(R.string.check_photo),
+                onClick = onShowPicturesClick,
             )
         }
 
