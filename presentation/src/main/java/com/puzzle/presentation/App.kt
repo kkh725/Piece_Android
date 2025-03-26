@@ -3,19 +3,15 @@
 package com.puzzle.presentation
 
 import android.app.Activity
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FabPosition
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults.bottomAppBarFabElevation
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -27,6 +23,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
@@ -42,6 +41,7 @@ import com.puzzle.common.ui.pieceColorTransitionAnimation
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceSnackBar
 import com.puzzle.designsystem.component.PieceSnackBarHost
+import com.puzzle.designsystem.component.PieceTopShadowFab
 import com.puzzle.designsystem.foundation.NavigationBarColor
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.designsystem.foundation.StatusBarColor
@@ -87,19 +87,10 @@ fun App(
         },
         floatingActionButton = {
             PieceBottomBarAnimation(visible = currentDestination?.shouldHideBottomBar() == false) {
-                FloatingActionButton(
+                PieceTopShadowFab(
                     onClick = { navigateToBottomNaviDestination(MatchingGraph) },
-                    containerColor = PieceTheme.colors.white,
-                    shape = CircleShape,
-                    elevation = bottomAppBarFabElevation(),
-                    modifier = Modifier.offset(y = 84.dp),
-                ) {
-                    Image(
-                        painter = painterResource(R.drawable.ic_matching),
-                        contentDescription = null,
-                        modifier = Modifier.size(80.dp),
-                    )
-                }
+                    iconResId = R.drawable.ic_matching,
+                )
             }
         },
         floatingActionButtonPosition = FabPosition.Center,
@@ -128,58 +119,83 @@ fun App(
 private fun AppBottomBar(
     currentDestination: NavDestination?,
     navigateToBottomNaviDestination: (Route) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    NavigationBar(
-        containerColor = PieceTheme.colors.white,
-        modifier = Modifier.height(68.dp),
+    Box(
+        modifier = Modifier
+            .height(71.dp)
+            .drawBehind {
+                val shadowHeight = 3.dp.toPx()
+
+                // ✅ 그림자 상단에 그리도록 위치 설정
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            Color.Transparent,
+                            Color.Black.copy(alpha = 0.1f),
+                        ),
+                        startY = 0f,
+                        endY = shadowHeight
+                    ),
+                    topLeft = androidx.compose.ui.geometry.Offset(0f, 0f),
+                    size = Size(size.width, shadowHeight)
+                )
+            }
     ) {
-        TopLevelDestination.topLevelDestinations.forEach { topLevelRoute ->
-            NavigationBarItem(
-                icon = {
-                    if (topLevelRoute != TopLevelDestination.MATCHING) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.padding(top = 2.dp),
-                        ) {
-                            Icon(
-                                painter = painterResource(topLevelRoute.iconDrawableId),
-                                contentDescription = topLevelRoute.contentDescription,
-                                modifier = Modifier.size(32.dp),
+        NavigationBar(
+            containerColor = PieceTheme.colors.white,
+            modifier = modifier
+                .align(Alignment.BottomCenter)
+                .height(68.dp),
+        ) {
+            TopLevelDestination.topLevelDestinations.forEach { topLevelRoute ->
+                NavigationBarItem(
+                    icon = {
+                        if (topLevelRoute != TopLevelDestination.MATCHING) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier.padding(top = 2.dp),
+                            ) {
+                                Icon(
+                                    painter = painterResource(topLevelRoute.iconDrawableId),
+                                    contentDescription = topLevelRoute.contentDescription,
+                                    modifier = Modifier.size(32.dp),
+                                )
+
+                                Text(
+                                    text = topLevelRoute.title,
+                                    style = PieceTheme.typography.captionM,
+                                )
+                            }
+                        }
+                    },
+                    alwaysShowLabel = false,
+                    selected = currentDestination.isRouteInHierarchy(topLevelRoute.route),
+                    colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
+                        selectedIconColor = PieceTheme.colors.primaryDefault,
+                        unselectedIconColor = PieceTheme.colors.dark3,
+                        selectedTextColor = PieceTheme.colors.primaryDefault,
+                        unselectedTextColor = PieceTheme.colors.dark3,
+                        indicatorColor = Color.Transparent,
+                    ),
+                    interactionSource = remember { NoRippleInteractionSource() },
+                    onClick = {
+                        when (topLevelRoute) {
+                            TopLevelDestination.MATCHING -> navigateToBottomNaviDestination(
+                                MatchingGraph
                             )
 
-                            Text(
-                                text = topLevelRoute.title,
-                                style = PieceTheme.typography.captionM,
+                            TopLevelDestination.PROFILE -> navigateToBottomNaviDestination(
+                                MainProfileRoute
+                            )
+
+                            TopLevelDestination.SETTING -> navigateToBottomNaviDestination(
+                                SettingGraph
                             )
                         }
-                    }
-                },
-                alwaysShowLabel = false,
-                selected = currentDestination.isRouteInHierarchy(topLevelRoute.route),
-                colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
-                    selectedIconColor = PieceTheme.colors.primaryDefault,
-                    unselectedIconColor = PieceTheme.colors.dark3,
-                    selectedTextColor = PieceTheme.colors.primaryDefault,
-                    unselectedTextColor = PieceTheme.colors.dark3,
-                    indicatorColor = Color.Transparent,
-                ),
-                interactionSource = remember { NoRippleInteractionSource() },
-                onClick = {
-                    when (topLevelRoute) {
-                        TopLevelDestination.MATCHING -> navigateToBottomNaviDestination(
-                            MatchingGraph
-                        )
-
-                        TopLevelDestination.PROFILE -> navigateToBottomNaviDestination(
-                            MainProfileRoute
-                        )
-
-                        TopLevelDestination.SETTING -> navigateToBottomNaviDestination(
-                            SettingGraph
-                        )
-                    }
-                },
-            )
+                    },
+                )
+            }
         }
     }
 }
