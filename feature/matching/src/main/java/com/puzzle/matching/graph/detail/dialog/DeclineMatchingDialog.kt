@@ -13,7 +13,7 @@ import com.puzzle.designsystem.component.PieceDialogDefaultTop
 import com.puzzle.designsystem.foundation.PieceTheme
 
 @Composable
-fun DeclineMatchingDialog(
+internal fun DeclineMatchingDialog(
     nickname: String?,
     onDismissRequest: () -> Unit,
     onDeclineClick: () -> Unit,

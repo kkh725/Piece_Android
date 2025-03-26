@@ -8,7 +8,7 @@ import com.puzzle.designsystem.component.PieceImageDialog
 import com.puzzle.domain.model.match.MatchStatus
 
 @Composable
-fun ProfileImageDialog(
+internal fun ProfileImageDialog(
     imageUri: String?,
     matchStatus: MatchStatus?,
     onDismissRequest: () -> Unit,

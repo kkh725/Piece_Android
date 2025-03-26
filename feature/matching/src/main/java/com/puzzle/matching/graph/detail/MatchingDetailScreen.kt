@@ -1,5 +1,6 @@
 package com.puzzle.matching.graph.detail
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -295,32 +297,38 @@ private fun MatchingDetailBottomBar(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier,
     ) {
-        if (currentPage == MatchingDetailPage.ValueTalkPage || currentPage == MatchingDetailPage.ValuePickPage) {
-            Image(
-                painter = painterResource(id = R.drawable.ic_profile_image),
-                contentDescription = "매칭 상대 프로필 이미지 확인하기",
-                modifier = Modifier
-                    .size(52.dp)
-                    .clickable {
+        AnimatedContent(
+            targetState = currentPage == MatchingDetailPage.ValueTalkPage ||
+                    currentPage == MatchingDetailPage.ValuePickPage
+        ) { result ->
+            if (result) {
+                Image(
+                    painter = painterResource(id = R.drawable.ic_profile_image),
+                    contentDescription = "매칭 상대 프로필 이미지 확인하기",
+                    modifier = Modifier
+                        .size(52.dp)
+                        .clickable {
+                            onShowPicturesClick()
+                            analyticsHelper.trackClickEvent(
+                                screenName = if (currentPage == MatchingDetailPage.ValueTalkPage) "match_detail_value_talk"
+                                else "match_detail_value_pick",
+                                buttonName = "photo_view"
+                            )
+                        },
+                )
+            } else {
+                PieceOutlinedButton(
+                    label = stringResource(R.string.check_photo),
+                    shape = RoundedCornerShape(28.dp),
+                    onClick = {
                         onShowPicturesClick()
                         analyticsHelper.trackClickEvent(
-                            screenName = if (currentPage == MatchingDetailPage.ValueTalkPage) "match_detail_value_talk"
-                            else "match_detail_value_pick",
+                            screenName = "match_detail_basic_info",
                             buttonName = "photo_view"
                         )
                     },
-            )
-        } else {
-            PieceOutlinedButton(
-                label = stringResource(R.string.check_photo),
-                onClick = {
-                    onShowPicturesClick()
-                    analyticsHelper.trackClickEvent(
-                        screenName = "match_detail_basic_info",
-                        buttonName = "photo_view"
-                    )
-                },
-            )
+                )
+            }
         }
 
         Spacer(modifier = Modifier.weight(1f))

@@ -13,7 +13,7 @@ import com.puzzle.designsystem.component.PieceDialogDefaultTop
 import com.puzzle.designsystem.foundation.PieceTheme
 
 @Composable
-fun AcceptMatchingDialog(
+internal fun AcceptMatchingDialog(
     nickname: String?,
     onDismissRequest: () -> Unit,
     onAcceptClick: () -> Unit,

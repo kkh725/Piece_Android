@@ -9,7 +9,7 @@ import com.puzzle.designsystem.component.PieceDialogBottom
 import com.puzzle.designsystem.component.PieceDialogIconTop
 
 @Composable
-fun ProfileWarningDialog(
+internal fun ProfileWarningDialog(
     onBackClick: () -> Unit,
     onDismiss: () -> Unit,
 ) {

@@ -13,7 +13,7 @@ import com.puzzle.designsystem.component.PieceDialogIconTop
 import com.puzzle.designsystem.component.PieceSolidButton
 
 @Composable
-fun ProfileRejectDialog(
+internal fun ProfileRejectDialog(
     descriptionComposable: @Composable (() -> Unit)? = null,
     onEditButtonClick: () -> Unit,
 ) {
