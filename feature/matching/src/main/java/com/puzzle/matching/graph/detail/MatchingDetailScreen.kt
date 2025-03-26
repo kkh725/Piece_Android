@@ -26,6 +26,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
+import com.puzzle.analytics.LocalAnalyticsHelper
 import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.common.ui.PiecePageTransitionAnimation
 import com.puzzle.common.ui.blur
@@ -288,6 +289,8 @@ private fun MatchingDetailBottomBar(
     onAcceptClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val analyticsHelper = LocalAnalyticsHelper.current
+
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier,
@@ -298,12 +301,25 @@ private fun MatchingDetailBottomBar(
                 contentDescription = "매칭 상대 프로필 이미지 확인하기",
                 modifier = Modifier
                     .size(52.dp)
-                    .clickable { onShowPicturesClick() },
+                    .clickable {
+                        onShowPicturesClick()
+                        analyticsHelper.trackClickEvent(
+                            screenName = if (currentPage == MatchingDetailPage.ValueTalkPage) "match_detail_value_talk"
+                            else "match_detail_value_pick",
+                            buttonName = "photo_view"
+                        )
+                    },
             )
         } else {
             PieceOutlinedButton(
                 label = stringResource(R.string.check_photo),
-                onClick = onShowPicturesClick,
+                onClick = {
+                    onShowPicturesClick()
+                    analyticsHelper.trackClickEvent(
+                        screenName = "match_detail_basic_info",
+                        buttonName = "photo_view"
+                    )
+                },
             )
         }
 
