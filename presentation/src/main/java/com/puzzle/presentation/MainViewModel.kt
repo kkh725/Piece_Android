@@ -2,6 +2,7 @@ package com.puzzle.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.puzzle.analytics.AnalyticsHelper
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.event.SnackBarType
@@ -19,8 +20,8 @@ import com.puzzle.domain.repository.NotificationRepository
 import com.puzzle.domain.repository.ProfileRepository
 import com.puzzle.domain.repository.TermsRepository
 import com.puzzle.domain.repository.UserRepository
-import com.puzzle.navigation.AuthGraphBaseRoute
 import com.puzzle.navigation.AuthGraph
+import com.puzzle.navigation.AuthGraphBaseRoute
 import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.NavigationEvent.To
 import com.puzzle.navigation.NavigationEvent.TopLevelTo
@@ -30,7 +31,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted.Companion.WhileSubscribed
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -43,9 +43,10 @@ class MainViewModel @Inject constructor(
     private val profileRepository: ProfileRepository,
     private val configureRepository: ConfigureRepository,
     private val notificationRepository: NotificationRepository,
+    private val errorHelper: ErrorHelper,
+    private val analyticsHelper: AnalyticsHelper,
     internal val navigationHelper: NavigationHelper,
     internal val eventHelper: EventHelper,
-    private val errorHelper: ErrorHelper,
 ) : ViewModel() {
     private val _forceUpdate = MutableStateFlow<ForceUpdate?>(null)
     val forceUpdate = _forceUpdate.asStateFlow()
@@ -84,7 +85,11 @@ class MainViewModel @Inject constructor(
 
     private fun handleHttpError(exception: HttpResponseException) {
         when (exception.status) {
-            HttpResponseStatus.Unauthorized -> navigationHelper.navigate(TopLevelTo(AuthGraphBaseRoute))
+            HttpResponseStatus.Unauthorized -> navigationHelper.navigate(
+                TopLevelTo(
+                    AuthGraphBaseRoute
+                )
+            )
 
             else -> exception.msg?.let { errorMsg ->
                 eventHelper.sendEvent(
@@ -133,7 +138,7 @@ class MainViewModel @Inject constructor(
             .onFailure { errorHelper.sendError(it) }
     }
 
-    internal fun checkRedirection() = viewModelScope.launch {
+    internal fun checkSessionRouting() = viewModelScope.launch {
         // 토큰이 만료 되었을경우 종료
         authRepository.checkTokenHealth().onFailure { exception ->
             if (exception is HttpResponseException && exception.status == HttpResponseStatus.Unauthorized) {
@@ -145,15 +150,19 @@ class MainViewModel @Inject constructor(
         }
 
         // 토큰이 만료되지 않을경우 UserRole에 따라 화면 분기
-        val userRole = userRepository.getUserRole().first()
-        when (userRole) {
-            REGISTER ->
-                navigationHelper.navigate(To(route = AuthGraph.SignUpRoute))
+        userRepository.getUserInfo()
+            .onSuccess { userInfo ->
+                analyticsHelper.setUserId(userInfo.userId.toString())
 
-            PENDING, USER -> navigationHelper.navigate(TopLevelTo(route = MatchingGraph.MatchingRoute))
+                when (userInfo.userRole) {
+                    REGISTER ->
+                        navigationHelper.navigate(To(route = AuthGraph.SignUpRoute))
 
-            NONE -> navigationHelper.navigate(To(route = AuthGraph.VerificationRoute))
-        }
+                    PENDING, USER -> navigationHelper.navigate(TopLevelTo(route = MatchingGraph.MatchingRoute))
+
+                    NONE -> navigationHelper.navigate(To(route = AuthGraph.VerificationRoute))
+                }
+            }
     }
 
     internal fun readNotification(notificationId: Int) = viewModelScope.launch {

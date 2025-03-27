@@ -71,7 +71,7 @@ class MainActivity : ComponentActivity() {
             viewModel.navigationHelper.navigate(NavigationEvent.To(MatchingGraph.MatchingRoute))
         } else {
             // 앱을 직졉 켰을경우,
-            viewModel.checkRedirection()
+            viewModel.checkSessionRouting()
         }
         isInitialized = false
         enableEdgeToEdge()
