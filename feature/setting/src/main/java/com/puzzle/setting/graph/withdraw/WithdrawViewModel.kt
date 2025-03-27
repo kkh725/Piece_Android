@@ -4,6 +4,7 @@ import com.airbnb.mvrx.MavericksViewModel
 import com.airbnb.mvrx.MavericksViewModelFactory
 import com.airbnb.mvrx.hilt.AssistedViewModelFactory
 import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
+import com.puzzle.analytics.AnalyticsHelper
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.AuthRepository
 import com.puzzle.navigation.AuthGraphBaseRoute
@@ -24,8 +25,9 @@ import kotlinx.coroutines.launch
 class WithdrawViewModel @AssistedInject constructor(
     @Assisted initialState: WithdrawState,
     private val authRepository: AuthRepository,
-    internal val navigationHelper: NavigationHelper,
     private val errorHelper: ErrorHelper,
+    private val analyticsHelper: AnalyticsHelper,
+    internal val navigationHelper: NavigationHelper,
 ) : MavericksViewModel<WithdrawState>(initialState) {
     private val _intents = Channel<WithdrawIntent>(BUFFERED)
 
@@ -71,7 +73,10 @@ class WithdrawViewModel @AssistedInject constructor(
             }
 
             authRepository.withdraw(reason)
-                .onSuccess { navigationHelper.navigate(NavigationEvent.TopLevelTo(AuthGraphBaseRoute)) }
+                .onSuccess {
+                    analyticsHelper.clearUserId()
+                    navigationHelper.navigate(NavigationEvent.TopLevelTo(AuthGraphBaseRoute))
+                }
                 .onFailure { errorHelper.sendError(it) }
         }
     }

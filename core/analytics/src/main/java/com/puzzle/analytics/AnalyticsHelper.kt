@@ -53,6 +53,8 @@ abstract class AnalyticsHelper {
             )
         )
     }
+
+    fun clearUserId() = setUserId(null)
 }
 
 class NoOpAnalyticsHelper : AnalyticsHelper() {

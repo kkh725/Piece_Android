@@ -4,6 +4,7 @@ import com.airbnb.mvrx.MavericksViewModel
 import com.airbnb.mvrx.MavericksViewModelFactory
 import com.airbnb.mvrx.hilt.AssistedViewModelFactory
 import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
+import com.puzzle.analytics.AnalyticsHelper
 import com.puzzle.auth.graph.login.contract.LoginIntent
 import com.puzzle.auth.graph.login.contract.LoginSideEffect
 import com.puzzle.auth.graph.login.contract.LoginState
@@ -33,8 +34,10 @@ import kotlinx.coroutines.launch
 class LoginViewModel @AssistedInject constructor(
     @Assisted initialState: LoginState,
     private val authRepository: AuthRepository,
+    private val userRepository: UserRepository,
     private val navigationHelper: NavigationHelper,
     private val errorHelper: ErrorHelper,
+    private val analyticsHelper: AnalyticsHelper,
     internal val eventHelper: EventHelper,
 ) : MavericksViewModel<LoginState>(initialState) {
     private val _intents = Channel<LoginIntent>(BUFFERED)
@@ -70,6 +73,8 @@ class LoginViewModel @AssistedInject constructor(
             oAuthProvider = oAuthProvider,
             oauthCredential = token,
         ).onSuccess { userRole ->
+            setAnalyticsUserId()
+
             when (userRole) {
                 REGISTER -> {
                     navigationHelper.navigate(
@@ -103,6 +108,11 @@ class LoginViewModel @AssistedInject constructor(
     internal fun loginFailure(throwable: Throwable) = viewModelScope.launch {
         setState { copy(isLoading = false) }
         errorHelper.sendError(throwable)
+    }
+
+    private suspend fun setAnalyticsUserId() {
+        userRepository.getUserInfo()
+            .onSuccess { userInfo -> analyticsHelper.setUserId(userInfo.userId.toString()) }
     }
 
     @AssistedFactory

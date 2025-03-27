@@ -4,6 +4,7 @@ import com.airbnb.mvrx.MavericksViewModel
 import com.airbnb.mvrx.MavericksViewModelFactory
 import com.airbnb.mvrx.hilt.AssistedViewModelFactory
 import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
+import com.puzzle.analytics.AnalyticsHelper
 import com.puzzle.common.toBlockSyncFormattedTime
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.AuthRepository
@@ -34,6 +35,7 @@ class SettingViewModel @AssistedInject constructor(
     private val userRepository: UserRepository,
     private val matchingRepository: MatchingRepository,
     private val configureRepository: ConfigureRepository,
+    private val analyticsHelper: AnalyticsHelper,
     internal val navigationHelper: NavigationHelper,
     internal val errorHelper: ErrorHelper,
 ) : MavericksViewModel<SettingState>(initialState) {
@@ -127,7 +129,11 @@ class SettingViewModel @AssistedInject constructor(
 
     private suspend fun logout() {
         authRepository.logout()
-            .onSuccess { navigationHelper.navigate(NavigationEvent.TopLevelTo(AuthGraphBaseRoute)) }
+            .onSuccess {
+                analyticsHelper.clearUserId()
+
+                navigationHelper.navigate(NavigationEvent.TopLevelTo(AuthGraphBaseRoute))
+            }
             .onFailure { errorHelper.sendError(it) }
     }
 
