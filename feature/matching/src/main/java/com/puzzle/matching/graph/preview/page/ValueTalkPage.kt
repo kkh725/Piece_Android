@@ -138,9 +138,9 @@ private fun ValueTalkCard(
 ) {
     val icons = remember {
         listOf(
-            R.drawable.ic_puzzle1,
-            R.drawable.ic_puzzle2,
             R.drawable.ic_puzzle3,
+            R.drawable.ic_puzzle2,
+            R.drawable.ic_puzzle1,
         )
     }
 
