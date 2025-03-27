@@ -47,6 +47,8 @@ android {
         debug { manifestPlaceholders["appName"] = "@string/app_name_debug" }
         release {
             signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = true
+            isShrinkResources = true
             manifestPlaceholders["appName"] = "@string/app_name"
         }
     }
