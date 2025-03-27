@@ -828,7 +828,7 @@ private fun PhotoContent(
                 painter = if (isSaveFailed) {
                     painterResource(R.drawable.ic_photo_error)
                 } else {
-                    painterResource(R.drawable.ic_edit)
+                    painterResource(R.drawable.ic_plus)
                 },
                 contentDescription = null,
                 modifier = Modifier.align(Alignment.BottomEnd)
