@@ -33,9 +33,9 @@ import com.puzzle.designsystem.component.PieceSubBackTopBar
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.profile.Contact
 import com.puzzle.domain.model.user.UserRole
-import com.puzzle.profile.graph.register.bottomsheet.ContactBottomSheet
-import com.puzzle.profile.graph.register.bottomsheet.JobBottomSheet
-import com.puzzle.profile.graph.register.bottomsheet.LocationBottomSheet
+import com.puzzle.profile.ui.bottomsheet.ContactBottomSheet
+import com.puzzle.profile.ui.bottomsheet.JobBottomSheet
+import com.puzzle.profile.ui.bottomsheet.LocationBottomSheet
 import com.puzzle.profile.graph.register.contract.RegisterProfileIntent
 import com.puzzle.profile.graph.register.contract.RegisterProfileState
 import com.puzzle.profile.graph.register.dialog.ProfileWarningDialog

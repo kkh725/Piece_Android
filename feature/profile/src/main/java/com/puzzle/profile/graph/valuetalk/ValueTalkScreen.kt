@@ -51,6 +51,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
+import com.puzzle.common.ui.PAGE_TRANSITION_DURATION
+import com.puzzle.common.ui.TEXT_DISPLAY_DURATION
 import com.puzzle.common.ui.addFocusCleaner
 import com.puzzle.common.ui.animateScrollWhenFocus
 import com.puzzle.common.ui.clickable
@@ -62,8 +64,6 @@ import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.profile.MyValueTalk
 import com.puzzle.profile.graph.valuetalk.contract.ValueTalkIntent
 import com.puzzle.profile.graph.valuetalk.contract.ValueTalkState
-import com.puzzle.profile.graph.valuetalk.contract.ValueTalkState.Companion.PAGE_TRANSITION_DURATION
-import com.puzzle.profile.graph.valuetalk.contract.ValueTalkState.Companion.TEXT_DISPLAY_DURATION
 import com.puzzle.profile.graph.valuetalk.contract.ValueTalkState.ScreenState
 import kotlinx.coroutines.delay
 

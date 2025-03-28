@@ -16,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 
 private const val ANIMATION_DURATION = 700
+const val TEXT_DISPLAY_DURATION = 3000L
+const val PAGE_TRANSITION_DURATION = 1000
 
 fun pieceExitTransitionAnimation() = fadeOut(tween(ANIMATION_DURATION))
 fun pieceEnterTransitionAnimation() = fadeIn(tween(ANIMATION_DURATION))

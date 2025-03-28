@@ -22,16 +22,18 @@ import com.puzzle.domain.repository.UserRepository
 import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
-import com.puzzle.profile.graph.basicprofile.contract.InputState
-import com.puzzle.profile.graph.basicprofile.contract.InputState.Companion.getBirthDateInputState
-import com.puzzle.profile.graph.basicprofile.contract.InputState.Companion.getHeightInputState
-import com.puzzle.profile.graph.basicprofile.contract.InputState.Companion.getInputState
-import com.puzzle.profile.graph.basicprofile.contract.InputState.Companion.getWeightInputState
-import com.puzzle.profile.graph.basicprofile.contract.NickNameGuideMessage
 import com.puzzle.profile.graph.register.contract.RegisterProfileIntent
 import com.puzzle.profile.graph.register.contract.RegisterProfileState
 import com.puzzle.profile.graph.register.model.ValuePickRegisterRO
 import com.puzzle.profile.graph.register.model.ValueTalkRegisterRO
+import com.puzzle.profile.ui.InputState
+import com.puzzle.profile.ui.InputState.Companion.getBirthDateInputState
+import com.puzzle.profile.ui.InputState.Companion.getBooleanState
+import com.puzzle.profile.ui.InputState.Companion.getContactsInputState
+import com.puzzle.profile.ui.InputState.Companion.getHeightInputState
+import com.puzzle.profile.ui.InputState.Companion.getStringInputState
+import com.puzzle.profile.ui.InputState.Companion.getWeightInputState
+import com.puzzle.profile.ui.NickNameGuideMessage
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -212,7 +214,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
     private fun moveToPrevious() {
         withState { state ->
             if (state.currentPage == RegisterProfileState.Page.BASIC_PROFILE) {
-                viewModelScope.launch { navigationHelper.navigate(NavigationEvent.Up) }
+                navigationHelper.navigate(NavigationEvent.Up)
             } else {
                 state.currentPage.getPreviousPage()
                     ?.let { previousPage -> setState { copy(currentPage = previousPage) } }
@@ -403,11 +405,11 @@ class RegisterProfileViewModel @AssistedInject constructor(
 
     private fun saveBasicProfile(state: RegisterProfileState) {
         val updatedState = state.copy(
-            imageUrlInputState = getInputState(state.imageUrl),
+            imageUrlInputState = getStringInputState(state.imageUrl),
             nickNameGuideMessage = state.nickNameStateInSavingProfile,
-            descriptionInputState = getInputState(state.description),
+            descriptionInputState = getStringInputState(state.description),
             birthdateInputState = getBirthDateInputState(state.birthdate),
-            locationInputState = getInputState(state.location),
+            locationInputState = getStringInputState(state.location),
             heightInputState = getHeightInputState(
                 fieldValue = state.height,
                 isInSave = true
@@ -416,10 +418,10 @@ class RegisterProfileViewModel @AssistedInject constructor(
                 fieldValue = state.weight,
                 isInSave = true
             ),
-            jobInputState = getInputState(state.job),
-            isSmokeInputState = getInputState(state.isSmoke),
-            isSnsActiveInputState = getInputState(state.isSnsActive),
-            contactsInputState = getInputState(state.contacts)
+            jobInputState = getStringInputState(state.job),
+            isSmokeInputState = getBooleanState(state.isSmoke),
+            isSnsActiveInputState = getBooleanState(state.isSnsActive),
+            contactsInputState = getContactsInputState(state.contacts)
         )
         setState { updatedState }
 
@@ -474,7 +476,6 @@ class RegisterProfileViewModel @AssistedInject constructor(
             )
 
             val isCheckingButtonEnabled = (nickName.length in 1..6)
-
             newState.copy(isCheckingButtonEnabled = isCheckingButtonEnabled)
         }
     }

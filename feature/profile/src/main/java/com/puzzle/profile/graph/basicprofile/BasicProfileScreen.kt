@@ -64,12 +64,11 @@ import com.puzzle.domain.model.profile.Contact
 import com.puzzle.domain.model.profile.ContactType
 import com.puzzle.profile.graph.basicprofile.contract.BasicProfileIntent
 import com.puzzle.profile.graph.basicprofile.contract.BasicProfileState
-import com.puzzle.profile.graph.basicprofile.contract.InputState
-import com.puzzle.profile.graph.basicprofile.contract.NickNameGuideMessage
-import com.puzzle.profile.graph.basicprofile.contract.ScreenState
-import com.puzzle.profile.graph.register.bottomsheet.ContactBottomSheet
-import com.puzzle.profile.graph.register.bottomsheet.JobBottomSheet
-import com.puzzle.profile.graph.register.bottomsheet.LocationBottomSheet
+import com.puzzle.profile.ui.InputState
+import com.puzzle.profile.ui.NickNameGuideMessage
+import com.puzzle.profile.ui.bottomsheet.ContactBottomSheet
+import com.puzzle.profile.ui.bottomsheet.JobBottomSheet
+import com.puzzle.profile.ui.bottomsheet.LocationBottomSheet
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -182,8 +181,8 @@ private fun BasicProfileScreen(
 ) {
     val scrollState = rememberScrollState()
     val focusManager = LocalFocusManager.current
-    val isSaveButtonEnabled = state.profileScreenState == ScreenState.EDITING ||
-            state.profileScreenState == ScreenState.SAVE_FAILED
+    val isSaveButtonEnabled = state.profileScreenState == BasicProfileState.ScreenState.EDITING ||
+            state.profileScreenState == BasicProfileState.ScreenState.SAVE_FAILED
 
     Column(
         modifier = modifier
@@ -330,14 +329,15 @@ private fun BasicProfileScreen(
 private fun ColumnScope.SnsPlatformContent(
     scrollState: ScrollState,
     contacts: List<Contact>,
-    screenState: ScreenState,
+    screenState: BasicProfileState.ScreenState,
     onContactChange: (Int, Contact) -> Unit,
     onSnsPlatformChange: (Int) -> Unit,
     onDeleteClick: (Int) -> Unit,
     onAddContactClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val isSaveFailed: Boolean = (screenState == ScreenState.SAVE_FAILED && contacts.isEmpty())
+    val isSaveFailed: Boolean =
+        (screenState == BasicProfileState.ScreenState.SAVE_FAILED && contacts.isEmpty())
     val scope = rememberCoroutineScope()
     var previousContacts = remember { contacts }
 
@@ -483,7 +483,7 @@ private fun JobContent(
     onJobDropDownClicked: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val isSaveFailed: Boolean = (jobInputState == InputState.WARNIING && job.isEmpty())
+    val isSaveFailed: Boolean = (jobInputState == InputState.WARNING && job.isEmpty())
 
     SectionTitle(title = "직업")
 
@@ -540,7 +540,7 @@ private fun WeightContent(
         ),
     )
 
-    PieceVisibleAnimation(visible = weightInputState == InputState.WARNIING) {
+    PieceVisibleAnimation(visible = weightInputState == InputState.WARNING) {
         Text(
             text = when {
                 weight.isBlank() -> "필수 항목을 입력해 주세요."
@@ -588,7 +588,7 @@ private fun HeightContent(
         ),
     )
 
-    PieceVisibleAnimation(visible = heightInputState == InputState.WARNIING) {
+    PieceVisibleAnimation(visible = heightInputState == InputState.WARNING) {
         Text(
             text = when {
                 height.isBlank() -> "필수 항목을 입력해 주세요."
@@ -610,7 +610,7 @@ private fun LocationContent(
     onLocationDropDownClicked: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val isSaveFailed: Boolean = (locationInputState == InputState.WARNIING && location.isBlank())
+    val isSaveFailed: Boolean = (locationInputState == InputState.WARNING && location.isBlank())
 
     SectionTitle(title = "활동 지역")
 
@@ -641,7 +641,7 @@ private fun BirthdateContent(
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
-    val isSaveFailed: Boolean = birthdateInputState == InputState.WARNIING
+    val isSaveFailed: Boolean = birthdateInputState == InputState.WARNING
     var isInputFocused by remember { mutableStateOf(false) }
     val isGuideMessageVisible = isInputFocused || birthdate.isNotBlank() || isSaveFailed
 
@@ -701,7 +701,7 @@ private fun SelfDescriptionContent(
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
-    val isSaveFailed: Boolean = descriptionInputState == InputState.WARNIING
+    val isSaveFailed: Boolean = descriptionInputState == InputState.WARNING
     var isInputFocused by remember { mutableStateOf(false) }
     val isGuidanceVisibe: Boolean = isInputFocused || description.isNotBlank() || isSaveFailed
 
@@ -787,7 +787,7 @@ private fun NickNameContent(
     var isInputFocused by remember { mutableStateOf(false) }
     val isGuideMessageVisible: Boolean = isInputFocused ||
             nickName.isNotBlank() ||
-            nickNameGuideMessage.inputState == InputState.WARNIING
+            nickNameGuideMessage.inputState == InputState.WARNING
 
     val textColor = when (nickNameGuideMessage.inputState) {
         InputState.DEFAULT ->
@@ -797,7 +797,7 @@ private fun NickNameContent(
                 PieceTheme.colors.dark3
             }
 
-        InputState.WARNIING -> PieceTheme.colors.error
+        InputState.WARNING -> PieceTheme.colors.error
     }
 
     SectionTitle(title = "닉네임")
@@ -881,7 +881,7 @@ private fun PhotoContent(
     onProfileImageChanged: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val isSaveFailed: Boolean = imageUrlInputState == InputState.WARNIING && imageUrl.isEmpty()
+    val isSaveFailed: Boolean = imageUrlInputState == InputState.WARNING && imageUrl.isEmpty()
 
     val singlePhotoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),

@@ -38,12 +38,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.puzzle.analytics.LocalAnalyticsHelper
+import com.puzzle.common.ui.PAGE_TRANSITION_DURATION
+import com.puzzle.common.ui.TEXT_DISPLAY_DURATION
 import com.puzzle.common.ui.animateScrollWhenFocus
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceTextInputLong
 import com.puzzle.designsystem.foundation.PieceTheme
-import com.puzzle.profile.graph.register.contract.RegisterProfileState.Page.Companion.PAGE_TRANSITION_DURATION
-import com.puzzle.profile.graph.register.contract.RegisterProfileState.Page.Companion.TEXT_DISPLAY_DURATION
 import com.puzzle.profile.graph.register.model.ValueTalkRegisterRO
 import kotlinx.coroutines.delay
 

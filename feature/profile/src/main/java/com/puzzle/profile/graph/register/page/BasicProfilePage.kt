@@ -56,9 +56,9 @@ import com.puzzle.designsystem.component.PieceTextInputSnsDropDown
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.profile.Contact
 import com.puzzle.domain.model.profile.ContactType
-import com.puzzle.profile.graph.basicprofile.contract.InputState
-import com.puzzle.profile.graph.basicprofile.contract.NickNameGuideMessage
 import com.puzzle.profile.graph.register.contract.RegisterProfileState
+import com.puzzle.profile.ui.InputState
+import com.puzzle.profile.ui.NickNameGuideMessage
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -210,7 +210,7 @@ private fun SnsPlatformContent(
     onDeleteClick: (Int) -> Unit,
     onAddContactClick: () -> Unit,
 ) {
-    val isSaveFailed: Boolean = (contactsInputState == InputState.WARNIING)
+    val isSaveFailed: Boolean = (contactsInputState == InputState.WARNING)
     val scope = rememberCoroutineScope()
     var previousContacts = remember { contacts }
 
@@ -301,7 +301,7 @@ private fun SnsActivityContent(
     onSnsActivityChanged: (Boolean) -> Unit,
 ) {
     val isSaveFailed: Boolean =
-        (isSnsActiveInputState == InputState.WARNIING && isSnsActive == null)
+        (isSnsActiveInputState == InputState.WARNING && isSnsActive == null)
 
     SectionTitle(title = stringResource(R.string.basic_profile_sns_activity_header))
 
@@ -347,7 +347,7 @@ private fun SmokeContent(
     isSmokeInputState: InputState,
     onSmokingStatusChanged: (Boolean) -> Unit,
 ) {
-    val isSaveFailed: Boolean = (isSmokeInputState == InputState.WARNIING && isSmoke == null)
+    val isSaveFailed: Boolean = (isSmokeInputState == InputState.WARNING && isSmoke == null)
 
     SectionTitle(title = stringResource(R.string.basic_profile_issmoking_header))
 
@@ -388,7 +388,7 @@ private fun JobContent(
     jobInputState: InputState,
     onJobDropDownClicked: () -> Unit,
 ) {
-    val isSaveFailed: Boolean = (jobInputState == InputState.WARNIING && job.isBlank())
+    val isSaveFailed: Boolean = (jobInputState == InputState.WARNING && job.isBlank())
 
     SectionTitle(title = stringResource(R.string.basic_profile_job_header))
 
@@ -445,7 +445,7 @@ private fun WeightContent(
             ),
     )
 
-    PieceVisibleAnimation(visible = weightInputState == InputState.WARNIING) {
+    PieceVisibleAnimation(visible = weightInputState == InputState.WARNING) {
         Text(
             text = when {
                 weight.isBlank() -> "필수 항목을 입력해 주세요."
@@ -495,7 +495,7 @@ private fun HeightContent(
             ),
     )
 
-    PieceVisibleAnimation(visible = heightInputState == InputState.WARNIING) {
+    PieceVisibleAnimation(visible = heightInputState == InputState.WARNING) {
         Text(
             text = when {
                 height.isBlank() -> "필수 항목을 입력해 주세요."
@@ -516,7 +516,7 @@ private fun LocationContent(
     locationInputState: InputState,
     onLocationDropDownClicked: () -> Unit,
 ) {
-    val isSaveFailed: Boolean = (locationInputState == InputState.WARNIING && location.isBlank())
+    val isSaveFailed: Boolean = (locationInputState == InputState.WARNING && location.isBlank())
 
     SectionTitle(title = stringResource(R.string.basic_profile_region))
 
@@ -545,7 +545,7 @@ private fun BirthdateContent(
     birthdateInputState: InputState,
     onBirthdateChanged: (String) -> Unit,
 ) {
-    val isSaveFailed: Boolean = (birthdateInputState == InputState.WARNIING)
+    val isSaveFailed: Boolean = (birthdateInputState == InputState.WARNING)
     var isInputFocused by remember { mutableStateOf(false) }
     val isGuideMessageVisible = (isInputFocused || birthdate.isNotBlank() || isSaveFailed)
     val density = LocalDensity.current
@@ -605,7 +605,7 @@ private fun SelfDescriptionContent(
     descriptionInputState: InputState,
     onDescribeMySelfChanged: (String) -> Unit,
 ) {
-    val isSaveFailed: Boolean = (descriptionInputState == InputState.WARNIING)
+    val isSaveFailed: Boolean = (descriptionInputState == InputState.WARNING)
     var isInputFocused by remember { mutableStateOf(false) }
     val isGuidanceVisible: Boolean = isInputFocused || description.isNotBlank() || isSaveFailed
     val density = LocalDensity.current
@@ -692,7 +692,7 @@ private fun NickNameContent(
     var isInputFocused by remember { mutableStateOf(false) }
     val isGuideMessageVisible: Boolean = isInputFocused ||
             nickName.isNotBlank() ||
-            nickNameGuideMessage.inputState == InputState.WARNIING
+            nickNameGuideMessage.inputState == InputState.WARNING
 
     val textColor = when (nickNameGuideMessage.inputState) {
         InputState.DEFAULT ->
@@ -702,7 +702,7 @@ private fun NickNameContent(
                 PieceTheme.colors.dark3
             }
 
-        InputState.WARNIING -> PieceTheme.colors.error
+        InputState.WARNING -> PieceTheme.colors.error
     }
 
     SectionTitle(title = stringResource(R.string.basic_profile_nickname_header))
@@ -787,7 +787,7 @@ private fun PhotoContent(
     profileImageUri: String? = null,
 ) {
     val isSaveFailed: Boolean =
-        profileImageUriInputState == InputState.WARNIING && profileImageUri == null
+        profileImageUriInputState == InputState.WARNING && profileImageUri == null
 
     val singlePhotoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
@@ -828,7 +828,8 @@ private fun PhotoContent(
                 painter = if (isSaveFailed) {
                     painterResource(R.drawable.ic_photo_error)
                 } else {
-                    painterResource(R.drawable.ic_plus_circle)
+                    if (profileImageUri != null) painterResource(R.drawable.ic_plus_circle)
+                    else painterResource(R.drawable.ic_edit)
                 },
                 contentDescription = null,
                 modifier = Modifier.align(Alignment.BottomEnd)

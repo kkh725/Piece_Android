@@ -1,9 +1,9 @@
 package com.puzzle.profile.graph.basicprofile.contract
 
 import com.airbnb.mvrx.MavericksState
-import com.puzzle.common.isValidBirthDateFormat
-import com.puzzle.designsystem.R
 import com.puzzle.domain.model.profile.Contact
+import com.puzzle.profile.ui.InputState
+import com.puzzle.profile.ui.NickNameGuideMessage
 
 data class BasicProfileState(
     val profileScreenState: ScreenState = ScreenState.SAVED,
@@ -31,13 +31,13 @@ data class BasicProfileState(
     val usingSnsPlatforms = contacts.map { it.type }.toSet()
 
     val isInputFieldIncomplete: Boolean = contacts.isEmpty() ||
-            descriptionInputState == InputState.WARNIING ||
-            birthdateInputState == InputState.WARNIING ||
-            locationInputState == InputState.WARNIING ||
-            heightInputState == InputState.WARNIING ||
-            weightInputState == InputState.WARNIING ||
-            jobInputState == InputState.WARNIING ||
-            imageUrlInputState == InputState.WARNIING ||
+            descriptionInputState == InputState.WARNING ||
+            birthdateInputState == InputState.WARNING ||
+            locationInputState == InputState.WARNING ||
+            heightInputState == InputState.WARNING ||
+            weightInputState == InputState.WARNING ||
+            jobInputState == InputState.WARNING ||
+            imageUrlInputState == InputState.WARNING ||
             (nickNameGuideMessage != NickNameGuideMessage.AVAILABLE
                     && nickNameGuideMessage != NickNameGuideMessage.DEFAULT)
 
@@ -48,83 +48,10 @@ data class BasicProfileState(
         nickNameGuideMessage == NickNameGuideMessage.LENGTH_GUIDE -> NickNameGuideMessage.DUPLICATE_CHECK_REQUIRED
         else -> nickNameGuideMessage
     }
-}
 
-enum class ScreenState {
-    EDITING,
-    SAVED,
-    SAVE_FAILED,
-}
-
-enum class NickNameGuideMessage(
-    val inputState: InputState,
-    val guideMessageId: Int
-) {
-    DEFAULT(
-        inputState = InputState.DEFAULT,
-        guideMessageId = R.string.empty,
-    ),
-    LENGTH_GUIDE(
-        inputState = InputState.DEFAULT,
-        guideMessageId = R.string.basic_profile_nickname_length_guide
-    ),
-    REQUIRED_FIELD(
-        inputState = InputState.WARNIING,
-        guideMessageId = R.string.basic_profile_required_field
-    ),
-    LENGTH_EXCEEDED_ERROR(
-        inputState = InputState.WARNIING,
-        guideMessageId = R.string.basic_profile_nickname_length_exceed_error
-    ),
-    ALREADY_IN_USE(
-        inputState = InputState.WARNIING,
-        guideMessageId = R.string.basic_profile_nickname_already_in_use
-    ),
-    AVAILABLE(
-        inputState = InputState.DEFAULT,
-        guideMessageId = R.string.basic_profile_nickname_available
-    ),
-    DUPLICATE_CHECK_REQUIRED(
-        inputState = InputState.WARNIING,
-        guideMessageId = R.string.basic_profile_nickname_duplicate_check_required
-    ),
-}
-
-enum class InputState {
-    DEFAULT,
-    WARNIING,
-    ;
-
-    companion object {
-        const val MAX_WEIGHT_INPUT_LENGTH: Int = 3
-        const val MAX_HEIGHT_INPUT_LENGTH: Int = 3
-
-        fun getInputState(fieldValue: String?): InputState =
-            if (fieldValue.isNullOrBlank()) WARNIING else DEFAULT
-
-        fun getInputState(fieldValue: Boolean?): InputState =
-            if (fieldValue == null) WARNIING else DEFAULT
-
-        fun getInputState(fieldValue: List<Contact>): InputState =
-            if (fieldValue.isEmpty() || fieldValue.find { it.content.isBlank() } != null) WARNIING
-            else DEFAULT
-
-        fun getBirthDateInputState(fieldValue: String?): InputState = when {
-            fieldValue.isNullOrBlank() -> WARNIING
-            !fieldValue.isValidBirthDateFormat() -> WARNIING
-            else -> DEFAULT
-        }
-
-        fun getHeightInputState(fieldValue: String?, isInSave: Boolean): InputState = when {
-            fieldValue.isNullOrBlank() -> if (isInSave) WARNIING else DEFAULT
-            fieldValue.length > MAX_HEIGHT_INPUT_LENGTH -> WARNIING
-            else -> DEFAULT
-        }
-
-        fun getWeightInputState(fieldValue: String?, isInSave: Boolean): InputState = when {
-            fieldValue.isNullOrBlank() -> if (isInSave) WARNIING else DEFAULT
-            fieldValue.length > MAX_WEIGHT_INPUT_LENGTH -> WARNIING
-            else -> DEFAULT
-        }
+    enum class ScreenState {
+        EDITING,
+        SAVED,
+        SAVE_FAILED,
     }
 }

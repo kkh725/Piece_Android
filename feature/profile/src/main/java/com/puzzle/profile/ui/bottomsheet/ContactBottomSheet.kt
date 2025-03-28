@@ -1,4 +1,4 @@
-package com.puzzle.profile.graph.register.bottomsheet
+package com.puzzle.profile.ui.bottomsheet
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth

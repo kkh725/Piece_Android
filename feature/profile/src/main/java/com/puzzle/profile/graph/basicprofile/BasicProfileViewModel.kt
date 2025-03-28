@@ -17,13 +17,13 @@ import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.profile.graph.basicprofile.contract.BasicProfileIntent
 import com.puzzle.profile.graph.basicprofile.contract.BasicProfileState
-import com.puzzle.profile.graph.basicprofile.contract.InputState
-import com.puzzle.profile.graph.basicprofile.contract.InputState.Companion.getBirthDateInputState
-import com.puzzle.profile.graph.basicprofile.contract.InputState.Companion.getHeightInputState
-import com.puzzle.profile.graph.basicprofile.contract.InputState.Companion.getInputState
-import com.puzzle.profile.graph.basicprofile.contract.InputState.Companion.getWeightInputState
-import com.puzzle.profile.graph.basicprofile.contract.NickNameGuideMessage
-import com.puzzle.profile.graph.basicprofile.contract.ScreenState
+import com.puzzle.profile.graph.basicprofile.contract.BasicProfileState.ScreenState
+import com.puzzle.profile.ui.InputState
+import com.puzzle.profile.ui.InputState.Companion.getBirthDateInputState
+import com.puzzle.profile.ui.InputState.Companion.getHeightInputState
+import com.puzzle.profile.ui.InputState.Companion.getStringInputState
+import com.puzzle.profile.ui.InputState.Companion.getWeightInputState
+import com.puzzle.profile.ui.NickNameGuideMessage
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -47,9 +47,7 @@ class BasicProfileViewModel @AssistedInject constructor(
     init {
         initMyProfile()
 
-        intents.receiveAsFlow()
-            .onEach(::processIntent)
-            .launchIn(viewModelScope)
+        intents.receiveAsFlow().onEach(::processIntent).launchIn(viewModelScope)
     }
 
     private fun initMyProfile() = viewModelScope.launch {
@@ -108,19 +106,17 @@ class BasicProfileViewModel @AssistedInject constructor(
             viewModelScope.launch {
                 val updatedState = currentState.copy(
                     nickNameGuideMessage = currentState.nickNameStateInSavingProfile,
-                    descriptionInputState = getInputState(currentState.description),
-                    imageUrlInputState = getInputState(currentState.imageUrl),
+                    descriptionInputState = getStringInputState(currentState.description),
+                    imageUrlInputState = getStringInputState(currentState.imageUrl),
                     birthdateInputState = getBirthDateInputState(currentState.birthdate),
-                    locationInputState = getInputState(currentState.location),
+                    locationInputState = getStringInputState(currentState.location),
                     heightInputState = getHeightInputState(
-                        fieldValue = currentState.height,
-                        isInSave = true
+                        fieldValue = currentState.height, isInSave = true
                     ),
                     weightInputState = getWeightInputState(
-                        fieldValue = currentState.weight,
-                        isInSave = true
+                        fieldValue = currentState.weight, isInSave = true
                     ),
-                    jobInputState = getInputState(currentState.job),
+                    jobInputState = getStringInputState(currentState.job),
                 )
 
                 setState { updatedState }
@@ -153,19 +149,17 @@ class BasicProfileViewModel @AssistedInject constructor(
 
     private fun checkNickNameDuplication() = withState { state ->
         viewModelScope.launch {
-            profileRepository.checkNickname(state.nickname)
-                .onSuccess { result ->
-                    setState {
-                        copy(
-                            isCheckingButtonEnabled = !result,
-                            nickNameGuideMessage = if (result) {
-                                NickNameGuideMessage.AVAILABLE
-                            } else {
-                                NickNameGuideMessage.ALREADY_IN_USE
-                            }
-                        )
-                    }
-                }.onFailure { errorHelper.sendError(it) }
+            profileRepository.checkNickname(state.nickname).onSuccess { result ->
+                setState {
+                    copy(
+                        isCheckingButtonEnabled = !result, nickNameGuideMessage = if (result) {
+                            NickNameGuideMessage.AVAILABLE
+                        } else {
+                            NickNameGuideMessage.ALREADY_IN_USE
+                        }
+                    )
+                }
+            }.onFailure { errorHelper.sendError(it) }
         }
     }
 
@@ -188,8 +182,7 @@ class BasicProfileViewModel @AssistedInject constructor(
                     ScreenState.EDITING
                 } else {
                     profileScreenState
-                },
-                isCheckingButtonEnabled = isCheckingButtonEnabled
+                }, isCheckingButtonEnabled = isCheckingButtonEnabled
             )
         }
     }
@@ -207,8 +200,7 @@ class BasicProfileViewModel @AssistedInject constructor(
                     ScreenState.EDITING
                 } else {
                     profileScreenState
-                },
-                descriptionInputState = InputState.DEFAULT
+                }, descriptionInputState = InputState.DEFAULT
             )
         }
     }
@@ -223,8 +215,7 @@ class BasicProfileViewModel @AssistedInject constructor(
                     ScreenState.EDITING
                 } else {
                     profileScreenState
-                },
-                birthdateInputState = InputState.DEFAULT
+                }, birthdateInputState = InputState.DEFAULT
             )
         }
     }
@@ -240,10 +231,8 @@ class BasicProfileViewModel @AssistedInject constructor(
                     ScreenState.EDITING
                 } else {
                     profileScreenState
-                },
-                heightInputState = getHeightInputState(
-                    fieldValue = newState.height,
-                    isInSave = true
+                }, heightInputState = getHeightInputState(
+                    fieldValue = newState.height, isInSave = true
                 )
             )
         }
@@ -262,10 +251,8 @@ class BasicProfileViewModel @AssistedInject constructor(
                     ScreenState.EDITING
                 } else {
                     profileScreenState
-                },
-                weightInputState = getWeightInputState(
-                    fieldValue = newState.weight,
-                    isInSave = true
+                }, weightInputState = getWeightInputState(
+                    fieldValue = newState.weight, isInSave = true
                 )
             )
         }
@@ -284,8 +271,7 @@ class BasicProfileViewModel @AssistedInject constructor(
                     ScreenState.EDITING
                 } else {
                     profileScreenState
-                },
-                jobInputState = InputState.DEFAULT
+                }, jobInputState = InputState.DEFAULT
             )
         }
         eventHelper.sendEvent(PieceEvent.HideBottomSheet)
@@ -304,8 +290,7 @@ class BasicProfileViewModel @AssistedInject constructor(
                     ScreenState.EDITING
                 } else {
                     profileScreenState
-                },
-                locationInputState = InputState.DEFAULT
+                }, locationInputState = InputState.DEFAULT
             )
         }
         eventHelper.sendEvent(PieceEvent.HideBottomSheet)

@@ -1,4 +1,4 @@
-package com.puzzle.profile.graph.register.bottomsheet
+package com.puzzle.profile.ui.bottomsheet
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
@@ -32,34 +32,34 @@ import com.puzzle.designsystem.component.PieceBottomSheetListItemDefault
 import com.puzzle.designsystem.component.PieceBottomSheetListItemExpandable
 import com.puzzle.designsystem.component.PieceSolidButton
 import com.puzzle.designsystem.component.PieceTextInputDefault
-import com.puzzle.profile.graph.register.contract.RegisterProfileState.Location
+import com.puzzle.profile.ui.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun LocationBottomSheet(
-    selectedLocation: String,
-    updateSelectLocation: (String) -> Unit,
+internal fun JobBottomSheet(
+    selectedJob: String,
+    updateSelectJob: (String) -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
     val scrollState = rememberScrollState()
     val scope = rememberCoroutineScope()
-    var tempSelectedLocation by remember(selectedLocation) { mutableStateOf(selectedLocation) }
-    var tempOtherLocation by remember(selectedLocation) {
+    var tempSelectedJob by remember(selectedJob) { mutableStateOf(selectedJob) }
+    var tempOtherJob by remember(selectedJob) {
         mutableStateOf(
-            if (selectedLocation in Location.entries
+            if (selectedJob in Job.entries
                     .map { it.displayName }
                     .toSet()
             ) {
                 ""
             } else {
-                selectedLocation
+                selectedJob
             }
         )
     }
 
-    LaunchedEffect(tempSelectedLocation) {
-        if (tempSelectedLocation == Location.OTHER.displayName) {
+    LaunchedEffect(tempSelectedJob) {
+        if (tempSelectedJob == Job.OTHER.displayName) {
             delay(200L)
             scrollState.animateScrollTo(scrollState.maxValue)
         }
@@ -73,10 +73,7 @@ internal fun LocationBottomSheet(
             .padding(horizontal = 20.dp)
             .imePadding(),
     ) {
-        PieceBottomSheetHeader(
-            title = stringResource(R.string.basicinfocard_location),
-            subTitle = stringResource(R.string.basicinfocard_location_hint),
-        )
+        PieceBottomSheetHeader(title = stringResource(R.string.basicinfocard_job))
 
         Column(
             modifier = Modifier
@@ -85,17 +82,17 @@ internal fun LocationBottomSheet(
                 .padding(top = 12.dp)
                 .verticalScroll(scrollState),
         ) {
-            Location.entries.forEach { location ->
-                if (location == Location.OTHER) {
+            Job.entries.forEach { job ->
+                if (job == Job.OTHER) {
                     PieceBottomSheetListItemExpandable(
-                        label = location.displayName,
-                        checked = location.displayName == tempSelectedLocation,
-                        onChecked = { tempSelectedLocation = location.displayName },
+                        label = job.displayName,
+                        checked = job.displayName == tempSelectedJob,
+                        onChecked = { tempSelectedJob = job.displayName },
                         expandableContent = {
                             PieceTextInputDefault(
-                                value = tempOtherLocation,
+                                value = tempOtherJob,
                                 hint = stringResource(R.string.basicinfocard_job_hint),
-                                onValueChange = { tempOtherLocation = it },
+                                onValueChange = { tempOtherJob = it },
                                 modifier = Modifier
                                     .padding(bottom = 16.dp)
                                     .onFocusChanged {
@@ -107,14 +104,14 @@ internal fun LocationBottomSheet(
                                         }
                                     },
                             ) {
-                                if (tempOtherLocation.isNotEmpty()) {
+                                if (tempOtherJob.isNotEmpty()) {
                                     Image(
                                         painter = painterResource(R.drawable.ic_delete_circle),
                                         contentDescription = null,
                                         modifier = Modifier
                                             .padding(start = 8.dp)
                                             .size(20.dp)
-                                            .clickable { tempOtherLocation = "" },
+                                            .clickable { tempOtherJob = "" },
                                     )
                                 }
                             }
@@ -122,9 +119,9 @@ internal fun LocationBottomSheet(
                     )
                 } else {
                     PieceBottomSheetListItemDefault(
-                        label = location.displayName,
-                        checked = location.displayName == tempSelectedLocation,
-                        onChecked = { tempSelectedLocation = location.displayName },
+                        label = job.displayName,
+                        checked = job.displayName == tempSelectedJob,
+                        onChecked = { tempSelectedJob = job.displayName },
                     )
                 }
             }
@@ -133,18 +130,18 @@ internal fun LocationBottomSheet(
         PieceSolidButton(
             label = stringResource(R.string.apply),
             onClick = {
-                updateSelectLocation(
-                    if (tempSelectedLocation == Location.OTHER.displayName) tempOtherLocation
-                    else tempSelectedLocation
+                updateSelectJob(
+                    if (tempSelectedJob == Job.OTHER.displayName) tempOtherJob
+                    else tempSelectedJob
                 )
             },
-            enabled = (tempSelectedLocation.isNotEmpty() && tempSelectedLocation != Location.OTHER.displayName) ||
-                    (tempSelectedLocation == Location.OTHER.displayName && tempOtherLocation.isNotEmpty()),
+            enabled = (tempSelectedJob.isNotEmpty() && tempSelectedJob != Job.OTHER.displayName)
+                    || (tempSelectedJob == Job.OTHER.displayName && tempOtherJob.isNotEmpty()),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 12.dp, bottom = 10.dp),
         )
     }
 
-    TrackScreenViewEvent(screenName = "basic_info_region_bottonsheet")
+    TrackScreenViewEvent(screenName = "basic_info_job_bottonsheet")
 }

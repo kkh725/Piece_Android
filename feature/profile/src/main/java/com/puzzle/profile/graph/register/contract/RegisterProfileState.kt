@@ -1,14 +1,13 @@
 package com.puzzle.profile.graph.register.contract
 
 import com.airbnb.mvrx.MavericksState
-import com.puzzle.designsystem.R
 import com.puzzle.domain.model.profile.Contact
 import com.puzzle.domain.model.profile.ContactType
 import com.puzzle.domain.model.user.UserRole
-import com.puzzle.profile.graph.basicprofile.contract.InputState
-import com.puzzle.profile.graph.basicprofile.contract.NickNameGuideMessage
 import com.puzzle.profile.graph.register.model.ValuePickRegisterRO
 import com.puzzle.profile.graph.register.model.ValueTalkRegisterRO
+import com.puzzle.profile.ui.InputState
+import com.puzzle.profile.ui.NickNameGuideMessage
 
 data class RegisterProfileState(
     val userRole: UserRole = UserRole.REGISTER,
@@ -49,14 +48,14 @@ data class RegisterProfileState(
     val usingSnsPlatforms = contacts.map { it.type }.toSet()
 
     val isInputFieldIncomplete: Boolean = contacts.isEmpty() ||
-            descriptionInputState == InputState.WARNIING ||
-            birthdateInputState == InputState.WARNIING ||
-            locationInputState == InputState.WARNIING ||
-            heightInputState == InputState.WARNIING ||
-            weightInputState == InputState.WARNIING ||
-            jobInputState == InputState.WARNIING ||
-            imageUrlInputState == InputState.WARNIING ||
-            contactsInputState == InputState.WARNIING ||
+            descriptionInputState == InputState.WARNING ||
+            birthdateInputState == InputState.WARNING ||
+            locationInputState == InputState.WARNING ||
+            heightInputState == InputState.WARNING ||
+            weightInputState == InputState.WARNING ||
+            jobInputState == InputState.WARNING ||
+            imageUrlInputState == InputState.WARNING ||
+            contactsInputState == InputState.WARNING ||
             (nickNameGuideMessage != NickNameGuideMessage.AVAILABLE
                     && nickNameGuideMessage != NickNameGuideMessage.DEFAULT)
 
@@ -69,37 +68,6 @@ data class RegisterProfileState(
             else -> nickNameGuideMessage
         }
 
-    enum class Location(val displayName: String) {
-        SEOUL("서울특별시"),
-        GYEONGGI("경기도"),
-        BUSAN("부산광역시"),
-        DAEGU("대구광역시"),
-        INCHEON("인천광역시"),
-        GWANGJU("광주광역시"),
-        DAEJEON("대전광역시"),
-        ULSAN("울산광역시"),
-        SEJONG("세종특별자치시"),
-        GANGWON("강원도"),
-        CHUNGBUK("충청북도"),
-        CHUNGNAM("충청남도"),
-        JEONBUK("전라북도"),
-        JEONNAM("전라남도"),
-        GYEONGBUK("경상북도"),
-        GYEONGNAM("경상남도"),
-        JEJU("제주특별자치도"),
-        OTHER("기타");
-    }
-
-    enum class Job(val displayName: String) {
-        STUDENT("학생"),
-        EMPLOYEE("직장인"),
-        EXPERT("전문직"),
-        CIVIL_SERVANT("공무원"),
-        BUSINESSMAN("사업가"),
-        FREELANCER("프리랜서"),
-        OTHER("기타");
-    }
-
     enum class Page(val title: String) {
         BASIC_PROFILE(title = ""),
         VALUE_PICK(title = "가치관 Pick"),
@@ -107,15 +75,6 @@ data class RegisterProfileState(
         AI_LOADING(title = ""),
         COMPLETE(title = "")
         ;
-
-        fun getBottomButtonTextId(): Int? =
-            when (this) {
-                BASIC_PROFILE -> R.string.next
-                VALUE_TALK -> R.string.generate_profile
-                VALUE_PICK -> R.string.next
-                COMPLETE -> R.string.check_my_profile
-                AI_LOADING -> null
-            }
 
         fun getNextPage(): Page? =
             when (this) {
@@ -128,15 +87,11 @@ data class RegisterProfileState(
 
         fun getPreviousPage(): Page? =
             when (this) {
-                COMPLETE -> VALUE_TALK
+                COMPLETE -> AI_LOADING
+                AI_LOADING -> VALUE_TALK
                 VALUE_TALK -> VALUE_PICK
                 VALUE_PICK -> BASIC_PROFILE
                 else -> null
             }
-
-        companion object {
-            const val TEXT_DISPLAY_DURATION = 3000L
-            const val PAGE_TRANSITION_DURATION = 1000
-        }
     }
 }
