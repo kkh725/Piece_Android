@@ -5,6 +5,8 @@ plugins {
 
 android {
     namespace = "com.puzzle.navigation"
+
+    buildTypes { release { consumerProguardFiles("consumer-rules.pro") } }
 }
 
 dependencies {

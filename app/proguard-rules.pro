@@ -20,4 +20,3 @@
 
 -keepattributes KotlinMetadata
 -keepattributes *Annotation*
-

@@ -1,7 +1,5 @@
 package com.puzzle.navigation
 
-import android.util.Log
-import androidx.annotation.Keep
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -31,9 +29,7 @@ private val FULL_SCREEN_ROUTES = setOf(
 )
 
 fun NavDestination?.shouldHideBottomBar(): Boolean = this?.hierarchy?.any { destination ->
-    Log.d("test", destination.route.toString())
     HIDDEN_BOTTOM_BAR_ROUTES.any {
-        Log.d("test", "내부 검사 :"+it.simpleName ?: "")
         destination.route?.startsWith(it.qualifiedName ?: "") == true
     }
 } ?: false

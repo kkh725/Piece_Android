@@ -26,6 +26,8 @@ android {
                 "PIECE_BASE_URL",
                 "\"${localProperties["PIECE_PROD_BASE_URL"]}\"",
             )
+
+            consumerProguardFiles("consumer-rules.pro")
         }
     }
 
