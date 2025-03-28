@@ -2,6 +2,7 @@ package com.puzzle.data.repository
 
 import com.puzzle.common.suspendRunCatching
 import com.puzzle.data.image.ImageResizer
+import com.puzzle.data.image.UriScheme
 import com.puzzle.datastore.datasource.profile.LocalProfileDataSource
 import com.puzzle.datastore.datasource.token.LocalTokenDataSource
 import com.puzzle.datastore.datasource.user.LocalUserDataSource
@@ -138,6 +139,12 @@ class ProfileRepositoryImpl @Inject constructor(
         imageUrl: String,
         contacts: List<Contact>
     ): Result<MyProfileBasic> = suspendRunCatching {
+        val uploadedImageUrl = if (UriScheme.isLocalUri(imageUrl)) {
+            imageResizer.resizeImage(imageUrl).use { imageInputStream ->
+                profileDataSource.uploadProfileImage(imageInputStream).getOrThrow()
+            }
+        } else imageUrl
+
         val updatedProfileBasic = profileDataSource.updateMyProfileBasic(
             description = description,
             nickname = nickname,
@@ -148,7 +155,7 @@ class ProfileRepositoryImpl @Inject constructor(
             job = job,
             smokingStatus = smokingStatus,
             snsActivityLevel = snsActivityLevel,
-            imageUrl = imageUrl,
+            imageUrl = uploadedImageUrl,
             contacts = contacts
         ).getOrThrow().toDomain()
 
@@ -190,9 +197,11 @@ class ProfileRepositoryImpl @Inject constructor(
         valuePicks: List<ValuePickAnswer>,
         valueTalks: List<ValueTalkAnswer>
     ): Result<Unit> = suspendRunCatching {
-        val uploadedImageUrl = imageResizer.resizeImage(imageUrl).use { imageInputStream ->
-            profileDataSource.uploadProfileImage(imageInputStream).getOrThrow()
-        }
+        val uploadedImageUrl = if (UriScheme.isLocalUri(imageUrl)) {
+            imageResizer.resizeImage(imageUrl).use { imageInputStream ->
+                profileDataSource.uploadProfileImage(imageInputStream).getOrThrow()
+            }
+        } else imageUrl
 
         val response = profileDataSource.uploadProfile(
             birthdate = birthdate,
@@ -242,9 +251,11 @@ class ProfileRepositoryImpl @Inject constructor(
         valuePicks: List<ValuePickAnswer>,
         valueTalks: List<ValueTalkAnswer>
     ): Result<Unit> = suspendRunCatching {
-        val uploadedImageUrl = imageResizer.resizeImage(imageUrl).use { imageInputStream ->
-            profileDataSource.uploadProfileImage(imageInputStream).getOrThrow()
-        }
+        val uploadedImageUrl = if (UriScheme.isLocalUri(imageUrl)) {
+            imageResizer.resizeImage(imageUrl).use { imageInputStream ->
+                profileDataSource.uploadProfileImage(imageInputStream).getOrThrow()
+            }
+        } else imageUrl
 
         profileDataSource.updateProfile(
             birthdate = birthdate,

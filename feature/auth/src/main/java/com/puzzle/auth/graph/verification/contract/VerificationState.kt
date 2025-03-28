@@ -3,7 +3,7 @@ package com.puzzle.auth.graph.verification.contract
 import com.airbnb.mvrx.MavericksState
 import com.puzzle.common.formatTimeToMinuteSecond
 import com.puzzle.designsystem.R
-import com.puzzle.domain.model.auth.Timer
+import com.puzzle.domain.model.Timer
 
 data class VerificationState(
     val isValidPhoneNumber: Boolean = true,

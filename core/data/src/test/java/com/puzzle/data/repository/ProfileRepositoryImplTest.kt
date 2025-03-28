@@ -143,7 +143,7 @@ class ProfileRepositoryImplTest {
             description = "안녕하세요 반갑습니다.",
             height = 250,
             weight = 123,
-            imageUrl = "image_url",
+            imageUrl = "content://sample/path",
             job = "개발자",
             location = "서울",
             nickname = "태태",
@@ -164,6 +164,7 @@ class ProfileRepositoryImplTest {
         val updatedValueTalks = listOf(
             MyValueTalk(
                 id = 1,
+                questionId = 1,
                 category = "음주",
                 title = "술자리에 대한 대화",
                 answer = "가끔 즐깁니다.",
@@ -188,6 +189,7 @@ class ProfileRepositoryImplTest {
         val updatedValuePicks = listOf(
             MyValuePick(
                 id = 1,
+                questionId = 1,
                 category = "취미",
                 question = "주말에 주로 무엇을 하나요?",
                 answerOptions = listOf(),
@@ -236,11 +238,66 @@ class ProfileRepositoryImplTest {
     }
 
     @Test
+    fun `프로필 기본 정보 업데이트 시 로컬 URI일 경우 리사이징 후 저장된다`() = runTest {
+        // given
+        val contacts = listOf(
+            Contact(ContactType.KAKAO_TALK_ID, "user123"),
+            Contact(ContactType.PHONE_NUMBER, "010-1234-5678")
+        )
+
+        // when
+        profileRepository.updateMyProfileBasic(
+            description = "새로운 자기소개",
+            nickname = "업데이트된닉네임",
+            birthdate = "1995-01-01",
+            height = 180,
+            weight = 75,
+            location = "서울 강남구",
+            job = "소프트웨어 엔지니어",
+            smokingStatus = "비흡연",
+            snsActivityLevel = "보통",
+            imageUrl = "content://sample/path",
+            contacts = contacts
+        )
+
+        // then
+        assertEquals(1, imageResizer.resizeImageCallCount)
+    }
+
+    @Test
+    fun `프로필 기본 정보 업데이트 시 로컬 URI가 아닐 경우 리사이징하지 않는다`() = runTest {
+        // given
+        val contacts = listOf(
+            Contact(ContactType.KAKAO_TALK_ID, "user123"),
+            Contact(ContactType.PHONE_NUMBER, "010-1234-5678")
+        )
+
+        // when
+        profileRepository.updateMyProfileBasic(
+            description = "새로운 자기소개",
+            nickname = "업데이트된닉네임",
+            birthdate = "1995-01-01",
+            height = 180,
+            weight = 75,
+            location = "서울 강남구",
+            job = "소프트웨어 엔지니어",
+            smokingStatus = "비흡연",
+            snsActivityLevel = "보통",
+            imageUrl = "https://sample/path",
+            contacts = contacts
+        )
+
+        // then
+        assertEquals(0, imageResizer.resizeImageCallCount)
+    }
+
+    @Test
     fun `가치관Talk 요약 업데이트 시 로컬에 저장된다`() = runTest {
         // given
         val originValueTalks = listOf(
             MyValueTalk(
                 id = 1,
+                questionId = 1,
                 category = "음주",
                 title = "술자리에 대한 대화",
                 answer = "가끔 즐깁니다.",
