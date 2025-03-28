@@ -1,6 +1,3 @@
-# ConfigDataSource.Key 객체의 난독화 방지
--keep class com.puzzle.network.source.configure.ConfigDataSource$Key { *; }
-
 ## Retrofit
 # https://github.com/square/retrofit/blob/trunk/retrofit/src/main/resources/META-INF/proguard/retrofit2.pro
 -keepattributes RuntimeVisibleAnnotations, RuntimeVisibleParameterAnnotations
@@ -20,7 +17,6 @@
 
 -keep,allowobfuscation,allowshrinking interface retrofit2.Call
 -keep,allowobfuscation,allowshrinking class retrofit2.Response
--keep,allowobfuscation,allowshrinking class kotlin.coroutines.** { *; }
 -keep,allowobfuscation,allowshrinking class kotlin.coroutines.Continuation
 
 -if interface * { @retrofit2.http.* public *** *(...); }
@@ -29,3 +25,6 @@
 ## DTO 및 CallAdapter에서 사용중인 Result 난독화 방지
 -keep class com.puzzle.network.model.** { *; }
 -keep class kotlin.Result { *; }
+
+# ConfigDataSource.Key 객체의 난독화 방지
+-keep class com.puzzle.network.source.configure.ConfigDataSource$Key { *; }

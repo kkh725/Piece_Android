@@ -8,7 +8,7 @@ class AmplitudeAnalyticsHelper @Inject constructor(
     private val amplitude: Amplitude,
 ) : AnalyticsHelper() {
     override fun logEvent(event: AnalyticsEvent) {
-//        amplitude.track(event = event.toAmplitudeEvent()) for Test
+        amplitude.track(event = event.toAmplitudeEvent())
     }
 
     override fun setUserId(userId: String?) {

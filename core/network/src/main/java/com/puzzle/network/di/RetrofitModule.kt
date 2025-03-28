@@ -42,11 +42,11 @@ object RetrofitModule {
             .addInterceptor(interceptor)
             .authenticator(authenticator)
 
-        if (BuildConfig.DEBUG) {
+//        if (BuildConfig.DEBUG) {
             val loggingInterceptor = HttpLoggingInterceptor()
             loggingInterceptor.level = HttpLoggingInterceptor.Level.BODY
             builder.addInterceptor(loggingInterceptor)
-        }
+//        }
 
         return builder.build()
     }

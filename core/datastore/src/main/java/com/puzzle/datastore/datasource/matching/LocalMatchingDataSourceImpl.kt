@@ -43,7 +43,6 @@ class LocalMatchingDataSourceImpl @Inject constructor(
 
     override suspend fun setOpponentProfile(opponentProfile: OpponentProfile) {
         if (this.opponentProfile.first()?.matchId != opponentProfile.matchId) {
-            Log.d("test", "초기화")
             dataStore.setValue(IS_FIRST_MATCHING, true)
             dataStore.setValue(IS_NEW_MATCHING, true)
         }
