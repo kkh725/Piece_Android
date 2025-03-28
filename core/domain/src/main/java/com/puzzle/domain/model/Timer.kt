@@ -1,4 +1,4 @@
-package com.puzzle.domain.model.auth
+package com.puzzle.domain.model
 
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow

@@ -16,6 +16,7 @@ data class GetMyValueTalksResponse(
 @Serializable
 data class MyValueTalkResponse(
     @SerialName("profileValueTalkId") val id: Int?,
+    @SerialName("valueTalkId") val questionId: Int?,
     val title: String?,
     val category: String?,
     val answer: String?,
@@ -25,6 +26,7 @@ data class MyValueTalkResponse(
 ) {
     fun toDomain() = MyValueTalk(
         id = id ?: UNKNOWN_INT,
+        questionId = questionId ?: UNKNOWN_INT,
         title = title ?: UNKNOWN_STRING,
         category = category ?: UNKNOWN_STRING,
         answer = answer ?: UNKNOWN_STRING,

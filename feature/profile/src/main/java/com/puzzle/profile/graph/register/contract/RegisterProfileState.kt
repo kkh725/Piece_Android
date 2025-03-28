@@ -119,7 +119,7 @@ data class RegisterProfileState(
 
         fun getNextPage(): Page? =
             when (this) {
-                BASIC_PROFILE -> VALUE_TALK
+                BASIC_PROFILE -> VALUE_PICK
                 VALUE_PICK -> VALUE_TALK
                 VALUE_TALK -> AI_LOADING
                 AI_LOADING -> COMPLETE

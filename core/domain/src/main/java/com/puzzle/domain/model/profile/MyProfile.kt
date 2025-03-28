@@ -25,6 +25,7 @@ data class MyProfileBasic(
 
 data class MyValuePick(
     val id: Int,
+    val questionId: Int?,
     val category: String,
     val question: String,
     val answerOptions: List<AnswerOption>,
@@ -33,6 +34,7 @@ data class MyValuePick(
 
 data class MyValueTalk(
     val id: Int,
+    val questionId: Int,
     val category: String,
     val title: String,
     val answer: String,

@@ -46,6 +46,7 @@ class FakeProfileDataSource : ProfileDataSource {
         val responses = valueTalks.map { valueTalk ->
             MyValueTalkResponse(
                 id = valueTalk.id,
+                questionId = valueTalk.questionId,
                 title = valueTalk.title,
                 category = valueTalk.category,
                 answer = valueTalk.answer,
@@ -62,6 +63,7 @@ class FakeProfileDataSource : ProfileDataSource {
         val responses = valuePicks.map { valuePick ->
             MyValuePickResponse(
                 id = valuePick.id,
+                questionId = valuePick.questionId,
                 category = valuePick.category,
                 question = valuePick.question,
                 answerOptions = valuePick.answerOptions.map {

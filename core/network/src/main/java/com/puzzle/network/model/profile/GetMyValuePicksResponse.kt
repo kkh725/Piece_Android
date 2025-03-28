@@ -16,6 +16,7 @@ data class GetMyValuePicksResponse(
 @Serializable
 data class MyValuePickResponse(
     @SerialName("profileValuePickId") val id: Int?,
+    @SerialName("valuePickId") val questionId: Int?,
     val category: String?,
     val question: String?,
     @SerialName("answers") val answerOptions: List<ValuePickAnswerResponse>?,
@@ -23,6 +24,7 @@ data class MyValuePickResponse(
 ) {
     fun toDomain() = MyValuePick(
         id = id ?: UNKNOWN_INT,
+        questionId = questionId ?: UNKNOWN_INT,
         category = category ?: UNKNOWN_STRING,
         question = question ?: UNKNOWN_STRING,
         answerOptions = answerOptions?.map(ValuePickAnswerResponse::toDomain) ?: emptyList(),
