@@ -65,7 +65,7 @@ fun PieceSnackBar(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .padding(bottom = snackBarPosition)
+            .padding(bottom = snackBarPosition, start = 20.dp, end = 20.dp)
             .wrapContentSize()
             .clip(RoundedCornerShape(12.dp))
             .background(backgroundColor)
