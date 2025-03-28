@@ -232,6 +232,7 @@ private fun ValuePickPreview() {
                 valuePicks = listOf(
                     MyValuePick(
                         id = 0,
+                        questionId = 0,
                         category = "음주",
                         question = "사귀는 사람과 함께 술을 마시는 것을 좋아하나요?",
                         selectedAnswer = 1,
@@ -248,6 +249,7 @@ private fun ValuePickPreview() {
                     ),
                     MyValuePick(
                         id = 1,
+                        questionId = 1,
                         category = "만남 빈도",
                         question = "주말에 얼마나 자주 데이트를 하고싶나요?",
                         selectedAnswer = 1,
@@ -264,6 +266,7 @@ private fun ValuePickPreview() {
                     ),
                     MyValuePick(
                         id = 2,
+                        questionId = 2,
                         category = "연락 빈도",
                         question = "연인 사이에 얼마나 자주 연락하는게 좋은가요?",
                         selectedAnswer = 1,
@@ -280,6 +283,7 @@ private fun ValuePickPreview() {
                     ),
                     MyValuePick(
                         id = 3,
+                        questionId = 3,
                         category = "연락 방식",
                         question = "연락할 때 어떤 방법을 더 좋아하나요?",
                         selectedAnswer = 1,
@@ -296,6 +300,7 @@ private fun ValuePickPreview() {
                     ),
                     MyValuePick(
                         id = 4,
+                        questionId = 4,
                         category = "데이트",
                         question = "공공장소에서 연인 티를 내는 것에 대해 어떻게 생각하나요?",
                         selectedAnswer = 2,
@@ -312,6 +317,7 @@ private fun ValuePickPreview() {
                     ),
                     MyValuePick(
                         id = 5,
+                        questionId = 5,
                         category = "장거리 연애",
                         question = "장거리 연애에 대해 어떻게 생각하나요?",
                         selectedAnswer = 1,
@@ -328,6 +334,7 @@ private fun ValuePickPreview() {
                     ),
                     MyValuePick(
                         id = 6,
+                        questionId = 6,
                         category = "SNS",
                         question = "연인이 활발한 SNS 활동을 하거나 게스타라면 기분이 어떨 것 같나요?",
                         selectedAnswer = 2,
