@@ -74,6 +74,12 @@ jobs:
           name: app-release.aab
           path: app/build/outputs/bundle/release/app-release.aab
 
+      - name: Upload ProGuard Mapping
+        uses: actions/upload-artifact@v4
+        with:
+          name: mapping
+          path: app/build/outputs/mapping/release/mapping.txt
+
       - name: Install Firebase CLI
         run: curl -sL firebase.tools | bash
 
