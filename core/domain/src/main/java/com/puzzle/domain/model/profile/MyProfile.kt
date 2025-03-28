@@ -14,8 +14,13 @@ data class MyProfileBasic(
     val imageUrl: String,
     val contacts: List<Contact>,
 ) {
-    fun isSmoke(): Boolean = smokingStatus == "흡연"
-    fun isSnsActive(): Boolean = snsActivityLevel == "활동"
+    fun isSmoke(): Boolean = smokingStatus == SMOKE
+    fun isSnsActive(): Boolean = snsActivityLevel == SNS_ACTIVITY
+
+    private companion object {
+        const val SMOKE = "흡연"
+        const val SNS_ACTIVITY = "활동"
+    }
 }
 
 data class MyValuePick(

@@ -196,8 +196,8 @@ private fun ValueTalkCard(
             painter = painterResource(id = icons[idxInRange]),
             contentDescription = "basic info 배경화면",
             modifier = Modifier
-                .size(60.dp)
-                .padding(bottom = 24.dp),
+                .padding(bottom = 24.dp)
+                .size(60.dp),
         )
 
         Text(
