@@ -139,9 +139,7 @@ class MainActivity : ComponentActivity() {
                                 navigateToBottomNaviDestination = { bottomNaviDestination ->
                                     if (isPendingUser(bottomNaviDestination, userRole)) {
                                         eventHelper.sendEvent(
-                                            PieceEvent.ShowSnackBar(
-                                                msg = getString(R.string.profile_block_descriptioin)
-                                            )
+                                            PieceEvent.ShowSnackBar(msg = getString(R.string.profile_block_descriptioin))
                                         )
                                     } else {
                                         navigationHelper.navigate(BottomNaviTo(bottomNaviDestination))

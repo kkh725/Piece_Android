@@ -12,13 +12,9 @@
 #   public *;
 #}
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+-keepclassmembers class android.content.Intent {
+    public java.lang.String getStringExtra(java.lang.String);
+}
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
-
--keep class com.google.android.gms.** { *; }
--keep class com.google.firebase.** { *; }
+# 모든 Route 관련 클래스 보호 (sealed 클래스 및 data object 포함)
+-keep class com.puzzle.navigation.** { *; }

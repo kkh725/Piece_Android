@@ -12,10 +12,5 @@
 #   public *;
 #}
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
-
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# com.puzzle.navigation 패키지 내의 모든 클래스 이름을 유지합니다.
+-keep class com.puzzle.navigation.** { *; }
