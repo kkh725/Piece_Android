@@ -91,7 +91,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
                 val newValuePicks = valuePicks.map { valuePick ->
                     myValuePicks.find { it.questionId == valuePick.id }?.let { myValuePick ->
                         ValuePickRegisterRO(
-                            id = myValuePick.id,
+                            id = myValuePick.questionId,
                             category = myValuePick.category,
                             question = myValuePick.question,
                             answerOptions = myValuePick.answerOptions,
@@ -111,7 +111,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
                 val newValueTalks = valueTalks.map { valueTalk ->
                     myValueTalks.find { it.questionId == valueTalk.id }?.let { myValueTalk ->
                         ValueTalkRegisterRO(
-                            id = myValueTalk.id,
+                            id = myValueTalk.questionId,
                             category = myValueTalk.category,
                             title = myValueTalk.title,
                             guides = myValueTalk.guides,
