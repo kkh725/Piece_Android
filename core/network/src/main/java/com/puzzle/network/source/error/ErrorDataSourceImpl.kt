@@ -9,4 +9,12 @@ class ErrorDataSourceImpl @Inject constructor(
     override suspend fun logError(exception: Throwable) {
         firebaseCrashlytics.recordException(exception)
     }
+
+    override suspend fun setUserId(userId: String) {
+        firebaseCrashlytics.setUserId(userId)
+    }
+
+    override suspend fun clearUserId() {
+        firebaseCrashlytics.setUserId("")
+    }
 }

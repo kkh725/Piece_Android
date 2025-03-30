@@ -51,32 +51,30 @@ class SettingViewModel @AssistedInject constructor(
 
     private fun initSetting() = viewModelScope.launch {
         launch {
-            userRepository.getUserSettingInfo()
-                .onSuccess {
-                    setState {
-                        copy(
-                            isContactBlocked = it.isAcquaintanceBlockEnabled,
-                            isPushNotificationEnabled = it.isNotificationEnabled,
-                            isMatchingNotificationEnabled = it.isMatchNotificationEnabled,
-                        )
-                    }
+            userRepository.getUserSettingInfo().onSuccess {
+                setState {
+                    copy(
+                        isContactBlocked = it.isAcquaintanceBlockEnabled,
+                        isPushNotificationEnabled = it.isNotificationEnabled,
+                        isMatchingNotificationEnabled = it.isMatchNotificationEnabled,
+                    )
                 }
-                .onFailure { errorHelper.sendError(it) }
+            }.onFailure { errorHelper.sendError(it) }
         }
 
         launch {
-            configureRepository.isNotificationEnabled()
-                .onSuccess { setState { copy(isNotificationEnabled = it) } }
-                .onFailure { errorHelper.sendError(it) }
+            configureRepository.isNotificationEnabled().onSuccess {
+                setState { copy(isNotificationEnabled = it) }
+            }.onFailure { errorHelper.sendError(it) }
         }
 
         syncBlockTime()
     }
 
     private fun syncBlockTime() = viewModelScope.launch {
-        userRepository.getBlockSyncTime()
-            .onSuccess { setState { copy(lastRefreshTime = it.toBlockSyncFormattedTime()) } }
-            .onFailure { errorHelper.sendError(it) }
+        userRepository.getBlockSyncTime().onSuccess {
+            setState { copy(lastRefreshTime = it.toBlockSyncFormattedTime()) }
+        }.onFailure { errorHelper.sendError(it) }
     }
 
     internal fun setAppVersion(version: String) = setState {
@@ -114,64 +112,52 @@ class SettingViewModel @AssistedInject constructor(
         }
     }
 
-    private fun moveToWithdrawScreen() =
-        navigationHelper.navigate(To(SettingGraph.WithdrawRoute))
+    private fun moveToWithdrawScreen() = navigationHelper.navigate(To(SettingGraph.WithdrawRoute))
 
     private fun navigateToWebView(title: String, url: String) =
-        navigationHelper.navigate(
-            To(
-                SettingGraph.WebViewRoute(
-                    title = title,
-                    url = url
-                )
-            )
-        )
+        navigationHelper.navigate(To(SettingGraph.WebViewRoute(title = title, url = url)))
 
     private suspend fun logout() {
-        authRepository.logout()
-            .onSuccess {
-                analyticsHelper.clearUserId()
+        authRepository.logout().onSuccess {
+            analyticsHelper.clearUserId()
+            errorHelper.clearUserId()
 
-                navigationHelper.navigate(NavigationEvent.TopLevelTo(AuthGraphBaseRoute))
-            }
-            .onFailure { errorHelper.sendError(it) }
+            navigationHelper.navigate(NavigationEvent.TopLevelTo(AuthGraphBaseRoute))
+        }.onFailure { errorHelper.sendError(it) }
     }
 
     private fun updateBlockAcquaintances() = withState { state ->
         viewModelScope.launch {
-            userRepository.updateBlockAcquaintances(!state.isContactBlocked)
-                .onSuccess {
-                    setState { copy(isContactBlocked = !state.isContactBlocked) }
-                    syncBlockTime()
-                }
-                .onFailure {
-                    errorHelper.sendError(it)
-                }
+            userRepository.updateBlockAcquaintances(!state.isContactBlocked).onSuccess {
+                setState { copy(isContactBlocked = !state.isContactBlocked) }
+                syncBlockTime()
+            }.onFailure { errorHelper.sendError(it) }
         }
     }
 
     private fun blockContacts(phoneNumbers: List<String>) = viewModelScope.launch {
         setState { copy(isLoadingContactsBlocked = true) }
 
-        matchingRepository.blockContacts(phoneNumbers = phoneNumbers)
-            .onSuccess { syncBlockTime() }
-            .onFailure { errorHelper.sendError(it) }
-            .also { setState { copy(isLoadingContactsBlocked = false) } }
+        matchingRepository.blockContacts(phoneNumbers = phoneNumbers).onSuccess {
+            syncBlockTime()
+        }.onFailure {
+            errorHelper.sendError(it)
+        }.also { setState { copy(isLoadingContactsBlocked = false) } }
     }
 
     private fun updateMatchNotification() = withState { state ->
         viewModelScope.launch {
-            userRepository.updateMatchNotification(!state.isMatchingNotificationEnabled)
-                .onSuccess { setState { copy(isMatchingNotificationEnabled = !state.isMatchingNotificationEnabled) } }
-                .onFailure { errorHelper.sendError(it) }
+            userRepository.updateMatchNotification(!state.isMatchingNotificationEnabled).onSuccess {
+                setState { copy(isMatchingNotificationEnabled = !state.isMatchingNotificationEnabled) }
+            }.onFailure { errorHelper.sendError(it) }
         }
     }
 
     private fun updatePushNotification() = withState { state ->
         viewModelScope.launch {
-            userRepository.updatePushNotification(!state.isPushNotificationEnabled)
-                .onSuccess { setState { copy(isPushNotificationEnabled = !state.isPushNotificationEnabled) } }
-                .onFailure { errorHelper.sendError(it) }
+            userRepository.updatePushNotification(!state.isPushNotificationEnabled).onSuccess {
+                setState { copy(isPushNotificationEnabled = !state.isPushNotificationEnabled) }
+            }.onFailure { errorHelper.sendError(it) }
         }
     }
 

@@ -153,6 +153,7 @@ class MainViewModel @Inject constructor(
         userRepository.getUserInfo()
             .onSuccess { userInfo ->
                 analyticsHelper.setUserId(userInfo.userId.toString())
+                errorHelper.setUserId(userInfo.userId.toString())
 
                 when (userInfo.userRole) {
                     REGISTER ->

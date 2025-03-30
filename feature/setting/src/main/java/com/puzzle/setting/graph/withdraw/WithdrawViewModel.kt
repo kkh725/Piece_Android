@@ -75,6 +75,8 @@ class WithdrawViewModel @AssistedInject constructor(
             authRepository.withdraw(reason)
                 .onSuccess {
                     analyticsHelper.clearUserId()
+                    errorHelper.clearUserId()
+
                     navigationHelper.navigate(NavigationEvent.TopLevelTo(AuthGraphBaseRoute))
                 }
                 .onFailure { errorHelper.sendError(it) }
