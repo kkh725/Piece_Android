@@ -7,21 +7,23 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.LocalActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
-class SystemBarController() {
-    private val _statusBarColor = MutableStateFlow<Color>(Color.Transparent)
-    val statusBarColor: StateFlow<Color> = _statusBarColor
+class SystemBarController {
+    private val _statusBarColor = MutableStateFlow(Color.Transparent)
+    val statusBarColor: StateFlow<Color> = _statusBarColor.asStateFlow()
 
-    private val _navigationBarColor = MutableStateFlow<Color>(Color.Transparent)
+    private val _navigationBarColor = MutableStateFlow(Color.Transparent)
     val navigationBarColor: StateFlow<Color> = _navigationBarColor
 
     fun setStatusBarColor(color: Color) {
@@ -43,7 +45,7 @@ fun StatusBarColor(color: Color) {
     val useDarkIcons = color.luminance() > 0.5f || color == Color.Transparent
     val activity = LocalActivity.current as ComponentActivity
 
-    SideEffect {
+    LaunchedEffect(color) {
         if (!view.isInEditMode) {
             val window = (view.context as Activity).window
 
@@ -62,6 +64,8 @@ fun StatusBarColor(color: Color) {
                 window.statusBarColor = color.toArgb()
             }
 
+
+            delay(200L)
             WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars =
                 useDarkIcons
         }
@@ -74,7 +78,7 @@ fun NavigationBarColor(color: Color) {
     val useDarkIcons = color.luminance() > 0.5f || color == Color.Transparent
     val activity = LocalActivity.current as ComponentActivity
 
-    SideEffect {
+    LaunchedEffect(color) {
         if (!view.isInEditMode) {
             val window = (view.context as Activity).window
 
@@ -93,8 +97,9 @@ fun NavigationBarColor(color: Color) {
                 window.navigationBarColor = color.toArgb()
             }
 
-            WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars =
-                useDarkIcons
+            view.post {
+                WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = useDarkIcons
+            }
         }
     }
 }

@@ -86,7 +86,7 @@ fun App(
         },
         floatingActionButtonPosition = FabPosition.Center,
     ) { innerPadding ->
-        EdgeToEdgeContent(currentDestination = currentDestination) {
+        EdgeToEdgeContent {
             val contentModifier = if (currentDestination?.shouldFullScreen() == true) {
                 Modifier.consumeWindowInsets(innerPadding)
             } else {
@@ -106,14 +106,13 @@ fun App(
             screenName = screenName,
         )
     }
+
+    SetSystemBarColor(currentDestination)
 }
 
 @Composable
-fun EdgeToEdgeContent(
-    currentDestination: NavDestination?,
-    content: @Composable () -> Unit
-) {
-    val targetStatusBarColor = when {
+private fun SetSystemBarColor(currentDestination: NavDestination?) {
+    val statusBarColor = when {
         currentDestination?.shouldFullScreen() == true -> Color.Transparent
         currentDestination?.route?.startsWith(
             MatchingGraph.MatchingRoute::class.qualifiedName ?: ""
@@ -122,7 +121,7 @@ fun EdgeToEdgeContent(
         else -> PieceTheme.colors.white
     }
 
-    val targetNavigationBarColor = if (currentDestination?.shouldFullScreen() == true) {
+    val navigationBarColor = if (currentDestination?.shouldFullScreen() == true) {
         Color.Transparent
     } else {
         PieceTheme.colors.white
@@ -130,15 +129,19 @@ fun EdgeToEdgeContent(
 
     val systemBarController = LocalSystemBarController.current
 
-    LaunchedEffect(targetStatusBarColor) {
-        systemBarController.setStatusBarColor(targetStatusBarColor)
+    LaunchedEffect(statusBarColor) {
+        systemBarController.setStatusBarColor(statusBarColor)
     }
-    LaunchedEffect(targetNavigationBarColor) {
-        systemBarController.setNavigationBarColor(targetNavigationBarColor)
+    LaunchedEffect(navigationBarColor) {
+        systemBarController.setNavigationBarColor(navigationBarColor)
     }
+}
 
-    val appliedStatusBarColor by systemBarController.statusBarColor.collectAsStateWithLifecycle()
-    val appliedNavigationBarColor by systemBarController.navigationBarColor.collectAsStateWithLifecycle()
+@Composable
+fun EdgeToEdgeContent(content: @Composable () -> Unit) {
+    val systemBarController = LocalSystemBarController.current
+    val statusBarColor by systemBarController.statusBarColor.collectAsStateWithLifecycle()
+    val navigationBarColor by systemBarController.navigationBarColor.collectAsStateWithLifecycle()
 
     Box(modifier = Modifier.fillMaxSize()) {
         content()
@@ -148,7 +151,7 @@ fun EdgeToEdgeContent(
                 .windowInsetsTopHeight(WindowInsets.statusBars)
                 .fillMaxWidth()
                 .align(Alignment.TopCenter)
-                .background(appliedStatusBarColor)
+                .background(statusBarColor)
         )
 
         Spacer(
@@ -156,10 +159,10 @@ fun EdgeToEdgeContent(
                 .windowInsetsBottomHeight(WindowInsets.navigationBars)
                 .fillMaxWidth()
                 .align(Alignment.BottomCenter)
-                .background(appliedNavigationBarColor)
+                .background(navigationBarColor)
         )
     }
 
-    StatusBarColor(appliedStatusBarColor)
-    NavigationBarColor(appliedNavigationBarColor)
+    StatusBarColor(statusBarColor)
+    NavigationBarColor(navigationBarColor)
 }

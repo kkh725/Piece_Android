@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -282,8 +283,9 @@ private fun SetStatusBarColor(page: ProfilePreviewState.Page) {
     val statusBarColor = if (page == ProfilePreviewState.Page.BasicInfoPage) Color.Transparent
     else PieceTheme.colors.white
 
-
-    systemBarController.setStatusBarColor(statusBarColor)
+    LaunchedEffect(page) {
+        systemBarController.setStatusBarColor(statusBarColor)
+    }
 }
 
 @Preview
