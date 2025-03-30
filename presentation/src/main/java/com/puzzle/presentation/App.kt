@@ -86,7 +86,7 @@ fun App(
         },
         floatingActionButtonPosition = FabPosition.Center,
     ) { innerPadding ->
-        PieceContents(currentDestination = currentDestination) {
+        EdgeToEdgeContent(currentDestination = currentDestination) {
             val contentModifier = if (currentDestination?.shouldFullScreen() == true) {
                 Modifier.consumeWindowInsets(innerPadding)
             } else {
@@ -109,13 +109,11 @@ fun App(
 }
 
 @Composable
-fun PieceContents(
+fun EdgeToEdgeContent(
     currentDestination: NavDestination?,
     content: @Composable () -> Unit
 ) {
-    val systemBarController = LocalSystemBarController.current
-
-    val statusBarColor = when {
+    val targetStatusBarColor = when {
         currentDestination?.shouldFullScreen() == true -> Color.Transparent
         currentDestination?.route?.startsWith(
             MatchingGraph.MatchingRoute::class.qualifiedName ?: ""
@@ -124,18 +122,23 @@ fun PieceContents(
         else -> PieceTheme.colors.white
     }
 
-    val navigationBarColor = if (currentDestination?.shouldFullScreen() == true) Color.Transparent
-    else PieceTheme.colors.white
-
-    LaunchedEffect(statusBarColor) {
-        systemBarController.setStatusBarColor(statusBarColor)
-    }
-    LaunchedEffect(navigationBarColor) {
-        systemBarController.setNavigationBarColor(navigationBarColor)
+    val targetNavigationBarColor = if (currentDestination?.shouldFullScreen() == true) {
+        Color.Transparent
+    } else {
+        PieceTheme.colors.white
     }
 
-    val test by systemBarController.statusBarColor.collectAsStateWithLifecycle()
-    val test2 by systemBarController.navigationBarColor.collectAsStateWithLifecycle()
+    val systemBarController = LocalSystemBarController.current
+
+    LaunchedEffect(targetStatusBarColor) {
+        systemBarController.setStatusBarColor(targetStatusBarColor)
+    }
+    LaunchedEffect(targetNavigationBarColor) {
+        systemBarController.setNavigationBarColor(targetNavigationBarColor)
+    }
+
+    val appliedStatusBarColor by systemBarController.statusBarColor.collectAsStateWithLifecycle()
+    val appliedNavigationBarColor by systemBarController.navigationBarColor.collectAsStateWithLifecycle()
 
     Box(modifier = Modifier.fillMaxSize()) {
         content()
@@ -145,7 +148,7 @@ fun PieceContents(
                 .windowInsetsTopHeight(WindowInsets.statusBars)
                 .fillMaxWidth()
                 .align(Alignment.TopCenter)
-                .background(test)
+                .background(appliedStatusBarColor)
         )
 
         Spacer(
@@ -153,10 +156,10 @@ fun PieceContents(
                 .windowInsetsBottomHeight(WindowInsets.navigationBars)
                 .fillMaxWidth()
                 .align(Alignment.BottomCenter)
-                .background(test2)
+                .background(appliedNavigationBarColor)
         )
     }
 
-    StatusBarColor(test)
-    NavigationBarColor(test2)
+    StatusBarColor(appliedStatusBarColor)
+    NavigationBarColor(appliedNavigationBarColor)
 }
