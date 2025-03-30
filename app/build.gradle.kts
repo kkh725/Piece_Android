@@ -12,8 +12,8 @@ android {
     namespace = "com.puzzle.piece"
 
     defaultConfig {
-        versionCode = 8
-        versionName = "1.0.7"
+        versionCode = 10
+        versionName = "1.0.9"
         targetSdk = 35
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

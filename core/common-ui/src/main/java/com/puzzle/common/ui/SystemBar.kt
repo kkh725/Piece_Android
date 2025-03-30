@@ -16,13 +16,14 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
-class SystemBarController() {
-    private val _statusBarColor = MutableStateFlow<Color>(Color.Transparent)
-    val statusBarColor: StateFlow<Color> = _statusBarColor
+class SystemBarController {
+    private val _statusBarColor = MutableStateFlow(Color.Transparent)
+    val statusBarColor: StateFlow<Color> = _statusBarColor.asStateFlow()
 
-    private val _navigationBarColor = MutableStateFlow<Color>(Color.Transparent)
-    val navigationBarColor: StateFlow<Color> = _navigationBarColor
+    private val _navigationBarColor = MutableStateFlow(Color.Transparent)
+    val navigationBarColor: StateFlow<Color> = _navigationBarColor.asStateFlow()
 
     fun setStatusBarColor(color: Color) {
         _statusBarColor.value = color
