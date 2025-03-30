@@ -1,5 +1,3 @@
--keepattributes SourceFile,LineNumberTable
-
 ## Retrofit
 # https://github.com/square/retrofit/blob/trunk/retrofit/src/main/resources/META-INF/proguard/retrofit2.pro
 -keepattributes RuntimeVisibleAnnotations, RuntimeVisibleParameterAnnotations

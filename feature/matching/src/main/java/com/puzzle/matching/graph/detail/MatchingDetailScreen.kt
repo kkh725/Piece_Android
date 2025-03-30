@@ -30,10 +30,10 @@ import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
 import com.puzzle.analytics.LocalAnalyticsHelper
 import com.puzzle.analytics.TrackScreenViewEvent
+import com.puzzle.common.ui.LocalSystemBarController
 import com.puzzle.common.ui.PiecePageTransitionAnimation
 import com.puzzle.common.ui.blur
 import com.puzzle.common.ui.clickable
-import com.puzzle.common.ui.pieceColorTransitionAnimation
 import com.puzzle.common.ui.windowInsetsPadding
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceLoading
@@ -41,7 +41,6 @@ import com.puzzle.designsystem.component.PieceOutlinedButton
 import com.puzzle.designsystem.component.PieceRoundingSolidButton
 import com.puzzle.designsystem.component.PieceSubCloseTopBar
 import com.puzzle.designsystem.foundation.PieceTheme
-import com.puzzle.designsystem.foundation.StatusBarColor
 import com.puzzle.domain.model.match.MatchStatus
 import com.puzzle.domain.model.profile.OpponentProfile
 import com.puzzle.matching.graph.detail.bottomsheet.MatchingDetailMoreBottomSheet
@@ -223,14 +222,12 @@ private fun BackgroundImage() {
 
 @Composable
 private fun SetStatusBarColor(page: MatchingDetailPage) {
-    val statusBarColor by pieceColorTransitionAnimation(
-        targetValue = when (page) {
-            MatchingDetailPage.BasicInfoPage -> Color.Transparent
-            else -> PieceTheme.colors.white
-        }
-    )
+    val systemBarController = LocalSystemBarController.current
 
-    StatusBarColor(statusBarColor)
+    val statusBarColor = if (page == MatchingDetailPage.BasicInfoPage) Color.Transparent
+    else PieceTheme.colors.white
+
+    systemBarController.setStatusBarColor(statusBarColor)
 }
 
 @Composable

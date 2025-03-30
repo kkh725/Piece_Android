@@ -28,10 +28,10 @@ import androidx.compose.ui.unit.dp
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
 import com.puzzle.analytics.TrackScreenViewEvent
+import com.puzzle.common.ui.LocalSystemBarController
 import com.puzzle.common.ui.PiecePageTransitionAnimation
 import com.puzzle.common.ui.blur
 import com.puzzle.common.ui.clickable
-import com.puzzle.common.ui.pieceColorTransitionAnimation
 import com.puzzle.common.ui.windowInsetsPadding
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceImageDialog
@@ -39,7 +39,6 @@ import com.puzzle.designsystem.component.PieceLoading
 import com.puzzle.designsystem.component.PieceRoundingOutlinedButton
 import com.puzzle.designsystem.component.PieceSubCloseTopBar
 import com.puzzle.designsystem.foundation.PieceTheme
-import com.puzzle.designsystem.foundation.StatusBarColor
 import com.puzzle.domain.model.profile.MyProfileBasic
 import com.puzzle.matching.graph.preview.contract.ProfilePreviewIntent
 import com.puzzle.matching.graph.preview.contract.ProfilePreviewState
@@ -278,14 +277,13 @@ private fun BackgroundImage(modifier: Modifier = Modifier) {
 
 @Composable
 private fun SetStatusBarColor(page: ProfilePreviewState.Page) {
-    val statusBarColor by pieceColorTransitionAnimation(
-        targetValue = when (page) {
-            ProfilePreviewState.Page.BasicInfoPage -> Color.Transparent
-            else -> PieceTheme.colors.white
-        }
-    )
+    val systemBarController = LocalSystemBarController.current
 
-    StatusBarColor(statusBarColor)
+    val statusBarColor = if (page == ProfilePreviewState.Page.BasicInfoPage) Color.Transparent
+    else PieceTheme.colors.white
+
+
+    systemBarController.setStatusBarColor(statusBarColor)
 }
 
 @Preview
