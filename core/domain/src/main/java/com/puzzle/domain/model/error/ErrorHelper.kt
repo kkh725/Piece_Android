@@ -17,4 +17,7 @@ class ErrorHelper @Inject constructor(
         _errorEvent.send(error)
         errorRepository.logError(error)
     }
+
+    suspend fun setUserId(userId: String) = errorRepository.setUserId(userId)
+    suspend fun clearUserId() = errorRepository.clearUserId()
 }

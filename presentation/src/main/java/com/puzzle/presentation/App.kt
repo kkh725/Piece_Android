@@ -2,60 +2,51 @@
 
 package com.puzzle.presentation
 
-import android.app.Activity
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FabPosition
-import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
-import androidx.core.view.WindowCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.puzzle.analytics.TrackScreenViewEvent
-import com.puzzle.common.ui.NoRippleInteractionSource
+import com.puzzle.common.ui.LocalSystemBarController
+import com.puzzle.common.ui.NavigationBarColor
 import com.puzzle.common.ui.PieceBottomBarAnimation
-import com.puzzle.common.ui.pieceColorTransitionAnimation
+import com.puzzle.common.ui.StatusBarColor
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceSnackBar
 import com.puzzle.designsystem.component.PieceSnackBarHost
 import com.puzzle.designsystem.component.PieceTopShadowFab
-import com.puzzle.designsystem.foundation.NavigationBarColor
 import com.puzzle.designsystem.foundation.PieceTheme
-import com.puzzle.designsystem.foundation.StatusBarColor
 import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.MatchingGraphBaseRoute
-import com.puzzle.navigation.ProfileGraph.MainProfileRoute
 import com.puzzle.navigation.Route
-import com.puzzle.navigation.SettingGraphBaseRoute
 import com.puzzle.navigation.getRouteName
-import com.puzzle.navigation.isRouteInHierarchy
 import com.puzzle.navigation.shouldFullScreen
 import com.puzzle.navigation.shouldHideBottomBar
+import com.puzzle.presentation.navigation.AppBottomBar
 import com.puzzle.presentation.navigation.AppNavHost
-import com.puzzle.presentation.navigation.TopLevelDestination
 
 @Composable
 fun App(
@@ -95,19 +86,19 @@ fun App(
         },
         floatingActionButtonPosition = FabPosition.Center,
     ) { innerPadding ->
-        val contentModifier = if (currentDestination?.shouldFullScreen() == true) {
-            Modifier.consumeWindowInsets(innerPadding)
-        } else {
-            Modifier.padding(innerPadding)
+        EdgeToEdgeContent(currentDestination = currentDestination) {
+            val contentModifier = if (currentDestination?.shouldFullScreen() == true) {
+                Modifier.consumeWindowInsets(innerPadding)
+            } else {
+                Modifier.padding(innerPadding)
+            }
+
+            AppNavHost(
+                navController = navController,
+                modifier = contentModifier,
+            )
         }
-
-        AppNavHost(
-            navController = navController,
-            modifier = contentModifier,
-        )
     }
-
-    SystemBarColor(currentDestination)
 
     currentDestination?.getRouteName()?.let { screenName ->
         TrackScreenViewEvent(
@@ -118,126 +109,57 @@ fun App(
 }
 
 @Composable
-private fun AppBottomBar(
+fun EdgeToEdgeContent(
     currentDestination: NavDestination?,
-    navigateToBottomNaviDestination: (Route) -> Unit,
-    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
 ) {
-    Box(
-        modifier = Modifier
-            .height(71.dp)
-            .drawBehind {
-                val shadowHeight = 3.dp.toPx()
+    val targetStatusBarColor = when {
+        currentDestination?.shouldFullScreen() == true -> Color.Transparent
+        currentDestination?.route?.startsWith(
+            MatchingGraph.MatchingRoute::class.qualifiedName ?: ""
+        ) == true -> PieceTheme.colors.black
 
-                // ✅ 그림자 상단에 그리도록 위치 설정
-                drawRect(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            Color.Transparent,
-                            Color.Black.copy(alpha = 0.1f),
-                        ),
-                        startY = 0f,
-                        endY = shadowHeight
-                    ),
-                    topLeft = androidx.compose.ui.geometry.Offset(0f, 0f),
-                    size = Size(size.width, shadowHeight)
-                )
-            }
-    ) {
-        NavigationBar(
-            containerColor = PieceTheme.colors.white,
-            modifier = modifier
-                .align(Alignment.BottomCenter)
-                .height(68.dp),
-        ) {
-            TopLevelDestination.topLevelDestinations.forEach { topLevelRoute ->
-                NavigationBarItem(
-                    icon = {
-                        if (topLevelRoute != TopLevelDestination.MATCHING) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                modifier = Modifier.padding(top = 2.dp),
-                            ) {
-                                Icon(
-                                    painter = painterResource(topLevelRoute.iconDrawableId),
-                                    contentDescription = topLevelRoute.contentDescription,
-                                    modifier = Modifier.size(32.dp),
-                                )
-
-                                Text(
-                                    text = topLevelRoute.title,
-                                    style = PieceTheme.typography.captionM,
-                                )
-                            }
-                        }
-                    },
-                    alwaysShowLabel = false,
-                    selected = currentDestination.isRouteInHierarchy(topLevelRoute.route),
-                    colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
-                        selectedIconColor = PieceTheme.colors.primaryDefault,
-                        unselectedIconColor = PieceTheme.colors.dark3,
-                        selectedTextColor = PieceTheme.colors.primaryDefault,
-                        unselectedTextColor = PieceTheme.colors.dark3,
-                        indicatorColor = Color.Transparent,
-                    ),
-                    interactionSource = remember { NoRippleInteractionSource() },
-                    onClick = {
-                        when (topLevelRoute) {
-                            TopLevelDestination.MATCHING -> navigateToBottomNaviDestination(
-                                MatchingGraphBaseRoute
-                            )
-
-                            TopLevelDestination.PROFILE -> navigateToBottomNaviDestination(
-                                MainProfileRoute
-                            )
-
-                            TopLevelDestination.SETTING -> navigateToBottomNaviDestination(
-                                SettingGraphBaseRoute
-                            )
-                        }
-                    },
-                )
-            }
-        }
+        else -> PieceTheme.colors.white
     }
-}
 
-@Composable
-private fun SystemBarColor(currentDestination: NavDestination?) {
-    val view = LocalView.current
-    val window = (view.context as Activity).window
-    if (!view.isInEditMode) {
-        WindowCompat.setDecorFitsSystemWindows(window, false)
+    val targetNavigationBarColor = if (currentDestination?.shouldFullScreen() == true) {
+        Color.Transparent
     } else {
-        WindowCompat.setDecorFitsSystemWindows(window, true)
+        PieceTheme.colors.white
     }
 
-    SetStatusBarColor(currentDestination)
-    SetNavigationBarColor(currentDestination)
-}
+    val systemBarController = LocalSystemBarController.current
 
-@Composable
-private fun SetStatusBarColor(currentDestination: NavDestination?) {
-    val statusBarColor by pieceColorTransitionAnimation(
-        targetValue = when {
-            currentDestination?.shouldFullScreen() == true -> Color.Transparent
-            currentDestination?.route?.startsWith(
-                MatchingGraph.MatchingRoute::class.qualifiedName ?: ""
-            ) == true -> PieceTheme.colors.black
+    LaunchedEffect(targetStatusBarColor) {
+        systemBarController.setStatusBarColor(targetStatusBarColor)
+    }
+    LaunchedEffect(targetNavigationBarColor) {
+        systemBarController.setNavigationBarColor(targetNavigationBarColor)
+    }
 
-            else -> PieceTheme.colors.white
-        }
-    )
+    val appliedStatusBarColor by systemBarController.statusBarColor.collectAsStateWithLifecycle()
+    val appliedNavigationBarColor by systemBarController.navigationBarColor.collectAsStateWithLifecycle()
 
-    StatusBarColor(statusBarColor)
-}
+    Box(modifier = Modifier.fillMaxSize()) {
+        content()
 
-@Composable
-private fun SetNavigationBarColor(currentDestination: NavDestination?) {
-    val navigationBarColor: Color by pieceColorTransitionAnimation(
-        targetValue = if (currentDestination?.shouldFullScreen() == true) Color.Transparent
-        else PieceTheme.colors.white,
-    )
+        Spacer(
+            modifier = Modifier
+                .windowInsetsTopHeight(WindowInsets.statusBars)
+                .fillMaxWidth()
+                .align(Alignment.TopCenter)
+                .background(appliedStatusBarColor)
+        )
 
-    NavigationBarColor(navigationBarColor)
+        Spacer(
+            modifier = Modifier
+                .windowInsetsBottomHeight(WindowInsets.navigationBars)
+                .fillMaxWidth()
+                .align(Alignment.BottomCenter)
+                .background(appliedNavigationBarColor)
+        )
+    }
+
+    StatusBarColor(appliedStatusBarColor)
+    NavigationBarColor(appliedNavigationBarColor)
 }
