@@ -58,6 +58,10 @@ android {
     }
 }
 
+baselineProfile {
+    dexLayoutOptimization = true
+}
+
 dependencies {
     implementation(libs.mavericks)
     implementation(libs.mavericks.hilt)

@@ -158,8 +158,7 @@ private fun OnboardingTopBar(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .height(64.dp)
-            .padding(horizontal = 20.dp),
+            .height(64.dp),
     ) {
         Image(
             painter = painterResource(R.drawable.ic_onboarding_logo),

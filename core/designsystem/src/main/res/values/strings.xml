@@ -36,6 +36,8 @@
     <string name="matching_title">Matching</string>
     <string name="matching_pending_description">심사가 완료되면 소중한 인연이 공개됩니다.</string>
     <string name="matching_pending_subtext">작성 후 24시간 이내에 심사가 진행됩니다.\n생성한 프로필을 검토하며 기다려 주세요.</string>
+    <string name="matching_refuse_subtext">매칭을 거절하면 이후에 되돌릴 수 없으니\n신중히 선택해 주세요.</string>
+    <string name="matching_accept_subtext">서로 매칭을 수락하면, 연락처가 공개됩니다.</string>
     <string name="check_the_matching_pieces">매칭 조각을 확인해주세요!</string>
     <string name="same_value_as_me">나와 같은 가치관</string>
     <string name="accept_matching">매칭 수락하기</string>
@@ -108,13 +110,13 @@
     <string name="valuepick_similar">나와 같은</string>
 
     <!-- Matching Contact -->
-    <string name="maching_contact_header">님과 퍼즐 완성 !</string>
-    <string name="maching_contact_sub_header">망설이지 말고 연락해 보세요\n두 분의 평화로운 사랑을 피스가 응원해요</string>
-    <string name="maching_contact_kakao_id">카카오톡 아이디</string>
-    <string name="maching_contact_open_chat_id">카카오톡 오픈채팅방</string>
-    <string name="maching_contact_insta_id">인스타 아이디</string>
-    <string name="maching_contact_phone_number">전화번호</string>
-    <string name="maching_contact_null"> </string>
+    <string name="matching_contact_header">님과 퍼즐 완성 !</string>
+    <string name="matching_contact_sub_header">망설이지 말고 연락해 보세요\n두 분의 평화로운 사랑을 피스가 응원해요</string>
+    <string name="matching_contact_kakao_id">카카오톡 아이디</string>
+    <string name="matching_contact_open_chat_id">카카오톡 오픈채팅방</string>
+    <string name="matching_contact_insta_id">인스타 아이디</string>
+    <string name="matching_contact_phone_number">전화번호</string>
+    <string name="matching_contact_null"> </string>
 
     <!-- Report -->
     <string name="report">신고하기</string>
@@ -181,6 +183,7 @@
     <string name="basic_profile_nickname_header">닉네임</string>
     <string name="basic_profile_nickname_duplication_check">중복검사</string>
     <string name="empty"> </string>
+    <string name="basic_profile_edit">기본 정보 수정</string>
     <string name="basic_profile_nickname_length_limit">6</string>
     <string name="basic_profile_nickname_length_guide">6자 이하로 작성해 주세요.</string>
     <string name="basic_profile_nickname_length_exceed_error">6자 이하로 작성해 주세요.</string>

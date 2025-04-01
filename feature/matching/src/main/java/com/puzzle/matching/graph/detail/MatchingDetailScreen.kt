@@ -223,7 +223,6 @@ private fun BackgroundImage() {
 @Composable
 private fun SetStatusBarColor(page: MatchingDetailPage) {
     val systemBarController = LocalSystemBarController.current
-
     val statusBarColor = if (page == MatchingDetailPage.BasicInfoPage) Color.Transparent
     else PieceTheme.colors.white
 

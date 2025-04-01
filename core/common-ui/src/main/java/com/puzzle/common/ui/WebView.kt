@@ -1,4 +1,4 @@
-package com.puzzle.designsystem.component
+package com.puzzle.common.ui
 
 import android.view.ViewGroup
 import android.webkit.WebView

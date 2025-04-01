@@ -1,11 +1,6 @@
 package com.puzzle.common.ui
 
 import android.app.Activity
-import android.os.Build
-import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
-import androidx.activity.compose.LocalActivity
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
@@ -43,28 +38,11 @@ val LocalSystemBarController = compositionLocalOf {
 fun StatusBarColor(color: Color) {
     val view = LocalView.current
     val useDarkIcons = color.luminance() > 0.5f || color == Color.Transparent
-    val activity = LocalActivity.current as ComponentActivity
 
     LaunchedEffect(color) {
         if (!view.isInEditMode) {
             val window = (view.context as Activity).window
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-                val style = if (useDarkIcons) {
-                    SystemBarStyle.light(
-                        scrim = color.toArgb(),
-                        darkScrim = Color.Black.toArgb()
-                    )
-                } else {
-                    SystemBarStyle.dark(scrim = color.toArgb())
-                }
-
-                activity.enableEdgeToEdge(statusBarStyle = style)
-            } else {
-                window.statusBarColor = color.toArgb()
-            }
-
-
+            window.statusBarColor = color.toArgb()
             delay(200L)
             WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars =
                 useDarkIcons
@@ -76,30 +54,15 @@ fun StatusBarColor(color: Color) {
 fun NavigationBarColor(color: Color) {
     val view = LocalView.current
     val useDarkIcons = color.luminance() > 0.5f || color == Color.Transparent
-    val activity = LocalActivity.current as ComponentActivity
 
     LaunchedEffect(color) {
         if (!view.isInEditMode) {
             val window = (view.context as Activity).window
+            window.navigationBarColor = color.toArgb()
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-                val style = if (useDarkIcons) {
-                    SystemBarStyle.light(
-                        scrim = color.toArgb(),
-                        darkScrim = Color.Black.toArgb()
-                    )
-                } else {
-                    SystemBarStyle.dark(scrim = color.toArgb())
-                }
-
-                activity.enableEdgeToEdge(navigationBarStyle = style)
-            } else {
-                window.navigationBarColor = color.toArgb()
-            }
-
-            view.post {
-                WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = useDarkIcons
-            }
+            delay(200L)
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars =
+                useDarkIcons
         }
     }
 }

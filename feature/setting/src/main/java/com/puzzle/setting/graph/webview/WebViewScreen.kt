@@ -9,7 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.puzzle.designsystem.component.PieceSubBackTopBar
-import com.puzzle.designsystem.component.PieceWebView
+import com.puzzle.common.ui.PieceWebView
 import com.puzzle.navigation.NavigationEvent
 
 @Composable

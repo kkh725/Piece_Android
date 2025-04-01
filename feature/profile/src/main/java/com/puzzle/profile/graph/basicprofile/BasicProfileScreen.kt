@@ -13,8 +13,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -189,11 +192,10 @@ private fun BasicProfileScreen(
             .fillMaxSize()
             .addFocusCleaner(focusManager)
             .background(PieceTheme.colors.white)
-            .padding(horizontal = 20.dp)
-            .padding(top = 24.dp, bottom = 60.dp),
+            .padding(horizontal = 20.dp),
     ) {
         PieceSubTopBar(
-            title = "기본 정보 수정",
+            title = stringResource(R.string.basic_profile_edit),
             onNavigationClick = onBackClick,
             rightComponent = {
                 Text(
@@ -207,12 +209,20 @@ private fun BasicProfileScreen(
                     modifier = Modifier.throttledClickable(
                         throttleTime = 2000L,
                         enabled = isSaveButtonEnabled
-                    ) { onSaveClick() },
+                    ) {
+                        onSaveClick()
+                        focusManager.clearFocus()
+                    },
                 )
             },
         )
 
-        Column(modifier = Modifier.verticalScroll(scrollState)) {
+        Column(
+            modifier = Modifier
+                .verticalScroll(scrollState)
+                .padding(top = 24.dp)
+                .imePadding(),
+        ) {
             PhotoContent(
                 imageUrl = state.imageUrl,
                 imageUrlInputState = state.imageUrlInputState,
@@ -350,7 +360,7 @@ private fun ColumnScope.SnsPlatformContent(
     }
 
 
-    SectionTitle(title = "연락처")
+    SectionTitle(title = stringResource(R.string.contact))
 
     contacts.forEachIndexed { idx, contact ->
         val image = when (contact.type) {
@@ -387,7 +397,7 @@ private fun ColumnScope.SnsPlatformContent(
     ) {
         if (isSaveFailed) {
             Text(
-                text = "필수 항목을 입력해 주세요.",
+                text = stringResource(R.string.basic_profile_required_field),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 style = PieceTheme.typography.bodySM,
@@ -404,7 +414,7 @@ private fun ColumnScope.SnsPlatformContent(
                     .clickable { onAddContactClick() },
             ) {
                 Text(
-                    text = "연락처 추가하기",
+                    text = stringResource(R.string.basic_profile_contact_add),
                     style = PieceTheme.typography.bodyMSB,
                     color = PieceTheme.colors.primaryDefault,
                 )
@@ -416,6 +426,8 @@ private fun ColumnScope.SnsPlatformContent(
             }
         }
     }
+
+    Spacer(modifier = Modifier.height(40.dp))
 }
 
 @Composable
@@ -424,14 +436,14 @@ private fun SnsActivityContent(
     onSnsActivityChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    SectionTitle(title = "SNS 활동")
+    SectionTitle(title = stringResource(R.string.basic_profile_sns_activity_header))
 
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier,
     ) {
         PieceChip(
-            label = "활동",
+            label = stringResource(R.string.basic_profile_sns_activity_active),
             selected = isSnsActive,
             onChipClicked = { onSnsActivityChanged(true) },
             enabled = true,
@@ -439,7 +451,7 @@ private fun SnsActivityContent(
         )
 
         PieceChip(
-            label = "은둔",
+            label = stringResource(R.string.basic_profile_sns_activity_inactive),
             selected = !isSnsActive,
             onChipClicked = { onSnsActivityChanged(false) },
             enabled = true,
@@ -454,21 +466,21 @@ private fun SmokeContent(
     onSmokingStatusChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    SectionTitle(title = "흡연")
+    SectionTitle(title = stringResource(R.string.basicinfocard_smokingStatus))
 
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier,
     ) {
         PieceChip(
-            label = "흡연",
+            label = stringResource(R.string.basic_profile_issmoking_smoking),
             selected = isSmoke,
             onChipClicked = { onSmokingStatusChanged(true) },
             modifier = Modifier.weight(1f),
         )
 
         PieceChip(
-            label = "비흡연",
+            label = stringResource(R.string.basic_profile_issmoking_not_smoking),
             selected = !isSmoke,
             onChipClicked = { onSmokingStatusChanged(false) },
             modifier = Modifier.weight(1f),
@@ -485,7 +497,7 @@ private fun JobContent(
 ) {
     val isSaveFailed: Boolean = (jobInputState == InputState.WARNING && job.isEmpty())
 
-    SectionTitle(title = "직업")
+    SectionTitle(title = stringResource(R.string.basic_profile_job_header))
 
     PieceTextInputDropDown(
         value = job,
@@ -496,7 +508,7 @@ private fun JobContent(
     PieceVisibleAnimation(visible = isSaveFailed) {
         if (isSaveFailed) {
             Text(
-                text = "필수 항목을 입력해 주세요.",
+                text = stringResource(R.string.basic_profile_required_field),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 style = PieceTheme.typography.bodySM,
@@ -517,19 +529,19 @@ private fun WeightContent(
 ) {
     val density = LocalDensity.current
 
-    SectionTitle(title = "몸무게")
+    SectionTitle(title = stringResource(R.string.basic_profile_weight_header))
 
     PieceTextInputDefault(
         value = weight,
         keyboardType = KeyboardType.Number,
-        onValueChange = { weight ->
-            if (weight.isDigitsOnly() && weight.length <= 3) {
-                onWeightChanged(weight)
+        onValueChange = {
+            if (it.isDigitsOnly() && it.length <= 3) {
+                onWeightChanged(it)
             }
         },
         rightComponent = {
             Text(
-                text = "kg",
+                text = stringResource(R.string.basic_profile_weight_unit),
                 style = PieceTheme.typography.bodySM,
                 color = PieceTheme.colors.dark3,
             )
@@ -543,8 +555,8 @@ private fun WeightContent(
     PieceVisibleAnimation(visible = weightInputState == InputState.WARNING) {
         Text(
             text = when {
-                weight.isBlank() -> "필수 항목을 입력해 주세요."
-                else -> "숫자가 정확한 지 확인해 주세요"
+                weight.isBlank() -> stringResource(R.string.basic_profile_required_field)
+                else -> stringResource(R.string.basic_profile_number_validation_check)
             },
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -565,19 +577,19 @@ private fun HeightContent(
 ) {
     val density = LocalDensity.current
 
-    SectionTitle(title = "키")
+    SectionTitle(title = stringResource(R.string.basicinfocard_height))
 
     PieceTextInputDefault(
         value = height,
         keyboardType = KeyboardType.Number,
-        onValueChange = { height ->
-            if (height.isDigitsOnly() && height.length <= 3) {
-                onHeightChanged(height)
+        onValueChange = {
+            if (it.isDigitsOnly() && it.length <= 3) {
+                onHeightChanged(it)
             }
         },
         rightComponent = {
             Text(
-                text = "cm",
+                text = stringResource(R.string.basic_profile_height_unit),
                 style = PieceTheme.typography.bodySM,
                 color = PieceTheme.colors.dark3,
             )
@@ -591,8 +603,8 @@ private fun HeightContent(
     PieceVisibleAnimation(visible = heightInputState == InputState.WARNING) {
         Text(
             text = when {
-                height.isBlank() -> "필수 항목을 입력해 주세요."
-                else -> "숫자가 정확한 지 확인해 주세요"
+                height.isBlank() -> stringResource(R.string.basic_profile_required_field)
+                else -> stringResource(R.string.basic_profile_number_validation_check)
             },
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -612,7 +624,7 @@ private fun LocationContent(
 ) {
     val isSaveFailed: Boolean = (locationInputState == InputState.WARNING && location.isBlank())
 
-    SectionTitle(title = "활동 지역")
+    SectionTitle(title = stringResource(R.string.basic_profile_region))
 
     PieceTextInputDropDown(
         value = location,
@@ -622,7 +634,7 @@ private fun LocationContent(
 
     PieceVisibleAnimation(visible = isSaveFailed) {
         Text(
-            text = "필수 항목을 입력해 주세요.",
+            text = stringResource(R.string.basic_profile_required_field),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             style = PieceTheme.typography.bodySM,
@@ -645,7 +657,7 @@ private fun BirthdateContent(
     var isInputFocused by remember { mutableStateOf(false) }
     val isGuideMessageVisible = isInputFocused || birthdate.isNotBlank() || isSaveFailed
 
-    SectionTitle(title = "생년월일")
+    SectionTitle(title = stringResource(R.string.basic_profile_birthday))
 
     PieceTextInputDefault(
         value = birthdate,
@@ -675,7 +687,7 @@ private fun BirthdateContent(
     PieceVisibleAnimation(visible = isGuideMessageVisible) {
         Text(
             text = if (isSaveFailed && birthdate.isBlank()) {
-                "필수 항목을 입력해 주세요."
+                stringResource(R.string.basic_profile_required_field)
             } else {
                 stringResource(R.string.basic_profile_birthday_guide)
             },
@@ -705,11 +717,11 @@ private fun SelfDescriptionContent(
     var isInputFocused by remember { mutableStateOf(false) }
     val isGuidanceVisibe: Boolean = isInputFocused || description.isNotBlank() || isSaveFailed
 
-    SectionTitle(title = "나를 표현하는 한 마디")
+    SectionTitle(title = stringResource(R.string.basic_profile_self_description_header))
 
     PieceTextInputDefault(
         value = description,
-        hint = "수식어 형태로 작성해 주세요",
+        hint = stringResource(R.string.basic_profile_self_description_guide),
         keyboardType = KeyboardType.Text,
         onValueChange = onDescribeMySelfChanged,
         limit = 20,
@@ -741,9 +753,9 @@ private fun SelfDescriptionContent(
         ) {
             Text(
                 text = if (isSaveFailed) {
-                    "필수 항목을 입력해 주세요."
+                    stringResource(R.string.basic_profile_required_field)
                 } else {
-                    "수식어 형태로 작성해주세요."
+                    stringResource(R.string.basic_profile_birthday_guide)
                 },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -800,7 +812,7 @@ private fun NickNameContent(
         InputState.WARNING -> PieceTheme.colors.error
     }
 
-    SectionTitle(title = "닉네임")
+    SectionTitle(title = stringResource(R.string.basic_profile_nickname_header))
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -808,7 +820,7 @@ private fun NickNameContent(
     ) {
         PieceTextInputDefault(
             value = nickName,
-            hint = "6자 이하로 작성해주세요",
+            hint = stringResource(R.string.basic_profile_nickname_length_guide),
             keyboardType = KeyboardType.Text,
             onValueChange = onNickNameChanged,
             limit = 6,
@@ -833,7 +845,7 @@ private fun NickNameContent(
         )
 
         PieceSolidButton(
-            label = "중복검사",
+            label = stringResource(R.string.basic_profile_nickname_duplication_check),
             onClick = {
                 onDuplicationCheckClick()
                 focusManager.clearFocus()
