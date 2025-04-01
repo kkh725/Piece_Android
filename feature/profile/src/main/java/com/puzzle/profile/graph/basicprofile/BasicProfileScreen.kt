@@ -209,7 +209,10 @@ private fun BasicProfileScreen(
                     modifier = Modifier.throttledClickable(
                         throttleTime = 2000L,
                         enabled = isSaveButtonEnabled
-                    ) { onSaveClick() },
+                    ) {
+                        onSaveClick()
+                        focusManager.clearFocus()
+                    },
                 )
             },
         )

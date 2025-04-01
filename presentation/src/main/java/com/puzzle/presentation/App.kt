@@ -111,33 +111,6 @@ fun App(
 }
 
 @Composable
-private fun SetSystemBarColor(currentDestination: NavDestination?) {
-    val statusBarColor = when {
-        currentDestination?.shouldFullScreen() == true -> Color.Transparent
-        currentDestination?.route?.startsWith(
-            MatchingGraph.MatchingRoute::class.qualifiedName ?: ""
-        ) == true -> PieceTheme.colors.black
-
-        else -> PieceTheme.colors.white
-    }
-
-    val navigationBarColor = if (currentDestination?.shouldFullScreen() == true) {
-        Color.Transparent
-    } else {
-        PieceTheme.colors.white
-    }
-
-    val systemBarController = LocalSystemBarController.current
-
-    LaunchedEffect(statusBarColor) {
-        systemBarController.setStatusBarColor(statusBarColor)
-    }
-    LaunchedEffect(navigationBarColor) {
-        systemBarController.setNavigationBarColor(navigationBarColor)
-    }
-}
-
-@Composable
 fun EdgeToEdgeContent(content: @Composable () -> Unit) {
     val systemBarController = LocalSystemBarController.current
     val statusBarColor by systemBarController.statusBarColor.collectAsStateWithLifecycle()
@@ -165,4 +138,31 @@ fun EdgeToEdgeContent(content: @Composable () -> Unit) {
 
     StatusBarColor(statusBarColor)
     NavigationBarColor(navigationBarColor)
+}
+
+@Composable
+private fun SetSystemBarColor(currentDestination: NavDestination?) {
+    val statusBarColor = when {
+        currentDestination?.shouldFullScreen() == true -> Color.Transparent
+        currentDestination?.route?.startsWith(
+            MatchingGraph.MatchingRoute::class.qualifiedName ?: ""
+        ) == true -> PieceTheme.colors.black
+
+        else -> PieceTheme.colors.white
+    }
+
+    val navigationBarColor = if (currentDestination?.shouldFullScreen() == true) {
+        Color.Transparent
+    } else {
+        PieceTheme.colors.white
+    }
+
+    val systemBarController = LocalSystemBarController.current
+
+    LaunchedEffect(statusBarColor) {
+        systemBarController.setStatusBarColor(statusBarColor)
+    }
+    LaunchedEffect(navigationBarColor) {
+        systemBarController.setNavigationBarColor(navigationBarColor)
+    }
 }

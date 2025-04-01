@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -54,7 +53,6 @@ import com.airbnb.mvrx.compose.mavericksViewModel
 import com.puzzle.common.ui.PAGE_TRANSITION_DURATION
 import com.puzzle.common.ui.TEXT_DISPLAY_DURATION
 import com.puzzle.common.ui.addFocusCleaner
-import com.puzzle.common.ui.animateScrollWhenFocus
 import com.puzzle.common.ui.clickable
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceSubTopBar
@@ -122,8 +120,7 @@ private fun ValueTalkScreen(
         modifier = modifier
             .fillMaxSize()
             .background(PieceTheme.colors.white)
-            .addFocusCleaner(focusManager)
-            .imePadding(),
+            .addFocusCleaner(focusManager),
     ) {
         PieceSubTopBar(
             title = when (state.screenState) {
@@ -160,6 +157,7 @@ private fun ValueTalkScreen(
                             onSaveClick(valueTalks)
                             isContentEdited = false
                             editedValueTalkIds = emptyList()
+                            focusManager.clearFocus()
                         },
                     )
                 }
@@ -202,12 +200,8 @@ private fun ValueTalkCards(
         state = listState,
         modifier = modifier.fillMaxSize()
     ) {
-        itemsIndexed(
-            items = valueTalks,
-            key = { _, item -> item.id to item.summary },
-        ) { idx, item ->
+        itemsIndexed(items = valueTalks) { idx, item ->
             ValueTalkCard(
-                listState = listState,
                 item = item,
                 screenState = screenState,
                 onContentChange = onContentChange,
@@ -224,20 +218,24 @@ private fun ValueTalkCards(
             }
         }
 
-        item { Spacer(modifier = Modifier.height(60.dp)) }
+        item {
+            Spacer(
+                modifier = Modifier
+                    .imePadding()
+                    .height(40.dp),
+            )
+        }
     }
 }
 
 @Composable
 private fun ValueTalkCard(
-    listState: LazyListState,
     item: MyValueTalk,
     screenState: ScreenState,
     onContentChange: (MyValueTalk) -> Unit,
     onAiSummarySaveClick: (MyValueTalk) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val density = LocalDensity.current
     var isAiSummationHelpVisible by remember { mutableStateOf(false) }
 
     LaunchedEffect(isAiSummationHelpVisible) {
@@ -272,12 +270,7 @@ private fun ValueTalkCard(
                     ScreenState.NORMAL -> true
                     ScreenState.EDITING -> false
                 },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .animateScrollWhenFocus(
-                        listState = listState,
-                        verticalWeightPx = with(density) { -250.dp.roundToPx() },
-                    ),
+                modifier = Modifier.fillMaxWidth(),
             )
 
             when (screenState) {
