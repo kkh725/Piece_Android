@@ -56,10 +56,10 @@ android {
     buildFeatures {
         buildConfig = true
     }
+}
 
-    baselineProfile {
-        dexLayoutOptimization = true
-    }
+baselineProfile {
+    dexLayoutOptimization = true
 }
 
 dependencies {
