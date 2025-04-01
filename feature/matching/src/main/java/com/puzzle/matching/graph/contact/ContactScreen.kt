@@ -46,7 +46,6 @@ import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
-import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.common.ui.clickable
 import com.puzzle.common.ui.windowInsetsPadding
 import com.puzzle.designsystem.R
@@ -174,14 +173,14 @@ private fun ContactBody(
                 withStyle(style = SpanStyle(color = PieceTheme.colors.primaryDefault)) {
                     append(nickName)
                 }
-                append(stringResource(R.string.maching_contact_header))
+                append(stringResource(R.string.matching_contact_header))
             },
             textAlign = TextAlign.Center,
             style = PieceTheme.typography.headingLSB,
         )
 
         Text(
-            text = stringResource(R.string.maching_contact_sub_header),
+            text = stringResource(R.string.matching_contact_sub_header),
             textAlign = TextAlign.Center,
             style = PieceTheme.typography.bodyMR,
             color = PieceTheme.colors.dark1,

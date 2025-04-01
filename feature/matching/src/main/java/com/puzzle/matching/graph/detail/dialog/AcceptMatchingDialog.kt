@@ -27,7 +27,7 @@ internal fun AcceptMatchingDialog(
                     }
                     append("님과의\n인연을 이어가시겠습니까?")
                 },
-                subText = "서로 매칭을 수락하면, 연락처가 공개됩니다.",
+                subText = stringResource(R.string.matching_accept_subtext),
             )
         },
         dialogBottom = {

@@ -22,10 +22,10 @@ internal fun ContactType.getContactIconId(): Int? = when (this) {
 }
 
 internal fun ContactType.getContactNameId(): Int? = when (this) {
-    ContactType.KAKAO_TALK_ID -> R.string.maching_contact_kakao_id
-    ContactType.OPEN_CHAT_URL -> R.string.maching_contact_open_chat_id
-    ContactType.INSTAGRAM_ID -> R.string.maching_contact_insta_id
-    ContactType.PHONE_NUMBER -> R.string.maching_contact_phone_number
+    ContactType.KAKAO_TALK_ID -> R.string.matching_contact_kakao_id
+    ContactType.OPEN_CHAT_URL -> R.string.matching_contact_open_chat_id
+    ContactType.INSTAGRAM_ID -> R.string.matching_contact_insta_id
+    ContactType.PHONE_NUMBER -> R.string.matching_contact_phone_number
     ContactType.UNKNOWN -> null
 }
 

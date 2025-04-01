@@ -28,7 +28,7 @@ internal fun DeclineMatchingDialog(
                     }
                     append("하시겠습니까?")
                 },
-                subText = "매칭을 거절하면 이후에 되돌릴 수 없으니\n신중히 선택해 주세요.",
+                subText = stringResource(R.string.matching_refuse_subtext),
             )
         },
         dialogBottom = {
