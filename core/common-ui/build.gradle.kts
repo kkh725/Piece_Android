@@ -5,4 +5,6 @@ plugins {
 
 android {
     namespace = "com.puzzle.common.ui"
+
+    buildTypes { release { consumerProguardFiles("consumer-rules.pro") } }
 }

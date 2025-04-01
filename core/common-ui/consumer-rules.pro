@@ -1,0 +1,1 @@
+-keep enum com.puzzle.common.event.SnackBarType { *; }
