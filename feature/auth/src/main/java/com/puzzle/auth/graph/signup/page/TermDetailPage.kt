@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceSolidButton
 import com.puzzle.designsystem.component.PieceSubBackTopBar
-import com.puzzle.designsystem.component.PieceWebView
+import com.puzzle.common.ui.PieceWebView
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.terms.Term
 import java.time.LocalDateTime

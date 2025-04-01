@@ -18,7 +18,6 @@ import com.puzzle.network.model.profile.ContactResponse
 import com.puzzle.network.source.matching.MatchingDataSource
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
 
 class MatchingRepositoryImpl @Inject constructor(
@@ -47,11 +46,6 @@ class MatchingRepositoryImpl @Inject constructor(
         matchingDataSource.getMatchInfo().mapCatching(GetMatchInfoResponse::toDomain)
 
     override suspend fun getOpponentProfile(): Result<OpponentProfile> = suspendRunCatching {
-        val localProfile = localMatchingDataSource.opponentProfile.firstOrNull()
-        localProfile ?: loadOpponentProfile().getOrThrow()
-    }
-
-    private suspend fun loadOpponentProfile(): Result<OpponentProfile> = suspendRunCatching {
         coroutineScope {
             val valueTalksDeferred = async { getOpponentValueTalks() }
             val valuePicksDeferred = async { getOpponentValuePicks() }
@@ -63,7 +57,7 @@ class MatchingRepositoryImpl @Inject constructor(
             val profileBasic = profileBasicDeferred.await().getOrThrow()
             val imageUrl = profileImageDeferred.await().getOrThrow()
 
-            val opponentProfile = OpponentProfile(
+            OpponentProfile(
                 matchId = profileBasic.matchId,
                 description = profileBasic.description,
                 nickname = profileBasic.nickname,
@@ -78,8 +72,6 @@ class MatchingRepositoryImpl @Inject constructor(
                 valueTalks = valueTalks,
                 imageUrl = imageUrl,
             )
-            localMatchingDataSource.setOpponentProfile(opponentProfile)
-            opponentProfile
         }
     }
 

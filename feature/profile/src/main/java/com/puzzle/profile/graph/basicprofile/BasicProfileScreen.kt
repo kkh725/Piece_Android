@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -190,7 +191,8 @@ private fun BasicProfileScreen(
             .addFocusCleaner(focusManager)
             .background(PieceTheme.colors.white)
             .padding(horizontal = 20.dp)
-            .padding(top = 24.dp, bottom = 60.dp),
+            .padding(top = 24.dp, bottom = 60.dp)
+            .imePadding(),
     ) {
         PieceSubTopBar(
             title = "기본 정보 수정",

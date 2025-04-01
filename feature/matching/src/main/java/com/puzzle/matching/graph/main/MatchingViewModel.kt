@@ -70,9 +70,8 @@ class MatchingViewModel @AssistedInject constructor(
     private fun processIntent(intent: MatchingIntent) {
         when (intent) {
             MatchingIntent.OnButtonClick -> processOnButtonClick()
-            is MatchingIntent.OnMatchingDetailClick -> withState {
+            is MatchingIntent.OnMatchingDetailClick ->
                 navigationHelper.navigate(To(MatchingDetailRoute))
-            }
 
             MatchingIntent.OnEditProfileClick -> moveToProfileRegisterScreen()
             MatchingIntent.OnCheckMyProfileClick -> navigationHelper.navigate(
