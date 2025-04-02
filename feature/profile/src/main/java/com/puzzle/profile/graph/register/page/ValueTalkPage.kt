@@ -1,10 +1,7 @@
 package com.puzzle.profile.graph.register.page
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -39,6 +36,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.puzzle.analytics.LocalAnalyticsHelper
 import com.puzzle.common.ui.PAGE_TRANSITION_DURATION
+import com.puzzle.common.ui.PieceGuideMessageAnimation
 import com.puzzle.common.ui.TEXT_DISPLAY_DURATION
 import com.puzzle.common.ui.animateScrollWhenFocus
 import com.puzzle.designsystem.R
@@ -117,9 +115,7 @@ private fun ValueTalkCards(
             )
         }
 
-        itemsIndexed(
-            items = valueTalks,
-        ) { idx, item ->
+        itemsIndexed(items = valueTalks) { idx, item ->
             ValueTalkCard(
                 item = item,
                 listState = listState,
@@ -242,11 +238,7 @@ fun GuideRow(
                 .padding(vertical = 4.dp, horizontal = 6.dp),
         )
 
-        AnimatedVisibility(
-            visible = isGuideVisible,
-            enter = fadeIn(tween(durationMillis = 500, easing = LinearEasing)),
-            exit = fadeOut(tween(durationMillis = 500, easing = LinearEasing)),
-        ) {
+        PieceGuideMessageAnimation(visible = isGuideVisible) {
             Column(
                 modifier = Modifier
                     .padding(start = 8.dp)

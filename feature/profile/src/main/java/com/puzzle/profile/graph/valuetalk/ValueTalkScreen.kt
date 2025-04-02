@@ -50,7 +50,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
+import com.puzzle.common.ui.AI_GUIDE_BALLON_DURATION
 import com.puzzle.common.ui.PAGE_TRANSITION_DURATION
+import com.puzzle.common.ui.PieceGuideMessageAnimation
 import com.puzzle.common.ui.TEXT_DISPLAY_DURATION
 import com.puzzle.common.ui.addFocusCleaner
 import com.puzzle.common.ui.clickable
@@ -122,7 +124,7 @@ private fun ValueTalkScreen(
 
     LaunchedEffect(isAiSummationHelpVisible) {
         if (isAiSummationHelpVisible) {
-            delay(5000L)
+            delay(AI_GUIDE_BALLON_DURATION)
             isAiSummationHelpVisible = false
         }
     }
@@ -436,11 +438,7 @@ fun GuideRow(
                 .padding(vertical = 4.dp, horizontal = 6.dp),
         )
 
-        AnimatedVisibility(
-            visible = isGuideVisible,
-            enter = fadeIn(tween(durationMillis = 500, easing = LinearEasing)),
-            exit = fadeOut(tween(durationMillis = 500, easing = LinearEasing)),
-        ) {
+        PieceGuideMessageAnimation(visible = isGuideVisible) {
             Column(
                 modifier = Modifier
                     .padding(start = 8.dp)

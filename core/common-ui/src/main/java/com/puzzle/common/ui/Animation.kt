@@ -4,7 +4,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
-import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -13,28 +13,36 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 
-private const val ANIMATION_DURATION = 700
+private const val BOTTOM_BAR_ANIMATION_DURATION = 700
+private const val AI_GUIDE_MESSAGE_ANIMATION_DURATION = 500
+const val AI_GUIDE_BALLON_DURATION = 5000L
 const val TEXT_DISPLAY_DURATION = 3000L
 const val PAGE_TRANSITION_DURATION = 1000
 
-fun pieceExitTransitionAnimation() = fadeOut(tween(ANIMATION_DURATION))
-fun pieceEnterTransitionAnimation() = fadeIn(tween(ANIMATION_DURATION))
+fun pieceExitTransitionAnimation() = fadeOut(tween(BOTTOM_BAR_ANIMATION_DURATION))
+fun pieceEnterTransitionAnimation() = fadeIn(tween(BOTTOM_BAR_ANIMATION_DURATION))
 
 @Composable
 fun PieceBottomBarAnimation(
     visible: Boolean,
     modifier: Modifier = Modifier,
-    contents: @Composable () -> Unit,
+    contents: @Composable AnimatedVisibilityScope.() -> Unit,
 ) = AnimatedVisibility(
     visible = visible,
-    enter = fadeIn(tween(ANIMATION_DURATION)) + expandVertically(tween(ANIMATION_DURATION)),
-    exit = fadeOut(tween(ANIMATION_DURATION)) + shrinkVertically(tween(ANIMATION_DURATION)),
+    enter = fadeIn(tween(BOTTOM_BAR_ANIMATION_DURATION)) + expandVertically(
+        tween(
+            BOTTOM_BAR_ANIMATION_DURATION
+        )
+    ),
+    exit = fadeOut(tween(BOTTOM_BAR_ANIMATION_DURATION)) + shrinkVertically(
+        tween(
+            BOTTOM_BAR_ANIMATION_DURATION
+        )
+    ),
+    content = contents,
     modifier = modifier,
-) {
-    contents()
-}
+)
 
 @Composable
 fun <S> PiecePageTransitionAnimation(
@@ -44,7 +52,11 @@ fun <S> PiecePageTransitionAnimation(
 ) = AnimatedContent(
     targetState = targetState,
     transitionSpec = {
-        fadeIn(tween(ANIMATION_DURATION)) togetherWith fadeOut(tween(ANIMATION_DURATION))
+        fadeIn(tween(BOTTOM_BAR_ANIMATION_DURATION)) togetherWith fadeOut(
+            tween(
+                BOTTOM_BAR_ANIMATION_DURATION
+            )
+        )
     },
     content = content,
     modifier = modifier,
@@ -64,7 +76,24 @@ fun PieceVisibleAnimation(
 )
 
 @Composable
-fun pieceColorTransitionAnimation(targetValue: Color) = animateColorAsState(
-    targetValue = targetValue,
-    animationSpec = tween(ANIMATION_DURATION),
+fun PieceGuideMessageAnimation(
+    visible: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable AnimatedVisibilityScope.() -> Unit,
+) = AnimatedVisibility(
+    visible = visible,
+    enter = fadeIn(
+        tween(
+            durationMillis = AI_GUIDE_MESSAGE_ANIMATION_DURATION,
+            easing = LinearEasing
+        )
+    ),
+    exit = fadeOut(
+        tween(
+            durationMillis = AI_GUIDE_MESSAGE_ANIMATION_DURATION,
+            easing = LinearEasing
+        )
+    ),
+    content = content,
+    modifier = modifier,
 )
