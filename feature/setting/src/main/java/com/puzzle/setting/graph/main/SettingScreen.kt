@@ -65,7 +65,6 @@ import com.puzzle.setting.graph.main.contract.SettingState
 import com.puzzle.setting.graph.main.dialog.LogoutDialog
 import kotlinx.coroutines.launch
 
-
 @Composable
 internal fun SettingRoute(
     viewModel: SettingViewModel = mavericksViewModel(),
@@ -149,14 +148,12 @@ private fun SettingScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp),
         ) {
-            if (state.isNotificationEnabled) {
-                NotificationBody(
-                    isMatchingNotificationEnabled = state.isMatchingNotificationEnabled,
-                    isPushNotificationEnabled = state.isPushNotificationEnabled,
-                    onMatchingNotificationCheckedChange = onUpdateMatchNotification,
-                    onPushNotificationCheckedChange = onUpdatePushNotification,
-                )
-            }
+            NotificationBody(
+                isMatchingNotificationEnabled = state.isMatchingNotificationEnabled,
+                isPushNotificationEnabled = state.isPushNotificationEnabled,
+                onMatchingNotificationCheckedChange = onUpdateMatchNotification,
+                onPushNotificationCheckedChange = onUpdatePushNotification,
+            )
 
             SystemSettingBody(
                 isContactBlocked = state.isContactBlocked,

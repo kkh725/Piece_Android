@@ -34,7 +34,6 @@ import com.puzzle.matching.graph.main.dialog.ProfileRejectDialog
 
 @Composable
 internal fun MatchingPendingScreen(
-    isNotificationEnabled: Boolean,
     isImageRejected: Boolean,
     isDescriptionRejected: Boolean,
     onCheckMyProfileClick: () -> Unit,
@@ -63,16 +62,14 @@ internal fun MatchingPendingScreen(
             textStyle = PieceTheme.typography.branding,
             titleColor = PieceTheme.colors.white,
             rightComponent = {
-                if (isNotificationEnabled) {
-                    Image(
-                        painter = painterResource(R.drawable.ic_alarm_black),
-                        contentDescription = "알람",
-                        colorFilter = ColorFilter.tint(PieceTheme.colors.white),
-                        modifier = Modifier
-                            .size(32.dp)
-                            .throttledClickable(1500L) { onNotificationClick() },
-                    )
-                }
+                Image(
+                    painter = painterResource(R.drawable.ic_alarm_black),
+                    contentDescription = "알람",
+                    colorFilter = ColorFilter.tint(PieceTheme.colors.white),
+                    modifier = Modifier
+                        .size(32.dp)
+                        .throttledClickable(1500L) { onNotificationClick() },
+                )
             },
             modifier = Modifier.padding(bottom = 20.dp),
         )
@@ -189,7 +186,6 @@ private fun EditValueTalkGuideText() {
 private fun PreviewMatchingPendingScreen() {
     PieceTheme {
         MatchingPendingScreen(
-            isNotificationEnabled = true,
             isImageRejected = false,
             isDescriptionRejected = false,
             onCheckMyProfileClick = {},

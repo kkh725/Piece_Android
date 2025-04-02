@@ -29,9 +29,7 @@ import com.puzzle.designsystem.component.PieceMainTopBar
 import com.puzzle.designsystem.foundation.PieceTheme
 
 @Composable
-internal fun MatchingLoadingScreen(
-    isNotificationEnabled: Boolean,
-) {
+internal fun MatchingLoadingScreen() {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -44,14 +42,12 @@ internal fun MatchingLoadingScreen(
             textStyle = PieceTheme.typography.branding,
             titleColor = PieceTheme.colors.white,
             rightComponent = {
-                if (isNotificationEnabled) {
-                    Image(
-                        painter = painterResource(R.drawable.ic_alarm_black),
-                        contentDescription = "알람",
-                        colorFilter = ColorFilter.tint(PieceTheme.colors.white),
-                        modifier = Modifier.size(32.dp),
-                    )
-                }
+                Image(
+                    painter = painterResource(R.drawable.ic_alarm_black),
+                    contentDescription = "알람",
+                    colorFilter = ColorFilter.tint(PieceTheme.colors.white),
+                    modifier = Modifier.size(32.dp),
+                )
             },
             modifier = Modifier.padding(bottom = 20.dp),
         )
@@ -233,7 +229,5 @@ internal fun MatchingLoadingScreen(
 @Preview
 @Composable
 private fun PreviewMatchingLoadingScreen() {
-    PieceTheme {
-        MatchingLoadingScreen(true)
-    }
+    PieceTheme { MatchingLoadingScreen() }
 }

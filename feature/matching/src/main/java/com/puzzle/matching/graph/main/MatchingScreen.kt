@@ -18,7 +18,6 @@ import com.puzzle.common.event.SnackBarType
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.match.MatchInfo
 import com.puzzle.domain.model.match.MatchStatus.WAITING
-import com.puzzle.matching.graph.detail.contract.MatchingDetailState.MatchingDetailPage
 import com.puzzle.matching.graph.main.contract.MatchingIntent
 import com.puzzle.matching.graph.main.contract.MatchingState
 import com.puzzle.matching.graph.main.contract.MatchingState.MatchingStatus
@@ -75,9 +74,8 @@ internal fun MatchingScreen(
     onNotificationClick: () -> Unit,
 ) {
     when (state.matchingStatus) {
-        MatchingStatus.LOADING -> MatchingLoadingScreen(isNotificationEnabled = state.isNotificationEnabled)
+        MatchingStatus.LOADING -> MatchingLoadingScreen()
         MatchingStatus.PENDING -> MatchingPendingScreen(
-            isNotificationEnabled = state.isNotificationEnabled,
             isImageRejected = state.rejectReason.reasonImage,
             isDescriptionRejected = state.rejectReason.reasonValues,
             onCheckMyProfileClick = onCheckMyProfileClick,
@@ -86,14 +84,12 @@ internal fun MatchingScreen(
         )
 
         MatchingStatus.WAITING -> MatchingWaitingScreen(
-            isNotificationEnabled = state.isNotificationEnabled,
             onNotificationClick = onNotificationClick,
             onCheckMyProfileClick = onCheckMyProfileClick,
             remainTime = state.formattedRemainWaitingTime,
         )
 
         MatchingStatus.USER -> MatchingUserScreen(
-            isNotificationEnabled = state.isNotificationEnabled,
             matchInfo = state.matchInfo!!,
             remainTime = state.formattedRemainWaitingTime,
             onButtonClick = onButtonClick,
@@ -118,7 +114,6 @@ internal fun MatchingScreen(
 private fun PreviewMatchingPendingScreen() {
     PieceTheme {
         MatchingPendingScreen(
-            isNotificationEnabled = true,
             isImageRejected = false,
             isDescriptionRejected = false,
             onCheckMyProfileClick = {},
@@ -133,7 +128,6 @@ private fun PreviewMatchingPendingScreen() {
 private fun PreviewMatchingWaitingScreen() {
     PieceTheme {
         MatchingWaitingScreen(
-            isNotificationEnabled = true,
             onCheckMyProfileClick = {},
             onNotificationClick = {},
             remainTime = " 00:00:00 ",
@@ -144,9 +138,7 @@ private fun PreviewMatchingWaitingScreen() {
 @Preview
 @Composable
 private fun PreviewMatchingLoadingScreen() {
-    PieceTheme {
-        MatchingLoadingScreen(isNotificationEnabled = true)
-    }
+    PieceTheme { MatchingLoadingScreen() }
 }
 
 @Preview
@@ -154,7 +146,6 @@ private fun PreviewMatchingLoadingScreen() {
 private fun PreviewMatchingUserScreen() {
     PieceTheme {
         MatchingUserScreen(
-            isNotificationEnabled = true,
             matchInfo = MatchInfo(
                 matchId = 1,
                 matchedUserId = 1,

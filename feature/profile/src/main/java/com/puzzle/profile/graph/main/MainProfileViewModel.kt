@@ -5,7 +5,6 @@ import com.airbnb.mvrx.MavericksViewModelFactory
 import com.airbnb.mvrx.hilt.AssistedViewModelFactory
 import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
 import com.puzzle.domain.model.error.ErrorHelper
-import com.puzzle.domain.repository.ConfigureRepository
 import com.puzzle.domain.repository.ProfileRepository
 import com.puzzle.navigation.NavigationEvent.To
 import com.puzzle.navigation.NavigationHelper
@@ -25,7 +24,6 @@ import kotlinx.coroutines.launch
 
 class MainProfileViewModel @AssistedInject constructor(
     @Assisted initialState: MainProfileState,
-    private val configureRepository: ConfigureRepository,
     private val profileRepository: ProfileRepository,
     internal val navigationHelper: NavigationHelper,
     private val errorHelper: ErrorHelper,
@@ -41,12 +39,6 @@ class MainProfileViewModel @AssistedInject constructor(
     }
 
     private fun initMainProfile() = viewModelScope.launch {
-        launch {
-            configureRepository.isNotificationEnabled()
-                .onSuccess { setState { copy(isNotificationEnabled = it) } }
-                .onFailure { errorHelper.sendError(it) }
-        }
-
         profileRepository.getMyProfileBasic().onSuccess {
             setState {
                 copy(

@@ -33,7 +33,6 @@ import com.puzzle.designsystem.foundation.PieceTheme
 
 @Composable
 internal fun MatchingWaitingScreen(
-    isNotificationEnabled: Boolean,
     remainTime: String,
     onCheckMyProfileClick: () -> Unit,
     onNotificationClick: () -> Unit,
@@ -50,16 +49,14 @@ internal fun MatchingWaitingScreen(
             textStyle = PieceTheme.typography.branding,
             titleColor = PieceTheme.colors.white,
             rightComponent = {
-                if (isNotificationEnabled) {
-                    Image(
-                        painter = painterResource(R.drawable.ic_alarm_black),
-                        contentDescription = "알람",
-                        colorFilter = ColorFilter.tint(PieceTheme.colors.white),
-                        modifier = Modifier
-                            .size(32.dp)
-                            .throttledClickable(1500L) { onNotificationClick() },
-                    )
-                }
+                Image(
+                    painter = painterResource(R.drawable.ic_alarm_black),
+                    contentDescription = "알람",
+                    colorFilter = ColorFilter.tint(PieceTheme.colors.white),
+                    modifier = Modifier
+                        .size(32.dp)
+                        .throttledClickable(1500L) { onNotificationClick() },
+                )
             },
             modifier = Modifier.padding(bottom = 20.dp),
         )
@@ -144,7 +141,6 @@ internal fun MatchingWaitingScreen(
 private fun PreviewMatchingWaitingScreen() {
     PieceTheme {
         MatchingWaitingScreen(
-            isNotificationEnabled = true,
             onCheckMyProfileClick = {},
             onNotificationClick = {},
             remainTime = " 20:20:20 "

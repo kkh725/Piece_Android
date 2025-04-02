@@ -44,7 +44,6 @@ class ConfigDataSource @Inject constructor(
 
     companion object Key {
         const val FORCE_UPDATE = "force_update"
-        const val IS_NOTIFICATION_ENABLED = "is_notification_enabled"
 
         fun getKey(key: String): String = "${key}_AN_${BuildConfig.BUILD_TYPE}"
     }

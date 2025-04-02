@@ -17,11 +17,4 @@ class ConfigureRepositoryImpl @Inject constructor(
             defaultValue = GetForceUpdateInfoResponse(),
         ).toDomain()
     }
-
-    override suspend fun isNotificationEnabled(): Result<Boolean> = suspendRunCatching {
-        configureDataSource.getBoolean(
-            key = Key.getKey(ConfigDataSource.IS_NOTIFICATION_ENABLED),
-            defaultValue = false,
-        )
-    }
 }
