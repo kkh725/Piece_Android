@@ -106,7 +106,7 @@ private fun ValueTalkCards(
             )
 
             Text(
-                text = "AI 요약으로 내용을 더 잘 이해할 수 있도록 도와드려요.\n프로필 생성 후, '프로필-가치관 Talk'에서 확인해보세요!",
+                text = stringResource(R.string.ai_description),
                 style = PieceTheme.typography.bodySM,
                 color = PieceTheme.colors.dark3,
                 modifier = Modifier
