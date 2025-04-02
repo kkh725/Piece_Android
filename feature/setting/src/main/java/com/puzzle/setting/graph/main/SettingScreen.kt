@@ -2,11 +2,14 @@
 
 package com.puzzle.setting.graph.main
 
+import android.Manifest.permission.POST_NOTIFICATIONS
 import android.Manifest.permission.READ_CONTACTS
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build.VERSION.SDK_INT
+import android.os.Build.VERSION_CODES.TIRAMISU
 import android.provider.ContactsContract
 import android.provider.Settings
 import androidx.compose.foundation.Image
@@ -196,6 +199,14 @@ private fun NotificationBody(
     onMatchingNotificationCheckedChange: () -> Unit,
     onPushNotificationCheckedChange: () -> Unit,
 ) {
+    val notificationPermission =
+        if (SDK_INT >= TIRAMISU) rememberPermissionState(POST_NOTIFICATIONS)
+        else null
+    val isPermissionGranted = notificationPermission?.status == PermissionStatus.Granted
+            || notificationPermission == null
+
+    val context = LocalContext.current
+
     Text(
         text = stringResource(R.string.setting_notification),
         style = PieceTheme.typography.bodySM,
@@ -217,8 +228,14 @@ private fun NotificationBody(
         )
 
         PieceToggle(
-            checked = isMatchingNotificationEnabled,
-            onCheckedChange = onMatchingNotificationCheckedChange,
+            checked = isPermissionGranted && isMatchingNotificationEnabled,
+            onCheckedChange = {
+                if (isPermissionGranted) {
+                    onMatchingNotificationCheckedChange()
+                } else {
+                    handlePermission(context, notificationPermission)
+                }
+            }
         )
     }
 
@@ -236,8 +253,14 @@ private fun NotificationBody(
         )
 
         PieceToggle(
-            checked = isPushNotificationEnabled,
-            onCheckedChange = onPushNotificationCheckedChange,
+            checked = isPermissionGranted && isPushNotificationEnabled,
+            onCheckedChange = {
+                if (isPermissionGranted) {
+                    onPushNotificationCheckedChange()
+                } else {
+                    handlePermission(context, notificationPermission)
+                }
+            }
         )
     }
 
