@@ -28,10 +28,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.ImeAction
@@ -59,6 +62,7 @@ fun PieceTextInputDefault(
     rightComponent: @Composable () -> Unit = {},
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
     var lastDoneTime by remember { mutableLongStateOf(0L) }
     var isFocused by remember { mutableStateOf(false) }
 
@@ -79,6 +83,7 @@ fun PieceTextInputDefault(
                 if (currentTime - lastDoneTime >= throttleTime) {
                     keyboardController?.hide()
                     onDone()
+                    focusManager.moveFocus(FocusDirection.Down)
                     lastDoneTime = currentTime
                 }
             }
@@ -131,6 +136,7 @@ fun PieceTextInputLong(
     onDone: () -> Unit = {},
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
     var lastDoneTime by remember { mutableLongStateOf(0L) }
     var isFocused by remember { mutableStateOf(false) }
 
@@ -151,6 +157,7 @@ fun PieceTextInputLong(
                 if (currentTime - lastDoneTime >= throttleTime) {
                     keyboardController?.hide()
                     onDone()
+                    focusManager.moveFocus(FocusDirection.Down)
                     lastDoneTime = currentTime
                 }
             }
@@ -210,6 +217,7 @@ fun PieceTextInputAI(
     onDone: () -> Unit = {},
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
     var lastDoneTime by remember { mutableLongStateOf(0L) }
     var isFocused by remember { mutableStateOf(false) }
     var isReadOnly: Boolean by remember { mutableStateOf(readOnly) }
@@ -226,6 +234,7 @@ fun PieceTextInputAI(
                     if (currentTime - lastDoneTime >= throttleTime) {
                         keyboardController?.hide()
                         onDone()
+                        focusManager.moveFocus(FocusDirection.Down)
                         lastDoneTime = currentTime
                     }
                 }
@@ -238,7 +247,7 @@ fun PieceTextInputAI(
                     Box(modifier = Modifier.weight(1f)) {
                         if (isLoading) {
                             Text(
-                                text = "작성해주신 내용을 AI가 요약하고 있어요",
+                                text = stringResource(R.string.ai_loading_description),
                                 style = PieceTheme.typography.bodyMM,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -282,24 +291,24 @@ fun PieceTextInputAI(
                 .background(PieceTheme.colors.primaryLight)
                 .padding(horizontal = 16.dp, vertical = 14.dp),
         )
-    }
 
-    if (!isReadOnly) {
-        Row {
-            Spacer(modifier = Modifier.weight(1f))
+        if (!isReadOnly) {
+            Row {
+                Spacer(modifier = Modifier.weight(1f))
 
-            Text(
-                text = buildAnnotatedString {
-                    withStyle(style = SpanStyle(color = PieceTheme.colors.primaryDefault)) {
-                        append(value.length.toString())
-                    }
+                Text(
+                    text = buildAnnotatedString {
+                        withStyle(style = SpanStyle(color = PieceTheme.colors.primaryDefault)) {
+                            append(value.length.toString())
+                        }
 
-                    append("/${limit}")
-                },
-                style = PieceTheme.typography.bodySR,
-                color = PieceTheme.colors.dark3,
-                modifier = Modifier.padding(top = 4.dp)
-            )
+                        append("/${limit}")
+                    },
+                    style = PieceTheme.typography.bodySR,
+                    color = PieceTheme.colors.dark3,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
         }
     }
 }

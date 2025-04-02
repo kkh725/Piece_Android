@@ -9,7 +9,6 @@ import com.puzzle.domain.model.user.UserRole
 
 data class MatchingState(
     val isLoading: Boolean = true,
-    val isNotificationEnabled: Boolean = false,
     val userRole: UserRole? = null,
     val matchInfo: MatchInfo? = null,
     val rejectReason: RejectReason = RejectReason(reasonImage = false, reasonValues = false),

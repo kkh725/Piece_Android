@@ -47,7 +47,7 @@ class ValuePickViewModel @AssistedInject constructor(
         intents.send(intent)
     }
 
-    private suspend fun processIntent(intent: ValuePickIntent) {
+    private fun processIntent(intent: ValuePickIntent) {
         when (intent) {
             is ValuePickIntent.OnUpdateClick -> updateValuePicks(intent.newValuePicks)
             ValuePickIntent.OnEditClick -> setEditMode()
@@ -73,9 +73,7 @@ class ValuePickViewModel @AssistedInject constructor(
     private fun processOnBackClick() = withState { state ->
         when (state.screenState) {
             ValuePickState.ScreenState.EDITING -> setState { copy(screenState = ValuePickState.ScreenState.NORMAL) }
-            ValuePickState.ScreenState.NORMAL -> navigationHelper.navigate(
-                NavigationEvent.Up
-            )
+            ValuePickState.ScreenState.NORMAL -> navigationHelper.navigate(NavigationEvent.Up)
         }
     }
 

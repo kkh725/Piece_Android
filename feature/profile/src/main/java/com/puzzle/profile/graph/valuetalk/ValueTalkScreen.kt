@@ -38,19 +38,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
+import com.puzzle.common.ui.AI_GUIDE_BALLON_DURATION
 import com.puzzle.common.ui.PAGE_TRANSITION_DURATION
+import com.puzzle.common.ui.PieceGuideMessageAnimation
 import com.puzzle.common.ui.TEXT_DISPLAY_DURATION
 import com.puzzle.common.ui.addFocusCleaner
 import com.puzzle.common.ui.clickable
@@ -107,12 +111,23 @@ private fun ValueTalkScreen(
     var valueTalks: List<MyValueTalk> by remember(state.valueTalks) { mutableStateOf(state.valueTalks) }
     var isContentEdited: Boolean by remember { mutableStateOf(false) }
     var editedValueTalkIds: List<Int> by remember { mutableStateOf(emptyList()) }
+    var isAiSummationHelpVisible by remember { mutableStateOf(false) }
 
-    BackHandler { onBackClick() }
+    BackHandler {
+        onBackClick()
+        valueTalks = state.valueTalks
+    }
 
     LaunchedEffect(state.screenState) {
         if (state.screenState == ScreenState.EDITING) {
             valueTalks = state.valueTalks
+        }
+    }
+
+    LaunchedEffect(isAiSummationHelpVisible) {
+        if (isAiSummationHelpVisible) {
+            delay(5000L)
+            isAiSummationHelpVisible = false
         }
     }
 
@@ -127,14 +142,20 @@ private fun ValueTalkScreen(
                 ScreenState.NORMAL -> stringResource(R.string.value_talk_profile_topbar_title)
                 ScreenState.EDITING -> stringResource(R.string.value_talk_edit_profile_topbar_title)
             },
-            onNavigationClick = onBackClick,
+            onNavigationClick = {
+                onBackClick()
+                valueTalks = state.valueTalks
+            },
             rightComponent = {
                 when (state.screenState) {
                     ScreenState.NORMAL -> Text(
                         text = stringResource(R.string.value_talk_profile_topbar_edit),
                         style = PieceTheme.typography.bodyMM,
                         color = PieceTheme.colors.primaryDefault,
-                        modifier = Modifier.clickable { onEditClick() },
+                        modifier = Modifier.clickable {
+                            onEditClick()
+                            isAiSummationHelpVisible = false
+                        },
                     )
 
                     ScreenState.EDITING -> Text(
@@ -237,10 +258,11 @@ private fun ValueTalkCard(
     modifier: Modifier = Modifier,
 ) {
     var isAiSummationHelpVisible by remember { mutableStateOf(false) }
+    var textInputHeight by remember { mutableStateOf(0.dp) }
 
     LaunchedEffect(isAiSummationHelpVisible) {
         if (isAiSummationHelpVisible) {
-            delay(5000L)
+            delay(AI_GUIDE_BALLON_DURATION)
             isAiSummationHelpVisible = false
         }
     }
@@ -281,6 +303,7 @@ private fun ValueTalkCard(
                         isAiSummationHelpVisible = true
                     },
                     onAiSummarySaveClick = onAiSummarySaveClick,
+                    setTextInputHeight = { textInputHeight = it },
                 )
 
                 ScreenState.EDITING -> GuideRow(
@@ -298,7 +321,7 @@ private fun ValueTalkCard(
             exit = fadeOut(),
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = 65.dp, bottom = 82.dp),
+                .padding(start = 65.dp, bottom = 6.dp + textInputHeight),
         ) {
             Row(
                 verticalAlignment = Alignment.Bottom,
@@ -319,7 +342,7 @@ private fun ValueTalkCard(
                             color = PieceTheme.colors.primaryDefault,
                             shape = RoundedCornerShape(8.dp),
                         )
-                        .padding(vertical = 10.dp, horizontal = 12.dp)
+                        .padding(vertical = 10.dp, horizontal = 12.dp),
                 )
             }
         }
@@ -330,9 +353,12 @@ private fun ValueTalkCard(
 private fun AiSummaryContent(
     item: MyValueTalk,
     onAiSummaryHelpClick: () -> Unit,
-    onAiSummarySaveClick: (MyValueTalk) -> Unit
+    onAiSummarySaveClick: (MyValueTalk) -> Unit,
+    setTextInputHeight: (Dp) -> Unit,
 ) {
     var editableAiSummary: String by remember { mutableStateOf(item.summary) }
+    var previousHeight by remember { mutableStateOf(0.dp) }
+    val density = LocalDensity.current
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -363,7 +389,15 @@ private fun AiSummaryContent(
         onSaveClick = { onAiSummarySaveClick(item.copy(summary = it)) },
         modifier = Modifier
             .padding(top = 12.dp)
-            .fillMaxWidth(),
+            .fillMaxWidth()
+            .onGloballyPositioned { coordinates ->
+                val newHeight = with(density) { coordinates.size.height.toDp() }
+
+                if (previousHeight != newHeight) {
+                    previousHeight = newHeight
+                    setTextInputHeight(newHeight)
+                }
+            },
     )
 }
 
@@ -419,11 +453,7 @@ fun GuideRow(
                 .padding(vertical = 4.dp, horizontal = 6.dp),
         )
 
-        AnimatedVisibility(
-            visible = isGuideVisible,
-            enter = fadeIn(tween(durationMillis = 500, easing = LinearEasing)),
-            exit = fadeOut(tween(durationMillis = 500, easing = LinearEasing)),
-        ) {
+        PieceGuideMessageAnimation(visible = isGuideVisible) {
             Column(
                 modifier = Modifier
                     .padding(start = 8.dp)

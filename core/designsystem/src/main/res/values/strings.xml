@@ -108,6 +108,8 @@
     <string name="valuepick_different">나와 다른</string>
     <string name="valuepick_refuse">매칭 거절하기</string>
     <string name="valuepick_similar">나와 같은</string>
+    <string name="ai_loading_description">작성해주신 내용을 AI가 요약하고 있어요</string>
+    <string name="ai_description">AI 요약으로 내용을 더 잘 이해할 수 있도록 도와드려요.\n프로필 생성 후, "프로필-가치관 Talk"에서 확인해보세요!</string>
 
     <!-- Matching Contact -->
     <string name="matching_contact_header">님과 퍼즐 완성 !</string>

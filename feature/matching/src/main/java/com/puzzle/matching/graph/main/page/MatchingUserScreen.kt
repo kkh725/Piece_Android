@@ -44,9 +44,6 @@ import com.puzzle.common.ui.clickable
 import com.puzzle.common.ui.throttledClickable
 import com.puzzle.common.ui.verticalScrollbar
 import com.puzzle.designsystem.R
-import com.puzzle.designsystem.component.PieceDialog
-import com.puzzle.designsystem.component.PieceDialogBottom
-import com.puzzle.designsystem.component.PieceDialogDefaultTop
 import com.puzzle.designsystem.component.PieceMainTopBar
 import com.puzzle.designsystem.component.PieceSolidButton
 import com.puzzle.designsystem.foundation.PieceTheme
@@ -61,7 +58,6 @@ import com.puzzle.matching.graph.detail.dialog.AcceptMatchingDialog
 
 @Composable
 internal fun MatchingUserScreen(
-    isNotificationEnabled: Boolean,
     matchInfo: MatchInfo,
     remainTime: String,
     onButtonClick: () -> Unit,
@@ -74,7 +70,7 @@ internal fun MatchingUserScreen(
     if (isShowDialog) {
         AcceptMatchingDialog(
             nickname = matchInfo.nickname,
-            onDismissRequest = { isShowDialog = false},
+            onDismissRequest = { isShowDialog = false },
             onAcceptClick = {
                 isShowDialog = false
                 onButtonClick()
@@ -95,16 +91,14 @@ internal fun MatchingUserScreen(
             textStyle = PieceTheme.typography.branding,
             titleColor = PieceTheme.colors.white,
             rightComponent = {
-                if (isNotificationEnabled) {
-                    Image(
-                        painter = painterResource(R.drawable.ic_alarm_black),
-                        contentDescription = "알람",
-                        colorFilter = ColorFilter.tint(PieceTheme.colors.white),
-                        modifier = Modifier
-                            .size(32.dp)
-                            .throttledClickable(1500L) { onNotificationClick() },
-                    )
-                }
+                Image(
+                    painter = painterResource(R.drawable.ic_alarm_black),
+                    contentDescription = "알람",
+                    colorFilter = ColorFilter.tint(PieceTheme.colors.white),
+                    modifier = Modifier
+                        .size(32.dp)
+                        .throttledClickable(1500L) { onNotificationClick() },
+                )
             },
             modifier = Modifier.padding(bottom = 20.dp),
         )
@@ -365,7 +359,6 @@ private fun ValueTag(value: String) {
 private fun PreviewMatchingUserScreen() {
     PieceTheme {
         MatchingUserScreen(
-            isNotificationEnabled = true,
             matchInfo = MatchInfo(
                 matchId = 1,
                 matchedUserId = 1,
@@ -396,7 +389,6 @@ private fun PreviewMatchingUserScreen() {
 private fun PreviewMatchingUserScreen2() {
     PieceTheme {
         MatchingUserScreen(
-            isNotificationEnabled = true,
             matchInfo = MatchInfo(
                 matchId = 1,
                 matchedUserId = 1,
@@ -427,7 +419,6 @@ private fun PreviewMatchingUserScreen2() {
 private fun PreviewMatchingUserScreen3() {
     PieceTheme {
         MatchingUserScreen(
-            isNotificationEnabled = true,
             matchInfo = MatchInfo(
                 matchId = 1,
                 matchedUserId = 1,
@@ -458,7 +449,6 @@ private fun PreviewMatchingUserScreen3() {
 private fun PreviewMatchingUserScreen4() {
     PieceTheme {
         MatchingUserScreen(
-            isNotificationEnabled = true,
             matchInfo = MatchInfo(
                 matchId = 1,
                 matchedUserId = 1,

@@ -8,7 +8,6 @@ import com.puzzle.analytics.AnalyticsHelper
 import com.puzzle.common.toBlockSyncFormattedTime
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.AuthRepository
-import com.puzzle.domain.repository.ConfigureRepository
 import com.puzzle.domain.repository.MatchingRepository
 import com.puzzle.domain.repository.UserRepository
 import com.puzzle.navigation.AuthGraphBaseRoute
@@ -34,7 +33,6 @@ class SettingViewModel @AssistedInject constructor(
     private val authRepository: AuthRepository,
     private val userRepository: UserRepository,
     private val matchingRepository: MatchingRepository,
-    private val configureRepository: ConfigureRepository,
     private val analyticsHelper: AnalyticsHelper,
     internal val navigationHelper: NavigationHelper,
     internal val errorHelper: ErrorHelper,
@@ -59,12 +57,6 @@ class SettingViewModel @AssistedInject constructor(
                         isMatchingNotificationEnabled = it.isMatchNotificationEnabled,
                     )
                 }
-            }.onFailure { errorHelper.sendError(it) }
-        }
-
-        launch {
-            configureRepository.isNotificationEnabled().onSuccess {
-                setState { copy(isNotificationEnabled = it) }
             }.onFailure { errorHelper.sendError(it) }
         }
 
