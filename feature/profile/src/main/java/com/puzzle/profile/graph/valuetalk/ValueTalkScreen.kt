@@ -107,6 +107,7 @@ private fun ValueTalkScreen(
     var valueTalks: List<MyValueTalk> by remember(state.valueTalks) { mutableStateOf(state.valueTalks) }
     var isContentEdited: Boolean by remember { mutableStateOf(false) }
     var editedValueTalkIds: List<Int> by remember { mutableStateOf(emptyList()) }
+    var isAiSummationHelpVisible by remember { mutableStateOf(false) }
 
     BackHandler {
         onBackClick()
@@ -116,6 +117,13 @@ private fun ValueTalkScreen(
     LaunchedEffect(state.screenState) {
         if (state.screenState == ScreenState.EDITING) {
             valueTalks = state.valueTalks
+        }
+    }
+
+    LaunchedEffect(isAiSummationHelpVisible) {
+        if (isAiSummationHelpVisible) {
+            delay(5000L)
+            isAiSummationHelpVisible = false
         }
     }
 
@@ -140,7 +148,10 @@ private fun ValueTalkScreen(
                         text = stringResource(R.string.value_talk_profile_topbar_edit),
                         style = PieceTheme.typography.bodyMM,
                         color = PieceTheme.colors.primaryDefault,
-                        modifier = Modifier.clickable { onEditClick() },
+                        modifier = Modifier.clickable {
+                            isAiSummationHelpVisible = false
+                            onEditClick()
+                        },
                     )
 
                     ScreenState.EDITING -> Text(
@@ -176,6 +187,7 @@ private fun ValueTalkScreen(
         ValueTalkCards(
             valueTalks = valueTalks,
             screenState = state.screenState,
+            isAiSummationHelpVisible = isAiSummationHelpVisible,
             onContentChange = { editedValueTalk ->
                 valueTalks = valueTalks.map { valueTalk ->
                     if (valueTalk.id == editedValueTalk.id) {
@@ -187,6 +199,10 @@ private fun ValueTalkScreen(
 
                 isContentEdited = valueTalks != state.valueTalks
             },
+            onAiSummaryHelpClick = {
+                if (isAiSummationHelpVisible) isAiSummationHelpVisible = false
+                isAiSummationHelpVisible = true
+            },
             onAiSummarySaveClick = onAiSummarySaveClick,
         )
     }
@@ -196,7 +212,9 @@ private fun ValueTalkScreen(
 private fun ValueTalkCards(
     valueTalks: List<MyValueTalk>,
     screenState: ScreenState,
+    isAiSummationHelpVisible: Boolean,
     onContentChange: (MyValueTalk) -> Unit,
+    onAiSummaryHelpClick: () -> Unit,
     onAiSummarySaveClick: (MyValueTalk) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -210,7 +228,9 @@ private fun ValueTalkCards(
             ValueTalkCard(
                 item = item,
                 screenState = screenState,
+                isAiSummationHelpVisible = isAiSummationHelpVisible,
                 onContentChange = onContentChange,
+                onAiSummaryHelpClick = onAiSummaryHelpClick,
                 onAiSummarySaveClick = onAiSummarySaveClick,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 24.dp),
             )
@@ -238,18 +258,12 @@ private fun ValueTalkCards(
 private fun ValueTalkCard(
     item: MyValueTalk,
     screenState: ScreenState,
+    isAiSummationHelpVisible: Boolean,
     onContentChange: (MyValueTalk) -> Unit,
     onAiSummarySaveClick: (MyValueTalk) -> Unit,
+    onAiSummaryHelpClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var isAiSummationHelpVisible by remember { mutableStateOf(false) }
-
-    LaunchedEffect(isAiSummationHelpVisible) {
-        if (isAiSummationHelpVisible) {
-            delay(5000L)
-            isAiSummationHelpVisible = false
-        }
-    }
 
     Box(modifier = modifier) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -282,10 +296,7 @@ private fun ValueTalkCard(
             when (screenState) {
                 ScreenState.NORMAL -> AiSummaryContent(
                     item = item,
-                    onAiSummaryHelpClick = {
-                        if (isAiSummationHelpVisible) isAiSummationHelpVisible = false
-                        isAiSummationHelpVisible = true
-                    },
+                    onAiSummaryHelpClick = onAiSummaryHelpClick,
                     onAiSummarySaveClick = onAiSummarySaveClick,
                 )
 
@@ -325,7 +336,7 @@ private fun ValueTalkCard(
                             color = PieceTheme.colors.primaryDefault,
                             shape = RoundedCornerShape(8.dp),
                         )
-                        .padding(vertical = 10.dp, horizontal = 12.dp)
+                        .padding(vertical = 10.dp, horizontal = 12.dp),
                 )
             }
         }
