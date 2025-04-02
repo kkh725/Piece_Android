@@ -65,7 +65,10 @@ private fun ValuePickScreen(
     var valuePicks: List<MyValuePick> by remember(state.valuePicks) { mutableStateOf(state.valuePicks) }
     var isContentEdited: Boolean by remember { mutableStateOf(false) }
 
-    BackHandler { onBackClick() }
+    BackHandler {
+        onBackClick()
+        valuePicks = state.valuePicks
+    }
 
     LaunchedEffect(state.screenState) {
         if (state.screenState == ScreenState.EDITING) {
@@ -83,7 +86,10 @@ private fun ValuePickScreen(
                 ScreenState.NORMAL -> stringResource(R.string.value_pick_profile_topbar_title)
                 ScreenState.EDITING -> stringResource(R.string.value_pick_edit_profile_topbar_title)
             },
-            onNavigationClick = onBackClick,
+            onNavigationClick = {
+                onBackClick()
+                valuePicks = state.valuePicks
+            },
             rightComponent = {
                 when (state.screenState) {
                     ScreenState.NORMAL ->

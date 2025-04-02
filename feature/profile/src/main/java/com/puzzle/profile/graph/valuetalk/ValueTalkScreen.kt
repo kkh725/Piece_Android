@@ -108,7 +108,10 @@ private fun ValueTalkScreen(
     var isContentEdited: Boolean by remember { mutableStateOf(false) }
     var editedValueTalkIds: List<Int> by remember { mutableStateOf(emptyList()) }
 
-    BackHandler { onBackClick() }
+    BackHandler {
+        onBackClick()
+        valueTalks = state.valueTalks
+    }
 
     LaunchedEffect(state.screenState) {
         if (state.screenState == ScreenState.EDITING) {
@@ -127,7 +130,10 @@ private fun ValueTalkScreen(
                 ScreenState.NORMAL -> stringResource(R.string.value_talk_profile_topbar_title)
                 ScreenState.EDITING -> stringResource(R.string.value_talk_edit_profile_topbar_title)
             },
-            onNavigationClick = onBackClick,
+            onNavigationClick = {
+                onBackClick()
+                valueTalks = state.valueTalks
+            },
             rightComponent = {
                 when (state.screenState) {
                     ScreenState.NORMAL -> Text(
