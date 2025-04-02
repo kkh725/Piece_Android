@@ -38,12 +38,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -124,7 +126,7 @@ private fun ValueTalkScreen(
 
     LaunchedEffect(isAiSummationHelpVisible) {
         if (isAiSummationHelpVisible) {
-            delay(AI_GUIDE_BALLON_DURATION)
+            delay(5000L)
             isAiSummationHelpVisible = false
         }
     }
@@ -151,8 +153,8 @@ private fun ValueTalkScreen(
                         style = PieceTheme.typography.bodyMM,
                         color = PieceTheme.colors.primaryDefault,
                         modifier = Modifier.clickable {
-                            isAiSummationHelpVisible = false
                             onEditClick()
+                            isAiSummationHelpVisible = false
                         },
                     )
 
@@ -189,7 +191,6 @@ private fun ValueTalkScreen(
         ValueTalkCards(
             valueTalks = valueTalks,
             screenState = state.screenState,
-            isAiSummationHelpVisible = isAiSummationHelpVisible,
             onContentChange = { editedValueTalk ->
                 valueTalks = valueTalks.map { valueTalk ->
                     if (valueTalk.id == editedValueTalk.id) {
@@ -201,10 +202,6 @@ private fun ValueTalkScreen(
 
                 isContentEdited = valueTalks != state.valueTalks
             },
-            onAiSummaryHelpClick = {
-                if (isAiSummationHelpVisible) isAiSummationHelpVisible = false
-                isAiSummationHelpVisible = true
-            },
             onAiSummarySaveClick = onAiSummarySaveClick,
         )
     }
@@ -214,9 +211,7 @@ private fun ValueTalkScreen(
 private fun ValueTalkCards(
     valueTalks: List<MyValueTalk>,
     screenState: ScreenState,
-    isAiSummationHelpVisible: Boolean,
     onContentChange: (MyValueTalk) -> Unit,
-    onAiSummaryHelpClick: () -> Unit,
     onAiSummarySaveClick: (MyValueTalk) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -230,9 +225,7 @@ private fun ValueTalkCards(
             ValueTalkCard(
                 item = item,
                 screenState = screenState,
-                isAiSummationHelpVisible = isAiSummationHelpVisible,
                 onContentChange = onContentChange,
-                onAiSummaryHelpClick = onAiSummaryHelpClick,
                 onAiSummarySaveClick = onAiSummarySaveClick,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 24.dp),
             )
@@ -260,12 +253,19 @@ private fun ValueTalkCards(
 private fun ValueTalkCard(
     item: MyValueTalk,
     screenState: ScreenState,
-    isAiSummationHelpVisible: Boolean,
     onContentChange: (MyValueTalk) -> Unit,
     onAiSummarySaveClick: (MyValueTalk) -> Unit,
-    onAiSummaryHelpClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var isAiSummationHelpVisible by remember { mutableStateOf(false) }
+    var textInputHeight by remember { mutableStateOf(0.dp) }
+
+    LaunchedEffect(isAiSummationHelpVisible) {
+        if (isAiSummationHelpVisible) {
+            delay(AI_GUIDE_BALLON_DURATION)
+            isAiSummationHelpVisible = false
+        }
+    }
 
     Box(modifier = modifier) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -298,8 +298,12 @@ private fun ValueTalkCard(
             when (screenState) {
                 ScreenState.NORMAL -> AiSummaryContent(
                     item = item,
-                    onAiSummaryHelpClick = onAiSummaryHelpClick,
+                    onAiSummaryHelpClick = {
+                        if (isAiSummationHelpVisible) isAiSummationHelpVisible = false
+                        isAiSummationHelpVisible = true
+                    },
                     onAiSummarySaveClick = onAiSummarySaveClick,
+                    setTextInputHeight = { textInputHeight = it },
                 )
 
                 ScreenState.EDITING -> GuideRow(
@@ -317,7 +321,7 @@ private fun ValueTalkCard(
             exit = fadeOut(),
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = 65.dp, bottom = 82.dp),
+                .padding(start = 65.dp, bottom = 6.dp + textInputHeight),
         ) {
             Row(
                 verticalAlignment = Alignment.Bottom,
@@ -349,9 +353,12 @@ private fun ValueTalkCard(
 private fun AiSummaryContent(
     item: MyValueTalk,
     onAiSummaryHelpClick: () -> Unit,
-    onAiSummarySaveClick: (MyValueTalk) -> Unit
+    onAiSummarySaveClick: (MyValueTalk) -> Unit,
+    setTextInputHeight: (Dp) -> Unit,
 ) {
     var editableAiSummary: String by remember { mutableStateOf(item.summary) }
+    var previousHeight by remember { mutableStateOf(0.dp) }
+    val density = LocalDensity.current
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -382,7 +389,15 @@ private fun AiSummaryContent(
         onSaveClick = { onAiSummarySaveClick(item.copy(summary = it)) },
         modifier = Modifier
             .padding(top = 12.dp)
-            .fillMaxWidth(),
+            .fillMaxWidth()
+            .onGloballyPositioned { coordinates ->
+                val newHeight = with(density) { coordinates.size.height.toDp() }
+
+                if (previousHeight != newHeight) {
+                    previousHeight = newHeight
+                    setTextInputHeight(newHeight)
+                }
+            },
     )
 }
 
