@@ -141,5 +141,4 @@ class ValueTalkViewModel @AssistedInject constructor(
 
     companion object :
         MavericksViewModelFactory<ValueTalkViewModel, ValueTalkState> by hiltMavericksViewModelFactory()
-
 }
