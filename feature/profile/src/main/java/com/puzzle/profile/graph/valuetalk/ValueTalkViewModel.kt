@@ -96,14 +96,23 @@ class ValueTalkViewModel @AssistedInject constructor(
     private fun updateValueTalk(valueTalks: List<MyValueTalk>) = viewModelScope.launch {
         profileRepository.updateMyValueTalks(valueTalks)
             .onSuccess {
-                setState {
-                    copy(
-                        screenState = ValueTalkState.ScreenState.NORMAL,
-                        valueTalks = valueTalks.map { it.copy(summary = "") }
-                    )
+                withState { state ->
+                    val newValueTalks = state.valueTalks.zip(valueTalks) { old, new ->
+                        if (old.answer == new.answer) {
+                            new
+                        } else {
+                            new.copy(summary = "")
+                        }
+                    }
+
+                    setState {
+                        copy(
+                            screenState = ValueTalkState.ScreenState.NORMAL,
+                            valueTalks = newValueTalks,
+                        )
+                    }
                 }
-            }
-            .onFailure { errorHelper.sendError(it) }
+            }.onFailure { errorHelper.sendError(it) }
     }
 
     private fun updateAiSummaryClick(valueTalk: MyValueTalk) = viewModelScope.launch {
@@ -132,5 +141,4 @@ class ValueTalkViewModel @AssistedInject constructor(
 
     companion object :
         MavericksViewModelFactory<ValueTalkViewModel, ValueTalkState> by hiltMavericksViewModelFactory()
-
 }

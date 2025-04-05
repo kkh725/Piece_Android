@@ -35,7 +35,7 @@ import com.puzzle.domain.model.user.UserRole
 import com.puzzle.navigation.AuthGraphBaseRoute
 import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.NavigationEvent
-import com.puzzle.navigation.NavigationEvent.BottomNaviTo
+import com.puzzle.navigation.NavigationEvent.BottomBarTo
 import com.puzzle.navigation.ProfileGraph
 import com.puzzle.navigation.Route
 import com.puzzle.presentation.network.NetworkMonitor
@@ -145,7 +145,7 @@ class MainActivity : ComponentActivity() {
                                             PieceEvent.ShowSnackBar(msg = getString(R.string.profile_block_descriptioin))
                                         )
                                     } else {
-                                        navigationHelper.navigate(BottomNaviTo(bottomNaviDestination))
+                                        navigationHelper.navigate(BottomBarTo(bottomNaviDestination))
                                     }
                                 }
                             )
@@ -206,11 +206,9 @@ class MainActivity : ComponentActivity() {
                 )
             }
 
-            is BottomNaviTo -> {
+            is BottomBarTo -> {
                 val topLevelNavOptions = navOptions {
-                    popUpTo(MatchingGraph.MatchingRoute) {
-                        saveState = true
-                    }
+                    popUpTo(MatchingGraph.MatchingRoute) { saveState = true }
                     launchSingleTop = true
                     restoreState = true
                 }
@@ -230,6 +228,5 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun isPendingUser(bottomNaviDestination: Route, userRole: UserRole): Boolean =
-        bottomNaviDestination == ProfileGraph.MainProfileRoute &&
-                userRole != UserRole.USER
+        bottomNaviDestination == ProfileGraph.MainProfileRoute && userRole != UserRole.USER
 }

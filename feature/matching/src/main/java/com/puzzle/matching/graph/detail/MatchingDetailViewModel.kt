@@ -174,4 +174,3 @@ class MatchingDetailViewModel @AssistedInject constructor(
     companion object :
         MavericksViewModelFactory<MatchingDetailViewModel, MatchingDetailState> by hiltMavericksViewModelFactory()
 }
-

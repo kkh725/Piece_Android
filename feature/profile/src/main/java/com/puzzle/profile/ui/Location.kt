@@ -17,6 +17,5 @@ enum class Location(val displayName: String) {
     JEONNAM("전라남도"),
     GYEONGBUK("경상북도"),
     GYEONGNAM("경상남도"),
-    JEJU("제주특별자치도"),
-    OTHER("기타");
+    JEJU("제주특별자치도");
 }

@@ -12,7 +12,6 @@ import com.puzzle.domain.model.error.HttpResponseException
 import com.puzzle.domain.model.error.HttpResponseStatus
 import com.puzzle.domain.model.user.UserRole.NONE
 import com.puzzle.domain.model.user.UserRole.PENDING
-import com.puzzle.domain.model.user.UserRole.REGISTER
 import com.puzzle.domain.model.user.UserRole.USER
 import com.puzzle.domain.repository.AuthRepository
 import com.puzzle.domain.repository.ConfigureRepository
@@ -20,10 +19,8 @@ import com.puzzle.domain.repository.NotificationRepository
 import com.puzzle.domain.repository.ProfileRepository
 import com.puzzle.domain.repository.TermsRepository
 import com.puzzle.domain.repository.UserRepository
-import com.puzzle.navigation.AuthGraph
 import com.puzzle.navigation.AuthGraphBaseRoute
 import com.puzzle.navigation.MatchingGraph
-import com.puzzle.navigation.NavigationEvent.To
 import com.puzzle.navigation.NavigationEvent.TopLevelTo
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.navigation.OnboardingRoute
@@ -137,14 +134,19 @@ class MainViewModel @Inject constructor(
 
     internal fun checkSessionRouting() = viewModelScope.launch {
         // 토큰이 만료 되었을경우 종료
-        authRepository.checkTokenHealth().onFailure { exception ->
-            if (exception is HttpResponseException && exception.status == HttpResponseStatus.Unauthorized) {
-                navigationHelper.navigate(TopLevelTo(route = OnboardingRoute))
-                return@launch
-            }
+        authRepository.checkTokenHealth()
+            .onFailure { exception ->
+                when {
+                    (exception is IllegalArgumentException ||
+                            (exception is HttpResponseException && exception.status == HttpResponseStatus.Unauthorized)
+                            ) -> {
+                        navigationHelper.navigate(TopLevelTo(route = OnboardingRoute))
+                        return@launch
+                    }
 
-            errorHelper.sendError(exception)
-        }
+                    else -> errorHelper.sendError(exception)
+                }
+            }
 
         // 토큰이 만료되지 않을경우 UserRole에 따라 화면 분기
         userRepository.getUserInfo()
@@ -153,12 +155,8 @@ class MainViewModel @Inject constructor(
                 errorHelper.setUserId(userInfo.userId.toString())
 
                 when (userInfo.userRole) {
-                    REGISTER ->
-                        navigationHelper.navigate(To(route = AuthGraph.SignUpRoute))
-
                     PENDING, USER -> navigationHelper.navigate(TopLevelTo(route = MatchingGraph.MatchingRoute))
-
-                    NONE -> navigationHelper.navigate(To(route = AuthGraph.VerificationRoute))
+                    else -> Unit
                 }
             }
     }
