@@ -221,7 +221,10 @@ private fun ValueTalkCards(
         state = listState,
         modifier = modifier.fillMaxSize()
     ) {
-        itemsIndexed(items = valueTalks) { idx, item ->
+        itemsIndexed(
+            items = valueTalks,
+            key = { _, item -> item.id to item.summary },
+        ) { idx, item ->
             ValueTalkCard(
                 item = item,
                 screenState = screenState,
@@ -341,8 +344,7 @@ private fun ValueTalkCard(
                         .background(
                             color = PieceTheme.colors.primaryDefault,
                             shape = RoundedCornerShape(8.dp),
-                        )
-                        .padding(vertical = 10.dp, horizontal = 12.dp),
+                        ).padding(vertical = 10.dp, horizontal = 12.dp),
                 )
             }
         }

@@ -208,9 +208,7 @@ class MainActivity : ComponentActivity() {
 
             is BottomBarTo -> {
                 val topLevelNavOptions = navOptions {
-                    popUpTo(MatchingGraph.MatchingRoute) {
-                        saveState = true
-                    }
+                    popUpTo(MatchingGraph.MatchingRoute) { saveState = true }
                     launchSingleTop = true
                     restoreState = true
                 }
