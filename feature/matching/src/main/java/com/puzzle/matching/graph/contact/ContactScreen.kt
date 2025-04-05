@@ -279,28 +279,26 @@ private fun ContactInfo(
                         }
                     }
 
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(top = 8.dp),
-                    ) {
+                    Box(modifier = Modifier.padding(top = 8.dp)) {
                         Text(
                             text = selectedContact.content,
                             textAlign = TextAlign.Center,
                             style = PieceTheme.typography.headingMSB,
                             color = PieceTheme.colors.black,
+                            modifier = Modifier
+                                .align(Alignment.CenterStart)
+                                .padding(end = 28.dp),
                         )
 
                         Image(
                             painter = painterResource(R.drawable.ic_copy),
                             contentDescription = null,
                             modifier = Modifier
-                                .padding(start = 8.dp)
+                                .align(Alignment.CenterEnd)
                                 .size(20.dp)
                                 .clickable {
                                     clipboardManager.setText(
-                                        AnnotatedString(
-                                            selectedContact.content
-                                        )
+                                        AnnotatedString(selectedContact.content)
                                     )
                                 },
                         )
