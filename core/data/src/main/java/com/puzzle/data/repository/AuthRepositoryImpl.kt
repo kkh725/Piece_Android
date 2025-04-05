@@ -69,7 +69,9 @@ class AuthRepositoryImpl @Inject constructor(
 
     override suspend fun checkTokenHealth(): Result<Unit> = suspendRunCatching {
         val accessToken = localTokenDataSource.accessToken.first()
-        authDataSource.checkTokenHealth(accessToken).getOrThrow()
+        if (accessToken.isNotBlank()) {
+            authDataSource.checkTokenHealth(accessToken).getOrThrow()
+        }
     }
 
     override suspend fun requestAuthCode(phoneNumber: String): Result<Unit> =
