@@ -65,7 +65,7 @@ class ProfileRepositoryImpl @Inject constructor(
         localMyValuePicks ?: loadMyValuePicks().getOrThrow()
     }
 
-    private suspend fun loadValuePickQuestions(): Result<List<ValuePickQuestion>> =
+    override suspend fun loadValuePickQuestions(): Result<List<ValuePickQuestion>> =
         suspendRunCatching {
             val valuePickQuestions = profileDataSource.loadValuePickQuestions()
                 .getOrThrow()
@@ -76,7 +76,7 @@ class ProfileRepositoryImpl @Inject constructor(
             valuePickQuestions
         }
 
-    private suspend fun loadValueTalkQuestions(): Result<List<ValueTalkQuestion>> =
+    override suspend fun loadValueTalkQuestions(): Result<List<ValueTalkQuestion>> =
         suspendRunCatching {
             val valueTalkQuestions = profileDataSource.loadValueTalkQuestions()
                 .getOrThrow()

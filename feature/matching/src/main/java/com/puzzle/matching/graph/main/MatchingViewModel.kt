@@ -106,7 +106,11 @@ class MatchingViewModel @AssistedInject constructor(
             setState { copy(matchInfo = it) }
 
             when (it.matchStatus) {
-                MatchStatus.REFUSED -> return@onSuccess
+                MatchStatus.REFUSED -> {
+                    startTimer()
+                    return@onSuccess
+                }
+
                 MatchStatus.BEFORE_OPEN -> {
                     if (isNewMatching()) {
                         eventHelper.sendEvent(

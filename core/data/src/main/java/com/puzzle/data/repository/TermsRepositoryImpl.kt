@@ -20,7 +20,7 @@ class TermsRepositoryImpl @Inject constructor(
 
     override suspend fun agreeTerms(ids: List<Int>): Result<Unit> = termDataSource.agreeTerms(ids)
 
-    private suspend fun loadTerms(): Result<List<Term>> = suspendRunCatching {
+    override suspend fun loadTerms(): Result<List<Term>> = suspendRunCatching {
         val terms = termDataSource.loadTerms()
             .getOrThrow()
             .toDomain()
