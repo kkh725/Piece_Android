@@ -80,7 +80,7 @@ class AuthRepositoryImpl @Inject constructor(
     override suspend fun requestAuthCode(phoneNumber: String): Result<Unit> =
         authDataSource.requestAuthCode(phoneNumber)
 
-    override suspend fun verifyAuthCode(phoneNumber: String, code: String): Result<Unit> =
+    override suspend fun verifyAuthCode(phoneNumber: String, code: String): Result<OAuthProvider?> =
         suspendRunCatching {
             val response = authDataSource.verifyAuthCode(
                 phoneNumber = phoneNumber,
@@ -102,5 +102,7 @@ class AuthRepositoryImpl @Inject constructor(
                 refreshTokenJob.join()
                 userRoleJob.join()
             }
+
+            response.toDomain()
         }
 }

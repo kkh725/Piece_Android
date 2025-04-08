@@ -8,7 +8,7 @@ interface AuthRepository {
     suspend fun verifyAuthCode(
         phoneNumber: String,
         code: String
-    ): Result<Unit>
+    ): Result<OAuthProvider?>
 
     suspend fun loginOauth(
         oAuthProvider: OAuthProvider,

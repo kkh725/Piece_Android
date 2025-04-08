@@ -48,7 +48,7 @@ import com.airbnb.mvrx.compose.mavericksViewModel
 import com.puzzle.auth.graph.verification.contract.VerificationIntent
 import com.puzzle.auth.graph.verification.contract.VerificationState
 import com.puzzle.auth.graph.verification.contract.VerificationState.AuthCodeStatus
-import com.puzzle.auth.graph.verification.contract.VerificationState.AuthCodeStatus.VERIFIED
+import com.puzzle.auth.graph.verification.dialog.AlreadyRegisteredPhoneDialog
 import com.puzzle.common.ui.addFocusCleaner
 import com.puzzle.common.ui.clickable
 import com.puzzle.designsystem.R
@@ -82,6 +82,7 @@ internal fun VerificationRoute(
         },
         onBackClick = { viewModel.onIntent(VerificationIntent.OnBackClick) },
         onNextClick = { viewModel.onIntent(VerificationIntent.OnNextClick) },
+        onAlreadyRegisteredConfirmClick = { viewModel.onIntent(VerificationIntent.OnAlreadyRegisteredConfirmClick) },
     )
 }
 
@@ -92,6 +93,7 @@ private fun VerificationScreen(
     onVerifyClick: (String, String) -> Unit,
     onBackClick: () -> Unit,
     onNextClick: () -> Unit,
+    onAlreadyRegisteredConfirmClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -105,6 +107,13 @@ private fun VerificationScreen(
 
     var phoneNumber by rememberSaveable { mutableStateOf("") }
     var authCode by rememberSaveable { mutableStateOf("") }
+
+    if (state.duplicateOAuthProvider != null) {
+        AlreadyRegisteredPhoneDialog(
+            oAuthProvider = state.duplicateOAuthProvider,
+            onConfirmButtonClick = onAlreadyRegisteredConfirmClick,
+        )
+    }
 
     Column(
         modifier = modifier
@@ -126,7 +135,7 @@ private fun VerificationScreen(
             phoneNumber = phoneNumber,
             isValidPhoneNumber = state.isValidPhoneNumber,
             isAuthCodeRequested = state.isAuthCodeRequested,
-            isAuthCodeVerified = state.authCodeStatus == VERIFIED,
+            isAuthCodeVerified = state.authCodeStatus == AuthCodeStatus.VERIFIED,
             onPhoneNumberChanged = { phoneNumber = it },
             onRequestAuthCodeClick = onRequestAuthCodeClick,
             onClearClick = { phoneNumber = "" },
@@ -138,7 +147,7 @@ private fun VerificationScreen(
                 authCode = authCode,
                 remainingTimeInSec = state.formattedRemainingTimeInSec,
                 authCodeStatus = state.authCodeStatus,
-                isAuthCodeVerified = state.authCodeStatus == VERIFIED,
+                isAuthCodeVerified = state.authCodeStatus == AuthCodeStatus.VERIFIED,
                 onAuthCodeChanged = { authCode = it },
                 onVerifyClick = {
                     keyboardController?.hide()
@@ -153,7 +162,7 @@ private fun VerificationScreen(
         PieceSolidButton(
             label = stringResource(R.string.next),
             onClick = onNextClick,
-            enabled = state.authCodeStatus == VERIFIED,
+            enabled = state.authCodeStatus == AuthCodeStatus.VERIFIED,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 10.dp),
@@ -204,7 +213,7 @@ private fun AuthCodeBody(
 
     val authCodeStatusColor = when (authCodeStatus) {
         AuthCodeStatus.INIT -> PieceTheme.colors.dark3
-        VERIFIED -> PieceTheme.colors.primaryDefault
+        AuthCodeStatus.VERIFIED, AuthCodeStatus.DUPLICATED -> PieceTheme.colors.primaryDefault
         AuthCodeStatus.INVALID -> PieceTheme.colors.subDefault
         AuthCodeStatus.TIME_EXPIRED -> PieceTheme.colors.subDefault
     }
@@ -374,6 +383,7 @@ fun PreviewVerificationScreen() {
             ),
             onBackClick = {},
             onNextClick = {},
+            onAlreadyRegisteredConfirmClick = {},
             onRequestAuthCodeClick = {},
             onVerifyClick = { _, _ -> },
         )

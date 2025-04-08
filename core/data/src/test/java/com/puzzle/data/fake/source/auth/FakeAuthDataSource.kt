@@ -6,8 +6,19 @@ import com.puzzle.network.model.auth.VerifyAuthCodeResponse
 import com.puzzle.network.source.auth.AuthDataSource
 
 class FakeAuthDataSource : AuthDataSource {
-    private var loginResponse = LoginOauthResponse("NONE", "accessToken", "refreshToken")
-    private var verifyResponse = VerifyAuthCodeResponse("REGISTER", "accessToken", "refreshToken")
+    private var loginResponse = LoginOauthResponse(
+        role = "NONE",
+        accessToken = "accessToken",
+        refreshToken = "refreshToken",
+    )
+
+    private var verifyResponse = VerifyAuthCodeResponse(
+        role = "REGISTER",
+        accessToken = "accessToken",
+        refreshToken = "refreshToken",
+        isPhoneNumberDuplicated = false,
+        oauthProvider = null
+    )
 
     override suspend fun loginOauth(
         provider: OAuthProvider,

@@ -2,6 +2,7 @@ package com.puzzle.matching.graph.main
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import com.puzzle.designsystem.foundation.PieceTheme
@@ -71,7 +72,7 @@ class MatchingScreenTest {
         setMatchingScreenContent(state)
 
         // then
-        composeTestRule.onNodeWithTag("LoadingScreen")
+        composeTestRule.onNodeWithContentDescription("LoadingScreen")
             .assertIsDisplayed()
     }
 
@@ -87,7 +88,7 @@ class MatchingScreenTest {
         setMatchingScreenContent(state)
 
         // then
-        composeTestRule.onNodeWithTag("PendingScreen")
+        composeTestRule.onNodeWithContentDescription("PendingScreen")
             .assertIsDisplayed()
     }
 
@@ -104,7 +105,7 @@ class MatchingScreenTest {
         setMatchingScreenContent(state)
 
         // then
-        composeTestRule.onNodeWithTag("WaitingScreen")
+        composeTestRule.onNodeWithContentDescription("WaitingScreen")
             .assertIsDisplayed()
     }
 
@@ -122,7 +123,7 @@ class MatchingScreenTest {
         setMatchingScreenContent(state)
 
         // then
-        composeTestRule.onNodeWithTag("WaitingScreen")
+        composeTestRule.onNodeWithContentDescription("WaitingScreen")
             .assertIsDisplayed()
     }
 
@@ -145,7 +146,7 @@ class MatchingScreenTest {
         setMatchingScreenContent(state)
 
         // then
-        composeTestRule.onNodeWithTag("UserScreen")
+        composeTestRule.onNodeWithContentDescription("UserScreen")
             .assertIsDisplayed()
     }
 

@@ -118,17 +118,17 @@ class MainViewModel @Inject constructor(
     }
 
     private suspend fun loadTerms() {
-        termsRepository.getTerms()
+        termsRepository.loadTerms()
             .onFailure { errorHelper.sendError(it) }
     }
 
     private suspend fun loadValuePicks() {
-        profileRepository.getValuePickQuestions()
+        profileRepository.loadValuePickQuestions()
             .onFailure { errorHelper.sendError(it) }
     }
 
     private suspend fun loadValueTalks() {
-        profileRepository.getValueTalkQuestions()
+        profileRepository.loadValueTalkQuestions()
             .onFailure { errorHelper.sendError(it) }
     }
 
