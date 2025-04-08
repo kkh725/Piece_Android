@@ -55,9 +55,11 @@ class VerificationViewModel @AssistedInject constructor(
 
             is VerificationIntent.OnBackClick -> navigationHelper.navigate(NavigationEvent.Up)
             is VerificationIntent.OnNextClick -> navigationHelper.navigate(
-                NavigationEvent.TopLevelTo(
-                    AuthGraph.SignUpRoute
-                )
+                NavigationEvent.TopLevelTo(AuthGraph.SignUpRoute)
+            )
+
+            is VerificationIntent.OnAlreadyRegisteredConfirmClick -> navigationHelper.navigate(
+                NavigationEvent.TopLevelTo(AuthGraph.LoginRoute)
             )
         }
     }
@@ -93,10 +95,21 @@ class VerificationViewModel @AssistedInject constructor(
             authRepository.verifyAuthCode(
                 phoneNumber = phoneNumber,
                 code = code,
-            ).onSuccess {
-                // 인증에 성공했을 경우,
+            ).onSuccess { response ->
                 timerJob?.cancel()
 
+                // 이미 해당 번호로 가입된 계정이 있을 경우,
+                if (response != null) {
+                    setState {
+                        copy(
+                            authCodeStatus = VerificationState.AuthCodeStatus.DUPLICATED,
+                            duplicateOAuthProvider = response,
+                        )
+                    }
+                    return@launch
+                }
+
+                // 중복되는 휴대폰 번호 가입이 없을 경우,
                 setState { copy(authCodeStatus = VerificationState.AuthCodeStatus.VERIFIED) }
             }.onFailure { exception ->
                 // 인증에 실패했을 경우,

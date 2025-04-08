@@ -5,4 +5,5 @@ sealed class VerificationIntent {
     data class OnVerifyClick(val phoneNumber: String, val code: String) : VerificationIntent()
     data object OnBackClick : VerificationIntent()
     data object OnNextClick : VerificationIntent()
+    data object OnAlreadyRegisteredConfirmClick : VerificationIntent()
 }
