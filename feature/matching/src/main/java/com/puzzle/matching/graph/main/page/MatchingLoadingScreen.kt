@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.puzzle.designsystem.R
@@ -35,7 +37,7 @@ internal fun MatchingLoadingScreen() {
             .fillMaxSize()
             .background(PieceTheme.colors.black)
             .padding(horizontal = 20.dp)
-            .testTag("LoadingScreen"),
+            .semantics { contentDescription = "LoadingScreen" },
     ) {
         PieceMainTopBar(
             title = stringResource(R.string.matching_title),
