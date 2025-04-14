@@ -5,6 +5,8 @@ plugins {
 
 android {
     namespace = "com.puzzle.datastore"
+
+    buildTypes { release { consumerProguardFiles("consumer-rules.pro") } }
 }
 
 dependencies {
