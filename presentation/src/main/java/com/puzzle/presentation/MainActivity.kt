@@ -67,9 +67,8 @@ class MainActivity : ComponentActivity() {
             // 백그라운드 알림으로 앱에 진입했을 경우,
             intent.getStringExtra("notificationId")?.let { notificationId ->
                 viewModel.readNotification(notificationId.toIntOrNull() ?: return@let)
+                viewModel.navigationHelper.navigate(NavigationEvent.To(MatchingGraph.MatchingRoute))
             }
-
-            viewModel.navigationHelper.navigate(NavigationEvent.To(MatchingGraph.MatchingRoute))
         } else {
             // 앱을 직졉 켰을경우,
             viewModel.checkSessionRouting()
@@ -165,8 +164,8 @@ class MainActivity : ComponentActivity() {
         // 인메모리 상태에서 알림을 클릭했을 경우,
         intent.getStringExtra("notificationId")?.let { notificationId ->
             viewModel.readNotification(notificationId.toIntOrNull() ?: return@let)
+            viewModel.navigationHelper.navigate(NavigationEvent.To(MatchingGraph.MatchingRoute))
         }
-        viewModel.navigationHelper.navigate(NavigationEvent.To(MatchingGraph.MatchingRoute))
     }
 
     private fun handleNavigationEvent(

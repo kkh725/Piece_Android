@@ -141,7 +141,7 @@ private fun BasicProfile(
         AsyncImage(
             model = imageUrl.ifEmpty { R.drawable.ic_profile_default },
             placeholder = painterResource(R.drawable.ic_profile_default),
-            contentScale = ContentScale.FillBounds,
+            contentScale = ContentScale.Crop,
             onError = { error ->
                 Log.e("ProfileMainScreen", error.result.throwable.stackTraceToString())
             },
