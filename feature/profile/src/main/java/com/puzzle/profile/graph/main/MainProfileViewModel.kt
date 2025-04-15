@@ -31,14 +31,12 @@ class MainProfileViewModel @AssistedInject constructor(
     private val intents = Channel<MainProfileIntent>(BUFFERED)
 
     init {
-        initMainProfile()
-
         intents.receiveAsFlow()
             .onEach(::processIntent)
             .launchIn(viewModelScope)
     }
 
-    private fun initMainProfile() = viewModelScope.launch {
+    internal fun initMainProfile() = viewModelScope.launch {
         profileRepository.getMyProfileBasic().onSuccess {
             setState {
                 copy(

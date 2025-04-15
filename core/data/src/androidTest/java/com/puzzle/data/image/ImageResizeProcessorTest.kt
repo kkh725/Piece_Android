@@ -28,28 +28,28 @@ class ImageResizeProcessorTest {
     @Test
     fun `file_uri는_FileResizer를_호출한다`() {
         // given
-        val uri = "file:///some/image.jpg"
-        every { fileResizer.resizeImage(uri, any(), any()) } returns dummyInputStream
+        val fileUri = "file:///some/image.jpg"
+        every { fileResizer.resizeImage(fileUri, any(), any()) } returns dummyInputStream
 
         // when
-        imageResizer.resizeImage(uri)
+        imageResizer.resizeImage(fileUri)
 
         // then
-        verify(exactly = 1) { fileResizer.resizeImage(uri, any(), any()) }
+        verify(exactly = 1) { fileResizer.resizeImage(fileUri, any(), any()) }
         verify(exactly = 0) { contentResizer.resizeImage(any(), any(), any()) }
     }
 
     @Test
     fun `content_uri는_ContentResizer를_호출한다`() {
         // given
-        val uri = "content://media/images/1"
-        every { contentResizer.resizeImage(uri, any(), any()) } returns dummyInputStream
+        val contentUri = "content://media/images/1"
+        every { contentResizer.resizeImage(contentUri, any(), any()) } returns dummyInputStream
 
         // when
-        imageResizer.resizeImage(uri)
+        imageResizer.resizeImage(contentUri)
 
         // then
-        verify(exactly = 1) { contentResizer.resizeImage(uri, any(), any()) }
+        verify(exactly = 1) { contentResizer.resizeImage(contentUri, any(), any()) }
         verify(exactly = 0) { fileResizer.resizeImage(any(), any(), any()) }
     }
 }
