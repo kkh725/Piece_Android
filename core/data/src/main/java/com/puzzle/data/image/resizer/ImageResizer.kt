@@ -2,6 +2,7 @@ package com.puzzle.data.image.resizer
 
 import android.graphics.Bitmap
 import android.graphics.Matrix
+import android.os.Build
 import androidx.core.graphics.scale
 import androidx.exifinterface.media.ExifInterface
 import java.io.ByteArrayInputStream
@@ -13,8 +14,7 @@ abstract class ImageResizer {
         val bitmap = decodeBitmap(uri, width, height)
         val orientation = readOrientation(uri)
         val rotated = rotateBitmap(bitmap, orientation)
-        val resized = scaleDownBitmap(rotated, width, height)
-        return compressBitmap(resized)
+        return compressBitmap(rotated)
     }
 
     protected abstract fun decodeBitmap(uri: String, width: Int, height: Int): Bitmap
@@ -66,7 +66,14 @@ abstract class ImageResizer {
 
     protected fun compressBitmap(bitmap: Bitmap): InputStream {
         val outputStream = ByteArrayOutputStream()
-        bitmap.compress(Bitmap.CompressFormat.JPEG, 85, outputStream)
+
+        val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Bitmap.CompressFormat.WEBP_LOSSY
+        } else {
+            Bitmap.CompressFormat.JPEG
+        }
+
+        bitmap.compress(format, 85, outputStream)
         return ByteArrayInputStream(outputStream.toByteArray())
     }
 }
