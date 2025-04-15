@@ -215,11 +215,8 @@ fun PieceImageDialog(
                     .padding(start = 20.dp, end = 20.dp),
             )
 
-            AsyncImage(
-                model = imageUri ?: R.drawable.ic_image_default,
-                placeholder = painterResource(R.drawable.ic_image_default),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
+            PieceImage(
+                model = imageUri,
                 modifier = Modifier
                     .align(Alignment.Center)
                     .clip(CircleShape)

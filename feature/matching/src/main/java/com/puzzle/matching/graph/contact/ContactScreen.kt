@@ -40,7 +40,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.rememberLottieComposition
@@ -49,6 +48,7 @@ import com.airbnb.mvrx.compose.mavericksViewModel
 import com.puzzle.common.ui.clickable
 import com.puzzle.common.ui.windowInsetsPadding
 import com.puzzle.designsystem.R
+import com.puzzle.designsystem.component.PieceImage
 import com.puzzle.designsystem.component.PieceSubCloseTopBar
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.profile.Contact
@@ -114,7 +114,6 @@ private fun ContactScreen(
                 .padding(horizontal = 20.dp),
         )
 
-
         Box(
             contentAlignment = Center,
             modifier = Modifier
@@ -126,10 +125,8 @@ private fun ContactScreen(
                 enter = fadeIn(),
                 exit = fadeOut(),
             ) {
-                AsyncImage(
-                    model = state.imageUrl,
-                    contentDescription = null,
-                    contentScale = ContentScale.FillBounds,
+                PieceImage(
+                    model = state.imageUrl.ifEmpty { R.drawable.ic_profile_default },
                     modifier = Modifier
                         .size(220.dp)
                         .clip(RoundedCornerShape(8.dp))
