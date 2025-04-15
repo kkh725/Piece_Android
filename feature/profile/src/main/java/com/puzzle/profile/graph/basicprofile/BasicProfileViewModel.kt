@@ -405,9 +405,19 @@ class BasicProfileViewModel @AssistedInject constructor(
 
     private fun updateProfileImage(url: String) {
         setState {
-            copy(
+            val newState = copy(
                 imageUrl = url,
                 imageUrlInputState = InputState.DEFAULT,
+            )
+
+            val isProfileEdited = newState != initialState
+
+            newState.copy(
+                profileScreenState = if (isProfileEdited) {
+                    ScreenState.EDITING
+                } else {
+                    profileScreenState
+                },
             )
         }
     }

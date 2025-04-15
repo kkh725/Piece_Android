@@ -5,7 +5,7 @@ import com.puzzle.data.fake.source.profile.FakeLocalProfileDataSource
 import com.puzzle.data.fake.source.profile.FakeProfileDataSource
 import com.puzzle.data.fake.source.token.FakeLocalTokenDataSource
 import com.puzzle.data.fake.source.user.FakeLocalUserDataSource
-import com.puzzle.data.spy.image.SpyImageResizer
+import com.puzzle.data.spy.image.SpyImageResizeProcessor
 import com.puzzle.domain.model.profile.Contact
 import com.puzzle.domain.model.profile.ContactType
 import com.puzzle.domain.model.profile.MyValuePick
@@ -25,7 +25,7 @@ class ProfileRepositoryImplTest {
     private lateinit var localTokenDataSource: FakeLocalTokenDataSource
     private lateinit var localUserDataSource: FakeLocalUserDataSource
     private lateinit var profileRepository: ProfileRepositoryImpl
-    private lateinit var imageResizer: SpyImageResizer
+    private lateinit var imageResizer: SpyImageResizeProcessor
     private lateinit var sseClient: SseClient
 
     @BeforeEach
@@ -34,7 +34,7 @@ class ProfileRepositoryImplTest {
         localProfileDataSource = FakeLocalProfileDataSource()
         localTokenDataSource = FakeLocalTokenDataSource()
         localUserDataSource = FakeLocalUserDataSource()
-        imageResizer = SpyImageResizer()
+        imageResizer = SpyImageResizeProcessor()
         sseClient = FakeSseClient()
         profileRepository = ProfileRepositoryImpl(
             profileDataSource = profileDataSource,

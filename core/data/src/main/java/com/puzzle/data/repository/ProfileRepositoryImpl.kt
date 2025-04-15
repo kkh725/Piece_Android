@@ -1,7 +1,7 @@
 package com.puzzle.data.repository
 
 import com.puzzle.common.suspendRunCatching
-import com.puzzle.data.image.ImageResizer
+import com.puzzle.data.image.ImageResizeProcessor
 import com.puzzle.data.image.UriScheme
 import com.puzzle.datastore.datasource.profile.LocalProfileDataSource
 import com.puzzle.datastore.datasource.token.LocalTokenDataSource
@@ -28,7 +28,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 class ProfileRepositoryImpl @Inject constructor(
-    private val imageResizer: ImageResizer,
+    private val imageResizer: ImageResizeProcessor,
     private val profileDataSource: ProfileDataSource,
     private val localProfileDataSource: LocalProfileDataSource,
     private val localTokenDataSource: LocalTokenDataSource,
