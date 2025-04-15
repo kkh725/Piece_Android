@@ -1,7 +1,5 @@
 package com.puzzle.data.di
 
-import com.puzzle.data.image.ImageResizer
-import com.puzzle.data.image.ImageResizerImpl
 import com.puzzle.data.repository.AuthRepositoryImpl
 import com.puzzle.data.repository.ConfigureRepositoryImpl
 import com.puzzle.data.repository.ErrorRepositoryImpl
@@ -83,10 +81,4 @@ abstract class DataModule {
     abstract fun bindsTokenManager(
         tokenManagerImpl: TokenManagerImpl,
     ): TokenManager
-
-    @Binds
-    @Singleton
-    abstract fun bindsImageResizer(
-        imageResizerImpl: ImageResizerImpl,
-    ): ImageResizer
 }
