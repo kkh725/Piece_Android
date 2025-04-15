@@ -7,6 +7,7 @@ data class ValueTalkState(
     val screenState: ScreenState = ScreenState.NORMAL,
     val valueTalks: List<MyValueTalk> = emptyList(),
 ) : MavericksState {
+    val isValueTalkComplete: Boolean = valueTalks.find { it.answer.isBlank() } == null
 
     enum class ScreenState {
         EDITING,

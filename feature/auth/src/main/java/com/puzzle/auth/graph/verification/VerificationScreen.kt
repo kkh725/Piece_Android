@@ -324,7 +324,7 @@ private fun PhoneNumberBody(
                 value = phoneNumber,
                 keyboardType = KeyboardType.Phone,
                 onDone = {
-                    if (phoneNumber.isNotEmpty()) {
+                    if (phoneNumber.length == 11 && !isAuthCodeVerified) {
                         onRequestAuthCodeClick(phoneNumber)
                     }
                 },

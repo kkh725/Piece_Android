@@ -941,16 +941,14 @@ private fun PhotoContent(
             )
         }
 
-        PieceVisibleAnimation(visible = isSaveFailed) {
-            Text(
-                text = stringResource(R.string.basic_profile_required_field),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = PieceTheme.typography.bodySM,
-                color = PieceTheme.colors.error,
-                modifier = Modifier.padding(top = 8.dp),
-            )
-        }
+        Text(
+            text = stringResource(R.string.profile_photo_hint),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = PieceTheme.typography.bodySM,
+            color = PieceTheme.colors.dark3,
+            modifier = Modifier.padding(top = 8.dp),
+        )
     }
 }
 

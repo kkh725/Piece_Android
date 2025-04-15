@@ -4,6 +4,9 @@ import com.airbnb.mvrx.MavericksViewModel
 import com.airbnb.mvrx.MavericksViewModelFactory
 import com.airbnb.mvrx.hilt.AssistedViewModelFactory
 import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
+import com.puzzle.common.event.EventHelper
+import com.puzzle.common.event.PieceEvent
+import com.puzzle.common.event.SnackBarType
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.profile.MyValueTalk
 import com.puzzle.domain.repository.ProfileRepository
@@ -26,6 +29,7 @@ class ValueTalkViewModel @AssistedInject constructor(
     private val profileRepository: ProfileRepository,
     internal val navigationHelper: NavigationHelper,
     private val errorHelper: ErrorHelper,
+    private val eventHelper: EventHelper,
 ) : MavericksViewModel<ValueTalkState>(initialState) {
 
     private val intents = Channel<ValueTalkIntent>(BUFFERED)
@@ -74,7 +78,7 @@ class ValueTalkViewModel @AssistedInject constructor(
         intents.send(intent)
     }
 
-    private suspend fun processIntent(intent: ValueTalkIntent) {
+    private fun processIntent(intent: ValueTalkIntent) {
         when (intent) {
             ValueTalkIntent.OnBackClick -> processBackClick()
             ValueTalkIntent.OnEditClick -> setEditMode()
@@ -93,10 +97,20 @@ class ValueTalkViewModel @AssistedInject constructor(
 
     private fun setEditMode() = setState { copy(screenState = ValueTalkState.ScreenState.EDITING) }
 
-    private fun updateValueTalk(valueTalks: List<MyValueTalk>) = viewModelScope.launch {
-        profileRepository.updateMyValueTalks(valueTalks)
-            .onSuccess {
-                withState { state ->
+    private fun updateValueTalk(valueTalks: List<MyValueTalk>) = withState { state ->
+        if (!state.isValueTalkComplete) {
+            eventHelper.sendEvent(
+                PieceEvent.ShowSnackBar(
+                    msg = "모든 항목을 작성해 주세요",
+                    type = SnackBarType.Info,
+                )
+            )
+            return@withState
+        }
+
+        viewModelScope.launch {
+            profileRepository.updateMyValueTalks(valueTalks)
+                .onSuccess {
                     val newValueTalks = state.valueTalks.zip(valueTalks) { old, new ->
                         if (old.answer == new.answer) {
                             new
@@ -111,8 +125,8 @@ class ValueTalkViewModel @AssistedInject constructor(
                             valueTalks = newValueTalks,
                         )
                     }
-                }
-            }.onFailure { errorHelper.sendError(it) }
+                }.onFailure { errorHelper.sendError(it) }
+        }
     }
 
     private fun updateAiSummaryClick(valueTalk: MyValueTalk) = viewModelScope.launch {

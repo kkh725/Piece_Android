@@ -1,6 +1,5 @@
 package com.puzzle.profile.graph.register.page
 
-import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -813,11 +812,6 @@ private fun PhotoContent(
                 model = profileImageUri ?: R.drawable.ic_profile_default,
                 placeholder = painterResource(R.drawable.ic_profile_default),
                 contentScale = ContentScale.FillBounds,
-                onError = { error ->
-                    Log.e(
-                        "RegisterProfileScreen", error.result.throwable.stackTraceToString()
-                    )
-                },
                 contentDescription = null,
                 modifier = Modifier
                     .size(120.dp)
@@ -836,16 +830,14 @@ private fun PhotoContent(
             )
         }
 
-        PieceVisibleAnimation(visible = isSaveFailed) {
-            Text(
-                text = stringResource(R.string.basic_profile_required_field),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = PieceTheme.typography.bodySM,
-                color = PieceTheme.colors.error,
-                modifier = Modifier.padding(top = 8.dp),
-            )
-        }
+        Text(
+            text = stringResource(R.string.profile_photo_hint),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = PieceTheme.typography.bodySM,
+            color = PieceTheme.colors.dark3,
+            modifier = Modifier.padding(top = 8.dp),
+        )
     }
 }
 

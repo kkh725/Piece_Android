@@ -7,6 +7,7 @@ import com.airbnb.mvrx.hilt.AssistedViewModelFactory
 import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
+import com.puzzle.common.event.SnackBarType
 import com.puzzle.common.toBirthDate
 import com.puzzle.common.toCompactDateString
 import com.puzzle.domain.model.error.ErrorHelper
@@ -121,7 +122,15 @@ class BasicProfileViewModel @AssistedInject constructor(
 
                 setState { updatedState }
 
-                if (updatedState.isInputFieldIncomplete) return@launch
+                if (updatedState.isInputFieldIncomplete) {
+                    eventHelper.sendEvent(
+                        PieceEvent.ShowSnackBar(
+                            msg = "모든 항목을 작성해 주세요",
+                            type = SnackBarType.Info,
+                        )
+                    )
+                    return@launch
+                }
 
                 profileRepository.updateMyProfileBasic(
                     description = currentState.description,
