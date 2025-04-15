@@ -1,6 +1,5 @@
 package com.puzzle.profile.graph.basicprofile
 
-import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -35,7 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
@@ -48,7 +46,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.text.isDigitsOnly
-import coil3.compose.AsyncImage
 import com.airbnb.mvrx.compose.collectAsState
 import com.airbnb.mvrx.compose.mavericksViewModel
 import com.puzzle.common.ui.PieceVisibleAnimation
@@ -57,6 +54,7 @@ import com.puzzle.common.ui.animateScrollWhenFocus
 import com.puzzle.common.ui.throttledClickable
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceChip
+import com.puzzle.designsystem.component.PieceImage
 import com.puzzle.designsystem.component.PieceSolidButton
 import com.puzzle.designsystem.component.PieceSubTopBar
 import com.puzzle.designsystem.component.PieceTextInputDefault
@@ -915,16 +913,8 @@ private fun PhotoContent(
                 )
             },
         ) {
-            AsyncImage(
+            PieceImage(
                 model = imageUrl.ifEmpty { R.drawable.ic_profile_default },
-                placeholder = painterResource(R.drawable.ic_profile_default),
-                contentScale = ContentScale.FillBounds,
-                onError = { error ->
-                    Log.e(
-                        "RegisterProfileScreen", error.result.throwable.stackTraceToString()
-                    )
-                },
-                contentDescription = null,
                 modifier = Modifier
                     .size(120.dp)
                     .clip(CircleShape),
@@ -941,16 +931,14 @@ private fun PhotoContent(
             )
         }
 
-        PieceVisibleAnimation(visible = isSaveFailed) {
-            Text(
-                text = stringResource(R.string.basic_profile_required_field),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = PieceTheme.typography.bodySM,
-                color = PieceTheme.colors.error,
-                modifier = Modifier.padding(top = 8.dp),
-            )
-        }
+        Text(
+            text = stringResource(R.string.profile_photo_hint),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = PieceTheme.typography.bodySM,
+            color = PieceTheme.colors.dark3,
+            modifier = Modifier.padding(top = 8.dp),
+        )
     }
 }
 

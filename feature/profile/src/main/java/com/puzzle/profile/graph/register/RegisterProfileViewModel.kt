@@ -8,6 +8,7 @@ import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
 import com.puzzle.analytics.AnalyticsHelper
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
+import com.puzzle.common.event.SnackBarType
 import com.puzzle.common.toBirthDate
 import com.puzzle.common.toCompactDateString
 import com.puzzle.domain.model.error.ErrorHelper
@@ -255,7 +256,12 @@ class RegisterProfileViewModel @AssistedInject constructor(
                 properties = mutableMapOf("result" to false)
             )
 
-            eventHelper.sendEvent(PieceEvent.ShowSnackBar("모든 항목을 작성해 주세요"))
+            eventHelper.sendEvent(
+                PieceEvent.ShowSnackBar(
+                    msg = "모든 항목을 작성해 주세요",
+                    type = SnackBarType.Info,
+                )
+            )
             return
         }
 
@@ -382,7 +388,13 @@ class RegisterProfileViewModel @AssistedInject constructor(
                 buttonName = "profile_register_next",
                 properties = mutableMapOf("result" to false)
             )
-            eventHelper.sendEvent(PieceEvent.ShowSnackBar("모든 항목을 작성해 주세요"))
+
+            eventHelper.sendEvent(
+                PieceEvent.ShowSnackBar(
+                    msg = "모든 항목을 작성해 주세요",
+                    type = SnackBarType.Info,
+                )
+            )
             return
         }
 
@@ -426,6 +438,13 @@ class RegisterProfileViewModel @AssistedInject constructor(
         setState { updatedState }
 
         if (updatedState.isInputFieldIncomplete) {
+            eventHelper.sendEvent(
+                PieceEvent.ShowSnackBar(
+                    msg = "모든 항목을 작성해 주세요",
+                    type = SnackBarType.Info,
+                )
+            )
+
             analyticsHelper.trackClickEvent(
                 screenName = "register_basic_profile",
                 buttonName = "profile_register_next",
