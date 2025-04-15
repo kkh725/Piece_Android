@@ -1,5 +1,7 @@
 package com.puzzle.data.di
 
+import com.puzzle.data.image.ImageResizeProcessor
+import com.puzzle.data.image.ImageResizeProcessorImpl
 import com.puzzle.data.repository.AuthRepositoryImpl
 import com.puzzle.data.repository.ConfigureRepositoryImpl
 import com.puzzle.data.repository.ErrorRepositoryImpl
@@ -75,6 +77,12 @@ abstract class DataModule {
     abstract fun bindsNotificationRepository(
         notificationRepositoryImpl: NotificationRepositoryImpl
     ): NotificationRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindsImageResizeProcessor(
+        imageResizeProcessorImpl: ImageResizeProcessorImpl,
+    ): ImageResizeProcessor
 
     @Binds
     @Singleton

@@ -1,10 +1,10 @@
 package com.puzzle.data.spy.image
 
-import com.puzzle.data.image.resizer.ImageResizer
+import com.puzzle.data.image.ImageResizeProcessor
 import java.io.ByteArrayInputStream
 import java.io.InputStream
 
-class SpyImageResizer : ImageResizer() {
+class SpyImageResizeProcessor : ImageResizeProcessor {
     var resizeImageCallCount = 0
         private set
 
