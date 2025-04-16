@@ -128,9 +128,9 @@ private fun ContactScreen(
                 PieceImage(
                     model = state.imageUrl.ifEmpty { R.drawable.ic_profile_default },
                     modifier = Modifier
-                        .size(220.dp)
                         .clip(RoundedCornerShape(8.dp))
-                        .background(PieceTheme.colors.black),
+                        .size(220.dp)
+                        .background(PieceTheme.colors.black)
                 )
             }
 
