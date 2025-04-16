@@ -12,7 +12,7 @@ import com.puzzle.designsystem.R
 fun PieceImage(
     model: Any?,
     modifier: Modifier = Modifier,
-    contentScale: ContentScale = ContentScale.None,
+    contentScale: ContentScale = ContentScale.Inside,
 ) {
     AsyncImage(
         model = model ?: R.drawable.ic_profile_default,
