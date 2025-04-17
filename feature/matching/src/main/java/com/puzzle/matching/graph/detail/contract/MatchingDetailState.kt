@@ -1,6 +1,6 @@
 package com.puzzle.matching.graph.detail.contract
 
-import com.airbnb.mvrx.MavericksState
+import com.puzzle.common.base.UiState
 import com.puzzle.domain.model.match.MatchStatus
 import com.puzzle.domain.model.profile.OpponentProfile
 
@@ -11,7 +11,7 @@ data class MatchingDetailState(
     val matchStatus: MatchStatus? = null,
     val currentPage: MatchingDetailPage = MatchingDetailPage.BasicInfoPage,
     val profile: OpponentProfile? = null,
-) : MavericksState {
+) : UiState {
 
     enum class MatchingDetailPage(val title: String) {
         BasicInfoPage(title = ""),

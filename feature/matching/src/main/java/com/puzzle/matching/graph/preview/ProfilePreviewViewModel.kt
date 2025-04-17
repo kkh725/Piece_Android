@@ -1,9 +1,7 @@
 package com.puzzle.matching.graph.preview
 
-import com.airbnb.mvrx.MavericksViewModel
-import com.airbnb.mvrx.MavericksViewModelFactory
-import com.airbnb.mvrx.hilt.AssistedViewModelFactory
-import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
+import androidx.lifecycle.viewModelScope
+import com.puzzle.common.base.BaseViewModel
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.ProfileRepository
 import com.puzzle.matching.graph.preview.contract.ProfilePreviewIntent
@@ -11,30 +9,18 @@ import com.puzzle.matching.graph.preview.contract.ProfilePreviewState
 import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.channels.Channel.Factory.BUFFERED
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.receiveAsFlow
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class ProfilePreviewViewModel @AssistedInject constructor(
-    @Assisted initialState: ProfilePreviewState,
+@HiltViewModel
+class ProfilePreviewViewModel @Inject constructor(
     private val profileRepository: ProfileRepository,
     private val navigationHelper: NavigationHelper,
     private val errorHelper: ErrorHelper,
-) : MavericksViewModel<ProfilePreviewState>(initialState) {
-    private val intents = Channel<ProfilePreviewIntent>(BUFFERED)
-
+) : BaseViewModel<ProfilePreviewState, ProfilePreviewIntent>(ProfilePreviewState()) {
     init {
         initProfilePreview()
-
-        intents.receiveAsFlow()
-            .onEach(::processIntent)
-            .launchIn(viewModelScope)
     }
 
     private fun initProfilePreview() = viewModelScope.launch {
@@ -61,11 +47,7 @@ class ProfilePreviewViewModel @AssistedInject constructor(
         valuePicksJob.join()
     }
 
-    internal fun onIntent(intent: ProfilePreviewIntent) = viewModelScope.launch {
-        intents.send(intent)
-    }
-
-    private fun processIntent(intent: ProfilePreviewIntent) {
+    override suspend fun processIntent(intent: ProfilePreviewIntent) {
         when (intent) {
             ProfilePreviewIntent.OnCloseClick -> moveToBackScreen()
         }
@@ -74,12 +56,4 @@ class ProfilePreviewViewModel @AssistedInject constructor(
     private fun moveToBackScreen() = navigationHelper.navigate(
         NavigationEvent.To(route = MatchingGraph.MatchingRoute, popUpTo = true)
     )
-
-    @AssistedFactory
-    interface Factory : AssistedViewModelFactory<ProfilePreviewViewModel, ProfilePreviewState> {
-        override fun create(state: ProfilePreviewState): ProfilePreviewViewModel
-    }
-
-    companion object :
-        MavericksViewModelFactory<ProfilePreviewViewModel, ProfilePreviewState> by hiltMavericksViewModelFactory()
 }

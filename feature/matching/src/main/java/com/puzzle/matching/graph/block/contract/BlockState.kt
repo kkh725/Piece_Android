@@ -1,7 +1,7 @@
 package com.puzzle.matching.graph.block.contract
 
-import com.airbnb.mvrx.MavericksState
+import com.puzzle.common.base.UiState
 
 data class BlockState(
     val isBlockDone: Boolean = false,
-) : MavericksState
+) : UiState

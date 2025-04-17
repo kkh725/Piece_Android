@@ -1,9 +1,7 @@
 package com.puzzle.matching.graph.block
 
-import com.airbnb.mvrx.MavericksViewModel
-import com.airbnb.mvrx.MavericksViewModelFactory
-import com.airbnb.mvrx.hilt.AssistedViewModelFactory
-import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
+import androidx.lifecycle.viewModelScope
+import com.puzzle.common.base.BaseViewModel
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.MatchingRepository
 import com.puzzle.matching.graph.block.contract.BlockIntent
@@ -11,35 +9,18 @@ import com.puzzle.matching.graph.block.contract.BlockState
 import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.channels.Channel.Factory.BUFFERED
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.receiveAsFlow
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class BlockViewModel @AssistedInject constructor(
-    @Assisted initialState: BlockState,
+@HiltViewModel
+class BlockViewModel @Inject constructor(
     private val matchingRepository: MatchingRepository,
     internal val navigationHelper: NavigationHelper,
     private val errorHelper: ErrorHelper,
-) : MavericksViewModel<BlockState>(initialState) {
-    private val intents = Channel<BlockIntent>(BUFFERED)
+) : BaseViewModel<BlockState, BlockIntent>(BlockState()) {
 
-    init {
-        intents.receiveAsFlow()
-            .onEach(::processIntent)
-            .launchIn(viewModelScope)
-    }
-
-    internal fun onIntent(intent: BlockIntent) = viewModelScope.launch {
-        intents.send(intent)
-    }
-
-    private fun processIntent(intent: BlockIntent) {
+    override suspend fun processIntent(intent: BlockIntent) {
         when (intent) {
             BlockIntent.OnBackClick -> navigationHelper.navigate(NavigationEvent.Up)
             is BlockIntent.OnBlockButtonClick -> blockUser(intent.userId)
@@ -57,13 +38,5 @@ class BlockViewModel @AssistedInject constructor(
             .onSuccess { setState { copy(isBlockDone = true) } }
             .onFailure { errorHelper.sendError(it) }
     }
-
-    @AssistedFactory
-    interface Factory : AssistedViewModelFactory<BlockViewModel, BlockState> {
-        override fun create(state: BlockState): BlockViewModel
-    }
-
-    companion object :
-        MavericksViewModelFactory<BlockViewModel, BlockState> by hiltMavericksViewModelFactory()
 }
 

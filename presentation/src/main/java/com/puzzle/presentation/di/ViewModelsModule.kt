@@ -3,12 +3,7 @@ package com.puzzle.presentation.di
 import com.airbnb.mvrx.hilt.AssistedViewModelFactory
 import com.airbnb.mvrx.hilt.MavericksViewModelComponent
 import com.airbnb.mvrx.hilt.ViewModelKey
-import com.puzzle.matching.graph.block.BlockViewModel
 import com.puzzle.matching.graph.contact.ContactViewModel
-import com.puzzle.matching.graph.detail.MatchingDetailViewModel
-import com.puzzle.matching.graph.main.MatchingViewModel
-import com.puzzle.matching.graph.preview.ProfilePreviewViewModel
-import com.puzzle.matching.graph.report.ReportViewModel
 import com.puzzle.notification.NotificationViewModel
 import com.puzzle.profile.graph.basicprofile.BasicProfileViewModel
 import com.puzzle.profile.graph.main.MainProfileViewModel
@@ -25,17 +20,6 @@ import dagger.multibindings.IntoMap
 @Module
 @InstallIn(MavericksViewModelComponent::class)
 interface ViewModelsModule {
-
-    @Binds
-    @IntoMap
-    @ViewModelKey(MatchingViewModel::class)
-    fun matchingViewModelFactory(factory: MatchingViewModel.Factory): AssistedViewModelFactory<*, *>
-
-    @Binds
-    @IntoMap
-    @ViewModelKey(MatchingDetailViewModel::class)
-    fun matchingDetailViewModelFactory(factory: MatchingDetailViewModel.Factory): AssistedViewModelFactory<*, *>
-
     @Binds
     @IntoMap
     @ViewModelKey(RegisterProfileViewModel::class)
@@ -68,16 +52,6 @@ interface ViewModelsModule {
 
     @Binds
     @IntoMap
-    @ViewModelKey(ReportViewModel::class)
-    fun reportViewModelFactory(factory: ReportViewModel.Factory): AssistedViewModelFactory<*, *>
-
-    @Binds
-    @IntoMap
-    @ViewModelKey(BlockViewModel::class)
-    fun blockViewModelFactory(factory: BlockViewModel.Factory): AssistedViewModelFactory<*, *>
-
-    @Binds
-    @IntoMap
     @ViewModelKey(BasicProfileViewModel::class)
     fun basicProfileViewModelFactory(factory: BasicProfileViewModel.Factory): AssistedViewModelFactory<*, *>
 
@@ -85,11 +59,6 @@ interface ViewModelsModule {
     @IntoMap
     @ViewModelKey(ContactViewModel::class)
     fun contactViewModelFactory(factory: ContactViewModel.Factory): AssistedViewModelFactory<*, *>
-
-    @Binds
-    @IntoMap
-    @ViewModelKey(ProfilePreviewViewModel::class)
-    fun profilePreviewViewModelFactory(factory: ProfilePreviewViewModel.Factory): AssistedViewModelFactory<*, *>
 
     @Binds
     @IntoMap

@@ -1,11 +1,11 @@
 package com.puzzle.matching.graph.report.contract
 
-import com.airbnb.mvrx.MavericksState
+import com.puzzle.common.base.UiState
 
 data class ReportState(
     val isReportDone: Boolean = false,
     val selectedReason: ReportReason? = null
-) : MavericksState {
+) : UiState {
     enum class ReportReason(val label: String) {
         INAPPROPRIATE_INTRODUCTION("소개글에서 불쾌감을 느꼈어요."),
         FALSE_PROFILE("프로필에 거짓이 포함되어 있어요."),

@@ -1,6 +1,8 @@
 package com.puzzle.matching.graph.report.contract
 
-sealed class ReportIntent {
+import com.puzzle.common.base.UiIntent
+
+sealed class ReportIntent : UiIntent {
     data object OnBackClick : ReportIntent()
     data class OnReportButtonClick(val userId: Int, val reason: String) : ReportIntent()
     data object OnReportDoneClick : ReportIntent()

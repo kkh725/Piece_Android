@@ -1,9 +1,7 @@
 package com.puzzle.matching.graph.main
 
-import com.airbnb.mvrx.MavericksViewModel
-import com.airbnb.mvrx.MavericksViewModelFactory
-import com.airbnb.mvrx.hilt.AssistedViewModelFactory
-import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
+import androidx.lifecycle.viewModelScope
+import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.event.SnackBarType
@@ -25,41 +23,23 @@ import com.puzzle.navigation.NavigationEvent.To
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.navigation.NotificationRoute
 import com.puzzle.navigation.ProfileGraph
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.channels.Channel.Factory.BUFFERED
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class MatchingViewModel @AssistedInject constructor(
-    @Assisted initialState: MatchingState,
+@HiltViewModel
+class MatchingViewModel @Inject constructor(
     private val matchingRepository: MatchingRepository,
     private val userRepository: UserRepository,
     private val timer: Timer,
     private val errorHelper: ErrorHelper,
     internal val eventHelper: EventHelper,
     internal val navigationHelper: NavigationHelper,
-) : MavericksViewModel<MatchingState>(initialState) {
-    private val intents = Channel<MatchingIntent>(BUFFERED)
-
+) : BaseViewModel<MatchingState, MatchingIntent>(MatchingState()) {
     private var timerJob: Job? = null
 
-    init {
-        intents.receiveAsFlow()
-            .onEach(::processIntent)
-            .launchIn(viewModelScope)
-    }
-
-    internal fun onIntent(intent: MatchingIntent) = viewModelScope.launch {
-        intents.send(intent)
-    }
-
-    private fun processIntent(intent: MatchingIntent) {
+    override suspend fun processIntent(intent: MatchingIntent) {
         when (intent) {
             MatchingIntent.OnButtonClick -> processOnButtonClick()
             is MatchingIntent.OnMatchingDetailClick ->
@@ -142,8 +122,8 @@ class MatchingViewModel @AssistedInject constructor(
 
     private suspend fun isNewMatching() = matchingRepository.isNewMatching()
 
-    private fun processOnButtonClick() = withState { state ->
-        when (state.matchInfo?.matchStatus) {
+    private fun processOnButtonClick() {
+        when (currentState.matchInfo?.matchStatus) {
             MatchStatus.BEFORE_OPEN -> checkMatchingPiece()
             MatchStatus.WAITING -> acceptMatchingInWaiting()
             MatchStatus.GREEN_LIGHT -> acceptMatchingInGreenLight()
@@ -155,7 +135,7 @@ class MatchingViewModel @AssistedInject constructor(
     private fun navigateToContactScreen() =
         navigationHelper.navigate(To(MatchingGraph.ContactRoute))
 
-    private fun checkMatchingPiece() = withState {
+    private fun checkMatchingPiece() {
         viewModelScope.launch {
             matchingRepository.checkMatchingPiece()
                 .onSuccess {
@@ -207,12 +187,4 @@ class MatchingViewModel @AssistedInject constructor(
         super.onCleared()
         timerJob?.cancel()
     }
-
-    @AssistedFactory
-    interface Factory : AssistedViewModelFactory<MatchingViewModel, MatchingState> {
-        override fun create(state: MatchingState): MatchingViewModel
-    }
-
-    companion object :
-        MavericksViewModelFactory<MatchingViewModel, MatchingState> by hiltMavericksViewModelFactory()
 }

@@ -1,5 +1,7 @@
 package com.puzzle.matching.graph.preview.contract
 
-sealed class ProfilePreviewIntent {
+import com.puzzle.common.base.UiIntent
+
+sealed class ProfilePreviewIntent : UiIntent {
     data object OnCloseClick : ProfilePreviewIntent()
 }
