@@ -1,9 +1,7 @@
 package com.puzzle.notification
 
-import com.airbnb.mvrx.MavericksViewModel
-import com.airbnb.mvrx.MavericksViewModelFactory
-import com.airbnb.mvrx.hilt.AssistedViewModelFactory
-import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
+import androidx.lifecycle.viewModelScope
+import com.puzzle.common.base.BaseViewModel
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.notification.Notification
 import com.puzzle.domain.repository.NotificationRepository
@@ -18,38 +16,20 @@ import com.puzzle.notification.contract.NotificationState.PagingState.END
 import com.puzzle.notification.contract.NotificationState.PagingState.ERROR
 import com.puzzle.notification.contract.NotificationState.PagingState.IDLE
 import com.puzzle.notification.contract.NotificationState.PagingState.PAGINATING
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.channels.Channel.Factory.BUFFERED
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.receiveAsFlow
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import java.net.ConnectException
 import java.net.UnknownHostException
+import javax.inject.Inject
 
-
-class NotificationViewModel @AssistedInject constructor(
-    @Assisted initialState: NotificationState,
+@HiltViewModel
+class NotificationViewModel @Inject constructor(
     private val notificationRepository: NotificationRepository,
     private val navigationHelper: NavigationHelper,
     private val errorHelper: ErrorHelper,
-) : MavericksViewModel<NotificationState>(initialState) {
-    private val _intents = Channel<NotificationIntent>(BUFFERED)
+) : BaseViewModel<NotificationState, NotificationIntent>(NotificationState()) {
 
-    init {
-        _intents.receiveAsFlow()
-            .onEach(::processIntent)
-            .launchIn(viewModelScope)
-    }
-
-    internal fun onIntent(intent: NotificationIntent) = viewModelScope.launch {
-        _intents.send(intent)
-    }
-
-    private fun processIntent(intent: NotificationIntent) {
+    override suspend fun processIntent(intent: NotificationIntent) {
         when (intent) {
             is NotificationIntent.OnItemClick -> readNotification(intent.notification)
             NotificationIntent.OnBackClick -> navigationHelper.navigate(NavigationEvent.Up)
@@ -58,42 +38,39 @@ class NotificationViewModel @AssistedInject constructor(
     }
 
     private fun loadNotifications() {
-        withState { state ->
-            viewModelScope.launch {
-                if (state.pagingState == IDLE || state.pagingState == ERROR) {
+        viewModelScope.launch {
+            if (currentState.pagingState == IDLE || currentState.pagingState == ERROR) {
 
-                    setState { copy(pagingState = PAGINATING) }
+                setState { copy(pagingState = PAGINATING) }
 
-                    notificationRepository.getNotifications(state.notifications?.lastOrNull()?.id)
-                        .onSuccess { newNotifications ->
-                            setState {
-                                val oldNotifications = state.notifications ?: emptyList()
+                notificationRepository.getNotifications(currentState.notifications?.lastOrNull()?.id)
+                    .onSuccess { newNotifications ->
+                        setState {
+                            val oldNotifications = currentState.notifications ?: emptyList()
 
-                                copy(
-                                    notifications = oldNotifications
-                                        .plus(newNotifications)
-                                        .toList(),
-                                    pagingState = if (newNotifications.size == PAGING_SIZE) IDLE else END
-                                )
-                            }
-                        }.onFailure { error ->
-                            setState { copy(pagingState = ERROR) }
-
-                            if (error is ConnectException) {
-                                return@onFailure
-                            }
-
-                            if (error is UnknownHostException) {
-                                return@onFailure
-                            }
-
-                            errorHelper.sendError(error)
+                            copy(
+                                notifications = oldNotifications
+                                    .plus(newNotifications)
+                                    .toList(),
+                                pagingState = if (newNotifications.size == PAGING_SIZE) IDLE else END
+                            )
                         }
-                }
+                    }.onFailure { error ->
+                        setState { copy(pagingState = ERROR) }
+
+                        if (error is ConnectException) {
+                            return@onFailure
+                        }
+
+                        if (error is UnknownHostException) {
+                            return@onFailure
+                        }
+
+                        errorHelper.sendError(error)
+                    }
             }
         }
     }
-
 
     private fun readNotification(notification: Notification) {
         viewModelScope.launch {
@@ -111,12 +88,4 @@ class NotificationViewModel @AssistedInject constructor(
                 }.onFailure { errorHelper.sendError(it) }
         }
     }
-
-    @AssistedFactory
-    interface Factory : AssistedViewModelFactory<NotificationViewModel, NotificationState> {
-        override fun create(state: NotificationState): NotificationViewModel
-    }
-
-    companion object :
-        MavericksViewModelFactory<NotificationViewModel, NotificationState> by hiltMavericksViewModelFactory()
 }

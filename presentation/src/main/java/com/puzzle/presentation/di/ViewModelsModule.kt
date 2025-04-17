@@ -4,7 +4,6 @@ import com.airbnb.mvrx.hilt.AssistedViewModelFactory
 import com.airbnb.mvrx.hilt.MavericksViewModelComponent
 import com.airbnb.mvrx.hilt.ViewModelKey
 import com.puzzle.matching.graph.contact.ContactViewModel
-import com.puzzle.notification.NotificationViewModel
 import com.puzzle.profile.graph.basicprofile.BasicProfileViewModel
 import com.puzzle.profile.graph.main.MainProfileViewModel
 import com.puzzle.profile.graph.register.RegisterProfileViewModel
@@ -59,9 +58,4 @@ interface ViewModelsModule {
     @IntoMap
     @ViewModelKey(ContactViewModel::class)
     fun contactViewModelFactory(factory: ContactViewModel.Factory): AssistedViewModelFactory<*, *>
-
-    @Binds
-    @IntoMap
-    @ViewModelKey(NotificationViewModel::class)
-    fun notificationViewModelFactory(factory: NotificationViewModel.Factory): AssistedViewModelFactory<*, *>
 }
