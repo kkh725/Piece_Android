@@ -246,6 +246,7 @@ private fun RegisterProfileScreen(
 
                 RegisterProfileState.Page.VALUE_TALK -> ValueTalkPage(
                     valueTalks = valueTalks,
+                    invalidValueTalkIndexes = state.invalidValueTalkIndexes,
                     onValueTalkContentChange = { updatedValueTalks ->
                         valueTalks = updatedValueTalks
                     },

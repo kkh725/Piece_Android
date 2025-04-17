@@ -129,8 +129,10 @@ fun PieceTextInputLong(
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     hint: String = "",
+    errorMessage: String = "",
     limit: Int? = null,
     readOnly: Boolean = false,
+    isError: Boolean = false,
     keyboardType: KeyboardType = KeyboardType.Text,
     throttleTime: Long = 2000L,
     onDone: () -> Unit = {},
@@ -166,8 +168,9 @@ fun PieceTextInputLong(
         cursorBrush = SolidColor(PieceTheme.colors.primaryDefault),
         decorationBox = { innerTextField ->
             val isCharCountVisible: Boolean = limit != null && !readOnly && isFocused
+
             Box {
-                Box(modifier = Modifier.padding(bottom = if (isCharCountVisible) 36.dp else 0.dp)) {
+                Box(modifier = Modifier.padding(bottom = 36.dp)) {
                     if (value.isEmpty()) {
                         Text(
                             text = hint,
@@ -180,19 +183,35 @@ fun PieceTextInputLong(
                     innerTextField()
                 }
 
-                if (isCharCountVisible) {
-                    Text(
-                        text = buildAnnotatedString {
-                            withStyle(style = SpanStyle(color = PieceTheme.colors.primaryDefault)) {
-                                append(value.length.toString())
-                            }
-                            append("/${limit}")
-                        },
-                        style = PieceTheme.typography.bodySM,
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .height(20.dp),
-                    )
+                Row(
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .align(Alignment.BottomEnd)
+                        .height(20.dp),
+                ) {
+                    if (isError) {
+                        Text(
+                            text = errorMessage,
+                            style = PieceTheme.typography.bodySM,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            color = PieceTheme.colors.error,
+                        )
+                    }
+
+                    if (isCharCountVisible) {
+                        Text(
+                            text = buildAnnotatedString {
+                                withStyle(style = SpanStyle(color = PieceTheme.colors.primaryDefault)) {
+                                    append(value.length.toString())
+                                }
+                                append("/${limit}")
+                            },
+                            style = PieceTheme.typography.bodySM,
+                        )
+                    }
                 }
             }
         },
@@ -460,7 +479,9 @@ private fun PreviewPieceTextInputLong() {
         PieceTextInputLong(
             value = "Label",
             onValueChange = {},
-            limit = 6,
+            errorMessage = "30자 이상 작성해 주세요",
+            isError = true,
+            limit = 300,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
