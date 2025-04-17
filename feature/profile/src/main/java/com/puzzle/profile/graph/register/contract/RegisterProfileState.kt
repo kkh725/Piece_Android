@@ -56,6 +56,8 @@ data class RegisterProfileState(
             jobInputState == InputState.WARNING ||
             imageUrlInputState == InputState.WARNING ||
             contactsInputState == InputState.WARNING ||
+            isSnsActiveInputState == InputState.WARNING ||
+            isSmokeInputState == InputState.WARNING ||
             (nickNameGuideMessage != NickNameGuideMessage.AVAILABLE
                     && nickNameGuideMessage != NickNameGuideMessage.DEFAULT)
 
