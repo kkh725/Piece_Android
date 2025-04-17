@@ -3,13 +3,14 @@ package com.puzzle.setting.graph.webview
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.puzzle.designsystem.component.PieceSubBackTopBar
 import com.puzzle.common.ui.PieceWebView
+import com.puzzle.designsystem.component.PieceSubBackTopBar
 import com.puzzle.navigation.NavigationEvent
 
 @Composable
@@ -42,7 +43,9 @@ private fun WebViewScreen(
 
         PieceWebView(
             url = url,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .imePadding(),
         )
     }
 }
