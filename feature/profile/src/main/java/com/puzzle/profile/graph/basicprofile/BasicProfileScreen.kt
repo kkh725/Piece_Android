@@ -227,8 +227,7 @@ private fun BasicProfileScreen(
                 onProfileImageChanged = onProfileImageChanged,
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
-                    .padding(top = 40.dp)
-                    .size(120.dp),
+                    .padding(top = 40.dp),
             )
 
             NickNameContent(
