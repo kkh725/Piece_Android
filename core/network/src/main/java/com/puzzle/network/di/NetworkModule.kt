@@ -6,7 +6,7 @@ import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.ktx.remoteConfigSettings
 import com.google.firebase.remoteconfig.remoteConfig
-import com.puzzle.network.BuildConfig.DEBUG
+import com.puzzle.network.BuildConfig
 import com.puzzle.network.source.auth.AuthDataSource
 import com.puzzle.network.source.auth.AuthDataSourceImpl
 import com.puzzle.network.source.error.DebugErrorDataSourceImpl
@@ -102,8 +102,8 @@ object NetworkProvidesModule {
         @Debug debugErrorDataSource: ErrorDataSource,
         @Release releaseErrorDataSource: ErrorDataSource,
     ): ErrorDataSource {
-        return if (DEBUG) debugErrorDataSource
-        else releaseErrorDataSource
+        return if (BuildConfig.BUILD_TYPE == "release") releaseErrorDataSource
+        else debugErrorDataSource
     }
 }
 
