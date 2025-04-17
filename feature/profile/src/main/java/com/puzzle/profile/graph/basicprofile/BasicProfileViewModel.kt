@@ -105,7 +105,7 @@ class BasicProfileViewModel @Inject constructor(
                 ),
                 jobInputState = getStringInputState(currentState.job),
                 isSmokeInputState = getBooleanState(currentState.isSmoke),
-                isSnsActiveInputState = getBooleanState(currentState.isSmoke),
+                isSnsActiveInputState = getBooleanState(currentState.isSnsActive),
                 contactsInputState = getContactsInputState(currentState.contacts),
             )
 
