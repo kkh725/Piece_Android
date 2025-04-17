@@ -221,7 +221,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun blockScreenShot() {
-        if (!BuildConfig.DEBUG) {
+        if (BuildConfig.BUILD_TYPE == "release") {
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         }
     }

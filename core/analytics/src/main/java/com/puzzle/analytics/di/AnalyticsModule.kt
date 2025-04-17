@@ -44,7 +44,7 @@ object AnalyticsModule {
     fun provideAnalyticsHelper(
         @Debug debugHelper: AnalyticsHelper,
         @Release releaseHelper: AnalyticsHelper
-    ): AnalyticsHelper = if (BuildConfig.DEBUG) debugHelper else releaseHelper
+    ): AnalyticsHelper = if (BuildConfig.BUILD_TYPE == "release") releaseHelper else debugHelper
 }
 
 @Qualifier

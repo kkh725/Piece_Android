@@ -29,6 +29,15 @@ android {
                 "\"${localProperties["PIECE_PROD_BASE_URL"]}\"",
             )
         }
+        getByName("qa") {
+            consumerProguardFiles("consumer-rules.pro")
+
+            buildConfigField(
+                "String",
+                "PIECE_BASE_URL",
+                "\"${localProperties["PIECE_DEV_BASE_URL"]}\"",
+            )
+        }
     }
 
     buildFeatures {

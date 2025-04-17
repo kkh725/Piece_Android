@@ -49,7 +49,12 @@ android {
             signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
-            manifestPlaceholders["appName"] = "@string/app_name"
+            manifestPlaceholders["appName"] = "@string/app_name_release"
+        }
+        getByName("qa") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("release")
+            manifestPlaceholders["appName"] = "@string/app_name_qa"
         }
     }
 
