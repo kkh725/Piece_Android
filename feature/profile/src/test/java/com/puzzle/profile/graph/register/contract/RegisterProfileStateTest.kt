@@ -1,5 +1,8 @@
 package com.puzzle.profile.graph.register.contract
 
+import com.puzzle.domain.model.profile.AnswerOption
+import com.puzzle.profile.graph.register.model.ValuePickRegisterRO
+import com.puzzle.profile.graph.register.model.ValueTalkRegisterRO
 import com.puzzle.profile.ui.InputState
 import com.puzzle.profile.ui.NickNameGuideMessage
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -7,6 +10,11 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class RegisterProfileStateTest {
+
+    private val dummyValuePickAnswerOptions = listOf(
+        AnswerOption(number = 1, content = "선택지1"),
+        AnswerOption(number = 2, content = "선택지2")
+    )
 
     private fun correctState(): RegisterProfileState {
         return RegisterProfileState(
@@ -176,6 +184,122 @@ class RegisterProfileStateTest {
 
         // when
         val actual = state.isInputFieldIncomplete
+
+        // then
+        assertTrue(actual)
+    }
+
+    @Test
+    fun `가치관 Pick 중 선택하지 않은 것이 있으면 경고한다`() {
+        // given
+        val incompleteValuePicks = listOf(
+            ValuePickRegisterRO(
+                id = 1,
+                category = "성향",
+                question = "Q1",
+                answerOptions = dummyValuePickAnswerOptions,
+                selectedAnswer = 1
+            ),
+            ValuePickRegisterRO(
+                id = 2,
+                category = "성향",
+                question = "Q2",
+                answerOptions = dummyValuePickAnswerOptions,
+                selectedAnswer = null
+            ),
+        )
+        val state = correctState().copy(valuePicks = incompleteValuePicks)
+
+        // when
+        val actual = state.isValuePickComplete
+
+        // then
+        assertFalse(actual)
+    }
+
+    @Test
+    fun `가치관 Pick을 모두 선택했을 경우 경고하지 않는다`() {
+        // given
+        val completeValuePicks = listOf(
+            ValuePickRegisterRO(
+                id = 1,
+                category = "성향",
+                question = "Q1",
+                answerOptions = dummyValuePickAnswerOptions,
+                selectedAnswer = 1
+            ),
+            ValuePickRegisterRO(
+                id = 2,
+                category = "성향",
+                question = "Q2",
+                answerOptions = dummyValuePickAnswerOptions,
+                selectedAnswer = 2
+            ),
+        )
+        val state = correctState().copy(valuePicks = completeValuePicks)
+
+        // when
+        val actual = state.isValuePickComplete
+
+        // then
+        assertTrue(actual)
+    }
+
+    @Test
+    fun `가치관 Talk 중 작성하지 않은 것이 있으면 경고한다`() {
+        // given
+        val incompleteValueTalks = listOf(
+            ValueTalkRegisterRO(
+                id = 1,
+                category = "성향",
+                title = "Q1",
+                guides = emptyList(),
+                placeholder = "",
+                answer = ""
+            ),
+            ValueTalkRegisterRO(
+                id = 2,
+                category = "성향",
+                title = "Q2",
+                guides = emptyList(),
+                placeholder = "",
+                answer = "나는 ..."
+            ),
+        )
+        val state = correctState().copy(valueTalks = incompleteValueTalks)
+
+        // when
+        val actual = state.isValueTalkComplete
+
+        // then
+        assertFalse(actual)
+    }
+
+    @Test
+    fun `가치관 Talk을 모두 작성했을 경우 경고하지 않는다`() {
+        // given
+        val completeValueTalks = listOf(
+            ValueTalkRegisterRO(
+                id = 1,
+                category = "성향",
+                title = "Q1",
+                guides = emptyList(),
+                placeholder = "",
+                answer = "나는 ..."
+            ),
+            ValueTalkRegisterRO(
+                id = 2,
+                category = "성향",
+                title = "Q2",
+                guides = emptyList(),
+                placeholder = "",
+                answer = "나는 ..."
+            ),
+        )
+        val state = correctState().copy(valueTalks = completeValueTalks)
+
+        // when
+        val actual = state.isValueTalkComplete
 
         // then
         assertTrue(actual)
