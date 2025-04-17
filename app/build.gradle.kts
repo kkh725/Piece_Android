@@ -51,7 +51,7 @@ android {
             isShrinkResources = true
             manifestPlaceholders["appName"] = "@string/app_name_release"
         }
-        create("qa") {
+        getByName("qa") {
             initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("release")
             manifestPlaceholders["appName"] = "@string/app_name_qa"

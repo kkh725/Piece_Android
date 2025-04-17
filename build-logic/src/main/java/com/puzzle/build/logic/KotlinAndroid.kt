@@ -26,6 +26,13 @@ internal fun Project.configureKotlinAndroid() {
                     "proguard-rules.pro",
                 )
             }
+            maybeCreate("qa").apply {
+                initWith(getByName("release"))
+                proguardFiles(
+                    getDefaultProguardFile("proguard-android-optimize.txt"),
+                    "proguard-rules.pro",
+                )
+            }
         }
 
         compileOptions {

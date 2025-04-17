@@ -29,7 +29,7 @@ android {
                 "\"${localProperties["PIECE_PROD_BASE_URL"]}\"",
             )
         }
-        create("qa") {
+        getByName("qa") {
             consumerProguardFiles("consumer-rules.pro")
 
             buildConfigField(
