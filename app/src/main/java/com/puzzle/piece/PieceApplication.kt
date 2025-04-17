@@ -3,7 +3,6 @@ package com.puzzle.piece
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import com.airbnb.mvrx.Mavericks
 import com.kakao.sdk.common.KakaoSdk
 import com.puzzle.piece.notification.NotificationService.Companion.BACKGROUND_CHANNEL
 import com.puzzle.piece.notification.NotificationService.Companion.BACKGROUND_CHANNEL_DESCRIPTION
@@ -15,7 +14,6 @@ class PieceApplication : Application() {
         super.onCreate()
 
         initNotification()
-        initMavericks()
         initKakao()
     }
 
@@ -34,6 +32,5 @@ class PieceApplication : Application() {
         notificationManager.createNotificationChannel(channel)
     }
 
-    private fun initMavericks() = Mavericks.initialize(this)
     private fun initKakao() = KakaoSdk.init(this, BuildConfig.KAKAO_APP_KEY)
 }

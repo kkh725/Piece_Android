@@ -1,9 +1,7 @@
 package com.puzzle.profile.graph.valuetalk
 
-import com.airbnb.mvrx.MavericksViewModel
-import com.airbnb.mvrx.MavericksViewModelFactory
-import com.airbnb.mvrx.hilt.AssistedViewModelFactory
-import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
+import androidx.lifecycle.viewModelScope
+import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.event.SnackBarType
@@ -14,32 +12,20 @@ import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.profile.graph.valuetalk.contract.ValueTalkIntent
 import com.puzzle.profile.graph.valuetalk.contract.ValueTalkState
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.channels.Channel.Factory.BUFFERED
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.receiveAsFlow
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class ValueTalkViewModel @AssistedInject constructor(
-    @Assisted initialState: ValueTalkState,
+@HiltViewModel
+class ValueTalkViewModel @Inject constructor(
     private val profileRepository: ProfileRepository,
     internal val navigationHelper: NavigationHelper,
     private val errorHelper: ErrorHelper,
     private val eventHelper: EventHelper,
-) : MavericksViewModel<ValueTalkState>(initialState) {
-
-    private val intents = Channel<ValueTalkIntent>(BUFFERED)
+) : BaseViewModel<ValueTalkState, ValueTalkIntent>(ValueTalkState()) {
 
     init {
         initValueTalk()
-
-        intents.receiveAsFlow()
-            .onEach(::processIntent)
-            .launchIn(viewModelScope)
     }
 
     private fun initValueTalk() = viewModelScope.launch {
@@ -74,11 +60,7 @@ class ValueTalkViewModel @AssistedInject constructor(
         }
     }
 
-    internal fun onIntent(intent: ValueTalkIntent) = viewModelScope.launch {
-        intents.send(intent)
-    }
-
-    private fun processIntent(intent: ValueTalkIntent) {
+    override suspend fun processIntent(intent: ValueTalkIntent) {
         when (intent) {
             ValueTalkIntent.OnBackClick -> processBackClick()
             ValueTalkIntent.OnEditClick -> setEditMode()
@@ -87,8 +69,8 @@ class ValueTalkViewModel @AssistedInject constructor(
         }
     }
 
-    private fun processBackClick() = withState { state ->
-        when (state.screenState) {
+    private fun processBackClick() {
+        when (currentState.screenState) {
             ValueTalkState.ScreenState.NORMAL -> navigationHelper.navigate(NavigationEvent.Up)
             ValueTalkState.ScreenState.EDITING ->
                 setState { copy(screenState = ValueTalkState.ScreenState.NORMAL) }
@@ -97,21 +79,21 @@ class ValueTalkViewModel @AssistedInject constructor(
 
     private fun setEditMode() = setState { copy(screenState = ValueTalkState.ScreenState.EDITING) }
 
-    private fun updateValueTalk(valueTalks: List<MyValueTalk>) = withState { state ->
-        if (!state.isValueTalkComplete) {
+    private fun updateValueTalk(valueTalks: List<MyValueTalk>) {
+        if (!currentState.isValueTalkComplete) {
             eventHelper.sendEvent(
                 PieceEvent.ShowSnackBar(
                     msg = "모든 항목을 작성해 주세요",
                     type = SnackBarType.Info,
                 )
             )
-            return@withState
+            return
         }
 
         viewModelScope.launch {
             profileRepository.updateMyValueTalks(valueTalks)
                 .onSuccess {
-                    val newValueTalks = state.valueTalks.zip(valueTalks) { old, new ->
+                    val newValueTalks = currentState.valueTalks.zip(valueTalks) { old, new ->
                         if (old.answer == new.answer) {
                             new
                         } else {
@@ -147,12 +129,4 @@ class ValueTalkViewModel @AssistedInject constructor(
             }
         }.onFailure { errorHelper.sendError(it) }
     }
-
-    @AssistedFactory
-    interface Factory : AssistedViewModelFactory<ValueTalkViewModel, ValueTalkState> {
-        override fun create(state: ValueTalkState): ValueTalkViewModel
-    }
-
-    companion object :
-        MavericksViewModelFactory<ValueTalkViewModel, ValueTalkState> by hiltMavericksViewModelFactory()
 }

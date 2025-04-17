@@ -1,6 +1,8 @@
 package com.puzzle.auth.graph.signup.contract
 
-sealed class SignUpIntent {
+import com.puzzle.common.base.UiIntent
+
+sealed class SignUpIntent : UiIntent {
     data object CheckAllTerms : SignUpIntent()
     data class CheckTerm(val termId: Int) : SignUpIntent()
     data class AgreeTerm(val termId: Int) : SignUpIntent()

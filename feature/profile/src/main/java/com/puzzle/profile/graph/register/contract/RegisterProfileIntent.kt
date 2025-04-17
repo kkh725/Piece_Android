@@ -1,10 +1,11 @@
 package com.puzzle.profile.graph.register.contract
 
 import androidx.compose.runtime.Composable
+import com.puzzle.common.base.UiIntent
 import com.puzzle.domain.model.profile.Contact
 import com.puzzle.domain.model.profile.ContactType
 
-sealed class RegisterProfileIntent {
+sealed class RegisterProfileIntent : UiIntent {
     data class OnNickNameChange(val nickName: String) : RegisterProfileIntent()
     data class OnProfileImageChanged(val imageUri: String) : RegisterProfileIntent()
     data object OnBackClick : RegisterProfileIntent()

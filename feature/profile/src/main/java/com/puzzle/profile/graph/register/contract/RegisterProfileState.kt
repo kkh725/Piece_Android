@@ -1,6 +1,6 @@
 package com.puzzle.profile.graph.register.contract
 
-import com.airbnb.mvrx.MavericksState
+import com.puzzle.common.base.UiState
 import com.puzzle.domain.model.profile.Contact
 import com.puzzle.domain.model.profile.ContactType
 import com.puzzle.domain.model.user.UserRole
@@ -42,7 +42,7 @@ data class RegisterProfileState(
     val contactsInputState: InputState = InputState.DEFAULT,
     val valuePicks: List<ValuePickRegisterRO> = emptyList(),
     val valueTalks: List<ValueTalkRegisterRO> = emptyList(),
-) : MavericksState {
+) : UiState {
     val isValuePickComplete: Boolean = valuePicks.find { it.selectedAnswer == null } == null
     val isValueTalkComplete: Boolean = valueTalks.find { it.answer.isBlank() } == null
     val usingSnsPlatforms = contacts.map { it.type }.toSet()

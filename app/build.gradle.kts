@@ -68,8 +68,6 @@ baselineProfile {
 }
 
 dependencies {
-    implementation(libs.mavericks)
-    implementation(libs.mavericks.hilt)
     implementation(libs.kakao.user)
     implementation(libs.firebase.messaging)
     implementation(libs.androidx.profileinstaller)

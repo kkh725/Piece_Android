@@ -1,6 +1,8 @@
 package com.puzzle.matching.graph.main.contract
 
-sealed class MatchingIntent {
+import com.puzzle.common.base.UiIntent
+
+sealed class MatchingIntent : UiIntent {
     data object OnButtonClick : MatchingIntent()
     data object OnCheckMyProfileClick : MatchingIntent()
     data object OnMatchingDetailClick : MatchingIntent()

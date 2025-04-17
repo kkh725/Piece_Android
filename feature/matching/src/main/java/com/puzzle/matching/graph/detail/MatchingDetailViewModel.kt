@@ -1,10 +1,8 @@
 package com.puzzle.matching.graph.detail
 
 import androidx.compose.runtime.Composable
-import com.airbnb.mvrx.MavericksViewModel
-import com.airbnb.mvrx.MavericksViewModelFactory
-import com.airbnb.mvrx.hilt.AssistedViewModelFactory
-import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
+import androidx.lifecycle.viewModelScope
+import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.domain.model.error.ErrorHelper
@@ -14,30 +12,19 @@ import com.puzzle.matching.graph.detail.contract.MatchingDetailState
 import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.channels.Channel.Factory.BUFFERED
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.receiveAsFlow
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class MatchingDetailViewModel @AssistedInject constructor(
-    @Assisted initialState: MatchingDetailState,
+@HiltViewModel
+class MatchingDetailViewModel @Inject constructor(
     private val matchingRepository: MatchingRepository,
     private val navigationHelper: NavigationHelper,
     private val eventHelper: EventHelper,
     private val errorHelper: ErrorHelper,
-) : MavericksViewModel<MatchingDetailState>(initialState) {
-    private val intents = Channel<MatchingDetailIntent>(BUFFERED)
+) : BaseViewModel<MatchingDetailState, MatchingDetailIntent>(MatchingDetailState()) {
 
     init {
-        intents.receiveAsFlow()
-            .onEach(::processIntent)
-            .launchIn(viewModelScope)
-
         initMatchDetailInfo()
     }
 
@@ -72,11 +59,7 @@ class MatchingDetailViewModel @AssistedInject constructor(
         setState { copy(isLoading = false) }
     }
 
-    internal fun onIntent(intent: MatchingDetailIntent) = viewModelScope.launch {
-        intents.send(intent)
-    }
-
-    private fun processIntent(intent: MatchingDetailIntent) {
+    override suspend fun processIntent(intent: MatchingDetailIntent) {
         when (intent) {
             is MatchingDetailIntent.OnMoreClick -> showBottomSheet(intent.content)
             MatchingDetailIntent.OnMatchingDetailCloseClick ->
@@ -116,33 +99,29 @@ class MatchingDetailViewModel @AssistedInject constructor(
     }
 
     private fun onBlockClick() {
-        withState {
-            navigationHelper.navigate(
-                NavigationEvent.To(
-                    MatchingGraph.BlockRoute(
-                        matchId = it.matchId,
-                        userName = it.profile!!.nickname,
-                    )
+        navigationHelper.navigate(
+            NavigationEvent.To(
+                MatchingGraph.BlockRoute(
+                    matchId = currentState.matchId,
+                    userName = currentState.profile?.nickname ?: return,
                 )
             )
+        )
 
-            hideBottomSheet()
-        }
+        hideBottomSheet()
     }
 
     private fun onReportClick() {
-        withState {
-            navigationHelper.navigate(
-                NavigationEvent.To(
-                    MatchingGraph.ReportRoute(
-                        userId = it.userId,
-                        userName = it.profile!!.nickname,
-                    )
+        navigationHelper.navigate(
+            NavigationEvent.To(
+                MatchingGraph.ReportRoute(
+                    userId = currentState.userId,
+                    userName = currentState.profile?.nickname ?: return,
                 )
             )
+        )
 
-            hideBottomSheet()
-        }
+        hideBottomSheet()
     }
 
     private fun acceptMatching() = viewModelScope.launch {
@@ -165,12 +144,4 @@ class MatchingDetailViewModel @AssistedInject constructor(
     private fun hideBottomSheet() {
         eventHelper.sendEvent(PieceEvent.HideBottomSheet)
     }
-
-    @AssistedFactory
-    interface Factory : AssistedViewModelFactory<MatchingDetailViewModel, MatchingDetailState> {
-        override fun create(state: MatchingDetailState): MatchingDetailViewModel
-    }
-
-    companion object :
-        MavericksViewModelFactory<MatchingDetailViewModel, MatchingDetailState> by hiltMavericksViewModelFactory()
 }

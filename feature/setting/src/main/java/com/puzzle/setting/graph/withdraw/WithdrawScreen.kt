@@ -14,8 +14,8 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.airbnb.mvrx.compose.collectAsState
-import com.airbnb.mvrx.compose.mavericksViewModel
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.common.ui.PiecePageTransitionAnimation
 import com.puzzle.common.ui.addFocusCleaner
@@ -29,9 +29,9 @@ import com.puzzle.setting.graph.withdraw.page.ReasonPage
 
 @Composable
 internal fun WithdrawRoute(
-    viewModel: WithdrawViewModel = mavericksViewModel(),
+    viewModel: WithdrawViewModel = hiltViewModel(),
 ) {
-    val state by viewModel.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
 
     WithdrawScreen(
         state = state,

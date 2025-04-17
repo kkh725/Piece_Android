@@ -1,9 +1,7 @@
 package com.puzzle.profile.graph.main
 
-import com.airbnb.mvrx.MavericksViewModel
-import com.airbnb.mvrx.MavericksViewModelFactory
-import com.airbnb.mvrx.hilt.AssistedViewModelFactory
-import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
+import androidx.lifecycle.viewModelScope
+import com.puzzle.common.base.BaseViewModel
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.ProfileRepository
 import com.puzzle.navigation.NavigationEvent.To
@@ -12,30 +10,16 @@ import com.puzzle.navigation.NotificationRoute
 import com.puzzle.navigation.ProfileGraph
 import com.puzzle.profile.graph.main.contract.MainProfileIntent
 import com.puzzle.profile.graph.main.contract.MainProfileState
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.channels.Channel.Factory.BUFFERED
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.receiveAsFlow
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class MainProfileViewModel @AssistedInject constructor(
-    @Assisted initialState: MainProfileState,
+@HiltViewModel
+class MainProfileViewModel @Inject constructor(
     private val profileRepository: ProfileRepository,
     internal val navigationHelper: NavigationHelper,
     private val errorHelper: ErrorHelper,
-) : MavericksViewModel<MainProfileState>(initialState) {
-    private val intents = Channel<MainProfileIntent>(BUFFERED)
-
-    init {
-        intents.receiveAsFlow()
-            .onEach(::processIntent)
-            .launchIn(viewModelScope)
-    }
-
+) : BaseViewModel<MainProfileState, MainProfileIntent>(MainProfileState()) {
     internal fun initMainProfile() = viewModelScope.launch {
         profileRepository.getMyProfileBasic().onSuccess {
             setState {
@@ -55,11 +39,7 @@ class MainProfileViewModel @AssistedInject constructor(
         }.onFailure { errorHelper.sendError(it) }
     }
 
-    internal fun onIntent(intent: MainProfileIntent) = viewModelScope.launch {
-        intents.send(intent)
-    }
-
-    private fun processIntent(intent: MainProfileIntent) {
+    override suspend fun processIntent(intent: MainProfileIntent) {
         when (intent) {
             MainProfileIntent.OnValueTalkClick -> moveToValueTalkScreen()
             MainProfileIntent.OnBasicProfileClick -> moveToBasicProfileScreen()
@@ -79,13 +59,4 @@ class MainProfileViewModel @AssistedInject constructor(
     private fun moveToValueTalkScreen() {
         navigationHelper.navigate(To(ProfileGraph.ValueTalkProfileRoute))
     }
-
-    @AssistedFactory
-    interface Factory : AssistedViewModelFactory<MainProfileViewModel, MainProfileState> {
-        override fun create(state: MainProfileState): MainProfileViewModel
-    }
-
-    companion object :
-        MavericksViewModelFactory<MainProfileViewModel, MainProfileState> by hiltMavericksViewModelFactory()
-
 }

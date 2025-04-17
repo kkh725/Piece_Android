@@ -46,8 +46,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.text.isDigitsOnly
-import com.airbnb.mvrx.compose.collectAsState
-import com.airbnb.mvrx.compose.mavericksViewModel
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.puzzle.common.ui.PieceVisibleAnimation
 import com.puzzle.common.ui.addFocusCleaner
 import com.puzzle.common.ui.animateScrollWhenFocus
@@ -75,9 +75,9 @@ import kotlinx.coroutines.launch
 
 @Composable
 internal fun BasicProfileRoute(
-    viewModel: BasicProfileViewModel = mavericksViewModel()
+    viewModel: BasicProfileViewModel = hiltViewModel()
 ) {
-    val state by viewModel.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
 
     BasicProfileScreen(
         state = state,

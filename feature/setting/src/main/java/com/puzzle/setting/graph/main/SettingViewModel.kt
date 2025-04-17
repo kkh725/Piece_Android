@@ -1,10 +1,8 @@
 package com.puzzle.setting.graph.main
 
-import com.airbnb.mvrx.MavericksViewModel
-import com.airbnb.mvrx.MavericksViewModelFactory
-import com.airbnb.mvrx.hilt.AssistedViewModelFactory
-import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
+import androidx.lifecycle.viewModelScope
 import com.puzzle.analytics.AnalyticsHelper
+import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.toBlockSyncFormattedTime
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.AuthRepository
@@ -18,33 +16,22 @@ import com.puzzle.navigation.SettingGraph
 import com.puzzle.setting.BuildConfig
 import com.puzzle.setting.graph.main.contract.SettingIntent
 import com.puzzle.setting.graph.main.contract.SettingState
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.channels.Channel.Factory.BUFFERED
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.receiveAsFlow
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class SettingViewModel @AssistedInject constructor(
-    @Assisted initialState: SettingState,
+@HiltViewModel
+class SettingViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val userRepository: UserRepository,
     private val matchingRepository: MatchingRepository,
     private val analyticsHelper: AnalyticsHelper,
     internal val navigationHelper: NavigationHelper,
     internal val errorHelper: ErrorHelper,
-) : MavericksViewModel<SettingState>(initialState) {
-    private val _intents = Channel<SettingIntent>(BUFFERED)
+) : BaseViewModel<SettingState, SettingIntent>(SettingState()) {
 
     init {
         initSetting()
-
-        _intents.receiveAsFlow()
-            .onEach(::processIntent)
-            .launchIn(viewModelScope)
     }
 
     private fun initSetting() = viewModelScope.launch {
@@ -73,11 +60,7 @@ class SettingViewModel @AssistedInject constructor(
         copy(version = version)
     }
 
-    internal fun onIntent(intent: SettingIntent) = viewModelScope.launch {
-        _intents.send(intent)
-    }
-
-    private suspend fun processIntent(intent: SettingIntent) {
+    override suspend fun processIntent(intent: SettingIntent) {
         when (intent) {
             is SettingIntent.OnWithdrawClick -> moveToWithdrawScreen()
             is SettingIntent.OnLogoutClick -> logout()
@@ -118,10 +101,10 @@ class SettingViewModel @AssistedInject constructor(
         }.onFailure { errorHelper.sendError(it) }
     }
 
-    private fun updateBlockAcquaintances() = withState { state ->
+    private fun updateBlockAcquaintances() {
         viewModelScope.launch {
-            userRepository.updateBlockAcquaintances(!state.isContactBlocked).onSuccess {
-                setState { copy(isContactBlocked = !state.isContactBlocked) }
+            userRepository.updateBlockAcquaintances(!currentState.isContactBlocked).onSuccess {
+                setState { copy(isContactBlocked = !currentState.isContactBlocked) }
                 syncBlockTime()
             }.onFailure { errorHelper.sendError(it) }
         }
@@ -137,27 +120,21 @@ class SettingViewModel @AssistedInject constructor(
         }.also { setState { copy(isLoadingContactsBlocked = false) } }
     }
 
-    private fun updateMatchNotification() = withState { state ->
+    private fun updateMatchNotification() {
         viewModelScope.launch {
-            userRepository.updateMatchNotification(!state.isMatchingNotificationEnabled).onSuccess {
-                setState { copy(isMatchingNotificationEnabled = !state.isMatchingNotificationEnabled) }
-            }.onFailure { errorHelper.sendError(it) }
+            userRepository.updateMatchNotification(!currentState.isMatchingNotificationEnabled)
+                .onSuccess {
+                    setState { copy(isMatchingNotificationEnabled = !currentState.isMatchingNotificationEnabled) }
+                }.onFailure { errorHelper.sendError(it) }
         }
     }
 
-    private fun updatePushNotification() = withState { state ->
+    private fun updatePushNotification() {
         viewModelScope.launch {
-            userRepository.updatePushNotification(!state.isPushNotificationEnabled).onSuccess {
-                setState { copy(isPushNotificationEnabled = !state.isPushNotificationEnabled) }
-            }.onFailure { errorHelper.sendError(it) }
+            userRepository.updatePushNotification(!currentState.isPushNotificationEnabled)
+                .onSuccess {
+                    setState { copy(isPushNotificationEnabled = !currentState.isPushNotificationEnabled) }
+                }.onFailure { errorHelper.sendError(it) }
         }
     }
-
-    @AssistedFactory
-    interface Factory : AssistedViewModelFactory<SettingViewModel, SettingState> {
-        override fun create(state: SettingState): SettingViewModel
-    }
-
-    companion object :
-        MavericksViewModelFactory<SettingViewModel, SettingState> by hiltMavericksViewModelFactory()
 }

@@ -93,8 +93,6 @@ kakao = "2.20.6"
 coil = "3.1.0"
 # https://airbnb.io/lottie/#/android-compose
 lottie-compose = "6.5.2"
-# https://airbnb.io/mavericks/#/setup
-mavericks = "3.0.9"
 
 ## Accompanist
 # https://github.com/google/accompanist
@@ -170,10 +168,6 @@ kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test", version.re
 mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
 mockk-android = { group = "io.mockk", name = "mockk-android", version.ref = "mockk" }
 mockk-agent = { group = "io.mockk", name = "mockk-agent", version.ref = "mockk" }
-
-mavericks = { module = "com.airbnb.android:mavericks", version.ref = "mavericks" }
-mavericks-compose = { module = "com.airbnb.android:mavericks-compose", version.ref = "mavericks" }
-mavericks-hilt = { module = "com.airbnb.android:mavericks-hilt", version.ref = "mavericks" }
 
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
 coil-network = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }

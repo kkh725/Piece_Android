@@ -26,8 +26,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.airbnb.mvrx.compose.collectAsState
-import com.airbnb.mvrx.compose.mavericksViewModel
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.puzzle.analytics.LocalAnalyticsHelper
 import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.common.ui.LocalSystemBarController
@@ -56,8 +56,8 @@ import com.puzzle.matching.graph.detail.page.ValuePickPage
 import com.puzzle.matching.graph.detail.page.ValueTalkPage
 
 @Composable
-internal fun MatchingDetailRoute(viewModel: MatchingDetailViewModel = mavericksViewModel()) {
-    val state by viewModel.collectAsState()
+internal fun MatchingDetailRoute(viewModel: MatchingDetailViewModel = hiltViewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
 
     MatchingDetailScreen(
         state = state,

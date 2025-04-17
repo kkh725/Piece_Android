@@ -1,6 +1,6 @@
 package com.puzzle.auth.graph.verification.contract
 
-import com.airbnb.mvrx.MavericksState
+import com.puzzle.common.base.UiState
 import com.puzzle.common.formatTimeToMinuteSecond
 import com.puzzle.designsystem.R
 import com.puzzle.domain.model.Timer
@@ -12,7 +12,7 @@ data class VerificationState(
     val authCodeStatus: AuthCodeStatus = AuthCodeStatus.INIT,
     val remainingTimeInSec: Long = Timer.DEFAULT_DURATION_IN_SEC,
     val duplicateOAuthProvider: OAuthProvider? = null,
-) : MavericksState {
+) : UiState {
     val formattedRemainingTimeInSec: String = formatTimeToMinuteSecond(remainingTimeInSec)
 
     enum class AuthCodeStatus(val displayResId: Int) {

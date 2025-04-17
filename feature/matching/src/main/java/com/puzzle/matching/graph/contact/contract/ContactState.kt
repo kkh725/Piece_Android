@@ -1,6 +1,6 @@
 package com.puzzle.matching.graph.contact.contract
 
-import com.airbnb.mvrx.MavericksState
+import com.puzzle.common.base.UiState
 import com.puzzle.designsystem.R
 import com.puzzle.domain.model.profile.Contact
 import com.puzzle.domain.model.profile.ContactType
@@ -11,7 +11,7 @@ data class ContactState(
     val imageUrl: String = "",
     val contacts: List<Contact> = emptyList(),
     val selectedContact: Contact? = null,
-) : MavericksState
+) : UiState
 
 internal fun ContactType.getContactIconId(): Int? = when (this) {
     ContactType.KAKAO_TALK_ID -> R.drawable.ic_sns_kakao

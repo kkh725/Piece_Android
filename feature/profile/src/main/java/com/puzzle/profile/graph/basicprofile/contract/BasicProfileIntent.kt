@@ -1,10 +1,11 @@
 package com.puzzle.profile.graph.basicprofile.contract
 
 import androidx.compose.runtime.Composable
+import com.puzzle.common.base.UiIntent
 import com.puzzle.domain.model.profile.Contact
 import com.puzzle.domain.model.profile.ContactType
 
-sealed class BasicProfileIntent {
+sealed class BasicProfileIntent : UiIntent {
     data object OnBackClick : BasicProfileIntent()
     data object SaveBasicProfile : BasicProfileIntent()
     data class UpdateNickName(val nickName: String) : BasicProfileIntent()

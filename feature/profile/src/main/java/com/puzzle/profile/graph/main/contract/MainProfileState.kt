@@ -1,6 +1,6 @@
 package com.puzzle.profile.graph.main.contract
 
-import com.airbnb.mvrx.MavericksState
+import com.puzzle.common.base.UiState
 
 data class MainProfileState(
     val selfDescription: String = "",
@@ -13,4 +13,4 @@ data class MainProfileState(
     val job: String = "",
     val smokingStatus: String = "",
     val imageUrl: String = "",
-) : MavericksState
+) : UiState

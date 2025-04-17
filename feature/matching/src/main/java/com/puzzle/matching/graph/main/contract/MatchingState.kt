@@ -1,6 +1,6 @@
 package com.puzzle.matching.graph.main.contract
 
-import com.airbnb.mvrx.MavericksState
+import com.puzzle.common.base.UiState
 import com.puzzle.common.formatTimeToHourMinuteSecond
 import com.puzzle.domain.model.match.MatchInfo
 import com.puzzle.domain.model.match.MatchStatus
@@ -13,7 +13,7 @@ data class MatchingState(
     val matchInfo: MatchInfo? = null,
     val rejectReason: RejectReason = RejectReason(reasonImage = false, reasonValues = false),
     val remainWaitingTimeInSec: Long = 0L,
-) : MavericksState {
+) : UiState {
     val formattedRemainWaitingTime: String = formatTimeToHourMinuteSecond(remainWaitingTimeInSec)
 
     val matchingStatus: MatchingStatus = when {
