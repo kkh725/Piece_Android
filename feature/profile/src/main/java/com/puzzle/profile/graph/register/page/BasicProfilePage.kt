@@ -356,14 +356,14 @@ private fun SmokeContent(
     ) {
         PieceChip(
             label = stringResource(R.string.basic_profile_issmoking_smoking),
-            selected = isSmoke ?: false,
+            selected = isSmoke == true,
             onChipClicked = { onSmokingStatusChanged(true) },
             modifier = Modifier.weight(1f),
         )
 
         PieceChip(
             label = stringResource(R.string.basic_profile_issmoking_not_smoking),
-            selected = isSmoke?.not() ?: false,
+            selected = isSmoke == false,
             onChipClicked = { onSmokingStatusChanged(false) },
             modifier = Modifier.weight(1f),
         )
@@ -813,7 +813,10 @@ private fun PhotoContent(
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
                     .size(120.dp)
-                    .background(PieceTheme.colors.black),
+                    .then(
+                        if (profileImageUri != null) Modifier.background(PieceTheme.colors.black)
+                        else Modifier
+                    )
             )
 
             Image(

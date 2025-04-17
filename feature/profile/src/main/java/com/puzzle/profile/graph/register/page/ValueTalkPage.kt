@@ -167,6 +167,8 @@ private fun ValueTalkCard(
             value = item.answer,
             onValueChange = { onContentChange(item.copy(answer = it)) },
             hint = item.placeholder,
+            errorMessage = stringResource(R.string.value_talk_error),
+            isError = item.answer.length < 30,
             limit = 300,
             readOnly = false,
             modifier = Modifier

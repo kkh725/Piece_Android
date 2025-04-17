@@ -80,7 +80,7 @@ class ValueTalkViewModel @Inject constructor(
     private fun setEditMode() = setState { copy(screenState = ValueTalkState.ScreenState.EDITING) }
 
     private fun updateValueTalk(valueTalks: List<MyValueTalk>) {
-        if (!currentState.isValueTalkComplete) {
+        if (!isValueTalkComplete(valueTalks)) {
             eventHelper.sendEvent(
                 PieceEvent.ShowSnackBar(
                     msg = "모든 항목을 작성해 주세요",
@@ -110,6 +110,9 @@ class ValueTalkViewModel @Inject constructor(
                 }.onFailure { errorHelper.sendError(it) }
         }
     }
+
+    private fun isValueTalkComplete(valueTalks: List<MyValueTalk>): Boolean =
+        valueTalks.find { it.answer.length < 30 } == null
 
     private fun updateAiSummaryClick(valueTalk: MyValueTalk) = viewModelScope.launch {
         profileRepository.updateAiSummary(

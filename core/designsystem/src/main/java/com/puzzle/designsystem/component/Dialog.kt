@@ -218,7 +218,10 @@ fun PieceImageDialog(
                     .align(Alignment.Center)
                     .clip(RoundedCornerShape(8.dp))
                     .size(180.dp)
-                    .background(PieceTheme.colors.black),
+                    .then (
+                        if (imageUri != null) Modifier.background(PieceTheme.colors.black)
+                        else Modifier
+                    )
             )
 
             if (isApproveButtonShow) {

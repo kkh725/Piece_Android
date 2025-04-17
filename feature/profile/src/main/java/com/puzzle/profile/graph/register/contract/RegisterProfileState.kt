@@ -43,8 +43,8 @@ data class RegisterProfileState(
     val valuePicks: List<ValuePickRegisterRO> = emptyList(),
     val valueTalks: List<ValueTalkRegisterRO> = emptyList(),
 ) : UiState {
-    val isValuePickComplete: Boolean = valuePicks.find { it.selectedAnswer == null } == null
-    val isValueTalkComplete: Boolean = valueTalks.find { it.answer.isBlank() } == null
+    val isValuePickComplete: Boolean get() = valuePicks.find { it.selectedAnswer == null } == null
+    val isValueTalkComplete: Boolean get() = valueTalks.find { it.answer.length < 30 } == null
     val usingSnsPlatforms = contacts.map { it.type }.toSet()
 
     val isInputFieldIncomplete: Boolean = contacts.isEmpty() ||
@@ -56,6 +56,8 @@ data class RegisterProfileState(
             jobInputState == InputState.WARNING ||
             imageUrlInputState == InputState.WARNING ||
             contactsInputState == InputState.WARNING ||
+            isSnsActiveInputState == InputState.WARNING ||
+            isSmokeInputState == InputState.WARNING ||
             (nickNameGuideMessage != NickNameGuideMessage.AVAILABLE
                     && nickNameGuideMessage != NickNameGuideMessage.DEFAULT)
 

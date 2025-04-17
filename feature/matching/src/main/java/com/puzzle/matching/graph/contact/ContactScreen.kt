@@ -130,7 +130,10 @@ private fun ContactScreen(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
                         .size(220.dp)
-                        .background(PieceTheme.colors.black)
+                        .then (
+                            if (state.imageUrl.isNotEmpty()) Modifier.background(PieceTheme.colors.black)
+                            else Modifier
+                        )
                 )
             }
 

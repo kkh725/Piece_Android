@@ -140,7 +140,10 @@ private fun BasicProfile(
             modifier = Modifier
                 .clip(RoundedCornerShape(8.dp))
                 .size(80.dp)
-                .background(PieceTheme.colors.black),
+                .then (
+                    if (imageUrl.isNotEmpty()) Modifier.background(PieceTheme.colors.black)
+                    else Modifier
+                )
         )
 
         Column(
