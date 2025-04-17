@@ -10,14 +10,12 @@ import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.setting.graph.withdraw.contract.WithdrawIntent
 import com.puzzle.setting.graph.withdraw.contract.WithdrawState
-import dagger.assisted.Assisted
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class WithdrawViewModel @Inject constructor(
-    @Assisted initialState: WithdrawState,
     private val authRepository: AuthRepository,
     private val errorHelper: ErrorHelper,
     private val analyticsHelper: AnalyticsHelper,

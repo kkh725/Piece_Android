@@ -76,7 +76,7 @@ class NotificationService : FirebaseMessagingService() {
             .setAutoCancel(true)
 
         val notificationManager: NotificationManager =
-            context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         notificationManager.notify(System.currentTimeMillis().toInt(), builder.build())
     }
 
