@@ -1,11 +1,9 @@
 package com.puzzle.auth.graph.signup
 
-import com.airbnb.mvrx.MavericksViewModel
-import com.airbnb.mvrx.MavericksViewModelFactory
-import com.airbnb.mvrx.hilt.AssistedViewModelFactory
-import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
+import androidx.lifecycle.viewModelScope
 import com.puzzle.auth.graph.signup.contract.SignUpIntent
 import com.puzzle.auth.graph.signup.contract.SignUpState
+import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.domain.model.error.ErrorHelper
@@ -14,40 +12,24 @@ import com.puzzle.domain.repository.TermsRepository
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.navigation.ProfileGraph
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.channels.Channel.Factory.BUFFERED
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class SignUpViewModel @AssistedInject constructor(
-    @Assisted initialState: SignUpState,
+@HiltViewModel
+class SignUpViewModel @Inject constructor(
     private val termsRepository: TermsRepository,
     private val matchingRepository: MatchingRepository,
     private val navigationHelper: NavigationHelper,
     private val errorHelper: ErrorHelper,
     internal val eventHelper: EventHelper,
-) : MavericksViewModel<SignUpState>(initialState) {
-    private val _intents = Channel<SignUpIntent>(BUFFERED)
-
+) : BaseViewModel<SignUpState, SignUpIntent>(SignUpState()) {
     init {
         fetchTerms()
-
-        _intents.receiveAsFlow()
-            .onEach(::processIntent)
-            .launchIn(viewModelScope)
     }
 
-    internal fun onIntent(intent: SignUpIntent) = viewModelScope.launch {
-        _intents.send(intent)
-    }
-
-    private suspend fun processIntent(intent: SignUpIntent) {
+    override suspend fun processIntent(intent: SignUpIntent) {
         when (intent) {
             is SignUpIntent.CheckAllTerms -> checkAllTerms()
             is SignUpIntent.CheckTerm -> checkTerm(intent.termId)
@@ -72,7 +54,7 @@ class SignUpViewModel @AssistedInject constructor(
         }.onFailure { errorHelper.sendError(it) }
     }
 
-    private fun checkTerm(termId: Int) = setState {
+    private suspend fun checkTerm(termId: Int) = setState {
         val updatedTermsCheckedInfo = termsCheckedInfo.toMutableMap()
             .apply { this[termId] = !(this[termId] ?: false) }
             .toMap()
@@ -80,7 +62,7 @@ class SignUpViewModel @AssistedInject constructor(
         copy(termsCheckedInfo = updatedTermsCheckedInfo)
     }
 
-    private fun agreeTerm(termId: Int) = setState {
+    private suspend fun agreeTerm(termId: Int) = setState {
         val updatedTermsCheckedInfo = termsCheckedInfo.toMutableMap()
             .apply { this[termId] = true }
             .toMap()
@@ -91,7 +73,7 @@ class SignUpViewModel @AssistedInject constructor(
         )
     }
 
-    private fun checkAllTerms() = setState {
+    private suspend fun checkAllTerms() = setState {
         val updatedTermsCheckedInfo = if (areAllRequiredTermsAgreed) {
             emptyMap()
         } else {
@@ -101,31 +83,31 @@ class SignUpViewModel @AssistedInject constructor(
         copy(termsCheckedInfo = updatedTermsCheckedInfo)
     }
 
-    private fun onTermDetailClick() = setState {
+    private suspend fun onTermDetailClick() = setState {
         copy(currentPage = SignUpState.SignUpPage.TermDetailPage)
     }
 
-    private fun onBackClick() = withState { state ->
-        if (state.currentPage == SignUpState.SignUpPage.TermPage) {
+    private suspend fun onBackClick() {
+        if (currentState.currentPage == SignUpState.SignUpPage.TermPage) {
             navigationHelper.navigate(NavigationEvent.Up)
-            return@withState
+            return
         }
 
-        SignUpState.SignUpPage.getPreviousPage(state.currentPage)?.let {
+        SignUpState.SignUpPage.getPreviousPage(currentState.currentPage)?.let {
             setState { copy(currentPage = it) }
         }
     }
 
-    private fun onNextClick() = withState { state ->
-        if (state.currentPage == SignUpState.SignUpPage.TermPage) {
+    private suspend fun onNextClick() {
+        if (currentState.currentPage == SignUpState.SignUpPage.TermPage) {
             viewModelScope.launch {
-                val agreeTermsIds = state.termsCheckedInfo.filter { it.value }
+                val agreeTermsIds = currentState.termsCheckedInfo.filter { it.value }
                     .map { it.key }
                     .toList()
 
                 termsRepository.agreeTerms(agreeTermsIds)
                     .onSuccess {
-                        SignUpState.SignUpPage.getNextPage(state.currentPage)?.let {
+                        SignUpState.SignUpPage.getNextPage(currentState.currentPage)?.let {
                             setState { copy(currentPage = it) }
                         }
                     }.onFailure {
@@ -133,7 +115,7 @@ class SignUpViewModel @AssistedInject constructor(
                     }
             }
         } else {
-            SignUpState.SignUpPage.getNextPage(state.currentPage)?.let {
+            SignUpState.SignUpPage.getNextPage(currentState.currentPage)?.let {
                 setState { copy(currentPage = it) }
             }
         }
@@ -148,12 +130,4 @@ class SignUpViewModel @AssistedInject constructor(
             }
             .onFailure { errorHelper.sendError(it) }
     }
-
-    @AssistedFactory
-    interface Factory : AssistedViewModelFactory<SignUpViewModel, SignUpState> {
-        override fun create(state: SignUpState): SignUpViewModel
-    }
-
-    companion object :
-        MavericksViewModelFactory<SignUpViewModel, SignUpState> by hiltMavericksViewModelFactory()
 }

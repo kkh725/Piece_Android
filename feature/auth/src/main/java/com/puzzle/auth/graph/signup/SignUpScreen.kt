@@ -17,8 +17,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.airbnb.mvrx.compose.collectAsState
-import com.airbnb.mvrx.compose.mavericksViewModel
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.auth.graph.signup.contract.SignUpIntent
 import com.puzzle.auth.graph.signup.contract.SignUpState
@@ -33,9 +33,9 @@ import com.puzzle.common.ui.PiecePageTransitionAnimation
 
 @Composable
 internal fun SignUpRoute(
-    viewModel: SignUpViewModel = mavericksViewModel()
+    viewModel: SignUpViewModel = hiltViewModel()
 ) {
-    val state by viewModel.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var backPressedTime by remember { mutableLongStateOf(0L) }
 

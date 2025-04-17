@@ -1,6 +1,6 @@
 package com.puzzle.auth.graph.signup.contract
 
-import com.airbnb.mvrx.MavericksState
+import com.puzzle.common.base.UiState
 import com.puzzle.domain.model.terms.Term
 
 data class SignUpState(
@@ -8,7 +8,7 @@ data class SignUpState(
     val termsCheckedInfo: Map<Int, Boolean> = emptyMap(),
     val currentPage: SignUpPage = SignUpPage.TermPage,
     val isBlockContactsDone: Boolean = false,
-) : MavericksState {
+) : UiState {
     val areAllRequiredTermsAgreed = terms.filter { it.required }
         .all { termsCheckedInfo.getOrDefault(it.id, false) }
 

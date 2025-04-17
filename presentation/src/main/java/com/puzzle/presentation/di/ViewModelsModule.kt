@@ -3,9 +3,6 @@ package com.puzzle.presentation.di
 import com.airbnb.mvrx.hilt.AssistedViewModelFactory
 import com.airbnb.mvrx.hilt.MavericksViewModelComponent
 import com.airbnb.mvrx.hilt.ViewModelKey
-import com.puzzle.auth.graph.login.LoginViewModel
-import com.puzzle.auth.graph.signup.SignUpViewModel
-import com.puzzle.auth.graph.verification.VerificationViewModel
 import com.puzzle.matching.graph.block.BlockViewModel
 import com.puzzle.matching.graph.contact.ContactViewModel
 import com.puzzle.matching.graph.detail.MatchingDetailViewModel
@@ -38,21 +35,6 @@ interface ViewModelsModule {
     @IntoMap
     @ViewModelKey(MatchingDetailViewModel::class)
     fun matchingDetailViewModelFactory(factory: MatchingDetailViewModel.Factory): AssistedViewModelFactory<*, *>
-
-    @Binds
-    @IntoMap
-    @ViewModelKey(LoginViewModel::class)
-    fun loginViewModelFactory(factory: LoginViewModel.Factory): AssistedViewModelFactory<*, *>
-
-    @Binds
-    @IntoMap
-    @ViewModelKey(SignUpViewModel::class)
-    fun signUpViewModelFactory(factory: SignUpViewModel.Factory): AssistedViewModelFactory<*, *>
-
-    @Binds
-    @IntoMap
-    @ViewModelKey(VerificationViewModel::class)
-    fun verificationViewModelFactory(factory: VerificationViewModel.Factory): AssistedViewModelFactory<*, *>
 
     @Binds
     @IntoMap

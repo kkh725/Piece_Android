@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
 
 abstract class BaseViewModel<S : UiState, E : UiIntent>(
     initialState: S,
@@ -19,12 +20,11 @@ abstract class BaseViewModel<S : UiState, E : UiIntent>(
     protected val currentState: S get() = _state.value
 
     private val _events: Channel<E> = Channel(BUFFERED)
-
     private val _reducer = Channel<S.() -> S>(BUFFERED)
 
     init {
         _events.receiveAsFlow()
-            .onEach(::handleEvent)
+            .onEach(::processIntent)
             .launchIn(viewModelScope)
 
         _reducer.receiveAsFlow()
@@ -32,11 +32,11 @@ abstract class BaseViewModel<S : UiState, E : UiIntent>(
             .launchIn(viewModelScope)
     }
 
-    fun sendEvent(event: E) = _events.trySend(event)
+    fun onIntent(event: E) = viewModelScope.launch { _events.send(event) }
 
-    protected abstract suspend fun handleEvent(event: E)
+    protected abstract suspend fun processIntent(event: E)
 
-    protected suspend fun updateState(reduce: S.() -> S) {
+    protected suspend fun setState(reduce: S.() -> S) {
         _reducer.send(reduce)
     }
 }

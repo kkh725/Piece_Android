@@ -1,13 +1,11 @@
 package com.puzzle.auth.graph.login
 
-import com.airbnb.mvrx.MavericksViewModel
-import com.airbnb.mvrx.MavericksViewModelFactory
-import com.airbnb.mvrx.hilt.AssistedViewModelFactory
-import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
+import androidx.lifecycle.viewModelScope
 import com.puzzle.analytics.AnalyticsHelper
 import com.puzzle.auth.graph.login.contract.LoginIntent
 import com.puzzle.auth.graph.login.contract.LoginSideEffect
 import com.puzzle.auth.graph.login.contract.LoginState
+import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.event.EventHelper
 import com.puzzle.domain.model.auth.OAuthProvider
 import com.puzzle.domain.model.error.ErrorHelper
@@ -21,45 +19,31 @@ import com.puzzle.navigation.AuthGraph
 import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.Channel.Factory.BUFFERED
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class LoginViewModel @AssistedInject constructor(
-    @Assisted initialState: LoginState,
+@HiltViewModel
+class LoginViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val userRepository: UserRepository,
     private val navigationHelper: NavigationHelper,
     private val errorHelper: ErrorHelper,
     private val analyticsHelper: AnalyticsHelper,
     internal val eventHelper: EventHelper,
-) : MavericksViewModel<LoginState>(initialState) {
-    private val _intents = Channel<LoginIntent>(BUFFERED)
-
+) : BaseViewModel<LoginState, LoginIntent>(LoginState()) {
     private val _sideEffects = Channel<LoginSideEffect>(BUFFERED)
     val sideEffects = _sideEffects.receiveAsFlow()
 
-    init {
-        _intents.receiveAsFlow()
-            .onEach(::processIntent)
-            .launchIn(viewModelScope)
-    }
-
-    internal fun onIntent(intent: LoginIntent) = viewModelScope.launch {
-        _intents.send(intent)
-    }
-
-    private suspend fun processIntent(intent: LoginIntent) {
+    override suspend fun processIntent(intent: LoginIntent) {
         when (intent) {
             is LoginIntent.Navigate -> navigationHelper.navigate(intent.navigationEvent)
             is LoginIntent.LoginOAuth -> {
                 setState { copy(isLoading = true) }
+
                 when (intent.oAuthProvider) {
                     OAuthProvider.KAKAO -> _sideEffects.send(LoginSideEffect.LoginKakao)
                     OAuthProvider.GOOGLE -> _sideEffects.send(LoginSideEffect.LoginGoogle)
@@ -115,12 +99,4 @@ class LoginViewModel @AssistedInject constructor(
         setState { copy(isLoading = false) }
         errorHelper.sendError(throwable)
     }
-
-    @AssistedFactory
-    interface Factory : AssistedViewModelFactory<LoginViewModel, LoginState> {
-        override fun create(state: LoginState): LoginViewModel
-    }
-
-    companion object :
-        MavericksViewModelFactory<LoginViewModel, LoginState> by hiltMavericksViewModelFactory()
 }
