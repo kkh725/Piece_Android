@@ -69,7 +69,7 @@ class ValueTalkViewModel @Inject constructor(
         }
     }
 
-    private suspend fun processBackClick() {
+    private fun processBackClick() {
         when (currentState.screenState) {
             ValueTalkState.ScreenState.NORMAL -> navigationHelper.navigate(NavigationEvent.Up)
             ValueTalkState.ScreenState.EDITING ->
@@ -77,8 +77,7 @@ class ValueTalkViewModel @Inject constructor(
         }
     }
 
-    private suspend fun setEditMode() =
-        setState { copy(screenState = ValueTalkState.ScreenState.EDITING) }
+    private fun setEditMode() = setState { copy(screenState = ValueTalkState.ScreenState.EDITING) }
 
     private fun updateValueTalk(valueTalks: List<MyValueTalk>) {
         if (!currentState.isValueTalkComplete) {

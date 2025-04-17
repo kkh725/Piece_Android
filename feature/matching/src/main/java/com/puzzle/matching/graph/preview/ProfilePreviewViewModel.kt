@@ -19,6 +19,7 @@ class ProfilePreviewViewModel @Inject constructor(
     private val navigationHelper: NavigationHelper,
     private val errorHelper: ErrorHelper,
 ) : BaseViewModel<ProfilePreviewState, ProfilePreviewIntent>(ProfilePreviewState()) {
+
     init {
         initProfilePreview()
     }

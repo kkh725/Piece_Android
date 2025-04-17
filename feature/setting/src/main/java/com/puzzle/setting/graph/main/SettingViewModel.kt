@@ -56,7 +56,7 @@ class SettingViewModel @Inject constructor(
         }.onFailure { errorHelper.sendError(it) }
     }
 
-    internal suspend fun setAppVersion(version: String) = setState {
+    internal fun setAppVersion(version: String) = setState {
         copy(version = version)
     }
 

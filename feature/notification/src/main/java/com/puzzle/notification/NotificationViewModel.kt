@@ -46,7 +46,7 @@ class NotificationViewModel @Inject constructor(
                 notificationRepository.getNotifications(currentState.notifications?.lastOrNull()?.id)
                     .onSuccess { newNotifications ->
                         setState {
-                            val oldNotifications = currentState.notifications ?: emptyList()
+                            val oldNotifications = notifications ?: emptyList()
 
                             copy(
                                 notifications = oldNotifications

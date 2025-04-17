@@ -155,7 +155,7 @@ class BasicProfileViewModel @Inject constructor(
         }
     }
 
-    private suspend fun updateNickName(nickName: String) {
+    private fun updateNickName(nickName: String) {
         setState {
             val newState = copy(
                 nickname = nickName,
@@ -179,7 +179,7 @@ class BasicProfileViewModel @Inject constructor(
         }
     }
 
-    private suspend fun updateDescription(description: String) {
+    private fun updateDescription(description: String) {
         setState {
             val newState = copy(
                 description = description,
@@ -197,7 +197,7 @@ class BasicProfileViewModel @Inject constructor(
         }
     }
 
-    private suspend fun updateBirthdate(birthdate: String) {
+    private fun updateBirthdate(birthdate: String) {
         setState {
             val newState = copy(birthdate = birthdate)
             val isProfileEdited = newState != initialState
@@ -212,7 +212,7 @@ class BasicProfileViewModel @Inject constructor(
         }
     }
 
-    private suspend fun updateHeight(height: String) {
+    private fun updateHeight(height: String) {
         setState {
             val newState = copy(height = height)
 
@@ -230,7 +230,7 @@ class BasicProfileViewModel @Inject constructor(
         }
     }
 
-    private suspend fun updateWeight(weight: String) {
+    private fun updateWeight(weight: String) {
         setState {
             val newState = copy(
                 weight = weight,
@@ -250,7 +250,7 @@ class BasicProfileViewModel @Inject constructor(
         }
     }
 
-    private suspend fun updateJob(job: String) {
+    private fun updateJob(job: String) {
         setState {
             val newState = copy(
                 job = job,
@@ -269,7 +269,7 @@ class BasicProfileViewModel @Inject constructor(
         eventHelper.sendEvent(PieceEvent.HideBottomSheet)
     }
 
-    private suspend fun updateLocation(location: String) {
+    private fun updateLocation(location: String) {
         setState {
             val newState = copy(
                 location = location,
@@ -288,7 +288,7 @@ class BasicProfileViewModel @Inject constructor(
         eventHelper.sendEvent(PieceEvent.HideBottomSheet)
     }
 
-    private suspend fun updateIsSmoke(isSmoke: Boolean) {
+    private fun updateIsSmoke(isSmoke: Boolean) {
         setState {
             val newState = copy(
                 isSmoke = isSmoke,
@@ -306,7 +306,7 @@ class BasicProfileViewModel @Inject constructor(
         }
     }
 
-    private suspend fun updateIsSnsActive(isSnsActive: Boolean) {
+    private fun updateIsSnsActive(isSnsActive: Boolean) {
         setState {
             val newState = copy(
                 isSnsActive = isSnsActive,
@@ -324,7 +324,7 @@ class BasicProfileViewModel @Inject constructor(
         }
     }
 
-    private suspend fun addContact(contactType: ContactType) {
+    private fun addContact(contactType: ContactType) {
         setState {
             val newContacts = contacts.toMutableList().apply {
                 add(Contact(type = contactType, content = ""))
@@ -349,7 +349,7 @@ class BasicProfileViewModel @Inject constructor(
         eventHelper.sendEvent(PieceEvent.HideBottomSheet)
     }
 
-    private suspend fun deleteContact(idx: Int) {
+    private fun deleteContact(idx: Int) {
         setState {
             val newContacts = contacts.toMutableList().apply {
                 removeAt(idx)
@@ -372,7 +372,7 @@ class BasicProfileViewModel @Inject constructor(
         }
     }
 
-    private suspend fun updateContact(idx: Int, contact: Contact) {
+    private fun updateContact(idx: Int, contact: Contact) {
         setState {
             val newContacts = contacts.toMutableList().apply {
                 set(idx, contact)
@@ -395,7 +395,7 @@ class BasicProfileViewModel @Inject constructor(
         }
     }
 
-    private suspend fun updateProfileImage(url: String) {
+    private fun updateProfileImage(url: String) {
         setState {
             val newState = copy(
                 imageUrl = url,

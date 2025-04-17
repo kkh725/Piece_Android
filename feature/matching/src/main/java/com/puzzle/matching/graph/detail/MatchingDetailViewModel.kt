@@ -23,6 +23,7 @@ class MatchingDetailViewModel @Inject constructor(
     private val eventHelper: EventHelper,
     private val errorHelper: ErrorHelper,
 ) : BaseViewModel<MatchingDetailState, MatchingDetailIntent>(MatchingDetailState()) {
+
     init {
         initMatchDetailInfo()
     }
@@ -85,13 +86,13 @@ class MatchingDetailViewModel @Inject constructor(
             }.onFailure { errorHelper.sendError(it) }
     }
 
-    private suspend fun setNextPage() {
+    private fun setNextPage() {
         setState {
             copy(currentPage = MatchingDetailState.MatchingDetailPage.getNextPage(currentPage))
         }
     }
 
-    private suspend fun setPreviousPage() {
+    private fun setPreviousPage() {
         setState {
             copy(currentPage = MatchingDetailState.MatchingDetailPage.getPreviousPage(currentPage))
         }
@@ -102,7 +103,7 @@ class MatchingDetailViewModel @Inject constructor(
             NavigationEvent.To(
                 MatchingGraph.BlockRoute(
                     matchId = currentState.matchId,
-                    userName = currentState.profile!!.nickname,
+                    userName = currentState.profile?.nickname ?: return,
                 )
             )
         )
@@ -115,7 +116,7 @@ class MatchingDetailViewModel @Inject constructor(
             NavigationEvent.To(
                 MatchingGraph.ReportRoute(
                     userId = currentState.userId,
-                    userName = currentState.profile!!.nickname,
+                    userName = currentState.profile?.nickname ?: return,
                 )
             )
         )

@@ -36,7 +36,7 @@ abstract class BaseViewModel<S : UiState, E : UiIntent>(
 
     protected abstract suspend fun processIntent(event: E)
 
-    protected suspend fun setState(reduce: S.() -> S) {
+    protected fun setState(reduce: S.() -> S) = viewModelScope.launch {
         _reducer.send(reduce)
     }
 }

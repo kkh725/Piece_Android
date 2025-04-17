@@ -64,7 +64,7 @@ class ContactViewModel @Inject constructor(
         }
     }
 
-    private suspend fun updateSelectedContact(selectedContact: Contact) {
+    private fun updateSelectedContact(selectedContact: Contact) {
         setState {
             copy(selectedContact = selectedContact)
         }

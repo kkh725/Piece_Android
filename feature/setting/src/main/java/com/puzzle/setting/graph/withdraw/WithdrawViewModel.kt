@@ -32,7 +32,7 @@ class WithdrawViewModel @Inject constructor(
         }
     }
 
-    private suspend fun updateReason(reason: String) {
+    private fun updateReason(reason: String) {
         setState { copy(reason = reason) }
     }
 
@@ -40,7 +40,7 @@ class WithdrawViewModel @Inject constructor(
         navigationHelper.navigate(NavigationEvent.Up)
     }
 
-    private suspend fun moveToWithdrawPage() {
+    private fun moveToWithdrawPage() {
         setState {
             copy(currentPage = WithdrawState.WithdrawPage.getNextPage(currentPage))
         }
@@ -64,7 +64,7 @@ class WithdrawViewModel @Inject constructor(
         }
     }
 
-    private suspend fun selectReason(reason: WithdrawState.WithdrawReason) {
+    private fun selectReason(reason: WithdrawState.WithdrawReason) {
         setState {
             val selectedReason =
                 if (this.selectedReason == reason) {

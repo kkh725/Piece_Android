@@ -54,7 +54,7 @@ class SignUpViewModel @Inject constructor(
         }.onFailure { errorHelper.sendError(it) }
     }
 
-    private suspend fun checkTerm(termId: Int) = setState {
+    private fun checkTerm(termId: Int) = setState {
         val updatedTermsCheckedInfo = termsCheckedInfo.toMutableMap()
             .apply { this[termId] = !(this[termId] ?: false) }
             .toMap()
@@ -62,7 +62,7 @@ class SignUpViewModel @Inject constructor(
         copy(termsCheckedInfo = updatedTermsCheckedInfo)
     }
 
-    private suspend fun agreeTerm(termId: Int) = setState {
+    private fun agreeTerm(termId: Int) = setState {
         val updatedTermsCheckedInfo = termsCheckedInfo.toMutableMap()
             .apply { this[termId] = true }
             .toMap()
@@ -73,7 +73,7 @@ class SignUpViewModel @Inject constructor(
         )
     }
 
-    private suspend fun checkAllTerms() = setState {
+    private fun checkAllTerms() = setState {
         val updatedTermsCheckedInfo = if (areAllRequiredTermsAgreed) {
             emptyMap()
         } else {
@@ -83,11 +83,11 @@ class SignUpViewModel @Inject constructor(
         copy(termsCheckedInfo = updatedTermsCheckedInfo)
     }
 
-    private suspend fun onTermDetailClick() = setState {
+    private fun onTermDetailClick() = setState {
         copy(currentPage = SignUpState.SignUpPage.TermDetailPage)
     }
 
-    private suspend fun onBackClick() {
+    private fun onBackClick() {
         if (currentState.currentPage == SignUpState.SignUpPage.TermPage) {
             navigationHelper.navigate(NavigationEvent.Up)
             return
@@ -98,7 +98,7 @@ class SignUpViewModel @Inject constructor(
         }
     }
 
-    private suspend fun onNextClick() {
+    private fun onNextClick() {
         if (currentState.currentPage == SignUpState.SignUpPage.TermPage) {
             viewModelScope.launch {
                 val agreeTermsIds = currentState.termsCheckedInfo.filter { it.value }

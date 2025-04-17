@@ -194,7 +194,7 @@ class RegisterProfileViewModel @Inject constructor(
         }
     }
 
-    private suspend fun moveToPrevious() {
+    private fun moveToPrevious() {
         if (currentState.currentPage == RegisterProfileState.Page.BASIC_PROFILE) {
             navigationHelper.navigate(NavigationEvent.Up)
         } else {
@@ -203,7 +203,7 @@ class RegisterProfileViewModel @Inject constructor(
         }
     }
 
-    private suspend fun updateProfileImage(imageUri: String) {
+    private fun updateProfileImage(imageUri: String) {
         setState {
             copy(
                 imageUrl = imageUri,
@@ -212,7 +212,7 @@ class RegisterProfileViewModel @Inject constructor(
         }
     }
 
-    private suspend fun saveProfile(state: RegisterProfileState) {
+    private fun saveProfile(state: RegisterProfileState) {
         when (state.currentPage) {
             RegisterProfileState.Page.BASIC_PROFILE -> saveBasicProfile(state)
             RegisterProfileState.Page.VALUE_PICK -> saveValuePick(state)
@@ -226,7 +226,7 @@ class RegisterProfileViewModel @Inject constructor(
         navigationHelper.navigate(NavigationEvent.TopLevelTo(MatchingGraph.ProfilePreviewRoute))
     }
 
-    private suspend fun saveValuePick(state: RegisterProfileState) {
+    private fun saveValuePick(state: RegisterProfileState) {
         setState { copy(valuePicks = state.valuePicks) }
 
         if (!state.isValuePickComplete) {
@@ -359,7 +359,7 @@ class RegisterProfileViewModel @Inject constructor(
         valuePicksJob.join()
     }
 
-    private suspend fun saveValueTalk(state: RegisterProfileState) {
+    private fun saveValueTalk(state: RegisterProfileState) {
         setState { copy(valueTalks = state.valueTalks) }
 
         if (!state.isValueTalkComplete) {
@@ -395,7 +395,7 @@ class RegisterProfileViewModel @Inject constructor(
         }
     }
 
-    private suspend fun saveBasicProfile(state: RegisterProfileState) {
+    private fun saveBasicProfile(state: RegisterProfileState) {
         val updatedState = state.copy(
             imageUrlInputState = getStringInputState(state.imageUrl),
             nickNameGuideMessage = state.nickNameStateInSavingProfile,
@@ -463,7 +463,7 @@ class RegisterProfileViewModel @Inject constructor(
         }
     }
 
-    private suspend fun updateNickName(nickName: String) {
+    private fun updateNickName(nickName: String) {
         setState {
             val newState = copy(
                 nickname = nickName,
@@ -479,7 +479,7 @@ class RegisterProfileViewModel @Inject constructor(
         }
     }
 
-    private suspend fun updateDescription(description: String) {
+    private fun updateDescription(description: String) {
         setState {
             copy(
                 description = description,
@@ -488,7 +488,7 @@ class RegisterProfileViewModel @Inject constructor(
         }
     }
 
-    private suspend fun updateBirthdate(birthdate: String) {
+    private fun updateBirthdate(birthdate: String) {
         setState {
             copy(
                 birthdate = birthdate,
@@ -497,7 +497,7 @@ class RegisterProfileViewModel @Inject constructor(
         }
     }
 
-    private suspend fun updateHeight(height: String) {
+    private fun updateHeight(height: String) {
         setState {
             copy(
                 height = height,
@@ -509,7 +509,7 @@ class RegisterProfileViewModel @Inject constructor(
         }
     }
 
-    private suspend fun updateWeight(weight: String) {
+    private fun updateWeight(weight: String) {
         setState {
             copy(
                 weight = weight,
@@ -521,7 +521,7 @@ class RegisterProfileViewModel @Inject constructor(
         }
     }
 
-    private suspend fun updateJob(job: String) {
+    private fun updateJob(job: String) {
         setState {
             copy(
                 job = job,
@@ -531,7 +531,7 @@ class RegisterProfileViewModel @Inject constructor(
         eventHelper.sendEvent(PieceEvent.HideBottomSheet)
     }
 
-    private suspend fun updateLocation(location: String) {
+    private fun updateLocation(location: String) {
         setState {
             copy(
                 location = location,
@@ -541,7 +541,7 @@ class RegisterProfileViewModel @Inject constructor(
         eventHelper.sendEvent(PieceEvent.HideBottomSheet)
     }
 
-    private suspend fun updateIsSmoke(isSmoke: Boolean) {
+    private fun updateIsSmoke(isSmoke: Boolean) {
         setState {
             copy(
                 isSmoke = isSmoke,
@@ -550,7 +550,7 @@ class RegisterProfileViewModel @Inject constructor(
         }
     }
 
-    private suspend fun updateIsSnsActive(isSnsActive: Boolean) {
+    private fun updateIsSnsActive(isSnsActive: Boolean) {
         setState {
             copy(
                 isSnsActive = isSnsActive,
@@ -559,7 +559,7 @@ class RegisterProfileViewModel @Inject constructor(
         }
     }
 
-    private suspend fun addContact(contactType: ContactType) {
+    private fun addContact(contactType: ContactType) {
         setState {
             val newContacts = contacts.toMutableList().apply {
                 add(Contact(type = contactType, content = ""))
@@ -575,7 +575,7 @@ class RegisterProfileViewModel @Inject constructor(
         eventHelper.sendEvent(PieceEvent.HideBottomSheet)
     }
 
-    private suspend fun deleteContact(idx: Int) {
+    private fun deleteContact(idx: Int) {
         setState {
             val newContacts = contacts.toMutableList().apply {
                 removeAt(idx)
@@ -588,7 +588,7 @@ class RegisterProfileViewModel @Inject constructor(
         }
     }
 
-    private suspend fun updateContact(idx: Int, contact: Contact) {
+    private fun updateContact(idx: Int, contact: Contact) {
         setState {
             val newContacts = contacts.toMutableList()
                 .apply { set(idx, contact) }

@@ -37,6 +37,7 @@ class MatchingViewModel @Inject constructor(
     internal val eventHelper: EventHelper,
     internal val navigationHelper: NavigationHelper,
 ) : BaseViewModel<MatchingState, MatchingIntent>(MatchingState()) {
+
     private var timerJob: Job? = null
 
     override suspend fun processIntent(intent: MatchingIntent) {

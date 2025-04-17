@@ -38,8 +38,7 @@ class ValuePickViewModel @Inject constructor(
         }
     }
 
-    private suspend fun setEditMode() =
-        setState { copy(screenState = ValuePickState.ScreenState.EDITING) }
+    private fun setEditMode() = setState { copy(screenState = ValuePickState.ScreenState.EDITING) }
 
     private fun updateValuePicks(valuePicks: List<MyValuePick>) = viewModelScope.launch {
         profileRepository.updateMyValuePicks(valuePicks)
@@ -54,7 +53,7 @@ class ValuePickViewModel @Inject constructor(
             .onFailure { errorHelper.sendError(it) }
     }
 
-    private suspend fun processOnBackClick() {
+    private fun processOnBackClick() {
         when (currentState.screenState) {
             ValuePickState.ScreenState.EDITING ->
                 setState { copy(screenState = ValuePickState.ScreenState.NORMAL) }

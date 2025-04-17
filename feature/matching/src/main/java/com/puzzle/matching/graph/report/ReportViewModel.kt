@@ -19,6 +19,7 @@ class ReportViewModel @Inject constructor(
     internal val navigationHelper: NavigationHelper,
     private val errorHelper: ErrorHelper,
 ) : BaseViewModel<ReportState, ReportIntent>(ReportState()) {
+
     override suspend fun processIntent(intent: ReportIntent) {
         when (intent) {
             ReportIntent.OnBackClick -> navigationHelper.navigate(NavigationEvent.Up)
