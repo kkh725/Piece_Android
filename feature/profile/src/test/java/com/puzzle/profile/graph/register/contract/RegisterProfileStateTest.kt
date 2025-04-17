@@ -1,10 +1,13 @@
 package com.puzzle.profile.graph.register.contract
 
 import com.puzzle.domain.model.profile.AnswerOption
+import com.puzzle.domain.model.profile.MyValueTalk
 import com.puzzle.profile.graph.register.model.ValuePickRegisterRO
 import com.puzzle.profile.graph.register.model.ValueTalkRegisterRO
+import com.puzzle.profile.graph.valuetalk.contract.ValueTalkState
 import com.puzzle.profile.ui.InputState
 import com.puzzle.profile.ui.NickNameGuideMessage
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -303,5 +306,36 @@ class RegisterProfileStateTest {
 
         // then
         assertTrue(actual)
+    }
+
+    @Test
+    fun `30자 이하로 작성된 Talk의 인덱스를 반환한다`() {
+        // given
+        val incompleteValueTalks = listOf(
+            ValueTalkRegisterRO(
+                id = 1,
+                category = "성향",
+                title = "Q1",
+                guides = emptyList(),
+                placeholder = "",
+                answer = "", // 30자 이하
+            ),
+            ValueTalkRegisterRO(
+                id = 2,
+                category = "성향",
+                title = "Q2",
+                guides = emptyList(),
+                placeholder = "",
+                answer = "나는 이 가치관을 중요하게 생각해.나는 이 가치관을 중요하게 생각해.",
+            ),
+        )
+        val state = correctState().copy(valueTalks = incompleteValueTalks)
+
+        // when
+        val actual = state.invalidValueTalkIndexes
+
+        // then
+        val expected = setOf(0)
+        assertEquals(expected, actual)
     }
 }
