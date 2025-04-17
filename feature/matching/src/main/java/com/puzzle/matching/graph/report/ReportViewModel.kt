@@ -21,8 +21,8 @@ class ReportViewModel @Inject constructor(
     private val errorHelper: ErrorHelper,
     private val savedStateHandle: SavedStateHandle,
 ) : BaseViewModel<ReportState, ReportIntent>(ReportState()) {
-    val userName: String = requireNotNull(savedStateHandle["userName"])
-    val userId: Int = requireNotNull(savedStateHandle["userId"])
+    val userName: String by lazy { requireNotNull(savedStateHandle["userName"]) }
+    val userId: Int by lazy { requireNotNull(savedStateHandle["userId"]) }
 
     override suspend fun processIntent(intent: ReportIntent) {
         when (intent) {

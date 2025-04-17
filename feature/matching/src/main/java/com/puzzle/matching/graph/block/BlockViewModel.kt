@@ -21,9 +21,8 @@ class BlockViewModel @Inject constructor(
     private val errorHelper: ErrorHelper,
     private val savedStateHandle: SavedStateHandle,
 ) : BaseViewModel<BlockState, BlockIntent>(BlockState()) {
-
-    val matchId: Int = requireNotNull(savedStateHandle["matchId"])
-    val userName: String = requireNotNull(savedStateHandle["userName"])
+    val matchId: Int by lazy { requireNotNull(savedStateHandle["matchId"]) }
+    val userName: String by lazy { requireNotNull(savedStateHandle["userName"]) }
 
     override suspend fun processIntent(intent: BlockIntent) {
         when (intent) {
