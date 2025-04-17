@@ -1,9 +1,7 @@
 package com.puzzle.matching.graph.contact
 
-import com.airbnb.mvrx.MavericksViewModel
-import com.airbnb.mvrx.MavericksViewModelFactory
-import com.airbnb.mvrx.hilt.AssistedViewModelFactory
-import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
+import androidx.lifecycle.viewModelScope
+import com.puzzle.common.base.BaseViewModel
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.profile.Contact
 import com.puzzle.domain.repository.MatchingRepository
@@ -11,29 +9,18 @@ import com.puzzle.matching.graph.contact.contract.ContactIntent
 import com.puzzle.matching.graph.contact.contract.ContactState
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.channels.Channel.Factory.BUFFERED
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.receiveAsFlow
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class ContactViewModel @AssistedInject constructor(
-    @Assisted initialState: ContactState,
+@HiltViewModel
+class ContactViewModel @Inject constructor(
     private val matchingRepository: MatchingRepository,
     internal val navigationHelper: NavigationHelper,
     private val errorHelper: ErrorHelper,
-) : MavericksViewModel<ContactState>(initialState) {
-    private val intents = Channel<ContactIntent>(BUFFERED)
+) : BaseViewModel<ContactState, ContactIntent>(ContactState()) {
 
     init {
-        intents.receiveAsFlow()
-            .onEach(::processIntent)
-            .launchIn(viewModelScope)
-
         initContactInfo()
     }
 
@@ -70,28 +57,16 @@ class ContactViewModel @AssistedInject constructor(
         isFirstMatchingJob.join()
     }
 
-    internal fun onIntent(intent: ContactIntent) = viewModelScope.launch {
-        intents.send(intent)
-    }
-
-    private fun processIntent(intent: ContactIntent) {
+    override suspend fun processIntent(intent: ContactIntent) {
         when (intent) {
             ContactIntent.OnCloseClick -> navigationHelper.navigate(NavigationEvent.Up)
             is ContactIntent.OnContactClick -> updateSelectedContact(intent.selectedContact)
         }
     }
 
-    private fun updateSelectedContact(selectedContact: Contact) {
+    private suspend fun updateSelectedContact(selectedContact: Contact) {
         setState {
             copy(selectedContact = selectedContact)
         }
     }
-
-    @AssistedFactory
-    interface Factory : AssistedViewModelFactory<ContactViewModel, ContactState> {
-        override fun create(state: ContactState): ContactViewModel
-    }
-
-    companion object :
-        MavericksViewModelFactory<ContactViewModel, ContactState> by hiltMavericksViewModelFactory()
 }

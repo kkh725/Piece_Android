@@ -40,11 +40,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.rememberLottieComposition
-import com.airbnb.mvrx.compose.collectAsState
-import com.airbnb.mvrx.compose.mavericksViewModel
 import com.puzzle.common.ui.clickable
 import com.puzzle.common.ui.windowInsetsPadding
 import com.puzzle.designsystem.R
@@ -63,9 +63,9 @@ import kotlinx.coroutines.delay
 
 @Composable
 internal fun ContactRoute(
-    viewModel: ContactViewModel = mavericksViewModel(),
+    viewModel: ContactViewModel = hiltViewModel(),
 ) {
-    val state by viewModel.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
 
     ContactScreen(
         state = state,

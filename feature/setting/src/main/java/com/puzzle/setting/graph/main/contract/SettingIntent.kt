@@ -1,6 +1,8 @@
 package com.puzzle.setting.graph.main.contract
 
-sealed class SettingIntent {
+import com.puzzle.common.base.UiIntent
+
+sealed class SettingIntent : UiIntent {
     data object OnWithdrawClick : SettingIntent()
     data object OnLogoutClick : SettingIntent()
     data object OnNoticeClick : SettingIntent()

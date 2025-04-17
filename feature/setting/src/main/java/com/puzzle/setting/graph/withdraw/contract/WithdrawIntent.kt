@@ -1,6 +1,8 @@
 package com.puzzle.setting.graph.withdraw.contract
 
-sealed class WithdrawIntent {
+import com.puzzle.common.base.UiIntent
+
+sealed class WithdrawIntent : UiIntent {
     data class OnReasonsClick(val withdrawReason: WithdrawState.WithdrawReason) :
         WithdrawIntent()
 
