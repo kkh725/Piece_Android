@@ -40,26 +40,15 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun ReportRoute(
-    userId: Int,
-    userName: String,
-    viewModel: ReportViewModel = hiltViewModel(),
-) {
+internal fun ReportRoute(viewModel: ReportViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     ReportScreen(
         state = state,
-        userName = userName,
+        userName = viewModel.userName,
         onBackClick = { viewModel.onIntent(ReportIntent.OnBackClick) },
         onReasonClick = { reason -> viewModel.onIntent(ReportIntent.SelectReportReason(reason)) },
-        onReportClick = { reason ->
-            viewModel.onIntent(
-                ReportIntent.OnReportButtonClick(
-                    userId = userId,
-                    reason = reason,
-                )
-            )
-        },
+        onReportClick = { reason -> viewModel.onIntent(ReportIntent.OnReportButtonClick(reason)) },
         onReportDoneClick = { viewModel.onIntent(ReportIntent.OnReportDoneClick) },
     )
 }

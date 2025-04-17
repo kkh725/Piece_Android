@@ -1,5 +1,6 @@
 package com.puzzle.matching.graph.report
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.puzzle.common.base.BaseViewModel
 import com.puzzle.domain.model.error.ErrorHelper
@@ -18,16 +19,16 @@ class ReportViewModel @Inject constructor(
     private val matchingRepository: MatchingRepository,
     internal val navigationHelper: NavigationHelper,
     private val errorHelper: ErrorHelper,
+    private val savedStateHandle: SavedStateHandle,
 ) : BaseViewModel<ReportState, ReportIntent>(ReportState()) {
+    val userName: String = requireNotNull(savedStateHandle["userName"])
+    val userId: Int = requireNotNull(savedStateHandle["userId"])
 
     override suspend fun processIntent(intent: ReportIntent) {
         when (intent) {
             ReportIntent.OnBackClick -> navigationHelper.navigate(NavigationEvent.Up)
 
-            is ReportIntent.OnReportButtonClick -> reportUser(
-                userId = intent.userId,
-                reason = intent.reason
-            )
+            is ReportIntent.OnReportButtonClick -> reportUser(reason = intent.reason)
 
             ReportIntent.OnReportDoneClick -> navigationHelper.navigate(
                 NavigationEvent.To(
@@ -42,7 +43,7 @@ class ReportViewModel @Inject constructor(
         }
     }
 
-    private fun reportUser(userId: Int, reason: String) = viewModelScope.launch {
+    private fun reportUser(reason: String) = viewModelScope.launch {
         matchingRepository.reportUser(userId = userId, reason = reason)
             .onSuccess { setState { copy(isReportDone = true) } }
             .onFailure { errorHelper.sendError(it) }

@@ -31,18 +31,14 @@ import com.puzzle.matching.graph.block.dialog.BlockDialog
 import com.puzzle.matching.graph.block.dialog.BlockDoneDialog
 
 @Composable
-internal fun BlockRoute(
-    matchId: Int,
-    userName: String,
-    viewModel: BlockViewModel = hiltViewModel(),
-) {
+internal fun BlockRoute(viewModel: BlockViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     BlockScreen(
         state = state,
-        userName = userName,
+        userName = viewModel.userName,
         onBackClick = { viewModel.onIntent(BlockIntent.OnBackClick) },
-        onBlockButtonClick = { viewModel.onIntent(BlockIntent.OnBlockButtonClick(matchId)) },
+        onBlockButtonClick = { viewModel.onIntent(BlockIntent.OnBlockButtonClick) },
         onBlockDoneClick = { viewModel.onIntent(BlockIntent.OnBlockDoneClick) },
     )
 }

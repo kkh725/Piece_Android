@@ -3,15 +3,14 @@ package com.puzzle.matching.navigation
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
-import androidx.navigation.toRoute
 import com.puzzle.matching.graph.block.BlockRoute
 import com.puzzle.matching.graph.contact.ContactRoute
 import com.puzzle.matching.graph.detail.MatchingDetailRoute
 import com.puzzle.matching.graph.main.MatchingRoute
 import com.puzzle.matching.graph.preview.ProfilePreviewRoute
 import com.puzzle.matching.graph.report.ReportRoute
-import com.puzzle.navigation.MatchingGraphBaseRoute
 import com.puzzle.navigation.MatchingGraph
+import com.puzzle.navigation.MatchingGraphBaseRoute
 
 fun NavGraphBuilder.matchingNavGraph() {
     navigation<MatchingGraphBaseRoute>(
@@ -25,20 +24,12 @@ fun NavGraphBuilder.matchingNavGraph() {
             MatchingDetailRoute()
         }
 
-        composable<MatchingGraph.ReportRoute> { backStackEntry ->
-            val report = backStackEntry.toRoute<MatchingGraph.ReportRoute>()
-            ReportRoute(
-                userId = report.userId,
-                userName = report.userName,
-            )
+        composable<MatchingGraph.ReportRoute> {
+            ReportRoute()
         }
 
-        composable<MatchingGraph.BlockRoute> { backStackEntry ->
-            val block = backStackEntry.toRoute<MatchingGraph.BlockRoute>()
-            BlockRoute(
-                matchId = block.matchId,
-                userName = block.userName,
-            )
+        composable<MatchingGraph.BlockRoute> {
+            BlockRoute()
         }
 
         composable<MatchingGraph.ContactRoute> {

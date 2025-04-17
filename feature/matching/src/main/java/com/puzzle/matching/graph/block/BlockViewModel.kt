@@ -1,5 +1,6 @@
 package com.puzzle.matching.graph.block
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.puzzle.common.base.BaseViewModel
 import com.puzzle.domain.model.error.ErrorHelper
@@ -18,12 +19,16 @@ class BlockViewModel @Inject constructor(
     private val matchingRepository: MatchingRepository,
     internal val navigationHelper: NavigationHelper,
     private val errorHelper: ErrorHelper,
+    private val savedStateHandle: SavedStateHandle,
 ) : BaseViewModel<BlockState, BlockIntent>(BlockState()) {
+
+    val matchId: Int = requireNotNull(savedStateHandle["matchId"])
+    val userName: String = requireNotNull(savedStateHandle["userName"])
 
     override suspend fun processIntent(intent: BlockIntent) {
         when (intent) {
             BlockIntent.OnBackClick -> navigationHelper.navigate(NavigationEvent.Up)
-            is BlockIntent.OnBlockButtonClick -> blockUser(intent.userId)
+            is BlockIntent.OnBlockButtonClick -> blockUser()
             BlockIntent.OnBlockDoneClick -> navigationHelper.navigate(
                 NavigationEvent.To(
                     route = MatchingGraph.MatchingRoute,
@@ -33,7 +38,7 @@ class BlockViewModel @Inject constructor(
         }
     }
 
-    private fun blockUser(matchId: Int) = viewModelScope.launch {
+    private fun blockUser() = viewModelScope.launch {
         matchingRepository.blockUser(matchId = matchId)
             .onSuccess { setState { copy(isBlockDone = true) } }
             .onFailure { errorHelper.sendError(it) }
