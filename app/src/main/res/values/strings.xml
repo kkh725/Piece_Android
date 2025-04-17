@@ -1,4 +1,5 @@
 <resources>
-    <string name="app_name">피스</string>
+    <string name="app_name_release">피스</string>
     <string name="app_name_debug">피스_개발</string>
+    <string name="app_name_qa">피스_QA</string>
 </resources>
