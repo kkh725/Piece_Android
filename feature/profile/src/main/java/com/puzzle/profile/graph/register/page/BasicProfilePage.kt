@@ -813,7 +813,10 @@ private fun PhotoContent(
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
                     .size(120.dp)
-                    .background(PieceTheme.colors.black),
+                    .then(
+                        if (profileImageUri != null) Modifier.background(PieceTheme.colors.black)
+                        else Modifier
+                    )
             )
 
             Image(

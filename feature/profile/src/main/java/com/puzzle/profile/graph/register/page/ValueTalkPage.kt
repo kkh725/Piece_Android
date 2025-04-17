@@ -48,7 +48,6 @@ import kotlinx.coroutines.delay
 @Composable
 internal fun ValueTalkPage(
     valueTalks: List<ValueTalkRegisterRO>,
-    invalidValueTalkIndexes: Set<Int>,
     onValueTalkContentChange: (List<ValueTalkRegisterRO>) -> Unit,
 ) {
     val analyticsHelper = LocalAnalyticsHelper.current
@@ -69,7 +68,6 @@ internal fun ValueTalkPage(
 
     ValueTalkCards(
         valueTalks = valueTalks,
-        invalidValueTalkIndexes = invalidValueTalkIndexes,
         onContentChange = { editedValueTalk ->
             val updatedValueTalks = valueTalks.map { valueTalk ->
                 if (valueTalk.id == editedValueTalk.id) {
@@ -88,7 +86,6 @@ internal fun ValueTalkPage(
 @Composable
 private fun ValueTalkCards(
     valueTalks: List<ValueTalkRegisterRO>,
-    invalidValueTalkIndexes: Set<Int>,
     onContentChange: (ValueTalkRegisterRO) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -121,7 +118,6 @@ private fun ValueTalkCards(
         itemsIndexed(items = valueTalks) { idx, item ->
             ValueTalkCard(
                 item = item,
-                isInvalidValueTalks = (idx in invalidValueTalkIndexes),
                 listState = listState,
                 onContentChange = onContentChange,
                 modifier = Modifier.padding(
@@ -146,7 +142,6 @@ private fun ValueTalkCards(
 @Composable
 private fun ValueTalkCard(
     item: ValueTalkRegisterRO,
-    isInvalidValueTalks: Boolean,
     listState: LazyListState,
     onContentChange: (ValueTalkRegisterRO) -> Unit,
     modifier: Modifier = Modifier,
@@ -173,7 +168,7 @@ private fun ValueTalkCard(
             onValueChange = { onContentChange(item.copy(answer = it)) },
             hint = item.placeholder,
             errorMessage = stringResource(R.string.value_talk_error),
-            isError = isInvalidValueTalks,
+            isError = item.answer.length < 30,
             limit = 300,
             readOnly = false,
             modifier = Modifier
@@ -316,7 +311,6 @@ private fun ValueTalkPagePreview() {
                     guides = listOf("효과적인 스트레스 해소 방법 3가지를 적어보세요", "새로운 방법을 시도해본다면 어떤 것이 있을까요?")
                 )
             ),
-            invalidValueTalkIndexes = setOf(0),
             onValueTalkContentChange = {},
         )
     }

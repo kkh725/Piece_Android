@@ -191,15 +191,13 @@ fun PieceTextInputLong(
                         .align(Alignment.BottomEnd)
                         .height(20.dp),
                 ) {
-                    if (isError) {
-                        Text(
-                            text = errorMessage,
-                            style = PieceTheme.typography.bodySM,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            color = PieceTheme.colors.error,
-                        )
-                    }
+                    Text(
+                        text = if (isError) errorMessage else "",
+                        style = PieceTheme.typography.bodySM,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = PieceTheme.colors.error,
+                    )
 
                     if (isCharCountVisible) {
                         Text(
