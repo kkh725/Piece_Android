@@ -246,7 +246,7 @@ class RegisterProfileStateTest {
     }
 
     @Test
-    fun `가치관 Talk 중 작성하지 않은 것이 있으면 경고한다`() {
+    fun `가치관 Talk 중 30자 이하로 작성된 것이 있으면 경고한다`() {
         // given
         val incompleteValueTalks = listOf(
             ValueTalkRegisterRO(
@@ -255,7 +255,7 @@ class RegisterProfileStateTest {
                 title = "Q1",
                 guides = emptyList(),
                 placeholder = "",
-                answer = ""
+                answer = "", // 30자 이하
             ),
             ValueTalkRegisterRO(
                 id = 2,
@@ -263,7 +263,7 @@ class RegisterProfileStateTest {
                 title = "Q2",
                 guides = emptyList(),
                 placeholder = "",
-                answer = "나는 ..."
+                answer = "나는 이 가치관을 중요하게 생각해.",
             ),
         )
         val state = correctState().copy(valueTalks = incompleteValueTalks)
@@ -276,7 +276,7 @@ class RegisterProfileStateTest {
     }
 
     @Test
-    fun `가치관 Talk을 모두 작성했을 경우 경고하지 않는다`() {
+    fun `모든 가치관 Talk을 30자 이상 작성했을 경우 경고하지 않는다`() {
         // given
         val completeValueTalks = listOf(
             ValueTalkRegisterRO(
@@ -285,7 +285,7 @@ class RegisterProfileStateTest {
                 title = "Q1",
                 guides = emptyList(),
                 placeholder = "",
-                answer = "나는 ..."
+                answer = "나는 이 가치관을 중요하게 생각해요. 왜냐하면 이건 30자 이상이기 때문이에요. 진짜 30자 이상이에요? 이제는 맞을거에요.",
             ),
             ValueTalkRegisterRO(
                 id = 2,
@@ -293,7 +293,7 @@ class RegisterProfileStateTest {
                 title = "Q2",
                 guides = emptyList(),
                 placeholder = "",
-                answer = "나는 ..."
+                answer = "나는 이 가치관을 중요하게 생각해요. 왜냐하면 이건 30자 이상이기 때문이에요. 진짜 30자 이상이에요? 이제는 맞을거에요.",
             ),
         )
         val state = correctState().copy(valueTalks = completeValueTalks)

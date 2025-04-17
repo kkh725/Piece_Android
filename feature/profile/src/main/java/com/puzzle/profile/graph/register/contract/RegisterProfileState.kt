@@ -44,7 +44,7 @@ data class RegisterProfileState(
     val valueTalks: List<ValueTalkRegisterRO> = emptyList(),
 ) : UiState {
     val isValuePickComplete: Boolean = valuePicks.find { it.selectedAnswer == null } == null
-    val isValueTalkComplete: Boolean = valueTalks.find { it.answer.isBlank() } == null
+    val isValueTalkComplete: Boolean = valueTalks.find { it.answer.length < 30 } == null
     val usingSnsPlatforms = contacts.map { it.type }.toSet()
 
     val isInputFieldIncomplete: Boolean = contacts.isEmpty() ||
