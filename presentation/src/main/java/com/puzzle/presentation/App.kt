@@ -77,7 +77,7 @@ fun App(
             }
         },
         floatingActionButton = {
-            PieceBottomBarAnimation(visible = currentDestination?.shouldHideBottomBar() == false) {
+            if (currentDestination?.shouldHideBottomBar() == false) {
                 PieceTopShadowFab(
                     onClick = { navigateToBottomNaviDestination(MatchingGraphBaseRoute) },
                     iconResId = R.drawable.ic_matching,
