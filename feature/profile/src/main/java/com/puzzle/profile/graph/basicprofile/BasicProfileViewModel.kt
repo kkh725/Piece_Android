@@ -19,6 +19,8 @@ import com.puzzle.profile.graph.basicprofile.contract.BasicProfileState
 import com.puzzle.profile.graph.basicprofile.contract.BasicProfileState.ScreenState
 import com.puzzle.profile.ui.InputState
 import com.puzzle.profile.ui.InputState.Companion.getBirthDateInputState
+import com.puzzle.profile.ui.InputState.Companion.getBooleanState
+import com.puzzle.profile.ui.InputState.Companion.getContactsInputState
 import com.puzzle.profile.ui.InputState.Companion.getHeightInputState
 import com.puzzle.profile.ui.InputState.Companion.getStringInputState
 import com.puzzle.profile.ui.InputState.Companion.getWeightInputState
@@ -102,6 +104,9 @@ class BasicProfileViewModel @Inject constructor(
                     fieldValue = currentState.weight, isInSave = true
                 ),
                 jobInputState = getStringInputState(currentState.job),
+                isSmokeInputState = getBooleanState(currentState.isSmoke),
+                isSnsActiveInputState = getBooleanState(currentState.isSmoke),
+                contactsInputState = getContactsInputState(currentState.contacts),
             )
 
             setState { updatedState }
@@ -124,8 +129,8 @@ class BasicProfileViewModel @Inject constructor(
                 weight = currentState.weight.toInt(),
                 location = currentState.location,
                 job = currentState.job,
-                smokingStatus = if (currentState.isSmoke) "흡연" else "비흡연",
-                snsActivityLevel = if (currentState.isSnsActive) "활동" else "은둔",
+                smokingStatus = if (currentState.isSmoke == true) "흡연" else "비흡연",
+                snsActivityLevel = if (currentState.isSnsActive == true) "활동" else "은둔",
                 imageUrl = currentState.imageUrl,
                 contacts = currentState.contacts,
             ).onSuccess {

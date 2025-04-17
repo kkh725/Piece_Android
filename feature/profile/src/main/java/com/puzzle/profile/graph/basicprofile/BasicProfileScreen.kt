@@ -302,6 +302,7 @@ private fun BasicProfileScreen(
 
             SmokeContent(
                 isSmoke = state.isSmoke,
+                isSmokeInputState = state.isSmokeInputState,
                 onSmokingStatusChanged = onSmokingStatusChanged,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -310,6 +311,7 @@ private fun BasicProfileScreen(
 
             SnsActivityContent(
                 isSnsActive = state.isSnsActive,
+                isSnsActiveInputState = state.isSnsActiveInputState,
                 onSnsActivityChanged = onSnsActivityChanged,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -319,6 +321,7 @@ private fun BasicProfileScreen(
             SnsPlatformContent(
                 scrollState = scrollState,
                 contacts = state.contacts,
+                contactsInputState = state.contactsInputState,
                 screenState = state.profileScreenState,
                 onContactChange = onContactChange,
                 onSnsPlatformChange = onSnsPlatformChange,
@@ -336,6 +339,7 @@ private fun BasicProfileScreen(
 private fun ColumnScope.SnsPlatformContent(
     scrollState: ScrollState,
     contacts: List<Contact>,
+    contactsInputState: InputState,
     screenState: BasicProfileState.ScreenState,
     onContactChange: (Int, Contact) -> Unit,
     onSnsPlatformChange: (Int) -> Unit,
@@ -344,7 +348,7 @@ private fun ColumnScope.SnsPlatformContent(
     modifier: Modifier = Modifier,
 ) {
     val isSaveFailed: Boolean =
-        (screenState == BasicProfileState.ScreenState.SAVE_FAILED && contacts.isEmpty())
+        (screenState == BasicProfileState.ScreenState.SAVE_FAILED && contactsInputState == InputState.WARNING)
     val scope = rememberCoroutineScope()
     var previousContacts = remember { contacts }
 
@@ -429,10 +433,14 @@ private fun ColumnScope.SnsPlatformContent(
 
 @Composable
 private fun SnsActivityContent(
-    isSnsActive: Boolean,
+    isSnsActive: Boolean?,
+    isSnsActiveInputState: InputState,
     onSnsActivityChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val isSaveFailed: Boolean =
+        (isSnsActiveInputState == InputState.WARNING && isSnsActive == null)
+
     SectionTitle(title = stringResource(R.string.basic_profile_sns_activity_header))
 
     Row(
@@ -441,7 +449,7 @@ private fun SnsActivityContent(
     ) {
         PieceChip(
             label = stringResource(R.string.basic_profile_sns_activity_active),
-            selected = isSnsActive,
+            selected = isSnsActive == true,
             onChipClicked = { onSnsActivityChanged(true) },
             enabled = true,
             modifier = Modifier.weight(1f),
@@ -449,20 +457,37 @@ private fun SnsActivityContent(
 
         PieceChip(
             label = stringResource(R.string.basic_profile_sns_activity_inactive),
-            selected = !isSnsActive,
+            selected = isSnsActive == false,
             onChipClicked = { onSnsActivityChanged(false) },
             enabled = true,
             modifier = Modifier.weight(1f),
+        )
+    }
+
+    PieceVisibleAnimation(
+        visible = isSaveFailed,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(
+            text = stringResource(R.string.basic_profile_required_field),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = PieceTheme.typography.bodySM,
+            color = PieceTheme.colors.error,
+            modifier = Modifier.padding(top = 8.dp),
         )
     }
 }
 
 @Composable
 private fun SmokeContent(
-    isSmoke: Boolean,
+    isSmoke: Boolean?,
+    isSmokeInputState: InputState,
     onSmokingStatusChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val isSaveFailed: Boolean = (isSmokeInputState == InputState.WARNING && isSmoke == null)
+
     SectionTitle(title = stringResource(R.string.basicinfocard_smokingStatus))
 
     Row(
@@ -471,16 +496,27 @@ private fun SmokeContent(
     ) {
         PieceChip(
             label = stringResource(R.string.basic_profile_issmoking_smoking),
-            selected = isSmoke,
+            selected = isSmoke == true,
             onChipClicked = { onSmokingStatusChanged(true) },
             modifier = Modifier.weight(1f),
         )
 
         PieceChip(
             label = stringResource(R.string.basic_profile_issmoking_not_smoking),
-            selected = !isSmoke,
+            selected = isSmoke == false,
             onChipClicked = { onSmokingStatusChanged(false) },
             modifier = Modifier.weight(1f),
+        )
+    }
+
+    PieceVisibleAnimation(visible = isSaveFailed) {
+        Text(
+            text = stringResource(R.string.basic_profile_required_field),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = PieceTheme.typography.bodySM,
+            color = PieceTheme.colors.error,
+            modifier = Modifier.padding(top = 8.dp),
         )
     }
 }

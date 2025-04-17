@@ -24,13 +24,18 @@ data class BasicProfileState(
     val weightInputState: InputState = InputState.DEFAULT,
     val job: String = "",
     val jobInputState: InputState = InputState.DEFAULT,
-    val isSmoke: Boolean = false,
-    val isSnsActive: Boolean = false,
+    val isSmoke: Boolean? = null,
+    val isSmokeInputState: InputState = InputState.DEFAULT,
+    val isSnsActive: Boolean? = null,
+    val isSnsActiveInputState: InputState = InputState.DEFAULT,
     val contacts: List<Contact> = emptyList(),
+    val contactsInputState: InputState = InputState.DEFAULT,
 ) : UiState {
     val usingSnsPlatforms = contacts.map { it.type }.toSet()
 
-    val isInputFieldIncomplete: Boolean = contacts.isEmpty() ||
+    val isInputFieldIncomplete: Boolean = contactsInputState == InputState.WARNING ||
+            isSmokeInputState == InputState.WARNING ||
+            isSnsActiveInputState == InputState.WARNING ||
             descriptionInputState == InputState.WARNING ||
             birthdateInputState == InputState.WARNING ||
             locationInputState == InputState.WARNING ||
