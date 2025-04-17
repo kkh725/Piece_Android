@@ -1,6 +1,6 @@
 package com.puzzle.profile.graph.basicprofile.contract
 
-import com.airbnb.mvrx.MavericksState
+import com.puzzle.common.base.UiState
 import com.puzzle.domain.model.profile.Contact
 import com.puzzle.profile.ui.InputState
 import com.puzzle.profile.ui.NickNameGuideMessage
@@ -27,7 +27,7 @@ data class BasicProfileState(
     val isSmoke: Boolean = false,
     val isSnsActive: Boolean = false,
     val contacts: List<Contact> = emptyList(),
-) : MavericksState {
+) : UiState {
     val usingSnsPlatforms = contacts.map { it.type }.toSet()
 
     val isInputFieldIncomplete: Boolean = contacts.isEmpty() ||

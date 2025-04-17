@@ -1,11 +1,9 @@
 package com.puzzle.profile.graph.register
 
 import androidx.compose.runtime.Composable
-import com.airbnb.mvrx.MavericksViewModel
-import com.airbnb.mvrx.MavericksViewModelFactory
-import com.airbnb.mvrx.hilt.AssistedViewModelFactory
-import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
+import androidx.lifecycle.viewModelScope
 import com.puzzle.analytics.AnalyticsHelper
+import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.event.SnackBarType
@@ -35,35 +33,23 @@ import com.puzzle.profile.ui.InputState.Companion.getHeightInputState
 import com.puzzle.profile.ui.InputState.Companion.getStringInputState
 import com.puzzle.profile.ui.InputState.Companion.getWeightInputState
 import com.puzzle.profile.ui.NickNameGuideMessage
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.channels.Channel.Factory.BUFFERED
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class RegisterProfileViewModel @AssistedInject constructor(
-    @Assisted initialState: RegisterProfileState,
+@HiltViewModel
+class RegisterProfileViewModel @Inject constructor(
     private val profileRepository: ProfileRepository,
     private val userRepository: UserRepository,
     internal val navigationHelper: NavigationHelper,
     private val eventHelper: EventHelper,
     private val errorHelper: ErrorHelper,
     private val analyticsHelper: AnalyticsHelper,
-) : MavericksViewModel<RegisterProfileState>(initialState) {
-    private val intents = Channel<RegisterProfileIntent>(BUFFERED)
-
+) : BaseViewModel<RegisterProfileState, RegisterProfileIntent>(RegisterProfileState()) {
     init {
         initProfileData()
-
-        intents.receiveAsFlow()
-            .onEach(::processIntent)
-            .launchIn(viewModelScope)
     }
 
     private fun initProfileData() = viewModelScope.launch {
@@ -183,11 +169,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
             .onFailure { errorHelper.sendError(it) }
     }
 
-    internal fun onIntent(intent: RegisterProfileIntent) = viewModelScope.launch {
-        intents.send(intent)
-    }
-
-    private fun processIntent(intent: RegisterProfileIntent) {
+    override suspend fun processIntent(intent: RegisterProfileIntent) {
         when (intent) {
             is RegisterProfileIntent.OnNickNameChange -> updateNickName(intent.nickName)
             is RegisterProfileIntent.OnProfileImageChanged -> updateProfileImage(intent.imageUri)
@@ -212,18 +194,16 @@ class RegisterProfileViewModel @AssistedInject constructor(
         }
     }
 
-    private fun moveToPrevious() {
-        withState { state ->
-            if (state.currentPage == RegisterProfileState.Page.BASIC_PROFILE) {
-                navigationHelper.navigate(NavigationEvent.Up)
-            } else {
-                state.currentPage.getPreviousPage()
-                    ?.let { previousPage -> setState { copy(currentPage = previousPage) } }
-            }
+    private suspend fun moveToPrevious() {
+        if (currentState.currentPage == RegisterProfileState.Page.BASIC_PROFILE) {
+            navigationHelper.navigate(NavigationEvent.Up)
+        } else {
+            currentState.currentPage.getPreviousPage()
+                ?.let { previousPage -> setState { copy(currentPage = previousPage) } }
         }
     }
 
-    private fun updateProfileImage(imageUri: String) {
+    private suspend fun updateProfileImage(imageUri: String) {
         setState {
             copy(
                 imageUrl = imageUri,
@@ -232,7 +212,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
         }
     }
 
-    private fun saveProfile(state: RegisterProfileState) {
+    private suspend fun saveProfile(state: RegisterProfileState) {
         when (state.currentPage) {
             RegisterProfileState.Page.BASIC_PROFILE -> saveBasicProfile(state)
             RegisterProfileState.Page.VALUE_PICK -> saveValuePick(state)
@@ -246,7 +226,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
         navigationHelper.navigate(NavigationEvent.TopLevelTo(MatchingGraph.ProfilePreviewRoute))
     }
 
-    private fun saveValuePick(state: RegisterProfileState) {
+    private suspend fun saveValuePick(state: RegisterProfileState) {
         setState { copy(valuePicks = state.valuePicks) }
 
         if (!state.isValuePickComplete) {
@@ -379,7 +359,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
         valuePicksJob.join()
     }
 
-    private fun saveValueTalk(state: RegisterProfileState) {
+    private suspend fun saveValueTalk(state: RegisterProfileState) {
         setState { copy(valueTalks = state.valueTalks) }
 
         if (!state.isValueTalkComplete) {
@@ -415,7 +395,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
         }
     }
 
-    private fun saveBasicProfile(state: RegisterProfileState) {
+    private suspend fun saveBasicProfile(state: RegisterProfileState) {
         val updatedState = state.copy(
             imageUrlInputState = getStringInputState(state.imageUrl),
             nickNameGuideMessage = state.nickNameStateInSavingProfile,
@@ -465,9 +445,9 @@ class RegisterProfileViewModel @AssistedInject constructor(
         )
     }
 
-    private fun checkNickNameDuplication() = withState { state ->
+    private fun checkNickNameDuplication() {
         viewModelScope.launch {
-            profileRepository.checkNickname(state.nickname)
+            profileRepository.checkNickname(currentState.nickname)
                 .onSuccess { result ->
                     setState {
                         copy(
@@ -483,7 +463,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
         }
     }
 
-    private fun updateNickName(nickName: String) {
+    private suspend fun updateNickName(nickName: String) {
         setState {
             val newState = copy(
                 nickname = nickName,
@@ -499,7 +479,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
         }
     }
 
-    private fun updateDescription(description: String) {
+    private suspend fun updateDescription(description: String) {
         setState {
             copy(
                 description = description,
@@ -508,7 +488,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
         }
     }
 
-    private fun updateBirthdate(birthdate: String) {
+    private suspend fun updateBirthdate(birthdate: String) {
         setState {
             copy(
                 birthdate = birthdate,
@@ -517,7 +497,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
         }
     }
 
-    private fun updateHeight(height: String) {
+    private suspend fun updateHeight(height: String) {
         setState {
             copy(
                 height = height,
@@ -529,7 +509,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
         }
     }
 
-    private fun updateWeight(weight: String) {
+    private suspend fun updateWeight(weight: String) {
         setState {
             copy(
                 weight = weight,
@@ -541,7 +521,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
         }
     }
 
-    private fun updateJob(job: String) {
+    private suspend fun updateJob(job: String) {
         setState {
             copy(
                 job = job,
@@ -551,7 +531,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
         eventHelper.sendEvent(PieceEvent.HideBottomSheet)
     }
 
-    private fun updateLocation(location: String) {
+    private suspend fun updateLocation(location: String) {
         setState {
             copy(
                 location = location,
@@ -561,7 +541,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
         eventHelper.sendEvent(PieceEvent.HideBottomSheet)
     }
 
-    private fun updateIsSmoke(isSmoke: Boolean) {
+    private suspend fun updateIsSmoke(isSmoke: Boolean) {
         setState {
             copy(
                 isSmoke = isSmoke,
@@ -570,7 +550,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
         }
     }
 
-    private fun updateIsSnsActive(isSnsActive: Boolean) {
+    private suspend fun updateIsSnsActive(isSnsActive: Boolean) {
         setState {
             copy(
                 isSnsActive = isSnsActive,
@@ -579,7 +559,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
         }
     }
 
-    private fun addContact(contactType: ContactType) {
+    private suspend fun addContact(contactType: ContactType) {
         setState {
             val newContacts = contacts.toMutableList().apply {
                 add(Contact(type = contactType, content = ""))
@@ -595,7 +575,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
         eventHelper.sendEvent(PieceEvent.HideBottomSheet)
     }
 
-    private fun deleteContact(idx: Int) {
+    private suspend fun deleteContact(idx: Int) {
         setState {
             val newContacts = contacts.toMutableList().apply {
                 removeAt(idx)
@@ -608,7 +588,7 @@ class RegisterProfileViewModel @AssistedInject constructor(
         }
     }
 
-    private fun updateContact(idx: Int, contact: Contact) {
+    private suspend fun updateContact(idx: Int, contact: Contact) {
         setState {
             val newContacts = contacts.toMutableList()
                 .apply { set(idx, contact) }
@@ -631,13 +611,4 @@ class RegisterProfileViewModel @AssistedInject constructor(
     private fun hideBottomSheet() {
         eventHelper.sendEvent(PieceEvent.HideBottomSheet)
     }
-
-    @AssistedFactory
-    interface Factory :
-        AssistedViewModelFactory<RegisterProfileViewModel, RegisterProfileState> {
-        override fun create(state: RegisterProfileState): RegisterProfileViewModel
-    }
-
-    companion object :
-        MavericksViewModelFactory<RegisterProfileViewModel, RegisterProfileState> by hiltMavericksViewModelFactory()
 }

@@ -20,8 +20,8 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.airbnb.mvrx.compose.collectAsState
-import com.airbnb.mvrx.compose.mavericksViewModel
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.common.ui.PiecePageTransitionAnimation
 import com.puzzle.common.ui.addFocusCleaner
@@ -33,25 +33,25 @@ import com.puzzle.designsystem.component.PieceSubBackTopBar
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.profile.Contact
 import com.puzzle.domain.model.user.UserRole
-import com.puzzle.profile.ui.bottomsheet.ContactBottomSheet
-import com.puzzle.profile.ui.bottomsheet.JobBottomSheet
-import com.puzzle.profile.ui.bottomsheet.LocationBottomSheet
 import com.puzzle.profile.graph.register.contract.RegisterProfileIntent
 import com.puzzle.profile.graph.register.contract.RegisterProfileState
 import com.puzzle.profile.graph.register.dialog.ProfileWarningDialog
 import com.puzzle.profile.graph.register.model.ValuePickRegisterRO
 import com.puzzle.profile.graph.register.model.ValueTalkRegisterRO
+import com.puzzle.profile.graph.register.page.AiLoadingPage
 import com.puzzle.profile.graph.register.page.BasicProfilePage
 import com.puzzle.profile.graph.register.page.CompletePage
-import com.puzzle.profile.graph.register.page.AiLoadingPage
 import com.puzzle.profile.graph.register.page.ValuePickPage
 import com.puzzle.profile.graph.register.page.ValueTalkPage
+import com.puzzle.profile.ui.bottomsheet.ContactBottomSheet
+import com.puzzle.profile.ui.bottomsheet.JobBottomSheet
+import com.puzzle.profile.ui.bottomsheet.LocationBottomSheet
 
 @Composable
 internal fun RegisterProfileRoute(
-    viewModel: RegisterProfileViewModel = mavericksViewModel()
+    viewModel: RegisterProfileViewModel = hiltViewModel()
 ) {
-    val state by viewModel.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
 
     RegisterProfileScreen(
         state = state,

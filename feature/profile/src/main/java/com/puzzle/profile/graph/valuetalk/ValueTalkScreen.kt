@@ -47,11 +47,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.airbnb.mvrx.compose.collectAsState
-import com.airbnb.mvrx.compose.mavericksViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.puzzle.common.ui.AI_GUIDE_BALLON_DURATION
 import com.puzzle.common.ui.PAGE_TRANSITION_DURATION
 import com.puzzle.common.ui.PieceGuideMessageAnimation
@@ -71,9 +71,9 @@ import kotlinx.coroutines.delay
 
 @Composable
 internal fun ValueTalkRoute(
-    viewModel: ValueTalkViewModel = mavericksViewModel(),
+    viewModel: ValueTalkViewModel = hiltViewModel(),
 ) {
-    val state by viewModel.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
 
     DisposableEffect(lifecycleOwner) {
@@ -344,7 +344,8 @@ private fun ValueTalkCard(
                         .background(
                             color = PieceTheme.colors.primaryDefault,
                             shape = RoundedCornerShape(8.dp),
-                        ).padding(vertical = 10.dp, horizontal = 12.dp),
+                        )
+                        .padding(vertical = 10.dp, horizontal = 12.dp),
                 )
             }
         }

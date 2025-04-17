@@ -1,10 +1,8 @@
 package com.puzzle.profile.graph.basicprofile
 
 import androidx.compose.runtime.Composable
-import com.airbnb.mvrx.MavericksViewModel
-import com.airbnb.mvrx.MavericksViewModelFactory
-import com.airbnb.mvrx.hilt.AssistedViewModelFactory
-import com.airbnb.mvrx.hilt.hiltMavericksViewModelFactory
+import androidx.lifecycle.viewModelScope
+import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.event.SnackBarType
@@ -25,30 +23,21 @@ import com.puzzle.profile.ui.InputState.Companion.getHeightInputState
 import com.puzzle.profile.ui.InputState.Companion.getStringInputState
 import com.puzzle.profile.ui.InputState.Companion.getWeightInputState
 import com.puzzle.profile.ui.NickNameGuideMessage
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.channels.Channel.Factory.BUFFERED
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.receiveAsFlow
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class BasicProfileViewModel @AssistedInject constructor(
-    @Assisted initialState: BasicProfileState,
+@HiltViewModel
+class BasicProfileViewModel @Inject constructor(
     private val profileRepository: ProfileRepository,
     internal val navigationHelper: NavigationHelper,
     private val eventHelper: EventHelper,
     private val errorHelper: ErrorHelper,
-) : MavericksViewModel<BasicProfileState>(initialState) {
-    private val intents = Channel<BasicProfileIntent>(BUFFERED)
+) : BaseViewModel<BasicProfileState, BasicProfileIntent>(BasicProfileState()) {
     private val initialState: BasicProfileState = BasicProfileState()
 
     init {
         initMyProfile()
-
-        intents.receiveAsFlow().onEach(::processIntent).launchIn(viewModelScope)
     }
 
     private fun initMyProfile() = viewModelScope.launch {
@@ -71,11 +60,7 @@ class BasicProfileViewModel @AssistedInject constructor(
         }.onFailure { errorHelper.sendError(it) }
     }
 
-    internal fun onIntent(intent: BasicProfileIntent) = viewModelScope.launch {
-        intents.send(intent)
-    }
-
-    private suspend fun processIntent(intent: BasicProfileIntent) {
+    override suspend fun processIntent(intent: BasicProfileIntent) {
         when (intent) {
             BasicProfileIntent.OnBackClick -> moveToBackScreen()
             is BasicProfileIntent.UpdateNickName -> updateNickName(intent.nickName)
@@ -98,67 +83,65 @@ class BasicProfileViewModel @AssistedInject constructor(
         }
     }
 
-    private suspend fun moveToBackScreen() {
+    private fun moveToBackScreen() {
         navigationHelper.navigate(NavigationEvent.Up)
     }
 
     private fun saveBasicProfile() {
-        withState { currentState ->
-            viewModelScope.launch {
-                val updatedState = currentState.copy(
-                    nickNameGuideMessage = currentState.nickNameStateInSavingProfile,
-                    descriptionInputState = getStringInputState(currentState.description),
-                    imageUrlInputState = getStringInputState(currentState.imageUrl),
-                    birthdateInputState = getBirthDateInputState(currentState.birthdate),
-                    locationInputState = getStringInputState(currentState.location),
-                    heightInputState = getHeightInputState(
-                        fieldValue = currentState.height, isInSave = true
-                    ),
-                    weightInputState = getWeightInputState(
-                        fieldValue = currentState.weight, isInSave = true
-                    ),
-                    jobInputState = getStringInputState(currentState.job),
-                )
+        viewModelScope.launch {
+            val updatedState = currentState.copy(
+                nickNameGuideMessage = currentState.nickNameStateInSavingProfile,
+                descriptionInputState = getStringInputState(currentState.description),
+                imageUrlInputState = getStringInputState(currentState.imageUrl),
+                birthdateInputState = getBirthDateInputState(currentState.birthdate),
+                locationInputState = getStringInputState(currentState.location),
+                heightInputState = getHeightInputState(
+                    fieldValue = currentState.height, isInSave = true
+                ),
+                weightInputState = getWeightInputState(
+                    fieldValue = currentState.weight, isInSave = true
+                ),
+                jobInputState = getStringInputState(currentState.job),
+            )
 
-                setState { updatedState }
+            setState { updatedState }
 
-                if (updatedState.isInputFieldIncomplete) {
-                    eventHelper.sendEvent(
-                        PieceEvent.ShowSnackBar(
-                            msg = "모든 항목을 작성해 주세요",
-                            type = SnackBarType.Info,
-                        )
+            if (updatedState.isInputFieldIncomplete) {
+                eventHelper.sendEvent(
+                    PieceEvent.ShowSnackBar(
+                        msg = "모든 항목을 작성해 주세요",
+                        type = SnackBarType.Info,
                     )
-                    return@launch
-                }
+                )
+                return@launch
+            }
 
-                profileRepository.updateMyProfileBasic(
-                    description = currentState.description,
-                    nickname = currentState.nickname,
-                    birthdate = currentState.birthdate.toBirthDate(),
-                    height = currentState.height.toInt(),
-                    weight = currentState.weight.toInt(),
-                    location = currentState.location,
-                    job = currentState.job,
-                    smokingStatus = if (currentState.isSmoke) "흡연" else "비흡연",
-                    snsActivityLevel = if (currentState.isSnsActive) "활동" else "은둔",
-                    imageUrl = currentState.imageUrl,
-                    contacts = currentState.contacts,
-                ).onSuccess {
-                    setState {
-                        copy(profileScreenState = ScreenState.SAVED)
-                    }
-                }.onFailure {
-                    setState { copy(profileScreenState = ScreenState.SAVE_FAILED) }
-                    errorHelper.sendError(it)
+            profileRepository.updateMyProfileBasic(
+                description = currentState.description,
+                nickname = currentState.nickname,
+                birthdate = currentState.birthdate.toBirthDate(),
+                height = currentState.height.toInt(),
+                weight = currentState.weight.toInt(),
+                location = currentState.location,
+                job = currentState.job,
+                smokingStatus = if (currentState.isSmoke) "흡연" else "비흡연",
+                snsActivityLevel = if (currentState.isSnsActive) "활동" else "은둔",
+                imageUrl = currentState.imageUrl,
+                contacts = currentState.contacts,
+            ).onSuccess {
+                setState {
+                    copy(profileScreenState = ScreenState.SAVED)
                 }
+            }.onFailure {
+                setState { copy(profileScreenState = ScreenState.SAVE_FAILED) }
+                errorHelper.sendError(it)
             }
         }
     }
 
-    private fun checkNickNameDuplication() = withState { state ->
+    private fun checkNickNameDuplication() {
         viewModelScope.launch {
-            profileRepository.checkNickname(state.nickname).onSuccess { result ->
+            profileRepository.checkNickname(currentState.nickname).onSuccess { result ->
                 setState {
                     copy(
                         isCheckingButtonEnabled = !result, nickNameGuideMessage = if (result) {
@@ -172,7 +155,7 @@ class BasicProfileViewModel @AssistedInject constructor(
         }
     }
 
-    private fun updateNickName(nickName: String) {
+    private suspend fun updateNickName(nickName: String) {
         setState {
             val newState = copy(
                 nickname = nickName,
@@ -196,7 +179,7 @@ class BasicProfileViewModel @AssistedInject constructor(
         }
     }
 
-    private fun updateDescription(description: String) {
+    private suspend fun updateDescription(description: String) {
         setState {
             val newState = copy(
                 description = description,
@@ -214,7 +197,7 @@ class BasicProfileViewModel @AssistedInject constructor(
         }
     }
 
-    private fun updateBirthdate(birthdate: String) {
+    private suspend fun updateBirthdate(birthdate: String) {
         setState {
             val newState = copy(birthdate = birthdate)
             val isProfileEdited = newState != initialState
@@ -229,7 +212,7 @@ class BasicProfileViewModel @AssistedInject constructor(
         }
     }
 
-    private fun updateHeight(height: String) {
+    private suspend fun updateHeight(height: String) {
         setState {
             val newState = copy(height = height)
 
@@ -247,7 +230,7 @@ class BasicProfileViewModel @AssistedInject constructor(
         }
     }
 
-    private fun updateWeight(weight: String) {
+    private suspend fun updateWeight(weight: String) {
         setState {
             val newState = copy(
                 weight = weight,
@@ -267,7 +250,7 @@ class BasicProfileViewModel @AssistedInject constructor(
         }
     }
 
-    private fun updateJob(job: String) {
+    private suspend fun updateJob(job: String) {
         setState {
             val newState = copy(
                 job = job,
@@ -286,7 +269,7 @@ class BasicProfileViewModel @AssistedInject constructor(
         eventHelper.sendEvent(PieceEvent.HideBottomSheet)
     }
 
-    private fun updateLocation(location: String) {
+    private suspend fun updateLocation(location: String) {
         setState {
             val newState = copy(
                 location = location,
@@ -305,7 +288,7 @@ class BasicProfileViewModel @AssistedInject constructor(
         eventHelper.sendEvent(PieceEvent.HideBottomSheet)
     }
 
-    private fun updateIsSmoke(isSmoke: Boolean) {
+    private suspend fun updateIsSmoke(isSmoke: Boolean) {
         setState {
             val newState = copy(
                 isSmoke = isSmoke,
@@ -323,7 +306,7 @@ class BasicProfileViewModel @AssistedInject constructor(
         }
     }
 
-    private fun updateIsSnsActive(isSnsActive: Boolean) {
+    private suspend fun updateIsSnsActive(isSnsActive: Boolean) {
         setState {
             val newState = copy(
                 isSnsActive = isSnsActive,
@@ -341,7 +324,7 @@ class BasicProfileViewModel @AssistedInject constructor(
         }
     }
 
-    private fun addContact(contactType: ContactType) {
+    private suspend fun addContact(contactType: ContactType) {
         setState {
             val newContacts = contacts.toMutableList().apply {
                 add(Contact(type = contactType, content = ""))
@@ -366,7 +349,7 @@ class BasicProfileViewModel @AssistedInject constructor(
         eventHelper.sendEvent(PieceEvent.HideBottomSheet)
     }
 
-    private fun deleteContact(idx: Int) {
+    private suspend fun deleteContact(idx: Int) {
         setState {
             val newContacts = contacts.toMutableList().apply {
                 removeAt(idx)
@@ -389,7 +372,7 @@ class BasicProfileViewModel @AssistedInject constructor(
         }
     }
 
-    private fun updateContact(idx: Int, contact: Contact) {
+    private suspend fun updateContact(idx: Int, contact: Contact) {
         setState {
             val newContacts = contacts.toMutableList().apply {
                 set(idx, contact)
@@ -412,7 +395,7 @@ class BasicProfileViewModel @AssistedInject constructor(
         }
     }
 
-    private fun updateProfileImage(url: String) {
+    private suspend fun updateProfileImage(url: String) {
         setState {
             val newState = copy(
                 imageUrl = url,
@@ -438,13 +421,4 @@ class BasicProfileViewModel @AssistedInject constructor(
     private fun hideBottomSheet() {
         eventHelper.sendEvent(PieceEvent.HideBottomSheet)
     }
-
-    @AssistedFactory
-    interface Factory : AssistedViewModelFactory<BasicProfileViewModel, BasicProfileState> {
-        override fun create(state: BasicProfileState): BasicProfileViewModel
-    }
-
-    companion object :
-        MavericksViewModelFactory<BasicProfileViewModel, BasicProfileState> by hiltMavericksViewModelFactory()
-
 }
