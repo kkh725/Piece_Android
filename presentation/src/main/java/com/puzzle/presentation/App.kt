@@ -28,7 +28,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.currentBackStackEntryAsState
 import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.common.ui.LocalSystemBarController
 import com.puzzle.common.ui.NavigationBarColor
@@ -52,10 +51,9 @@ import com.puzzle.presentation.navigation.AppNavHost
 fun App(
     snackBarHostState: SnackbarHostState,
     navController: NavHostController,
+    currentDestination: NavDestination?,
     navigateToBottomNaviDestination: (Route) -> Unit,
 ) {
-    val currentDestination = navController.currentBackStackEntryAsState()
-        .value?.destination
 
     Scaffold(
         snackbarHost = {

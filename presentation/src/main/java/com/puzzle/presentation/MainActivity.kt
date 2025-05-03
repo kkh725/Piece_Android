@@ -22,6 +22,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navOptions
 import com.puzzle.analytics.AnalyticsHelper
@@ -41,6 +42,7 @@ import com.puzzle.navigation.NavigationEvent.To
 import com.puzzle.navigation.ProfileGraph
 import com.puzzle.navigation.Route
 import com.puzzle.navigation.SettingGraph
+import com.puzzle.navigation.isWebViewRoute
 import com.puzzle.presentation.dialog.BannedDialog
 import com.puzzle.presentation.network.NetworkMonitor
 import com.puzzle.presentation.network.NetworkScreen
@@ -140,8 +142,10 @@ class MainActivity : ComponentActivity() {
 
                 PieceTheme {
                     CompositionLocalProvider(LocalAnalyticsHelper provides analyticsHelper) {
+                        val currentDestination = navController.currentBackStackEntryAsState()
+                            .value?.destination
 
-                        if (showBannedDialog) {
+                        if (showBannedDialog && !currentDestination.isWebViewRoute()) {
                             BannedDialog(
                                 onInquiryClick = {
                                     navigationHelper.navigate(
@@ -164,6 +168,7 @@ class MainActivity : ComponentActivity() {
                             App(
                                 snackBarHostState = snackBarHostState,
                                 navController = navController,
+                                currentDestination = currentDestination,
                                 navigateToBottomNaviDestination = { bottomNaviDestination ->
                                     if (isPendingUser(bottomNaviDestination, userRole)) {
                                         eventHelper.sendEvent(
