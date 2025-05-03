@@ -111,6 +111,7 @@ class FakeProfileDataSource : ProfileDataSource {
             smokingStatus = smokingStatus,
             snsActivityLevel = snsActivityLevel,
             imageUrl = imageUrl,
+            pendingImageUrl = null,
             contacts = contacts.map { contact ->
                 ContactResponse(
                     type = contact.type.name,
