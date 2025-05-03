@@ -306,6 +306,7 @@ private fun ProfilePreviewScreenPreview() {
                     imageUrl = "",
                     birthdate = "20000101",
                     snsActivityLevel = "TODO()",
+                    pendingImageUrl = null,
                     contacts = emptyList(),
                 ),
                 myValuePicks = emptyList(),

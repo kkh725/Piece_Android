@@ -224,6 +224,7 @@ private fun BasicProfileScreen(
             PhotoContent(
                 imageUrl = state.imageUrl,
                 imageUrlInputState = state.imageUrlInputState,
+                pendingImageUrl = state.pendingImageUrl,
                 onProfileImageChanged = onProfileImageChanged,
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
@@ -923,6 +924,7 @@ private fun NickNameContent(
 private fun PhotoContent(
     imageUrl: String,
     imageUrlInputState: InputState,
+    pendingImageUrl: String?,
     onProfileImageChanged: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -942,16 +944,20 @@ private fun PhotoContent(
         modifier = modifier.fillMaxWidth()
     ) {
         Box(
-            modifier = Modifier.throttledClickable(throttleTime = 2000L) {
-                singlePhotoPickerLauncher.launch(
-                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                )
-            },
+            modifier = Modifier
+                .throttledClickable(
+                    throttleTime = 2000L,
+                    enabled = pendingImageUrl == null,
+                ) {
+                    singlePhotoPickerLauncher.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    )
+                }
+                .clip(RoundedCornerShape(20.dp)),
         ) {
             PieceImage(
-                model = imageUrl.ifEmpty { R.drawable.ic_profile_default },
+                model = pendingImageUrl ?: imageUrl.ifEmpty { R.drawable.ic_profile_default },
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
                     .size(120.dp)
                     .then(
                         if (imageUrl.isNotEmpty()) Modifier.background(PieceTheme.colors.black)
@@ -959,14 +965,33 @@ private fun PhotoContent(
                     )
             )
 
+            if (pendingImageUrl != null) {
+                Spacer(
+                    modifier = Modifier
+                        .size(120.dp)
+                        .background(PieceTheme.colors.black.copy(alpha = 0.5f)),
+                )
+
+                Text(
+                    text = "심사중",
+                    style = PieceTheme.typography.headingSSB,
+                    color = PieceTheme.colors.white,
+                    modifier = Modifier.align(Alignment.Center),
+                )
+            }
+
             Image(
                 painter = if (isSaveFailed) {
                     painterResource(R.drawable.ic_photo_error)
+                } else if (pendingImageUrl != null) {
+                    painterResource(R.drawable.ic_pending_image)
                 } else {
                     painterResource(R.drawable.ic_edit)
                 },
                 contentDescription = null,
-                modifier = Modifier.align(Alignment.BottomEnd)
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(4.dp),
             )
         }
 

@@ -56,6 +56,7 @@ class BasicProfileViewModel @Inject constructor(
                     isSmoke = it.isSmoke(),
                     isSnsActive = it.isSnsActive(),
                     imageUrl = it.imageUrl,
+                    pendingImageUrl = it.pendingImageUrl,
                     contacts = it.contacts,
                 )
             }
