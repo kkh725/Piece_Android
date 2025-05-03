@@ -7,8 +7,10 @@ import com.puzzle.auth.graph.login.contract.LoginSideEffect
 import com.puzzle.auth.graph.login.contract.LoginState
 import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.event.EventHelper
+import com.puzzle.common.event.PieceEvent
 import com.puzzle.domain.model.auth.OAuthProvider
 import com.puzzle.domain.model.error.ErrorHelper
+import com.puzzle.domain.model.user.UserRole
 import com.puzzle.domain.model.user.UserRole.NONE
 import com.puzzle.domain.model.user.UserRole.PENDING
 import com.puzzle.domain.model.user.UserRole.REGISTER
@@ -84,6 +86,8 @@ class LoginViewModel @Inject constructor(
                         popUpTo = true,
                     )
                 )
+
+                UserRole.BANNED -> eventHelper.sendEvent(PieceEvent.ShowBannedDialog)
             }
         }.onFailure { errorHelper.sendError(it) }
             .also { setState { copy(isLoading = false) } }

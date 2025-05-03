@@ -10,6 +10,7 @@ import com.puzzle.domain.model.configure.ForceUpdate
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.error.HttpResponseException
 import com.puzzle.domain.model.error.HttpResponseStatus
+import com.puzzle.domain.model.error.PieceErrorCode
 import com.puzzle.domain.model.user.UserRole.NONE
 import com.puzzle.domain.model.user.UserRole.PENDING
 import com.puzzle.domain.model.user.UserRole.USER
@@ -81,12 +82,12 @@ class MainViewModel @Inject constructor(
     }
 
     private fun handleHttpError(exception: HttpResponseException) {
-        when (exception.status) {
-            HttpResponseStatus.Unauthorized -> navigationHelper.navigate(
-                TopLevelTo(
-                    AuthGraphBaseRoute
-                )
+        when (exception.errorCode) {
+            PieceErrorCode.EXPIRED_REFRESH_TOKEN -> navigationHelper.navigate(
+                TopLevelTo(AuthGraphBaseRoute)
             )
+
+            PieceErrorCode.PERMANENTLY_BANNED -> eventHelper.sendEvent(PieceEvent.ShowBannedDialog)
 
             else -> exception.msg?.let { errorMsg ->
                 eventHelper.sendEvent(

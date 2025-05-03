@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
@@ -36,8 +37,11 @@ import com.puzzle.navigation.AuthGraphBaseRoute
 import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationEvent.BottomBarTo
+import com.puzzle.navigation.NavigationEvent.To
 import com.puzzle.navigation.ProfileGraph
 import com.puzzle.navigation.Route
+import com.puzzle.navigation.SettingGraph
+import com.puzzle.presentation.dialog.BannedDialog
 import com.puzzle.presentation.network.NetworkMonitor
 import com.puzzle.presentation.network.NetworkScreen
 import com.puzzle.presentation.update.ForceUpdateDialog
@@ -92,6 +96,7 @@ class MainActivity : ComponentActivity() {
                     initialValue = ModalBottomSheetValue.Hidden,
                     skipHalfExpanded = true,
                 )
+                var showBannedDialog by rememberSaveable { mutableStateOf(false) }
 
                 LaunchedEffect(Unit) {
                     repeatOnStarted {
@@ -123,6 +128,10 @@ class MainActivity : ComponentActivity() {
                                     }
 
                                     PieceEvent.HideBottomSheet -> scope.launch { sheetState.hide() }
+
+                                    PieceEvent.ShowBannedDialog -> {
+                                        showBannedDialog = true
+                                    }
                                 }
                             }
                         }
@@ -131,6 +140,23 @@ class MainActivity : ComponentActivity() {
 
                 PieceTheme {
                     CompositionLocalProvider(LocalAnalyticsHelper provides analyticsHelper) {
+
+                        if (showBannedDialog) {
+                            BannedDialog(
+                                onInquiryClick = {
+                                    navigationHelper.navigate(
+                                        To(
+                                            SettingGraph.WebViewRoute(
+                                                title = "문의하기",
+                                                url = BuildConfig.PIECE_CHANNEL_TALK_URL
+                                            )
+                                        )
+                                    )
+                                },
+                                onFinishClick = { finish() },
+                            )
+                        }
+
                         PieceModalBottomSheet(
                             sheetState = sheetState,
                             sheetContent = bottomSheetContent,
@@ -161,7 +187,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
 
-        // 인메모리 상태에서 알림을 클릭했을 경우,
+        // 온메모리 상태에서 알림을 클릭했을 경우,
         intent.getStringExtra("notificationId")?.let { notificationId ->
             viewModel.readNotification(notificationId.toIntOrNull() ?: return@let)
             viewModel.navigationHelper.navigate(NavigationEvent.To(MatchingGraph.MatchingRoute))

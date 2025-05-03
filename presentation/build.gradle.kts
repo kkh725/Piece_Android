@@ -10,7 +10,16 @@ android {
     defaultConfig {
         val localProperties = Properties()
         localProperties.load(project.rootProject.file("local.properties").bufferedReader())
-        buildConfigField("String", "PIECE_MARKET_URL", "\"${localProperties["PIECE_MARKET_URL"]}\"")
+        buildConfigField(
+            type = "String",
+            name = "PIECE_MARKET_URL",
+            value = "\"${localProperties["PIECE_MARKET_URL"]}\"",
+        )
+        buildConfigField(
+            type = "String",
+            name = "PIECE_CHANNEL_TALK_URL",
+            value = "\"${localProperties["PIECE_CHANNEL_TALK_URL"]}\"",
+        )
     }
 
     buildFeatures {
