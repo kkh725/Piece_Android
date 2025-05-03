@@ -7,6 +7,7 @@ import com.puzzle.common.base.BaseViewModel
 import com.puzzle.domain.model.Timer
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.error.HttpResponseException
+import com.puzzle.domain.model.error.PieceErrorCode
 import com.puzzle.domain.repository.AuthRepository
 import com.puzzle.navigation.AuthGraph
 import com.puzzle.navigation.NavigationEvent
@@ -94,8 +95,14 @@ class VerificationViewModel @Inject constructor(
             }.onFailure { exception ->
                 // 인증에 실패했을 경우,
                 if (exception is HttpResponseException) {
-                    setState { copy(authCodeStatus = VerificationState.AuthCodeStatus.INVALID) }
-                    return@onFailure
+                    when (exception.errorCode) {
+                        PieceErrorCode.CODE_NOT_EXIST, PieceErrorCode.CODE_NOT_CORRECT -> {
+                            setState { copy(authCodeStatus = VerificationState.AuthCodeStatus.INVALID) }
+                            return@onFailure
+                        }
+
+                        else -> Unit
+                    }
                 }
 
                 errorHelper.sendError(exception)

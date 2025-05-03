@@ -28,6 +28,7 @@ sealed class PieceEvent {
     data object HideSnackBar : PieceEvent()
     data class ShowBottomSheet(val content: BottomSheetComposable) : PieceEvent()
     data object HideBottomSheet : PieceEvent()
+    data object ShowBannedDialog : PieceEvent()
 }
 
 

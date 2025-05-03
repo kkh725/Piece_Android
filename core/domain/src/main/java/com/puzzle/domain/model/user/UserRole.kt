@@ -11,7 +11,10 @@ enum class UserRole {
     PENDING,
 
     // 심사까지 마침
-    USER;
+    USER,
+
+    // 영구정지
+    BANNED;
 
     companion object {
         fun create(value: String?): UserRole {
