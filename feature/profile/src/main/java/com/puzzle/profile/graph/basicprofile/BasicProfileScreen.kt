@@ -788,7 +788,7 @@ private fun SelfDescriptionContent(
                 text = if (isSaveFailed) {
                     stringResource(R.string.basic_profile_required_field)
                 } else {
-                    stringResource(R.string.basic_profile_birthday_guide)
+                    stringResource(R.string.basic_profile_self_description_guide)
                 },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -953,7 +953,7 @@ private fun PhotoContent(
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
                     .size(120.dp)
-                    .then (
+                    .then(
                         if (imageUrl.isNotEmpty()) Modifier.background(PieceTheme.colors.black)
                         else Modifier
                     )
