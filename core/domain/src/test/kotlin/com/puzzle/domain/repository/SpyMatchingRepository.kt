@@ -4,7 +4,15 @@ import com.puzzle.domain.model.match.MatchInfo
 import com.puzzle.domain.model.profile.Contact
 import com.puzzle.domain.model.profile.OpponentProfile
 
-class FakeMatchingRepository : MatchingRepository {
+class SpyMatchingRepository : MatchingRepository {
+    val blockedNumbers = mutableListOf<String>()
+
+    override suspend fun blockContacts(phoneNumbers: List<String>): Result<Unit> {
+        blockedNumbers.clear()
+        blockedNumbers.addAll(phoneNumbers)
+        return Result.success(Unit)
+    }
+
     override suspend fun refuseMatch(): Result<Unit> {
         TODO("Not yet implemented")
     }
@@ -20,9 +28,6 @@ class FakeMatchingRepository : MatchingRepository {
     override suspend fun blockUser(matchId: Int): Result<Unit> {
         TODO("Not yet implemented")
     }
-
-    override suspend fun blockContacts(phoneNumbers: List<String>): Result<Unit> =
-        Result.success(Unit)
 
     override suspend fun getMatchInfo(): Result<MatchInfo> {
         TODO("Not yet implemented")
