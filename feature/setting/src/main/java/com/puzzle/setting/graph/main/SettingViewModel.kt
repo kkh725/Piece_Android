@@ -6,8 +6,8 @@ import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.toBlockSyncFormattedTime
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.AuthRepository
-import com.puzzle.domain.repository.MatchingRepository
 import com.puzzle.domain.repository.UserRepository
+import com.puzzle.domain.usecase.match.BlockPhoneNumbersUseCase
 import com.puzzle.navigation.AuthGraphBaseRoute
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationEvent.To
@@ -22,9 +22,9 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SettingViewModel @Inject constructor(
+    private val blockPhoneNumbersUseCase: BlockPhoneNumbersUseCase,
     private val authRepository: AuthRepository,
     private val userRepository: UserRepository,
-    private val matchingRepository: MatchingRepository,
     private val analyticsHelper: AnalyticsHelper,
     internal val navigationHelper: NavigationHelper,
     internal val errorHelper: ErrorHelper,
@@ -113,7 +113,7 @@ class SettingViewModel @Inject constructor(
     private fun blockContacts(phoneNumbers: List<String>) = viewModelScope.launch {
         setState { copy(isLoadingContactsBlocked = true) }
 
-        matchingRepository.blockContacts(phoneNumbers = phoneNumbers).onSuccess {
+        blockPhoneNumbersUseCase(phoneNumbers = phoneNumbers).onSuccess {
             syncBlockTime()
         }.onFailure {
             errorHelper.sendError(it)
