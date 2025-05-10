@@ -17,7 +17,7 @@ class BlockPhoneNumbersUseCase @Inject constructor(
 
     // 앞에 붙은 국가번호를 제거합니다 ex) 821012345678 -> 01012345678
     // 휴대폰 번호가 아닌 그 외의 전화번호부에 등록된 번호를 무시합니다 ex) 02112
-    fun normalizePhoneNumber(number: String): String? {
+    private fun normalizePhoneNumber(number: String): String? {
         return when {
             number.startsWith("82") && number.length >= 11 -> {
                 val stripped = "0" + number.substring(2)
