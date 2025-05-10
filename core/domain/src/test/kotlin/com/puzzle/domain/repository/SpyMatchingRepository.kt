@@ -4,6 +4,13 @@ import com.puzzle.domain.model.match.MatchInfo
 import com.puzzle.domain.model.profile.Contact
 import com.puzzle.domain.model.profile.OpponentProfile
 
+/**
+ *
+ * 이 스파이 클래스는 [com.puzzle.domain.usecase.BlockPhoneNumbersUseCaseTest] 에서 사용되며,
+ * 현재 `blockContacts()` 메서드만 실제로 구현되어 있습니다.
+ *
+ * 나머지 메서드는 사용되지 않기 때문에 [TODO()] 처리되어 있습니다.
+ */
 class SpyMatchingRepository : MatchingRepository {
     val blockedNumbers = mutableListOf<String>()
 
