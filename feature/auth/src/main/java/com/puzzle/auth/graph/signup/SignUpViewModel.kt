@@ -7,8 +7,8 @@ import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.domain.model.error.ErrorHelper
-import com.puzzle.domain.repository.MatchingRepository
 import com.puzzle.domain.repository.TermsRepository
+import com.puzzle.domain.usecase.match.BlockPhoneNumbersUseCase
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.navigation.ProfileGraph
@@ -20,11 +20,12 @@ import javax.inject.Inject
 @HiltViewModel
 class SignUpViewModel @Inject constructor(
     private val termsRepository: TermsRepository,
-    private val matchingRepository: MatchingRepository,
+    private val blockPhoneNumbersUseCase: BlockPhoneNumbersUseCase,
     private val navigationHelper: NavigationHelper,
     private val errorHelper: ErrorHelper,
     internal val eventHelper: EventHelper,
 ) : BaseViewModel<SignUpState, SignUpIntent>(SignUpState()) {
+
     init {
         fetchTerms()
     }
@@ -122,7 +123,7 @@ class SignUpViewModel @Inject constructor(
     }
 
     private fun blockContacts(phoneNumbers: List<String>) = viewModelScope.launch {
-        matchingRepository.blockContacts(phoneNumbers)
+        blockPhoneNumbersUseCase(phoneNumbers)
             .onSuccess {
                 setState { copy(isBlockContactsDone = true) }
                 delay(2100L)

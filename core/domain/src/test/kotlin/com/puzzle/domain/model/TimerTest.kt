@@ -1,6 +1,5 @@
-package com.puzzle.domain
+package com.puzzle.domain.model
 
-import com.puzzle.domain.model.Timer
 import com.puzzle.domain.model.Timer.Companion.TIMEOUT_FLAG
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
