@@ -12,6 +12,7 @@ data class MyProfileBasic(
     val smokingStatus: String,
     val snsActivityLevel: String,
     val imageUrl: String,
+    val pendingImageUrl: String?,
     val contacts: List<Contact>,
 ) {
     fun isSmoke(): Boolean = smokingStatus == SMOKE

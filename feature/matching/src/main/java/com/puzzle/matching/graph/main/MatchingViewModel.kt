@@ -63,6 +63,10 @@ class MatchingViewModel @Inject constructor(
                 when {
                     userInfo.profileStatus == ProfileStatus.REJECTED -> getRejectReason()
                     userInfo.userRole == UserRole.USER -> getMatchInfo()
+                    userInfo.userRole == UserRole.BANNED -> {
+                        eventHelper.sendEvent(PieceEvent.ShowBannedDialog)
+                        return@launch
+                    }
                     else -> Unit
                 }
 

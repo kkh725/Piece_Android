@@ -20,6 +20,7 @@ data class GetMyProfileBasicResponse(
     val smokingStatus: String?,
     val snsActivityLevel: String?,
     val imageUrl: String?,
+    val pendingImageUrl: String?,
     val contacts: List<ContactResponse>?,
 ) {
     fun toDomain() = MyProfileBasic(
@@ -34,6 +35,7 @@ data class GetMyProfileBasicResponse(
         smokingStatus = smokingStatus ?: UNKNOWN_STRING,
         snsActivityLevel = snsActivityLevel ?: UNKNOWN_STRING,
         imageUrl = imageUrl ?: UNKNOWN_STRING,
+        pendingImageUrl = pendingImageUrl,
         contacts = contacts?.map(ContactResponse::toDomain) ?: emptyList()
     )
 }

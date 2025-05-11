@@ -40,6 +40,10 @@ fun NavDestination?.shouldFullScreen(): Boolean = this?.hierarchy?.any { destina
     }
 } ?: false
 
+fun NavDestination?.isWebViewRoute(): Boolean = this?.hierarchy?.any { destination ->
+    destination.route?.startsWith(SettingGraph.WebViewRoute::class.qualifiedName ?: "") == true
+} ?: false
+
 fun NavDestination?.isRouteInHierarchy(route: KClass<*>): Boolean =
     this?.hierarchy?.any { it.hasRoute(route) } == true
 

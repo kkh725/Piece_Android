@@ -16,6 +16,7 @@ data class BasicProfileState(
     val birthdateInputState: InputState = InputState.DEFAULT,
     val imageUrl: String = "",
     val imageUrlInputState: InputState = InputState.DEFAULT,
+    val pendingImageUrl: String? = null,
     val location: String = "",
     val locationInputState: InputState = InputState.DEFAULT,
     val height: String = "",
