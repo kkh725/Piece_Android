@@ -19,11 +19,11 @@ abstract class BaseViewModel<S : UiState, E : UiIntent>(
 
     protected val currentState: S get() = _state.value
 
-    private val _events: Channel<E> = Channel(BUFFERED)
+    private val _intents: Channel<E> = Channel(BUFFERED)
     private val _reducer = Channel<S.() -> S>(BUFFERED)
 
     init {
-        _events.receiveAsFlow()
+        _intents.receiveAsFlow()
             .onEach(::processIntent)
             .launchIn(viewModelScope)
 
@@ -32,9 +32,9 @@ abstract class BaseViewModel<S : UiState, E : UiIntent>(
             .launchIn(viewModelScope)
     }
 
-    fun onIntent(event: E) = viewModelScope.launch { _events.send(event) }
+    fun onIntent(event: E) = viewModelScope.launch { _intents.send(event) }
 
-    protected abstract suspend fun processIntent(event: E)
+    protected abstract suspend fun processIntent(intent: E)
 
     protected fun setState(reduce: S.() -> S) = viewModelScope.launch {
         _reducer.send(reduce)
