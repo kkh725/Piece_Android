@@ -1,7 +1,7 @@
 package com.puzzle.domain.usecase
 
-import com.puzzle.domain.repository.SpyMatchingRepository
 import com.puzzle.domain.usecase.match.BlockPhoneNumbersUseCase
+import com.puzzle.testing.domain.repository.SpyMatchingRepository
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach

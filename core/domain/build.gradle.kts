@@ -4,6 +4,8 @@ plugins {
 }
 
 dependencies {
-    implementation(libs.coroutines.core)
     implementation(projects.core.common)
+    testImplementation(projects.core.testing)
+
+    implementation(libs.coroutines.core)
 }

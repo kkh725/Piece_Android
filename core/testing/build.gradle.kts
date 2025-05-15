@@ -1,11 +1,9 @@
 plugins {
-    id("piece.android.library")
-}
-
-android {
-    namespace = "com.puzzle.testing"
+    id("piece.kotlin.library")
 }
 
 dependencies {
     implementation(projects.core.domain)
+
+    implementation(libs.coroutines.core)
 }

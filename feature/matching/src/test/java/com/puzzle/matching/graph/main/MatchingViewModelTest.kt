@@ -13,7 +13,7 @@ import com.puzzle.testing.domain.model.match.MockMatchInfo
 import com.puzzle.testing.domain.model.timer.SpyTimer
 import com.puzzle.testing.domain.model.user.MockUserInfo
 import com.puzzle.testing.domain.repository.FakeErrorRepository
-import com.puzzle.testing.domain.repository.FakeMatchingRepository
+import com.puzzle.testing.domain.repository.SpyMatchingRepository
 import com.puzzle.testing.domain.repository.FakeUserRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -30,7 +30,7 @@ import org.junit.jupiter.params.provider.EnumSource
 class MatchingViewModelTest {
 
     private lateinit var viewModel: MatchingViewModel
-    private lateinit var matchingRepository: FakeMatchingRepository
+    private lateinit var matchingRepository: SpyMatchingRepository
     private lateinit var userRepository: FakeUserRepository
     private lateinit var timer: SpyTimer
     private lateinit var errorHelper: ErrorHelper
@@ -38,7 +38,7 @@ class MatchingViewModelTest {
 
     @BeforeEach
     fun setUp() {
-        matchingRepository = FakeMatchingRepository()
+        matchingRepository = SpyMatchingRepository()
         userRepository = FakeUserRepository()
         timer = SpyTimer()
         errorHelper = ErrorHelper(FakeErrorRepository())
