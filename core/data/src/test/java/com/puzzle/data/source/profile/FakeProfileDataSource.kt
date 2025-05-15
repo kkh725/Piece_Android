@@ -1,4 +1,4 @@
-package com.puzzle.data.fake.source.profile
+package com.puzzle.data.source.profile
 
 import com.puzzle.domain.model.profile.Contact
 import com.puzzle.domain.model.profile.MyValuePick

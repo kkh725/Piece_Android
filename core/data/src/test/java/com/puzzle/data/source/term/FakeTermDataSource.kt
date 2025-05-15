@@ -1,4 +1,4 @@
-package com.puzzle.data.fake.source.term
+package com.puzzle.data.source.term
 
 import com.puzzle.network.model.terms.LoadTermsResponse
 import com.puzzle.network.model.terms.TermResponse

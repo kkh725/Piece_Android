@@ -1,4 +1,4 @@
-package com.puzzle.data.fake.source.auth
+package com.puzzle.data.source.auth
 
 import com.puzzle.domain.model.auth.OAuthProvider
 import com.puzzle.network.model.auth.LoginOauthResponse

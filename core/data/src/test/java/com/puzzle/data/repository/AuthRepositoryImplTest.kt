@@ -1,9 +1,9 @@
 package com.puzzle.data.repository
 
-import com.puzzle.data.fake.source.auth.FakeAuthDataSource
-import com.puzzle.data.fake.source.notification.FakeNotificationDataSource
-import com.puzzle.data.fake.source.token.FakeLocalTokenDataSource
-import com.puzzle.data.fake.source.user.FakeLocalUserDataSource
+import com.puzzle.data.source.auth.FakeAuthDataSource
+import com.puzzle.data.source.notification.FakeNotificationDataSource
+import com.puzzle.data.source.token.FakeLocalTokenDataSource
+import com.puzzle.data.source.user.FakeLocalUserDataSource
 import com.puzzle.domain.model.auth.OAuthProvider
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest

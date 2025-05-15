@@ -1,4 +1,4 @@
-package com.puzzle.data.fake.source.token
+package com.puzzle.data.source.token
 
 import com.puzzle.datastore.datasource.token.LocalTokenDataSource
 import kotlinx.coroutines.flow.Flow

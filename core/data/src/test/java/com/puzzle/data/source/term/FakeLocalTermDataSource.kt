@@ -1,4 +1,4 @@
-package com.puzzle.data.fake.source.term
+package com.puzzle.data.source.term
 
 import com.puzzle.datastore.datasource.term.LocalTermDataSource
 import com.puzzle.domain.model.terms.Term

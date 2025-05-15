@@ -1,4 +1,4 @@
-package com.puzzle.testing.data
+package com.puzzle.data
 
 import com.puzzle.network.api.sse.SseClient
 import com.puzzle.network.model.profile.SseAiSummaryResponse

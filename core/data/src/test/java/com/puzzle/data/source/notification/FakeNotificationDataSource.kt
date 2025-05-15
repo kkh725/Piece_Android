@@ -1,4 +1,4 @@
-package com.puzzle.data.fake.source.notification
+package com.puzzle.data.source.notification
 
 import com.puzzle.network.model.notification.GetNotificationResponse
 import com.puzzle.network.source.notification.NotificationDataSource

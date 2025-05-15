@@ -1,11 +1,11 @@
 package com.puzzle.data.repository
 
-import com.puzzle.data.fake.FakeSseClient
-import com.puzzle.data.fake.source.profile.FakeLocalProfileDataSource
-import com.puzzle.data.fake.source.profile.FakeProfileDataSource
-import com.puzzle.data.fake.source.token.FakeLocalTokenDataSource
-import com.puzzle.data.fake.source.user.FakeLocalUserDataSource
-import com.puzzle.data.spy.image.SpyImageResizeProcessor
+import com.puzzle.data.FakeSseClient
+import com.puzzle.data.source.profile.FakeLocalProfileDataSource
+import com.puzzle.data.source.profile.FakeProfileDataSource
+import com.puzzle.data.source.token.FakeLocalTokenDataSource
+import com.puzzle.data.source.user.FakeLocalUserDataSource
+import com.puzzle.data.image.SpyImageResizeProcessor
 import com.puzzle.domain.model.profile.Contact
 import com.puzzle.domain.model.profile.ContactType
 import com.puzzle.domain.model.profile.MyValuePick

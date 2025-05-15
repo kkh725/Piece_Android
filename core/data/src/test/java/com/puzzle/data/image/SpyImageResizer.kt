@@ -1,6 +1,5 @@
-package com.puzzle.data.spy.image
+package com.puzzle.data.image
 
-import com.puzzle.data.image.ImageResizeProcessor
 import java.io.ByteArrayInputStream
 import java.io.InputStream
 
