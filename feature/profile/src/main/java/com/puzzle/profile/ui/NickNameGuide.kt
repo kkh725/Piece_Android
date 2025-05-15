@@ -37,12 +37,14 @@ enum class NickNameGuide(
     );
 
     companion object {
+        private const val MIN_NICK_NAME_INPUT_LENGTH: Int = 1
         private const val MAX_NICK_NAME_INPUT_LENGTH: Int = 6
 
         fun fromLengthCheck(nickName: String): NickNameGuide =
             if (nickName.length > MAX_NICK_NAME_INPUT_LENGTH) LENGTH_EXCEEDED_ERROR
             else LENGTH_GUIDE
 
-        fun isSavable(nickName: String): Boolean = nickName.length in 1..MAX_NICK_NAME_INPUT_LENGTH
+        fun isSavable(nickName: String): Boolean =
+            nickName.length in MIN_NICK_NAME_INPUT_LENGTH..MAX_NICK_NAME_INPUT_LENGTH
     }
 }
