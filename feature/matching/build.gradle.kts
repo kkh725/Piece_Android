@@ -12,4 +12,5 @@ dependencies {
     implementation(libs.lottie.compose)
     implementation(libs.coil.compose)
     implementation(libs.coil.network)
+    testImplementation(project(":core:testing"))
 }
