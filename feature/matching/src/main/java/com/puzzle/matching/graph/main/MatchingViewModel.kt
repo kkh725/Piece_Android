@@ -6,11 +6,11 @@ import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.event.SnackBarType
 import com.puzzle.common.getRemainingTimeInSec
-import com.puzzle.domain.model.timer.Timer
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.error.HttpResponseException
 import com.puzzle.domain.model.error.HttpResponseStatus
 import com.puzzle.domain.model.match.MatchStatus
+import com.puzzle.domain.model.timer.Timer
 import com.puzzle.domain.model.user.ProfileStatus
 import com.puzzle.domain.model.user.UserRole
 import com.puzzle.domain.repository.MatchingRepository
@@ -24,6 +24,8 @@ import com.puzzle.navigation.NavigationHelper
 import com.puzzle.navigation.NotificationRoute
 import com.puzzle.navigation.ProfileGraph
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -36,6 +38,7 @@ class MatchingViewModel @Inject constructor(
     private val errorHelper: ErrorHelper,
     internal val eventHelper: EventHelper,
     internal val navigationHelper: NavigationHelper,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Main,
 ) : BaseViewModel<MatchingState, MatchingIntent>(MatchingState()) {
 
     private var timerJob: Job? = null
@@ -55,7 +58,7 @@ class MatchingViewModel @Inject constructor(
         }
     }
 
-    internal fun initMatchInfo() = viewModelScope.launch {
+    internal fun initMatchInfo() = viewModelScope.launch(dispatcher) {
         userRepository.getUserInfo()
             .onSuccess { userInfo ->
                 setState { copy(userRole = userInfo.userRole) }
@@ -67,6 +70,7 @@ class MatchingViewModel @Inject constructor(
                         eventHelper.sendEvent(PieceEvent.ShowBannedDialog)
                         return@launch
                     }
+
                     else -> Unit
                 }
 
@@ -141,7 +145,7 @@ class MatchingViewModel @Inject constructor(
         navigationHelper.navigate(To(MatchingGraph.ContactRoute))
 
     private fun checkMatchingPiece() {
-        viewModelScope.launch {
+        viewModelScope.launch(dispatcher) {
             matchingRepository.checkMatchingPiece()
                 .onSuccess {
                     setState { copy(matchInfo = matchInfo?.copy(matchStatus = MatchStatus.WAITING)) }
@@ -172,7 +176,7 @@ class MatchingViewModel @Inject constructor(
     private fun startTimer() {
         timerJob?.cancel()
 
-        timerJob = viewModelScope.launch {
+        timerJob = viewModelScope.launch(dispatcher) {
             timer.startTimer(getRemainingTimeInSec())
                 .collect { remainTimeInSec ->
                     setState { copy(remainWaitingTimeInSec = remainTimeInSec) }

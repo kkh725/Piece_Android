@@ -4,16 +4,17 @@ import com.puzzle.domain.model.match.MatchInfo
 import com.puzzle.domain.model.profile.Contact
 import com.puzzle.domain.model.profile.OpponentProfile
 import com.puzzle.domain.repository.MatchingRepository
+import com.puzzle.testing.domain.model.match.MockMatchInfo
 
 class FakeMatchingRepository : MatchingRepository {
 
-    private var matchInfo: MatchInfo? = null
+    private var matchInfoResult: Result<MatchInfo> = Result.success(MockMatchInfo.default())
     private var opponentProfile: OpponentProfile? = null
     private var isFirstMatchingValue: Boolean = false
     private var isNewMatchingValue: Boolean = true
 
-    fun setMatchInfo(info: MatchInfo) {
-        this.matchInfo = info
+    fun setMatchInfoResult(result: Result<MatchInfo>) {
+        matchInfoResult = result
     }
 
     fun setOpponentProfile(profile: OpponentProfile) {
@@ -40,11 +41,7 @@ class FakeMatchingRepository : MatchingRepository {
     override suspend fun checkMatchingPiece(): Result<Unit> = Result.success(Unit)
     override suspend fun acceptMatching(): Result<Unit> = Result.success(Unit)
 
-    override suspend fun getMatchInfo(): Result<MatchInfo> {
-        return matchInfo?.let { Result.success(it) }
-            ?: Result.failure(IllegalStateException("MatchInfo not set"))
-    }
-
+    override suspend fun getMatchInfo(): Result<MatchInfo> = matchInfoResult
     override suspend fun getOpponentProfile(): Result<OpponentProfile> {
         return opponentProfile?.let { Result.success(it) }
             ?: Result.failure(IllegalStateException("OpponentProfile not set"))
