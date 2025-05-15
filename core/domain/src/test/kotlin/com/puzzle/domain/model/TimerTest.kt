@@ -1,8 +1,8 @@
-package com.puzzle.domain
+package com.puzzle.domain.model
 
 import com.puzzle.domain.model.timer.Timer
+import com.puzzle.domain.model.timer.Timer.Companion.TIMEOUT_FLAG
 import com.puzzle.domain.model.timer.TimerImpl
-import com.puzzle.domain.model.timer.TimerImpl.Companion.TIMEOUT_FLAG
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions
