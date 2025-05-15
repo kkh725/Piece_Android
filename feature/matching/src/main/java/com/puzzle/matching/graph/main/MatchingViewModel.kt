@@ -6,6 +6,7 @@ import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.event.SnackBarType
 import com.puzzle.common.getRemainingTimeInSec
+import com.puzzle.common.ui.MainDispatcher
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.error.HttpResponseException
 import com.puzzle.domain.model.error.HttpResponseStatus
@@ -25,7 +26,6 @@ import com.puzzle.navigation.NotificationRoute
 import com.puzzle.navigation.ProfileGraph
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -38,7 +38,7 @@ class MatchingViewModel @Inject constructor(
     private val errorHelper: ErrorHelper,
     internal val eventHelper: EventHelper,
     internal val navigationHelper: NavigationHelper,
-    private val dispatcher: CoroutineDispatcher = Dispatchers.Main,
+    @MainDispatcher private val dispatcher: CoroutineDispatcher,
 ) : BaseViewModel<MatchingState, MatchingIntent>(MatchingState()) {
 
     private var timerJob: Job? = null
