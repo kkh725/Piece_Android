@@ -16,7 +16,7 @@ import com.puzzle.testing.domain.repository.FakeErrorRepository
 import com.puzzle.testing.domain.repository.FakeMatchingRepository
 import com.puzzle.testing.domain.repository.FakeUserRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -34,7 +34,7 @@ class MatchingViewModelTest {
     private lateinit var userRepository: FakeUserRepository
     private lateinit var timer: SpyTimer
     private lateinit var errorHelper: ErrorHelper
-    private val testDispatcher = StandardTestDispatcher()
+    private val testDispatcher = UnconfinedTestDispatcher()
 
     @BeforeEach
     fun setUp() {
