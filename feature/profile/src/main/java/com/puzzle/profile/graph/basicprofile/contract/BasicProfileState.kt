@@ -34,26 +34,21 @@ data class BasicProfileState(
 ) : UiState {
     val usingSnsPlatforms = contacts.map { it.type }.toSet()
 
-    val isInputFieldIncomplete: Boolean = contactsInputState == InputState.WARNING ||
-            isSmokeInputState == InputState.WARNING ||
-            isSnsActiveInputState == InputState.WARNING ||
-            descriptionInputState == InputState.WARNING ||
-            birthdateInputState == InputState.WARNING ||
-            locationInputState == InputState.WARNING ||
-            heightInputState == InputState.WARNING ||
-            weightInputState == InputState.WARNING ||
-            jobInputState == InputState.WARNING ||
-            imageUrlInputState == InputState.WARNING ||
-            (nickNameGuide != NickNameGuide.AVAILABLE
-                    && nickNameGuide != NickNameGuide.DEFAULT)
+    val isInputFieldIncomplete: Boolean
+        get() = listOf(
+            descriptionInputState,
+            birthdateInputState,
+            locationInputState,
+            heightInputState,
+            weightInputState,
+            jobInputState,
+            imageUrlInputState,
+            isSmokeInputState,
+            isSnsActiveInputState,
+            contactsInputState
+        ).any { it == InputState.WARNING } || !nickNameGuide.isValidForSave(nickname)
 
-    val nickNameStateInSavingProfile: NickNameGuide = when {
-        nickNameGuide == NickNameGuide.AVAILABLE -> NickNameGuide.DEFAULT
-        nickNameGuide == NickNameGuide.DEFAULT -> nickNameGuide
-        nickname.isBlank() -> NickNameGuide.REQUIRED_FIELD
-        nickNameGuide == NickNameGuide.LENGTH_GUIDE -> NickNameGuide.DUPLICATE_CHECK_REQUIRED
-        else -> nickNameGuide
-    }
+    val nickNameStateInSavingProfile: NickNameGuide get() = nickNameGuide.resolveFinalState(nickname)
 
     enum class ScreenState {
         EDITING,

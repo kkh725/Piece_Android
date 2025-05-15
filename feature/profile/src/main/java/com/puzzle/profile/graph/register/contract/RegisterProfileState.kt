@@ -33,12 +33,7 @@ data class RegisterProfileState(
     val isSmokeInputState: InputState = InputState.DEFAULT,
     val isSnsActive: Boolean? = null,
     val isSnsActiveInputState: InputState = InputState.DEFAULT,
-    val contacts: List<Contact> = listOf(
-        Contact(
-            type = ContactType.KAKAO_TALK_ID,
-            content = "",
-        )
-    ),
+    val contacts: List<Contact> = listOf(Contact(type = ContactType.KAKAO_TALK_ID, content = "")),
     val contactsInputState: InputState = InputState.DEFAULT,
     val valuePicks: List<ValuePickRegisterRO> = emptyList(),
     val valueTalks: List<ValueTalkRegisterRO> = emptyList(),
@@ -47,28 +42,22 @@ data class RegisterProfileState(
     val isValueTalkComplete: Boolean get() = valueTalks.find { it.answer.length < 30 } == null
     val usingSnsPlatforms = contacts.map { it.type }.toSet()
 
-    val isInputFieldIncomplete: Boolean = contacts.isEmpty() ||
-            descriptionInputState == InputState.WARNING ||
-            birthdateInputState == InputState.WARNING ||
-            locationInputState == InputState.WARNING ||
-            heightInputState == InputState.WARNING ||
-            weightInputState == InputState.WARNING ||
-            jobInputState == InputState.WARNING ||
-            imageUrlInputState == InputState.WARNING ||
-            contactsInputState == InputState.WARNING ||
-            isSnsActiveInputState == InputState.WARNING ||
-            isSmokeInputState == InputState.WARNING ||
-            (nickNameGuide != NickNameGuide.AVAILABLE
-                    && nickNameGuide != NickNameGuide.DEFAULT)
+    val isInputFieldIncomplete: Boolean
+        get() = listOf(
+            descriptionInputState,
+            birthdateInputState,
+            locationInputState,
+            heightInputState,
+            weightInputState,
+            jobInputState,
+            imageUrlInputState,
+            isSmokeInputState,
+            isSnsActiveInputState,
+            contactsInputState
+        ).any { it == InputState.WARNING } || !nickNameGuide.isValidForSave(nickname)
 
-    val nickNameStateInSavingProfile: NickNameGuide =
-        when {
-            nickNameGuide == NickNameGuide.AVAILABLE -> nickNameGuide
-            nickNameGuide == NickNameGuide.DEFAULT -> nickNameGuide
-            nickname.isBlank() -> NickNameGuide.REQUIRED_FIELD
-            nickNameGuide == NickNameGuide.LENGTH_GUIDE -> NickNameGuide.DUPLICATE_CHECK_REQUIRED
-            else -> nickNameGuide
-        }
+
+    val nickNameStateInSavingProfile: NickNameGuide get() = nickNameGuide.resolveFinalState(nickname)
 
     enum class Page(val title: String) {
         BASIC_PROFILE(title = ""),

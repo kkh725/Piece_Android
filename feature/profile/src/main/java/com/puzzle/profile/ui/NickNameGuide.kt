@@ -36,6 +36,20 @@ enum class NickNameGuide(
         guideMessageId = R.string.basic_profile_nickname_duplicate_check_required
     );
 
+    fun isValidForSave(nickname: String): Boolean {
+        return this == NickNameGuide.AVAILABLE || this == NickNameGuide.DEFAULT
+    }
+
+    fun resolveFinalState(nickname: String): NickNameGuide {
+        return when {
+            this == NickNameGuide.AVAILABLE -> NickNameGuide.DEFAULT
+            this == NickNameGuide.DEFAULT -> this
+            nickname.isBlank() -> NickNameGuide.REQUIRED_FIELD
+            this == NickNameGuide.LENGTH_GUIDE -> NickNameGuide.DUPLICATE_CHECK_REQUIRED
+            else -> this
+        }
+    }
+
     companion object {
         private const val MIN_NICK_NAME_INPUT_LENGTH: Int = 1
         private const val MAX_NICK_NAME_INPUT_LENGTH: Int = 6
