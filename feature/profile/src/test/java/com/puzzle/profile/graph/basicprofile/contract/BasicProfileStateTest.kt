@@ -1,7 +1,7 @@
 package com.puzzle.profile.graph.basicprofile.contract
 
 import com.puzzle.profile.ui.InputState
-import com.puzzle.profile.ui.NickNameGuideMessage
+import com.puzzle.profile.ui.NickNameGuide
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -20,7 +20,7 @@ class BasicProfileStateTest {
             isSmokeInputState = InputState.DEFAULT,
             isSnsActiveInputState = InputState.DEFAULT,
             contactsInputState = InputState.DEFAULT,
-            nickNameGuideMessage = NickNameGuideMessage.AVAILABLE
+            nickNameGuide = NickNameGuide.AVAILABLE
         )
     }
 
@@ -172,7 +172,7 @@ class BasicProfileStateTest {
     fun `닉네임 중복 검사를 하지 않으면 경고한다`() {
         // given
         val state =
-            correctState().copy(nickNameGuideMessage = NickNameGuideMessage.LENGTH_GUIDE)
+            correctState().copy(nickNameGuide = NickNameGuide.LENGTH_GUIDE)
 
         // when
         val actual = state.isInputFieldIncomplete

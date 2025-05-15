@@ -7,7 +7,7 @@ import com.puzzle.domain.model.user.UserRole
 import com.puzzle.profile.graph.register.model.ValuePickRegisterRO
 import com.puzzle.profile.graph.register.model.ValueTalkRegisterRO
 import com.puzzle.profile.ui.InputState
-import com.puzzle.profile.ui.NickNameGuideMessage
+import com.puzzle.profile.ui.NickNameGuide
 
 data class RegisterProfileState(
     val userRole: UserRole = UserRole.REGISTER,
@@ -16,7 +16,7 @@ data class RegisterProfileState(
     val imageUrlInputState: InputState = InputState.DEFAULT,
     val nickname: String = "",
     val isCheckingButtonEnabled: Boolean = false,
-    val nickNameGuideMessage: NickNameGuideMessage = NickNameGuideMessage.LENGTH_GUIDE,
+    val nickNameGuide: NickNameGuide = NickNameGuide.LENGTH_GUIDE,
     val description: String = "",
     val descriptionInputState: InputState = InputState.DEFAULT,
     val birthdate: String = "",
@@ -58,16 +58,16 @@ data class RegisterProfileState(
             contactsInputState == InputState.WARNING ||
             isSnsActiveInputState == InputState.WARNING ||
             isSmokeInputState == InputState.WARNING ||
-            (nickNameGuideMessage != NickNameGuideMessage.AVAILABLE
-                    && nickNameGuideMessage != NickNameGuideMessage.DEFAULT)
+            (nickNameGuide != NickNameGuide.AVAILABLE
+                    && nickNameGuide != NickNameGuide.DEFAULT)
 
-    val nickNameStateInSavingProfile: NickNameGuideMessage =
+    val nickNameStateInSavingProfile: NickNameGuide =
         when {
-            nickNameGuideMessage == NickNameGuideMessage.AVAILABLE -> nickNameGuideMessage
-            nickNameGuideMessage == NickNameGuideMessage.DEFAULT -> nickNameGuideMessage
-            nickname.isBlank() -> NickNameGuideMessage.REQUIRED_FIELD
-            nickNameGuideMessage == NickNameGuideMessage.LENGTH_GUIDE -> NickNameGuideMessage.DUPLICATE_CHECK_REQUIRED
-            else -> nickNameGuideMessage
+            nickNameGuide == NickNameGuide.AVAILABLE -> nickNameGuide
+            nickNameGuide == NickNameGuide.DEFAULT -> nickNameGuide
+            nickname.isBlank() -> NickNameGuide.REQUIRED_FIELD
+            nickNameGuide == NickNameGuide.LENGTH_GUIDE -> NickNameGuide.DUPLICATE_CHECK_REQUIRED
+            else -> nickNameGuide
         }
 
     enum class Page(val title: String) {

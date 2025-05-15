@@ -24,7 +24,7 @@ import com.puzzle.profile.ui.InputState.Companion.getContactsInputState
 import com.puzzle.profile.ui.InputState.Companion.getHeightInputState
 import com.puzzle.profile.ui.InputState.Companion.getStringInputState
 import com.puzzle.profile.ui.InputState.Companion.getWeightInputState
-import com.puzzle.profile.ui.NickNameGuideMessage
+import com.puzzle.profile.ui.NickNameGuide
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -93,7 +93,7 @@ class BasicProfileViewModel @Inject constructor(
     private fun saveBasicProfile() {
         viewModelScope.launch {
             val updatedState = currentState.copy(
-                nickNameGuideMessage = currentState.nickNameStateInSavingProfile,
+                nickNameGuide = currentState.nickNameStateInSavingProfile,
                 descriptionInputState = getStringInputState(currentState.description),
                 imageUrlInputState = getStringInputState(currentState.imageUrl),
                 birthdateInputState = getBirthDateInputState(currentState.birthdate),
@@ -151,8 +151,8 @@ class BasicProfileViewModel @Inject constructor(
                 setState {
                     copy(
                         isCheckingButtonEnabled = !result,
-                        nickNameGuideMessage = if (result) NickNameGuideMessage.AVAILABLE
-                        else NickNameGuideMessage.ALREADY_IN_USE,
+                        nickNameGuide = if (result) NickNameGuide.AVAILABLE
+                        else NickNameGuide.ALREADY_IN_USE,
                     )
                 }
             }.onFailure { errorHelper.sendError(it) }
@@ -163,12 +163,12 @@ class BasicProfileViewModel @Inject constructor(
         setState {
             val newState = copy(
                 nickname = nickName,
-                nickNameGuideMessage = if (nickName.length > 6) NickNameGuideMessage.LENGTH_EXCEEDED_ERROR
-                else NickNameGuideMessage.LENGTH_GUIDE,
+                nickNameGuide = NickNameGuide.fromLengthCheck(nickname),
             )
 
             val isProfileEdited = newState != initialState
-            val isCheckingButtonEnabled = isProfileEdited && (nickName.length in 1..6)
+            val isCheckingButtonEnabled = isProfileEdited
+                    && NickNameGuide.isSavable(nickName)
 
             newState.copy(
                 profileScreenState = if (isProfileEdited) ScreenState.EDITING else profileScreenState,
@@ -182,7 +182,6 @@ class BasicProfileViewModel @Inject constructor(
             val newState = copy(description = description)
 
             val isProfileEdited = newState != initialState
-
             newState.copy(
                 profileScreenState = if (isProfileEdited) ScreenState.EDITING else profileScreenState,
                 descriptionInputState = InputState.DEFAULT,
@@ -221,7 +220,6 @@ class BasicProfileViewModel @Inject constructor(
             val newState = copy(weight = weight)
 
             val isProfileEdited = newState != initialState
-
             newState.copy(
                 profileScreenState = if (isProfileEdited) ScreenState.EDITING else profileScreenState,
                 weightInputState = getWeightInputState(

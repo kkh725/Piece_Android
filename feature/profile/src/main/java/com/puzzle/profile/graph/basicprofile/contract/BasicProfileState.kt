@@ -3,13 +3,13 @@ package com.puzzle.profile.graph.basicprofile.contract
 import com.puzzle.common.base.UiState
 import com.puzzle.domain.model.profile.Contact
 import com.puzzle.profile.ui.InputState
-import com.puzzle.profile.ui.NickNameGuideMessage
+import com.puzzle.profile.ui.NickNameGuide
 
 data class BasicProfileState(
     val profileScreenState: ScreenState = ScreenState.SAVED,
     val nickname: String = "",
     val isCheckingButtonEnabled: Boolean = false,
-    val nickNameGuideMessage: NickNameGuideMessage = NickNameGuideMessage.DEFAULT,
+    val nickNameGuide: NickNameGuide = NickNameGuide.DEFAULT,
     val description: String = "",
     val descriptionInputState: InputState = InputState.DEFAULT,
     val birthdate: String = "",
@@ -44,15 +44,15 @@ data class BasicProfileState(
             weightInputState == InputState.WARNING ||
             jobInputState == InputState.WARNING ||
             imageUrlInputState == InputState.WARNING ||
-            (nickNameGuideMessage != NickNameGuideMessage.AVAILABLE
-                    && nickNameGuideMessage != NickNameGuideMessage.DEFAULT)
+            (nickNameGuide != NickNameGuide.AVAILABLE
+                    && nickNameGuide != NickNameGuide.DEFAULT)
 
-    val nickNameStateInSavingProfile: NickNameGuideMessage = when {
-        nickNameGuideMessage == NickNameGuideMessage.AVAILABLE -> NickNameGuideMessage.DEFAULT
-        nickNameGuideMessage == NickNameGuideMessage.DEFAULT -> nickNameGuideMessage
-        nickname.isBlank() -> NickNameGuideMessage.REQUIRED_FIELD
-        nickNameGuideMessage == NickNameGuideMessage.LENGTH_GUIDE -> NickNameGuideMessage.DUPLICATE_CHECK_REQUIRED
-        else -> nickNameGuideMessage
+    val nickNameStateInSavingProfile: NickNameGuide = when {
+        nickNameGuide == NickNameGuide.AVAILABLE -> NickNameGuide.DEFAULT
+        nickNameGuide == NickNameGuide.DEFAULT -> nickNameGuide
+        nickname.isBlank() -> NickNameGuide.REQUIRED_FIELD
+        nickNameGuide == NickNameGuide.LENGTH_GUIDE -> NickNameGuide.DUPLICATE_CHECK_REQUIRED
+        else -> nickNameGuide
     }
 
     enum class ScreenState {

@@ -66,7 +66,7 @@ import com.puzzle.domain.model.profile.ContactType
 import com.puzzle.profile.graph.basicprofile.contract.BasicProfileIntent
 import com.puzzle.profile.graph.basicprofile.contract.BasicProfileState
 import com.puzzle.profile.ui.InputState
-import com.puzzle.profile.ui.NickNameGuideMessage
+import com.puzzle.profile.ui.NickNameGuide
 import com.puzzle.profile.ui.bottomsheet.ContactBottomSheet
 import com.puzzle.profile.ui.bottomsheet.JobBottomSheet
 import com.puzzle.profile.ui.bottomsheet.LocationBottomSheet
@@ -234,7 +234,7 @@ private fun BasicProfileScreen(
             NickNameContent(
                 scrollState = scrollState,
                 nickName = state.nickname,
-                nickNameGuideMessage = state.nickNameGuideMessage,
+                nickNameGuide = state.nickNameGuide,
                 isCheckingButtonAvailable = state.isCheckingButtonEnabled,
                 onNickNameChanged = onNickNameChanged,
                 onDuplicationCheckClick = onDuplicationCheckClick,
@@ -822,7 +822,7 @@ private fun SelfDescriptionContent(
 private fun NickNameContent(
     scrollState: ScrollState,
     nickName: String,
-    nickNameGuideMessage: NickNameGuideMessage,
+    nickNameGuide: NickNameGuide,
     isCheckingButtonAvailable: Boolean,
     onDuplicationCheckClick: () -> Unit,
     onNickNameChanged: (String) -> Unit,
@@ -833,11 +833,11 @@ private fun NickNameContent(
     var isInputFocused by remember { mutableStateOf(false) }
     val isGuideMessageVisible: Boolean = isInputFocused ||
             nickName.isNotBlank() ||
-            nickNameGuideMessage.inputState == InputState.WARNING
+            nickNameGuide.inputState == InputState.WARNING
 
-    val textColor = when (nickNameGuideMessage.inputState) {
+    val textColor = when (nickNameGuide.inputState) {
         InputState.DEFAULT ->
-            if (nickNameGuideMessage == NickNameGuideMessage.AVAILABLE) {
+            if (nickNameGuide == NickNameGuide.AVAILABLE) {
                 PieceTheme.colors.primaryDefault
             } else {
                 PieceTheme.colors.dark3
@@ -896,7 +896,7 @@ private fun NickNameContent(
                 .fillMaxWidth(),
         ) {
             Text(
-                text = stringResource(nickNameGuideMessage.guideMessageId),
+                text = stringResource(nickNameGuide.guideMessageId),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 style = PieceTheme.typography.bodySM,

@@ -32,7 +32,7 @@ import com.puzzle.profile.ui.InputState.Companion.getContactsInputState
 import com.puzzle.profile.ui.InputState.Companion.getHeightInputState
 import com.puzzle.profile.ui.InputState.Companion.getStringInputState
 import com.puzzle.profile.ui.InputState.Companion.getWeightInputState
-import com.puzzle.profile.ui.NickNameGuideMessage
+import com.puzzle.profile.ui.NickNameGuide
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
@@ -119,7 +119,7 @@ class RegisterProfileViewModel @Inject constructor(
                 copy(
                     description = myProfileBasic.description,
                     nickname = myProfileBasic.nickname,
-                    nickNameGuideMessage = NickNameGuideMessage.AVAILABLE,
+                    nickNameGuide = NickNameGuide.AVAILABLE,
                     birthdate = myProfileBasic.birthdate.toCompactDateString(),
                     height = myProfileBasic.height.toString(),
                     weight = myProfileBasic.weight.toString(),
@@ -398,7 +398,7 @@ class RegisterProfileViewModel @Inject constructor(
     private fun saveBasicProfile(state: RegisterProfileState) {
         val updatedState = state.copy(
             imageUrlInputState = getStringInputState(state.imageUrl),
-            nickNameGuideMessage = state.nickNameStateInSavingProfile,
+            nickNameGuide = state.nickNameStateInSavingProfile,
             descriptionInputState = getStringInputState(state.description),
             birthdateInputState = getBirthDateInputState(state.birthdate),
             locationInputState = getStringInputState(state.location),
@@ -452,11 +452,8 @@ class RegisterProfileViewModel @Inject constructor(
                     setState {
                         copy(
                             isCheckingButtonEnabled = !result,
-                            nickNameGuideMessage = if (result) {
-                                NickNameGuideMessage.AVAILABLE
-                            } else {
-                                NickNameGuideMessage.ALREADY_IN_USE
-                            },
+                            nickNameGuide = if (result) NickNameGuide.AVAILABLE
+                            else NickNameGuide.ALREADY_IN_USE,
                         )
                     }
                 }.onFailure { errorHelper.sendError(it) }
@@ -467,14 +464,10 @@ class RegisterProfileViewModel @Inject constructor(
         setState {
             val newState = copy(
                 nickname = nickName,
-                nickNameGuideMessage = if (nickName.length > 6) {
-                    NickNameGuideMessage.LENGTH_EXCEEDED_ERROR
-                } else {
-                    NickNameGuideMessage.LENGTH_GUIDE
-                },
+                nickNameGuide = NickNameGuide.fromLengthCheck(nickname),
             )
 
-            val isCheckingButtonEnabled = (nickName.length in 1..6)
+            val isCheckingButtonEnabled = NickNameGuide.isSavable(nickName)
             newState.copy(isCheckingButtonEnabled = isCheckingButtonEnabled)
         }
     }
