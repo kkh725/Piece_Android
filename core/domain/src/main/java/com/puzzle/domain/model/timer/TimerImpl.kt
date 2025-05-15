@@ -1,5 +1,7 @@
 package com.puzzle.domain.model.timer
 
+import com.puzzle.domain.model.timer.Timer.Companion.TICK_INTERVAL
+import com.puzzle.domain.model.timer.Timer.Companion.TIMEOUT_FLAG
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -16,11 +18,5 @@ class TimerImpl @Inject constructor() : Timer {
         }
 
         emit(TIMEOUT_FLAG) // 타이머 만료를 나타내는 플래그를 방출
-    }
-
-    companion object {
-        const val DEFAULT_DURATION_IN_SEC = 300L
-        const val TIMEOUT_FLAG = -1L
-        private const val TICK_INTERVAL = 1000L
     }
 }
