@@ -1,5 +1,6 @@
 package com.puzzle.build.logic
 
+import gradle.kotlin.dsl.accessors._2fb5859a04200edaf14b854c40b2e363.implementation
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.dependencies
@@ -19,7 +20,7 @@ internal fun Project.configureHiltKotlin() {
 
     val libs = extensions.libs
     dependencies {
-        "implementation"(libs.findLibrary("hilt.core").get())
+        implementation(libs.findLibrary("hilt.core").get())
         "ksp"(libs.findLibrary("hilt.compiler").get())
     }
 }

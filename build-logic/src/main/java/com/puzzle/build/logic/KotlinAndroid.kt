@@ -1,5 +1,6 @@
 package com.puzzle.build.logic
 
+import gradle.kotlin.dsl.accessors._2fb5859a04200edaf14b854c40b2e363.implementation
 import org.gradle.api.JavaVersion
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.dependencies
@@ -50,10 +51,9 @@ internal fun Project.configureKotlinAndroid() {
 
     val libs = extensions.libs
     dependencies {
-        val bom = libs.findLibrary("firebase-bom").get()
-        add("implementation", platform(bom))
-        add("implementation", libs.findLibrary("firebase-analytics").get())
-        add("implementation", libs.findLibrary("firebase-crashlytics").get())
+        implementation(platform(libs.findLibrary("firebase-bom").get()))
+        implementation(libs.findLibrary("firebase-analytics").get())
+        implementation(libs.findLibrary("firebase-crashlytics").get())
     }
 
     configureKotlin()

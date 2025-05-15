@@ -1,7 +1,9 @@
 package com.puzzle.build.logic
 
+import gradle.kotlin.dsl.accessors._2fb5859a04200edaf14b854c40b2e363.androidTestImplementation
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.dependencies
+import org.gradle.kotlin.dsl.project
 
 internal fun Project.configureTestAndroid() {
     configureTest()
@@ -16,12 +18,13 @@ internal fun Project.configureJUnitAndroid() {
 
         val libs = extensions.libs
         dependencies {
-            "androidTestImplementation"(libs.findLibrary("androidx.test.ext").get())
-            "androidTestImplementation"(libs.findLibrary("androidx.runner").get())
-            "androidTestImplementation"(libs.findLibrary("androidx.junit").get())
-            "androidTestImplementation"(libs.findLibrary("mockk-android").get())
-            "androidTestImplementation"(libs.findLibrary("mockk-agent").get())
-            "androidTestImplementation"(libs.findLibrary("coroutines-test").get())
+            androidTestImplementation(libs.findLibrary("androidx.test.ext").get())
+            androidTestImplementation(libs.findLibrary("androidx.runner").get())
+            androidTestImplementation(libs.findLibrary("androidx.junit").get())
+            androidTestImplementation(libs.findLibrary("mockk-android").get())
+            androidTestImplementation(libs.findLibrary("mockk-agent").get())
+            androidTestImplementation(libs.findLibrary("coroutines-test").get())
+            androidTestImplementation(project(":core:testing"))
         }
     }
 }
