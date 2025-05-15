@@ -99,10 +99,12 @@ class BasicProfileViewModel @Inject constructor(
                 birthdateInputState = getBirthDateInputState(currentState.birthdate),
                 locationInputState = getStringInputState(currentState.location),
                 heightInputState = getHeightInputState(
-                    fieldValue = currentState.height, isInSave = true
+                    fieldValue = currentState.height,
+                    isInSave = true,
                 ),
                 weightInputState = getWeightInputState(
-                    fieldValue = currentState.weight, isInSave = true
+                    fieldValue = currentState.weight,
+                    isInSave = true,
                 ),
                 jobInputState = getStringInputState(currentState.job),
                 isSmokeInputState = getBooleanState(currentState.isSmoke),
@@ -135,9 +137,7 @@ class BasicProfileViewModel @Inject constructor(
                 imageUrl = currentState.imageUrl,
                 contacts = currentState.contacts,
             ).onSuccess {
-                setState {
-                    copy(profileScreenState = ScreenState.SAVED)
-                }
+                setState { copy(profileScreenState = ScreenState.SAVED) }
             }.onFailure {
                 setState { copy(profileScreenState = ScreenState.SAVE_FAILED) }
                 errorHelper.sendError(it)
@@ -150,11 +150,9 @@ class BasicProfileViewModel @Inject constructor(
             profileRepository.checkNickname(currentState.nickname).onSuccess { result ->
                 setState {
                     copy(
-                        isCheckingButtonEnabled = !result, nickNameGuideMessage = if (result) {
-                            NickNameGuideMessage.AVAILABLE
-                        } else {
-                            NickNameGuideMessage.ALREADY_IN_USE
-                        }
+                        isCheckingButtonEnabled = !result,
+                        nickNameGuideMessage = if (result) NickNameGuideMessage.AVAILABLE
+                        else NickNameGuideMessage.ALREADY_IN_USE,
                     )
                 }
             }.onFailure { errorHelper.sendError(it) }
@@ -165,40 +163,29 @@ class BasicProfileViewModel @Inject constructor(
         setState {
             val newState = copy(
                 nickname = nickName,
-                nickNameGuideMessage = if (nickName.length > 6) {
-                    NickNameGuideMessage.LENGTH_EXCEEDED_ERROR
-                } else {
-                    NickNameGuideMessage.LENGTH_GUIDE
-                },
+                nickNameGuideMessage = if (nickName.length > 6) NickNameGuideMessage.LENGTH_EXCEEDED_ERROR
+                else NickNameGuideMessage.LENGTH_GUIDE,
             )
 
             val isProfileEdited = newState != initialState
             val isCheckingButtonEnabled = isProfileEdited && (nickName.length in 1..6)
 
             newState.copy(
-                profileScreenState = if (isProfileEdited) {
-                    ScreenState.EDITING
-                } else {
-                    profileScreenState
-                }, isCheckingButtonEnabled = isCheckingButtonEnabled
+                profileScreenState = if (isProfileEdited) ScreenState.EDITING else profileScreenState,
+                isCheckingButtonEnabled = isCheckingButtonEnabled,
             )
         }
     }
 
     private fun updateDescription(description: String) {
         setState {
-            val newState = copy(
-                description = description,
-            )
+            val newState = copy(description = description)
 
             val isProfileEdited = newState != initialState
 
             newState.copy(
-                profileScreenState = if (isProfileEdited) {
-                    ScreenState.EDITING
-                } else {
-                    profileScreenState
-                }, descriptionInputState = InputState.DEFAULT
+                profileScreenState = if (isProfileEdited) ScreenState.EDITING else profileScreenState,
+                descriptionInputState = InputState.DEFAULT,
             )
         }
     }
@@ -209,11 +196,8 @@ class BasicProfileViewModel @Inject constructor(
             val isProfileEdited = newState != initialState
 
             newState.copy(
-                profileScreenState = if (isProfileEdited) {
-                    ScreenState.EDITING
-                } else {
-                    profileScreenState
-                }, birthdateInputState = InputState.DEFAULT
+                profileScreenState = if (isProfileEdited) ScreenState.EDITING else profileScreenState,
+                birthdateInputState = InputState.DEFAULT,
             )
         }
     }
@@ -221,55 +205,42 @@ class BasicProfileViewModel @Inject constructor(
     private fun updateHeight(height: String) {
         setState {
             val newState = copy(height = height)
-
             val isProfileEdited = newState != initialState
-
             newState.copy(
-                profileScreenState = if (isProfileEdited) {
-                    ScreenState.EDITING
-                } else {
-                    profileScreenState
-                }, heightInputState = getHeightInputState(
-                    fieldValue = newState.height, isInSave = true
-                )
+                profileScreenState = if (isProfileEdited) ScreenState.EDITING else profileScreenState,
+                heightInputState = getHeightInputState(
+                    fieldValue = newState.height,
+                    isInSave = true,
+                ),
             )
         }
     }
 
     private fun updateWeight(weight: String) {
         setState {
-            val newState = copy(
-                weight = weight,
-            )
+            val newState = copy(weight = weight)
 
             val isProfileEdited = newState != initialState
 
             newState.copy(
-                profileScreenState = if (isProfileEdited) {
-                    ScreenState.EDITING
-                } else {
-                    profileScreenState
-                }, weightInputState = getWeightInputState(
-                    fieldValue = newState.weight, isInSave = true
-                )
+                profileScreenState = if (isProfileEdited) ScreenState.EDITING else profileScreenState,
+                weightInputState = getWeightInputState(
+                    fieldValue = newState.weight,
+                    isInSave = true,
+                ),
             )
         }
     }
 
     private fun updateJob(job: String) {
         setState {
-            val newState = copy(
-                job = job,
-            )
+            val newState = copy(job = job)
 
             val isProfileEdited = newState != initialState
 
             newState.copy(
-                profileScreenState = if (isProfileEdited) {
-                    ScreenState.EDITING
-                } else {
-                    profileScreenState
-                }, jobInputState = InputState.DEFAULT
+                profileScreenState = if (isProfileEdited) ScreenState.EDITING else profileScreenState,
+                jobInputState = InputState.DEFAULT,
             )
         }
         eventHelper.sendEvent(PieceEvent.HideBottomSheet)
@@ -277,18 +248,13 @@ class BasicProfileViewModel @Inject constructor(
 
     private fun updateLocation(location: String) {
         setState {
-            val newState = copy(
-                location = location,
-            )
+            val newState = copy(location = location)
 
             val isProfileEdited = newState != initialState
 
             newState.copy(
-                profileScreenState = if (isProfileEdited) {
-                    ScreenState.EDITING
-                } else {
-                    profileScreenState
-                }, locationInputState = InputState.DEFAULT
+                profileScreenState = if (isProfileEdited) ScreenState.EDITING else profileScreenState,
+                locationInputState = InputState.DEFAULT,
             )
         }
         eventHelper.sendEvent(PieceEvent.HideBottomSheet)
@@ -296,36 +262,24 @@ class BasicProfileViewModel @Inject constructor(
 
     private fun updateIsSmoke(isSmoke: Boolean) {
         setState {
-            val newState = copy(
-                isSmoke = isSmoke,
-            )
+            val newState = copy(isSmoke = isSmoke)
 
             val isProfileEdited = newState != initialState
 
             newState.copy(
-                profileScreenState = if (isProfileEdited) {
-                    ScreenState.EDITING
-                } else {
-                    profileScreenState
-                },
+                profileScreenState = if (isProfileEdited) ScreenState.EDITING else profileScreenState,
             )
         }
     }
 
     private fun updateIsSnsActive(isSnsActive: Boolean) {
         setState {
-            val newState = copy(
-                isSnsActive = isSnsActive,
-            )
+            val newState = copy(isSnsActive = isSnsActive)
 
             val isProfileEdited = newState != initialState
 
             newState.copy(
-                profileScreenState = if (isProfileEdited) {
-                    ScreenState.EDITING
-                } else {
-                    profileScreenState
-                },
+                profileScreenState = if (isProfileEdited) ScreenState.EDITING else profileScreenState,
             )
         }
     }
@@ -343,14 +297,9 @@ class BasicProfileViewModel @Inject constructor(
             val isProfileEdited = newState != initialState
 
             newState.copy(
-                profileScreenState = if (isProfileEdited) {
-                    ScreenState.EDITING
-                } else {
-                    profileScreenState
-                },
+                profileScreenState = if (isProfileEdited) ScreenState.EDITING else profileScreenState,
             )
         }
-
 
         eventHelper.sendEvent(PieceEvent.HideBottomSheet)
     }
@@ -369,11 +318,7 @@ class BasicProfileViewModel @Inject constructor(
             val isProfileEdited = newState != initialState
 
             newState.copy(
-                profileScreenState = if (isProfileEdited) {
-                    ScreenState.EDITING
-                } else {
-                    profileScreenState
-                },
+                profileScreenState = if (isProfileEdited) ScreenState.EDITING else profileScreenState,
             )
         }
     }
@@ -392,11 +337,7 @@ class BasicProfileViewModel @Inject constructor(
             val isProfileEdited = newState != initialState
 
             newState.copy(
-                profileScreenState = if (isProfileEdited) {
-                    ScreenState.EDITING
-                } else {
-                    profileScreenState
-                },
+                profileScreenState = if (isProfileEdited) ScreenState.EDITING else profileScreenState,
             )
         }
     }
@@ -411,11 +352,7 @@ class BasicProfileViewModel @Inject constructor(
             val isProfileEdited = newState != initialState
 
             newState.copy(
-                profileScreenState = if (isProfileEdited) {
-                    ScreenState.EDITING
-                } else {
-                    profileScreenState
-                },
+                profileScreenState = if (isProfileEdited) ScreenState.EDITING else profileScreenState,
             )
         }
     }

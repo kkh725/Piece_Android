@@ -74,5 +74,10 @@ enum class NickNameGuideMessage(
     DUPLICATE_CHECK_REQUIRED(
         inputState = InputState.WARNING,
         guideMessageId = R.string.basic_profile_nickname_duplicate_check_required
-    ),
+    );
+
+    companion object {
+        private const val MAX_NICK_NAME_INPUT_LENGTH: Int = 3
+
+    }
 }
