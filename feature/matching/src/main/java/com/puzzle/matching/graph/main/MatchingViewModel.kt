@@ -6,7 +6,7 @@ import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.event.SnackBarType
 import com.puzzle.common.getRemainingTimeInSec
-import com.puzzle.domain.model.Timer
+import com.puzzle.domain.model.timer.Timer
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.error.HttpResponseException
 import com.puzzle.domain.model.error.HttpResponseStatus

@@ -4,7 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.puzzle.auth.graph.verification.contract.VerificationIntent
 import com.puzzle.auth.graph.verification.contract.VerificationState
 import com.puzzle.common.base.BaseViewModel
-import com.puzzle.domain.model.Timer
+import com.puzzle.domain.model.timer.Timer
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.error.HttpResponseException
 import com.puzzle.domain.model.error.PieceErrorCode

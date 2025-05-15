@@ -3,7 +3,7 @@ package com.puzzle.auth.graph.verification.contract
 import com.puzzle.common.base.UiState
 import com.puzzle.common.formatTimeToMinuteSecond
 import com.puzzle.designsystem.R
-import com.puzzle.domain.model.Timer
+import com.puzzle.domain.model.timer.Timer
 import com.puzzle.domain.model.auth.OAuthProvider
 
 data class VerificationState(

@@ -48,6 +48,7 @@ class RegisterProfileViewModel @Inject constructor(
     private val errorHelper: ErrorHelper,
     private val analyticsHelper: AnalyticsHelper,
 ) : BaseViewModel<RegisterProfileState, RegisterProfileIntent>(RegisterProfileState()) {
+
     init {
         initProfileData()
     }

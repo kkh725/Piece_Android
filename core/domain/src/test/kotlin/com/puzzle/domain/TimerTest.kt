@@ -1,7 +1,8 @@
 package com.puzzle.domain
 
-import com.puzzle.domain.model.Timer
-import com.puzzle.domain.model.Timer.Companion.TIMEOUT_FLAG
+import com.puzzle.domain.model.timer.Timer
+import com.puzzle.domain.model.timer.TimerImpl
+import com.puzzle.domain.model.timer.TimerImpl.Companion.TIMEOUT_FLAG
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions
@@ -14,7 +15,7 @@ class TimerTest {
 
     @BeforeEach
     fun setUp() {
-        timer = Timer()
+        timer = TimerImpl()
     }
 
     @Test
@@ -31,7 +32,7 @@ class TimerTest {
     @Test
     fun `시간이 완료되면 타이머가 완료되었음을 나타내는 플래그를 방출한다`() = runTest {
         // when
-        val flow = Timer().startTimer(1)
+        val flow = timer.startTimer(1)
 
         // then
         val expected = listOf(1, TIMEOUT_FLAG)
