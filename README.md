@@ -109,7 +109,7 @@
 
 ## 🏗️ Module Dependency Graph
 
-![project dot](https://github.com/user-attachments/assets/41557143-7a87-435f-8c53-2372395c1e45)
+![project dot](https://github.com/user-attachments/assets/87b5fb20-2d5d-40f2-8115-3ea86449796d)
 
 <br><br>
 
