@@ -93,6 +93,8 @@ kakao = "2.20.6"
 coil = "3.1.0"
 # https://airbnb.io/lottie/#/android-compose
 lottie-compose = "6.5.2"
+# https://github.com/CanHub/Android-Image-Cropper
+androidImageCropper = "4.3.3"
 
 ## Accompanist
 # https://github.com/google/accompanist
@@ -172,6 +174,7 @@ mockk-agent = { group = "io.mockk", name = "mockk-agent", version.ref = "mockk" 
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
 coil-network = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
 lottie-compose = { module = "com.airbnb.android:lottie-compose", version.ref = "lottie-compose" }
+android-image-cropper = { module = "com.vanniktech:android-image-cropper", version.ref = "androidImageCropper" }
 
 accompanist-permission = { module = "com.google.accompanist:accompanist-permissions", version.ref = "accompanist" }
 

@@ -137,7 +137,13 @@ class BasicProfileViewModel @Inject constructor(
                 imageUrl = currentState.imageUrl,
                 contacts = currentState.contacts,
             ).onSuccess {
-                setState { copy(profileScreenState = ScreenState.SAVED) }
+                setState {
+                    copy(
+                        profileScreenState = ScreenState.SAVED,
+                        pendingImageUrl = if (initialState.imageUrl != updatedState.imageUrl) updatedState.imageUrl
+                        else null,
+                    )
+                }
             }.onFailure {
                 setState { copy(profileScreenState = ScreenState.SAVE_FAILED) }
                 errorHelper.sendError(it)

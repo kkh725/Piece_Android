@@ -40,6 +40,10 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.text.isDigitsOnly
+import com.canhub.cropper.CropImageContract
+import com.canhub.cropper.CropImageContractOptions
+import com.canhub.cropper.CropImageOptions
+import com.canhub.cropper.CropImageView
 import com.puzzle.common.ui.PieceVisibleAnimation
 import com.puzzle.common.ui.addFocusCleaner
 import com.puzzle.common.ui.animateScrollWhenFocus
@@ -788,11 +792,29 @@ private fun PhotoContent(
     val isSaveFailed: Boolean =
         profileImageUriInputState == InputState.WARNING && profileImageUri == null
 
+    val imageCropLauncher = rememberLauncherForActivityResult(CropImageContract()) { result ->
+        if (result.isSuccessful) {
+            val imageUri = result.uriContent
+            if (imageUri != null) onProfileImageChanged(imageUri.toString())
+        }
+    }
+
     val singlePhotoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
         onResult = { uri ->
             if (uri != null) {
-                onProfileImageChanged(uri.toString())
+                val cropImageOptions = CropImageOptions().apply {
+                    activityBackgroundColor = R.color.black
+                }
+
+                val cropOptions = CropImageContractOptions(
+                    uri = uri,
+                    cropImageOptions = cropImageOptions
+                ).setGuidelines(CropImageView.Guidelines.ON_TOUCH)
+                    .setCropMenuCropButtonTitle("저장")
+                    .setAspectRatio(1, 1)
+
+                imageCropLauncher.launch(cropOptions)
             }
         }
     )

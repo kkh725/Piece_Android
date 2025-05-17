@@ -1,6 +1,5 @@
 package com.puzzle.profile.graph.basicprofile
 
-import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -939,9 +938,6 @@ private fun PhotoContent(
         if (result.isSuccessful) {
             val imageUri = result.uriContent
             if (imageUri != null) onProfileImageChanged(imageUri.toString())
-        } else {
-            val exception = result.error
-            if (exception != null) Log.d("test", exception.stackTraceToString())
         }
     }
 
@@ -949,10 +945,17 @@ private fun PhotoContent(
         contract = ActivityResultContracts.PickVisualMedia(),
         onResult = { uri ->
             if (uri != null) {
+                val cropImageOptions = CropImageOptions().apply {
+                    activityBackgroundColor = R.color.black
+                }
+
                 val cropOptions = CropImageContractOptions(
                     uri = uri,
-                    cropImageOptions = CropImageOptions(),
+                    cropImageOptions = cropImageOptions
                 ).setGuidelines(CropImageView.Guidelines.ON_TOUCH)
+                    .setCropMenuCropButtonTitle("저장")
+                    .setAspectRatio(1, 1)
+
                 imageCropLauncher.launch(cropOptions)
             }
         }
