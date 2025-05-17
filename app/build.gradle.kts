@@ -68,12 +68,12 @@ baselineProfile {
 }
 
 dependencies {
-    implementation(libs.kakao.user)
-    implementation(libs.firebase.messaging)
-    implementation(libs.androidx.profileinstaller)
-
-    baselineProfile(projects.benchmarks)
     implementation(projects.presentation)
     implementation(projects.core.data)
     implementation(projects.core.domain)
+    baselineProfile(projects.benchmarks)
+
+    implementation(libs.kakao.user)
+    implementation(libs.firebase.messaging)
+    implementation(libs.androidx.profileinstaller)
 }
