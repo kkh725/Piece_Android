@@ -17,7 +17,7 @@ interface ProfileRepository {
     suspend fun loadValuePickQuestions(): Result<List<ValuePickQuestion>>
     suspend fun loadValueTalkQuestions(): Result<List<ValueTalkQuestion>>
     suspend fun getValueTalkQuestions(): Result<List<ValueTalkQuestion>>
-    suspend fun getMyProfileBasic(): Result<MyProfileBasic>
+    suspend fun loadMyProfileBasic(): Result<MyProfileBasic>
     suspend fun getMyValueTalks(): Result<List<MyValueTalk>>
     suspend fun getMyValuePicks(): Result<List<MyValuePick>>
 

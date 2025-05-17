@@ -18,6 +18,7 @@ import com.puzzle.domain.model.profile.ValueTalkQuestion
 import com.puzzle.domain.repository.ProfileRepository
 import com.puzzle.network.api.sse.SseClient
 import com.puzzle.network.model.UNKNOWN_INT
+import com.puzzle.network.model.profile.GetMyProfileBasicResponse
 import com.puzzle.network.model.profile.SseAiSummaryResponse
 import com.puzzle.network.source.profile.ProfileDataSource
 import kotlinx.coroutines.coroutineScope
@@ -49,11 +50,6 @@ class ProfileRepositoryImpl @Inject constructor(
             val localValueTalkQuestions = localProfileDataSource.valueTalkQuestions.firstOrNull()
             localValueTalkQuestions ?: loadValueTalkQuestions().getOrThrow()
         }
-
-    override suspend fun getMyProfileBasic(): Result<MyProfileBasic> = suspendRunCatching {
-        val localMyProfileBasic = localProfileDataSource.myProfileBasic.firstOrNull()
-        localMyProfileBasic ?: loadMyProfileBasic().getOrThrow()
-    }
 
     override suspend fun getMyValueTalks(): Result<List<MyValueTalk>> = suspendRunCatching {
         val localMyValueTalks = localProfileDataSource.myValueTalks.firstOrNull()
@@ -101,12 +97,8 @@ class ProfileRepositoryImpl @Inject constructor(
         valuePicks
     }
 
-    private suspend fun loadMyProfileBasic(): Result<MyProfileBasic> = suspendRunCatching {
-        val profileBasic = profileDataSource.getMyProfileBasic().getOrThrow().toDomain()
-
-        localProfileDataSource.setMyProfileBasic(profileBasic)
-        profileBasic
-    }
+    override suspend fun loadMyProfileBasic(): Result<MyProfileBasic> =
+        profileDataSource.getMyProfileBasic().map(GetMyProfileBasicResponse::toDomain)
 
     override suspend fun updateMyValueTalks(valueTalks: List<MyValueTalk>): Result<List<MyValueTalk>> =
         suspendRunCatching {
@@ -145,7 +137,7 @@ class ProfileRepositoryImpl @Inject constructor(
             }
         } else imageUrl
 
-        val updatedProfileBasic = profileDataSource.updateMyProfileBasic(
+        profileDataSource.updateMyProfileBasic(
             description = description,
             nickname = nickname,
             birthdate = birthdate,
@@ -158,9 +150,6 @@ class ProfileRepositoryImpl @Inject constructor(
             imageUrl = uploadedImageUrl,
             contacts = contacts
         ).getOrThrow().toDomain()
-
-        localProfileDataSource.setMyProfileBasic(updatedProfileBasic)
-        updatedProfileBasic
     }
 
     override suspend fun updateAiSummary(profileTalkId: Int, summary: String): Result<Unit> =

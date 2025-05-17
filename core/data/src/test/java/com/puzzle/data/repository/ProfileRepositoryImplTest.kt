@@ -1,11 +1,11 @@
 package com.puzzle.data.repository
 
 import com.puzzle.data.FakeSseClient
+import com.puzzle.data.image.SpyImageResizeProcessor
 import com.puzzle.data.source.profile.FakeLocalProfileDataSource
 import com.puzzle.data.source.profile.FakeProfileDataSource
 import com.puzzle.data.source.token.FakeLocalTokenDataSource
 import com.puzzle.data.source.user.FakeLocalUserDataSource
-import com.puzzle.data.image.SpyImageResizeProcessor
 import com.puzzle.domain.model.profile.Contact
 import com.puzzle.domain.model.profile.ContactType
 import com.puzzle.domain.model.profile.MyValuePick
@@ -204,37 +204,6 @@ class ProfileRepositoryImplTest {
         val storedValuePicks = localProfileDataSource.myValuePicks.first()
         assertEquals(updatedValuePicks, storedValuePicks)
         assertEquals(updatedValuePicks, result.getOrNull())
-    }
-
-    @Test
-    fun `프로필 기본 정보 업데이트 시 로컬에 저장된다`() = runTest {
-        // given
-        val contacts = listOf(
-            Contact(ContactType.KAKAO_TALK_ID, "user123"),
-            Contact(ContactType.PHONE_NUMBER, "010-1234-5678")
-        )
-
-        // when
-        val result = profileRepository.updateMyProfileBasic(
-            description = "새로운 자기소개",
-            nickname = "업데이트된닉네임",
-            birthdate = "1995-01-01",
-            height = 180,
-            weight = 75,
-            location = "서울 강남구",
-            job = "소프트웨어 엔지니어",
-            smokingStatus = "비흡연",
-            snsActivityLevel = "보통",
-            imageUrl = "updated_profile_image.jpg",
-            contacts = contacts
-        )
-
-        // then
-        val storedProfileBasic = localProfileDataSource.myProfileBasic.first()
-
-        // 반환된 결과와 로컬에 저장된 프로필이 일치하는지 확인
-        val updatedProfileBasic = result.getOrNull()
-        assertEquals(updatedProfileBasic, storedProfileBasic)
     }
 
     @Test

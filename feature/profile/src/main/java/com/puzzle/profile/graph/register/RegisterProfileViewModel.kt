@@ -115,7 +115,7 @@ class RegisterProfileViewModel @Inject constructor(
     }
 
     private suspend fun updateProfileBasic() {
-        profileRepository.getMyProfileBasic().onSuccess { myProfileBasic ->
+        profileRepository.loadMyProfileBasic().onSuccess { myProfileBasic ->
             setState {
                 copy(
                     description = myProfileBasic.description,
@@ -343,7 +343,7 @@ class RegisterProfileViewModel @Inject constructor(
 
     private suspend fun loadMyProfile() = coroutineScope {
         val profileBasicJob = launch {
-            profileRepository.getMyProfileBasic()
+            profileRepository.loadMyProfileBasic()
                 .onFailure { errorHelper.sendError(it) }
         }
         val valueTalksJob = launch {

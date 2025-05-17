@@ -26,7 +26,7 @@ class ProfilePreviewViewModel @Inject constructor(
 
     private fun initProfilePreview() = viewModelScope.launch {
         val profileBasicJob = launch {
-            profileRepository.getMyProfileBasic().onSuccess {
+            profileRepository.loadMyProfileBasic().onSuccess {
                 setState {
                     copy(myProfileBasic = it.copy(birthdate = it.birthdate.substring(2, 4)))
                 }
