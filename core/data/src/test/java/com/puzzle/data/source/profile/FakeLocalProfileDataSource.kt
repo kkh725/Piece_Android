@@ -1,7 +1,6 @@
 package com.puzzle.data.source.profile
 
 import com.puzzle.datastore.datasource.profile.LocalProfileDataSource
-import com.puzzle.domain.model.profile.MyProfileBasic
 import com.puzzle.domain.model.profile.MyValuePick
 import com.puzzle.domain.model.profile.MyValueTalk
 import com.puzzle.domain.model.profile.ValuePickQuestion
@@ -20,10 +19,6 @@ class FakeLocalProfileDataSource : LocalProfileDataSource {
     override val valueTalkQuestions: Flow<List<ValueTalkQuestion>?>
         get() = flow { _valueTalkQuestions?.let { emit(it) } }
 
-    private var _myProfileBasic: MyProfileBasic? = null
-    override val myProfileBasic: Flow<MyProfileBasic?>
-        get() = flow { _myProfileBasic?.let { emit(it) } }
-
     private val _myValuePicks = MutableStateFlow<List<MyValuePick>?>(null)
     override val myValuePicks: Flow<List<MyValuePick>?> = _myValuePicks.asStateFlow()
 
@@ -38,10 +33,6 @@ class FakeLocalProfileDataSource : LocalProfileDataSource {
         _valueTalkQuestions = valueTalks
     }
 
-    override suspend fun setMyProfileBasic(profileBasic: MyProfileBasic) {
-        _myProfileBasic = profileBasic
-    }
-
     override suspend fun setMyValuePicks(valuePicks: List<MyValuePick>) {
         _myValuePicks.value = valuePicks
     }
@@ -51,7 +42,6 @@ class FakeLocalProfileDataSource : LocalProfileDataSource {
     }
 
     override suspend fun clearMyProfile() {
-        _myProfileBasic = null
         _myValuePicks.value = emptyList()
         _myValueTalks.value = emptyList()
     }

@@ -21,7 +21,7 @@ class MainProfileViewModel @Inject constructor(
     private val errorHelper: ErrorHelper,
 ) : BaseViewModel<MainProfileState, MainProfileIntent>(MainProfileState()) {
     internal fun initMainProfile() = viewModelScope.launch {
-        profileRepository.getMyProfileBasic().onSuccess {
+        profileRepository.loadMyProfileBasic().onSuccess {
             setState {
                 copy(
                     selfDescription = it.description,

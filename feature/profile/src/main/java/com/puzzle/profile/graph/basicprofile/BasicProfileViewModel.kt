@@ -43,7 +43,7 @@ class BasicProfileViewModel @Inject constructor(
     }
 
     private fun initMyProfile() = viewModelScope.launch {
-        profileRepository.getMyProfileBasic().onSuccess {
+        profileRepository.loadMyProfileBasic().onSuccess {
             setState {
                 copy(
                     description = it.description,
