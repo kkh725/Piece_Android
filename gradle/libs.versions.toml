@@ -94,7 +94,7 @@ coil = "3.1.0"
 # https://airbnb.io/lottie/#/android-compose
 lottie-compose = "6.5.2"
 # https://github.com/CanHub/Android-Image-Cropper
-androidImageCropper = "4.3.3"
+androidImageCropper = "4.6.0"
 
 ## Accompanist
 # https://github.com/google/accompanist

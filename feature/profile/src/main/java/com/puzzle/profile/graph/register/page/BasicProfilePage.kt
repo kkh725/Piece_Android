@@ -805,14 +805,17 @@ private fun PhotoContent(
             if (uri != null) {
                 val cropImageOptions = CropImageOptions().apply {
                     activityBackgroundColor = R.color.black
+                    cropMenuCropButtonTitle = "저장"
+                    guidelines = CropImageView.Guidelines.ON_TOUCH
+                    aspectRatioX = 1
+                    aspectRatioY = 1
+                    fixAspectRatio = true
                 }
 
                 val cropOptions = CropImageContractOptions(
                     uri = uri,
                     cropImageOptions = cropImageOptions
-                ).setGuidelines(CropImageView.Guidelines.ON_TOUCH)
-                    .setCropMenuCropButtonTitle("저장")
-                    .setAspectRatio(1, 1)
+                )
 
                 imageCropLauncher.launch(cropOptions)
             }
