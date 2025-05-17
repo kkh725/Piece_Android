@@ -1,5 +1,6 @@
 package com.puzzle.profile.graph.basicprofile
 
+import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -48,6 +49,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.text.isDigitsOnly
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.canhub.cropper.CropImageContract
+import com.canhub.cropper.CropImageContractOptions
+import com.canhub.cropper.CropImageOptions
+import com.canhub.cropper.CropImageView
 import com.puzzle.common.ui.PieceVisibleAnimation
 import com.puzzle.common.ui.addFocusCleaner
 import com.puzzle.common.ui.animateScrollWhenFocus
@@ -930,11 +935,25 @@ private fun PhotoContent(
 ) {
     val isSaveFailed: Boolean = imageUrlInputState == InputState.WARNING && imageUrl.isEmpty()
 
+    val imageCropLauncher = rememberLauncherForActivityResult(CropImageContract()) { result ->
+        if (result.isSuccessful) {
+            val imageUri = result.uriContent
+            if (imageUri != null) onProfileImageChanged(imageUri.toString())
+        } else {
+            val exception = result.error
+            if (exception != null) Log.d("test", exception.stackTraceToString())
+        }
+    }
+
     val singlePhotoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
         onResult = { uri ->
             if (uri != null) {
-                onProfileImageChanged(uri.toString())
+                val cropOptions = CropImageContractOptions(
+                    uri = uri,
+                    cropImageOptions = CropImageOptions(),
+                ).setGuidelines(CropImageView.Guidelines.ON_TOUCH)
+                imageCropLauncher.launch(cropOptions)
             }
         }
     )
