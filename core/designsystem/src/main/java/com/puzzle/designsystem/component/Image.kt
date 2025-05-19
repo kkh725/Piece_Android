@@ -12,12 +12,11 @@ import com.puzzle.designsystem.R
 fun PieceImage(
     model: Any?,
     modifier: Modifier = Modifier,
-    contentScale: ContentScale = ContentScale.Inside,
 ) {
     AsyncImage(
         model = model ?: R.drawable.ic_profile_default,
         placeholder = painterResource(R.drawable.ic_profile_default),
-        contentScale = contentScale,
+        contentScale = ContentScale.Fit,
         error = if (LocalInspectionMode.current) painterResource(R.drawable.ic_profile_default) else null,
         contentDescription = null,
         modifier = modifier,
