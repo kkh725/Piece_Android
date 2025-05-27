@@ -6,6 +6,7 @@ import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.toBlockSyncFormattedTime
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.AuthRepository
+import com.puzzle.domain.repository.ConfigureRepository
 import com.puzzle.domain.repository.UserRepository
 import com.puzzle.domain.usecase.match.BlockPhoneNumbersUseCase
 import com.puzzle.navigation.AuthGraphBaseRoute
@@ -25,9 +26,10 @@ class SettingViewModel @Inject constructor(
     private val blockPhoneNumbersUseCase: BlockPhoneNumbersUseCase,
     private val authRepository: AuthRepository,
     private val userRepository: UserRepository,
+    private val configureRepository: ConfigureRepository,
     private val analyticsHelper: AnalyticsHelper,
     internal val navigationHelper: NavigationHelper,
-    internal val errorHelper: ErrorHelper,
+    internal val errorBus: ErrorHelper,
 ) : BaseViewModel<SettingState, SettingIntent>(SettingState()) {
 
     init {
@@ -44,16 +46,15 @@ class SettingViewModel @Inject constructor(
                         isMatchingNotificationEnabled = it.isMatchNotificationEnabled,
                     )
                 }
-            }.onFailure { errorHelper.sendError(it) }
+            }.onFailure { errorBus.sendError(it) }
         }
-
         syncBlockTime()
     }
 
     private fun syncBlockTime() = viewModelScope.launch {
         userRepository.getBlockSyncTime().onSuccess {
             setState { copy(lastRefreshTime = it.toBlockSyncFormattedTime()) }
-        }.onFailure { errorHelper.sendError(it) }
+        }.onFailure { errorBus.sendError(it) }
     }
 
     internal fun setAppVersion(version: String) = setState {
@@ -95,10 +96,10 @@ class SettingViewModel @Inject constructor(
     private suspend fun logout() {
         authRepository.logout().onSuccess {
             analyticsHelper.clearUserId()
-            errorHelper.clearUserId()
+            errorBus.clearUserId()
 
             navigationHelper.navigate(NavigationEvent.TopLevelTo(AuthGraphBaseRoute))
-        }.onFailure { errorHelper.sendError(it) }
+        }.onFailure { errorBus.sendError(it) }
     }
 
     private fun updateBlockAcquaintances() {
@@ -106,7 +107,7 @@ class SettingViewModel @Inject constructor(
             userRepository.updateBlockAcquaintances(!currentState.isContactBlocked).onSuccess {
                 setState { copy(isContactBlocked = !currentState.isContactBlocked) }
                 syncBlockTime()
-            }.onFailure { errorHelper.sendError(it) }
+            }.onFailure { errorBus.sendError(it) }
         }
     }
 
@@ -116,7 +117,7 @@ class SettingViewModel @Inject constructor(
         blockPhoneNumbersUseCase(phoneNumbers = phoneNumbers).onSuccess {
             syncBlockTime()
         }.onFailure {
-            errorHelper.sendError(it)
+            errorBus.sendError(it)
         }.also { setState { copy(isLoadingContactsBlocked = false) } }
     }
 
@@ -125,7 +126,7 @@ class SettingViewModel @Inject constructor(
             userRepository.updateMatchNotification(!currentState.isMatchingNotificationEnabled)
                 .onSuccess {
                     setState { copy(isMatchingNotificationEnabled = !currentState.isMatchingNotificationEnabled) }
-                }.onFailure { errorHelper.sendError(it) }
+                }.onFailure { errorBus.sendError(it) }
         }
     }
 
@@ -134,7 +135,7 @@ class SettingViewModel @Inject constructor(
             userRepository.updatePushNotification(!currentState.isPushNotificationEnabled)
                 .onSuccess {
                     setState { copy(isPushNotificationEnabled = !currentState.isPushNotificationEnabled) }
-                }.onFailure { errorHelper.sendError(it) }
+                }.onFailure { errorBus.sendError(it) }
         }
     }
 }

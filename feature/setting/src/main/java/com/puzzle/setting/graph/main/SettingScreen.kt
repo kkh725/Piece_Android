@@ -79,7 +79,7 @@ internal fun SettingRoute(
     LaunchedEffect(viewModel) {
         val version = getVersionInfo(
             context = context,
-            onError = { scope.launch { viewModel.errorHelper.sendError(error = it) } },
+            onError = { scope.launch { viewModel.errorBus.sendError(error = it) } },
         )
         viewModel.setAppVersion(version?.let { "v$it" } ?: "")
     }
