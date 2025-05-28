@@ -127,6 +127,7 @@ fun PieceSubCloseTopBar(
 @Composable
 fun PiecePuzzleTopBar(
     count: Int,
+    chipColor: Color,
     modifier: Modifier = Modifier,
     leftComponent: @Composable () -> Unit = { Spacer(modifier = Modifier.size(32.dp)) },
     rightComponent: @Composable () -> Unit = { Spacer(modifier = Modifier.size(32.dp)) },
@@ -147,9 +148,8 @@ fun PiecePuzzleTopBar(
             ),
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .weight(1f)
                 .clip(RoundedCornerShape(24.dp))
-                .background(PieceTheme.colors.white.copy(alpha = 0.1f))
+                .background(chipColor)
                 .padding(start = 12.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
         ) {
             Image(
@@ -242,6 +242,7 @@ fun PreviewPiecePuzzleTopBar() {
     PieceTheme {
         PiecePuzzleTopBar(
             count = 22,
+            chipColor = PieceTheme.colors.white.copy(alpha = 0.1f),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 20.dp)
