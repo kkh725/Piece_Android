@@ -32,7 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.puzzle.common.ui.clickable
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceChip
-import com.puzzle.designsystem.component.PieceSubTopBar
+import com.puzzle.designsystem.component.PieceSubBackTopBar
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.profile.AnswerOption
 import com.puzzle.domain.model.profile.MyValuePick
@@ -81,23 +81,23 @@ private fun ValuePickScreen(
             .fillMaxSize()
             .background(PieceTheme.colors.white),
     ) {
-        PieceSubTopBar(
+        PieceSubBackTopBar(
             title = when (state.screenState) {
                 ScreenState.NORMAL -> stringResource(R.string.value_pick_profile_topbar_title)
                 ScreenState.EDITING -> stringResource(R.string.value_pick_edit_profile_topbar_title)
             },
-            onNavigationClick = {
+            onBackClick = {
                 onBackClick()
                 valuePicks = state.valuePicks
             },
-            rightComponent = {
+            rightComponent = { componentModifier ->
                 when (state.screenState) {
                     ScreenState.NORMAL ->
                         Text(
                             text = stringResource(R.string.value_pick_profile_topbar_edit),
                             style = PieceTheme.typography.bodyMM,
                             color = PieceTheme.colors.primaryDefault,
-                            modifier = Modifier.clickable { onEditClick() },
+                            modifier = componentModifier.clickable { onEditClick() },
                         )
 
                     ScreenState.EDITING ->
@@ -109,7 +109,7 @@ private fun ValuePickScreen(
                             } else {
                                 PieceTheme.colors.dark3
                             },
-                            modifier = Modifier.clickable(enabled = isContentEdited) {
+                            modifier = componentModifier.clickable(enabled = isContentEdited) {
                                 onSaveClick(valuePicks)
                                 isContentEdited = false
                             },

@@ -60,7 +60,7 @@ import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceChip
 import com.puzzle.designsystem.component.PieceImage
 import com.puzzle.designsystem.component.PieceSolidButton
-import com.puzzle.designsystem.component.PieceSubTopBar
+import com.puzzle.designsystem.component.PieceSubBackTopBar
 import com.puzzle.designsystem.component.PieceTextInputDefault
 import com.puzzle.designsystem.component.PieceTextInputDropDown
 import com.puzzle.designsystem.component.PieceTextInputSnsDropDown
@@ -196,10 +196,10 @@ private fun BasicProfileScreen(
             .background(PieceTheme.colors.white)
             .padding(horizontal = 20.dp),
     ) {
-        PieceSubTopBar(
+        PieceSubBackTopBar(
             title = stringResource(R.string.basic_profile_edit),
-            onNavigationClick = onBackClick,
-            rightComponent = {
+            onBackClick = onBackClick,
+            rightComponent = { componentModifier ->
                 Text(
                     text = stringResource(R.string.value_pick_profile_topbar_save),
                     style = PieceTheme.typography.bodyMM,
@@ -208,7 +208,7 @@ private fun BasicProfileScreen(
                     } else {
                         PieceTheme.colors.dark3
                     },
-                    modifier = Modifier.throttledClickable(
+                    modifier = componentModifier.throttledClickable(
                         throttleTime = 2000L,
                         enabled = isSaveButtonEnabled
                     ) {

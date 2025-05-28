@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -86,6 +87,7 @@ fun PieceSubBackTopBar(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
     isShowBackButton: Boolean = true,
+    rightComponent: @Composable BoxScope.(Modifier) -> Unit = {},
 ) {
     Box(
         modifier = modifier
@@ -109,6 +111,8 @@ fun PieceSubBackTopBar(
             color = PieceTheme.colors.black,
             modifier = Modifier.align(Alignment.Center),
         )
+
+        rightComponent(Modifier.align(Alignment.CenterEnd))
     }
 }
 
@@ -177,27 +181,6 @@ fun PreviewPieceMainTopBarWithRightComponent() {
             },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 20.dp)
-                .background(PieceTheme.colors.white),
-        )
-    }
-}
-
-@Preview
-@Composable
-fun PreviewPieceSubTopBar() {
-    PieceTheme {
-        PieceSubTopBar(
-            title = "Page Name",
-            onNavigationClick = { },
-            rightComponent = {
-                Image(
-                    painter = painterResource(R.drawable.ic_close),
-                    contentDescription = "오른쪽 버튼",
-                    modifier = Modifier.size(32.dp),
-                )
-            },
-            modifier = Modifier
                 .padding(vertical = 20.dp)
                 .background(PieceTheme.colors.white),
         )

@@ -6,7 +6,6 @@ import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.toBlockSyncFormattedTime
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.AuthRepository
-import com.puzzle.domain.repository.ConfigureRepository
 import com.puzzle.domain.repository.UserRepository
 import com.puzzle.domain.usecase.match.BlockPhoneNumbersUseCase
 import com.puzzle.navigation.AuthGraphBaseRoute
@@ -26,7 +25,6 @@ class SettingViewModel @Inject constructor(
     private val blockPhoneNumbersUseCase: BlockPhoneNumbersUseCase,
     private val authRepository: AuthRepository,
     private val userRepository: UserRepository,
-    private val configureRepository: ConfigureRepository,
     private val analyticsHelper: AnalyticsHelper,
     internal val navigationHelper: NavigationHelper,
     internal val errorBus: ErrorHelper,

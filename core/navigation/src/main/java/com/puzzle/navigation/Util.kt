@@ -20,6 +20,7 @@ private val HIDDEN_BOTTOM_BAR_ROUTES = setOf(
     SettingGraph.WithdrawRoute::class,
     SettingGraph.WebViewRoute::class,
     NotificationRoute::class,
+    StoreRoute::class,
 )
 
 private val FULL_SCREEN_ROUTES = setOf(
