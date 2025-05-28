@@ -4,21 +4,23 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.puzzle.common.ui.clickable
@@ -52,44 +54,16 @@ fun PieceMainTopBar(
 }
 
 @Composable
-fun PieceSubTopBar(
-    title: String,
-    onNavigationClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    rightComponent: @Composable () -> Unit = {},
-) {
-    Row(
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .fillMaxWidth()
-            .height(60.dp),
-    ) {
-        Image(
-            painter = painterResource(R.drawable.ic_arrow_left),
-            contentDescription = "뒤로 가기 버튼",
-            modifier = Modifier.clickable { onNavigationClick() }
-        )
-
-        Text(
-            text = title,
-            style = PieceTheme.typography.headingSSB,
-            color = PieceTheme.colors.black,
-        )
-
-        rightComponent()
-    }
-}
-
-@Composable
 fun PieceSubBackTopBar(
     title: String,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
     isShowBackButton: Boolean = true,
-    rightComponent: @Composable BoxScope.(Modifier) -> Unit = {},
+    rightComponent: @Composable () -> Unit = { Spacer(modifier = Modifier.size(32.dp)) },
 ) {
-    Box(
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
         modifier = modifier
             .fillMaxWidth()
             .height(60.dp),
@@ -101,7 +75,6 @@ fun PieceSubBackTopBar(
                 modifier = Modifier
                     .size(32.dp)
                     .clickable { onBackClick() }
-                    .align(Alignment.CenterStart),
             )
         }
 
@@ -109,10 +82,11 @@ fun PieceSubBackTopBar(
             text = title,
             style = PieceTheme.typography.headingSSB,
             color = PieceTheme.colors.black,
-            modifier = Modifier.align(Alignment.Center),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.weight(1f),
         )
 
-        rightComponent(Modifier.align(Alignment.CenterEnd))
+        rightComponent()
     }
 }
 
@@ -147,6 +121,51 @@ fun PieceSubCloseTopBar(
                     .align(Alignment.CenterEnd),
             )
         }
+    }
+}
+
+@Composable
+fun PiecePuzzleTopBar(
+    count: Int,
+    modifier: Modifier = Modifier,
+    leftComponent: @Composable () -> Unit = { Spacer(modifier = Modifier.size(32.dp)) },
+    rightComponent: @Composable () -> Unit = { Spacer(modifier = Modifier.size(32.dp)) },
+) {
+    Row(
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .fillMaxWidth()
+            .height(60.dp),
+    ) {
+        leftComponent()
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(
+                space = 4.dp,
+                alignment = Alignment.CenterHorizontally
+            ),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .weight(1f)
+                .clip(RoundedCornerShape(24.dp))
+                .background(PieceTheme.colors.white.copy(alpha = 0.1f))
+                .padding(start = 12.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+        ) {
+            Image(
+                painter = painterResource(R.drawable.ic_puzzle),
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+            )
+
+            Text(
+                text = count.toString(),
+                style = PieceTheme.typography.headingSSB,
+                color = PieceTheme.colors.black,
+            )
+        }
+
+        rightComponent()
     }
 }
 
@@ -209,6 +228,20 @@ fun PreviewPieceSubCloseTopBar() {
         PieceSubCloseTopBar(
             title = "Page Name",
             onCloseClick = { },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 20.dp)
+                .background(PieceTheme.colors.white),
+        )
+    }
+}
+
+@Preview
+@Composable
+fun PreviewPiecePuzzleTopBar() {
+    PieceTheme {
+        PiecePuzzleTopBar(
+            count = 22,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 20.dp)

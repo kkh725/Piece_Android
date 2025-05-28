@@ -146,13 +146,13 @@ private fun ValueTalkScreen(
                 onBackClick()
                 valueTalks = state.valueTalks
             },
-            rightComponent = { componentModifier ->
+            rightComponent = {
                 when (state.screenState) {
                     ScreenState.NORMAL -> Text(
                         text = stringResource(R.string.value_talk_profile_topbar_edit),
                         style = PieceTheme.typography.bodyMM,
                         color = PieceTheme.colors.primaryDefault,
-                        modifier = componentModifier.clickable {
+                        modifier = Modifier.clickable {
                             onEditClick()
                             isAiSummationHelpVisible = false
                         },
@@ -166,7 +166,7 @@ private fun ValueTalkScreen(
                         } else {
                             PieceTheme.colors.dark3
                         },
-                        modifier = componentModifier.clickable(enabled = isContentEdited) {
+                        modifier = Modifier.clickable(enabled = isContentEdited) {
                             valueTalks = valueTalks.map { valueTalk ->
                                 if (editedValueTalkIds.contains(valueTalk.id)) {
                                     valueTalk.copy(summary = "")

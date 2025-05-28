@@ -90,14 +90,14 @@ private fun ValuePickScreen(
                 onBackClick()
                 valuePicks = state.valuePicks
             },
-            rightComponent = { componentModifier ->
+            rightComponent = {
                 when (state.screenState) {
                     ScreenState.NORMAL ->
                         Text(
                             text = stringResource(R.string.value_pick_profile_topbar_edit),
                             style = PieceTheme.typography.bodyMM,
                             color = PieceTheme.colors.primaryDefault,
-                            modifier = componentModifier.clickable { onEditClick() },
+                            modifier = Modifier.clickable { onEditClick() },
                         )
 
                     ScreenState.EDITING ->
@@ -109,7 +109,7 @@ private fun ValuePickScreen(
                             } else {
                                 PieceTheme.colors.dark3
                             },
-                            modifier = componentModifier.clickable(enabled = isContentEdited) {
+                            modifier = Modifier.clickable(enabled = isContentEdited) {
                                 onSaveClick(valuePicks)
                                 isContentEdited = false
                             },

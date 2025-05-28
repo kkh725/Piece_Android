@@ -199,7 +199,7 @@ private fun BasicProfileScreen(
         PieceSubBackTopBar(
             title = stringResource(R.string.basic_profile_edit),
             onBackClick = onBackClick,
-            rightComponent = { componentModifier ->
+            rightComponent = {
                 Text(
                     text = stringResource(R.string.value_pick_profile_topbar_save),
                     style = PieceTheme.typography.bodyMM,
@@ -208,7 +208,7 @@ private fun BasicProfileScreen(
                     } else {
                         PieceTheme.colors.dark3
                     },
-                    modifier = componentModifier.throttledClickable(
+                    modifier = Modifier.throttledClickable(
                         throttleTime = 2000L,
                         enabled = isSaveButtonEnabled
                     ) {
