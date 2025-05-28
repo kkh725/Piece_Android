@@ -41,6 +41,7 @@ import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.MatchingGraphBaseRoute
 import com.puzzle.navigation.Route
+import com.puzzle.navigation.StoreRoute
 import com.puzzle.navigation.getRouteName
 import com.puzzle.navigation.shouldFullScreen
 import com.puzzle.navigation.shouldHideBottomBar
@@ -146,13 +147,20 @@ private fun SetSystemBarColor(currentDestination: NavDestination?) {
             MatchingGraph.MatchingRoute::class.qualifiedName ?: ""
         ) == true -> PieceTheme.colors.black
 
+        currentDestination?.route?.startsWith(
+            StoreRoute::class.qualifiedName ?: ""
+        ) == true -> PieceTheme.colors.light3
+
         else -> PieceTheme.colors.white
     }
 
-    val navigationBarColor = if (currentDestination?.shouldFullScreen() == true) {
-        Color.Transparent
-    } else {
-        PieceTheme.colors.white
+    val navigationBarColor = when {
+        currentDestination?.shouldFullScreen() == true -> Color.Transparent
+        currentDestination?.route?.startsWith(
+            StoreRoute::class.qualifiedName ?: ""
+        ) == true -> PieceTheme.colors.light3
+
+        else -> PieceTheme.colors.white
     }
 
     val systemBarController = LocalSystemBarController.current
