@@ -13,6 +13,7 @@ import com.puzzle.notification.navigation.notificationNavigation
 import com.puzzle.onboarding.navigation.onboardingNavigation
 import com.puzzle.profile.navigation.profileNavGraph
 import com.puzzle.setting.navigation.settingNavGraph
+import com.puzzle.store.navigation.storeNavigation
 
 @Composable
 fun AppNavHost(
@@ -32,5 +33,6 @@ fun AppNavHost(
         profileNavGraph()
         settingNavGraph()
         notificationNavigation()
+        storeNavigation()
     }
 }

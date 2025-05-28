@@ -113,7 +113,7 @@ class MainViewModel @Inject constructor(
     }
 
     private suspend fun checkMinVersion() {
-        configureRepository.getForceUpdateMinVersion()
+        configureRepository.getUpdateInfo()
             .onSuccess { _forceUpdate.value = it }
             .onFailure { errorHelper.sendError(it) }
     }

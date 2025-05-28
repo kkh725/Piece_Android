@@ -30,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -46,7 +45,7 @@ import com.puzzle.common.ui.clickable
 import com.puzzle.common.ui.throttledClickable
 import com.puzzle.common.ui.verticalScrollbar
 import com.puzzle.designsystem.R
-import com.puzzle.designsystem.component.PieceMainTopBar
+import com.puzzle.designsystem.component.PiecePuzzleTopBar
 import com.puzzle.designsystem.component.PieceSolidButton
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.match.MatchInfo
@@ -63,6 +62,7 @@ internal fun MatchingUserScreen(
     matchInfo: MatchInfo,
     remainTime: String,
     onButtonClick: () -> Unit,
+    onStoreClick: () -> Unit,
     onNotificationClick: () -> Unit,
     onMatchingDetailClick: () -> Unit,
 ) {
@@ -88,10 +88,18 @@ internal fun MatchingUserScreen(
             .padding(horizontal = 20.dp)
             .semantics { contentDescription = "UserScreen" },
     ) {
-        PieceMainTopBar(
-            title = stringResource(R.string.matching_title),
-            textStyle = PieceTheme.typography.branding,
-            titleColor = PieceTheme.colors.white,
+        PiecePuzzleTopBar(
+            count = 22,
+            chipColor = PieceTheme.colors.white,
+            leftComponent = {
+                Image(
+                    painter = painterResource(R.drawable.ic_store),
+                    contentDescription = "스토어 버튼",
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clickable { onStoreClick() }
+                )
+            },
             rightComponent = {
                 Image(
                     painter = painterResource(R.drawable.ic_alarm_black),
@@ -379,6 +387,8 @@ private fun PreviewMatchingUserScreen() {
                 )
             ),
             onButtonClick = {},
+            onStoreClick = {},
+
             onNotificationClick = {},
             onMatchingDetailClick = {},
             remainTime = " 00:00:00 "
@@ -409,6 +419,7 @@ private fun PreviewMatchingUserScreen2() {
                 )
             ),
             onButtonClick = {},
+            onStoreClick = {},
             onMatchingDetailClick = {},
             onNotificationClick = {},
             remainTime = " 00:00:00 "
@@ -439,6 +450,7 @@ private fun PreviewMatchingUserScreen3() {
                 )
             ),
             onButtonClick = {},
+            onStoreClick = {},
             onMatchingDetailClick = {},
             onNotificationClick = {},
             remainTime = " 00:00:00 "
@@ -469,6 +481,7 @@ private fun PreviewMatchingUserScreen4() {
                 )
             ),
             onButtonClick = {},
+            onStoreClick = {},
             onMatchingDetailClick = {},
             onNotificationClick = {},
             remainTime = " 00:00:00 ",

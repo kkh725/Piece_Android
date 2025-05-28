@@ -34,6 +34,7 @@ dependencies {
     implementation(projects.feature.matching)
     implementation(projects.feature.profile)
     implementation(projects.feature.notification)
+    implementation(projects.feature.store)
 
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.activity.compose)
