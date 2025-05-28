@@ -24,17 +24,22 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.puzzle.common.ui.clickable
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.foundation.PieceTheme
 
 @Composable
-internal fun PromotionStoreCard(modifier: Modifier = Modifier) {
+internal fun PromotionStoreCard(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(200.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(PieceTheme.colors.black),
+            .background(PieceTheme.colors.black)
+            .clickable { onClick() },
     ) {
         Image(
             painter = painterResource(R.drawable.ic_promotion_puzzle),
@@ -138,6 +143,6 @@ internal fun PromotionStoreCard(modifier: Modifier = Modifier) {
 @Composable
 private fun PreviewPromotionCard() {
     PieceTheme {
-        PromotionStoreCard()
+        PromotionStoreCard(onClick = {})
     }
 }
