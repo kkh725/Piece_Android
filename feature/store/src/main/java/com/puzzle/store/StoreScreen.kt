@@ -115,7 +115,10 @@ private fun StoreCard() {
 
 @Composable
 private fun StoreDescription(onInquiryClick: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.padding(top = 12.dp, bottom = 60.dp),
+    ) {
         DescriptionText(
             descriptionContent = {
                 Text(
@@ -150,7 +153,7 @@ private fun StoreDescription(onInquiryClick: () -> Unit) {
                         style = PieceTheme.typography.bodySR,
                         textDecoration = TextDecoration.Underline,
                         color = PieceTheme.colors.dark2,
-                        modifier = Modifier.clickable { },
+                        modifier = Modifier.clickable { onInquiryClick() },
                     )
 
                     Text(

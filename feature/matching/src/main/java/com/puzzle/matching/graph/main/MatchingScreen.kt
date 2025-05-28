@@ -57,6 +57,7 @@ internal fun MatchingRoute(
     MatchingScreen(
         state = state,
         onButtonClick = { viewModel.onIntent(MatchingIntent.OnButtonClick) },
+        onStoreClick = { viewModel.onIntent(MatchingIntent.OnStoreClick) },
         onMatchingDetailClick = { viewModel.onIntent(MatchingIntent.OnMatchingDetailClick) },
         onCheckMyProfileClick = { viewModel.onIntent(MatchingIntent.OnCheckMyProfileClick) },
         onEditProfileClick = { viewModel.onIntent(MatchingIntent.OnEditProfileClick) },
@@ -68,6 +69,7 @@ internal fun MatchingRoute(
 internal fun MatchingScreen(
     state: MatchingState,
     onButtonClick: () -> Unit,
+    onStoreClick: () -> Unit,
     onMatchingDetailClick: () -> Unit,
     onCheckMyProfileClick: () -> Unit,
     onEditProfileClick: () -> Unit,
@@ -85,6 +87,7 @@ internal fun MatchingScreen(
 
         MatchingStatus.WAITING -> MatchingWaitingScreen(
             onNotificationClick = onNotificationClick,
+            onStoreClick = onStoreClick,
             onCheckMyProfileClick = onCheckMyProfileClick,
             remainTime = state.formattedRemainWaitingTime,
         )
@@ -93,6 +96,7 @@ internal fun MatchingScreen(
             matchInfo = state.matchInfo!!,
             remainTime = state.formattedRemainWaitingTime,
             onButtonClick = onButtonClick,
+            onStoreClick = onStoreClick,
             onNotificationClick = onNotificationClick,
             onMatchingDetailClick = onMatchingDetailClick,
         )
@@ -129,6 +133,7 @@ private fun PreviewMatchingWaitingScreen() {
     PieceTheme {
         MatchingWaitingScreen(
             onCheckMyProfileClick = {},
+            onStoreClick = {},
             onNotificationClick = {},
             remainTime = " 00:00:00 ",
         )
@@ -164,6 +169,7 @@ private fun PreviewMatchingUserScreen() {
                 ),
             ),
             onButtonClick = {},
+            onStoreClick = {},
             onMatchingDetailClick = {},
             onNotificationClick = {},
             remainTime = " 00:00:00 ",

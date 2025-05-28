@@ -24,6 +24,7 @@ import com.puzzle.navigation.NavigationEvent.To
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.navigation.NotificationRoute
 import com.puzzle.navigation.ProfileGraph
+import com.puzzle.navigation.StoreRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
@@ -46,6 +47,8 @@ class MatchingViewModel @Inject constructor(
     override suspend fun processIntent(intent: MatchingIntent) {
         when (intent) {
             MatchingIntent.OnButtonClick -> processOnButtonClick()
+            MatchingIntent.OnStoreClick -> navigationHelper.navigate(To(StoreRoute))
+
             is MatchingIntent.OnMatchingDetailClick ->
                 navigationHelper.navigate(To(MatchingDetailRoute))
 
