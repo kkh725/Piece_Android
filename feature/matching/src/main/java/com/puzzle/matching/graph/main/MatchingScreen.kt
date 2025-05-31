@@ -2,23 +2,40 @@ package com.puzzle.matching.graph.main
 
 import android.app.Activity
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.ui.SnackBarState
+import com.puzzle.common.ui.blur
+import com.puzzle.common.ui.clickable
 import com.puzzle.designsystem.R
+import com.puzzle.designsystem.component.PieceMainTopBar
+import com.puzzle.designsystem.component.PiecePuzzleTopBar
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.match.MatchInfo
 import com.puzzle.domain.model.match.MatchStatus.WAITING
+import com.puzzle.matching.graph.detail.dialog.AcceptMatchingDialog
 import com.puzzle.matching.graph.main.contract.MatchingIntent
 import com.puzzle.matching.graph.main.contract.MatchingState
 import com.puzzle.matching.graph.main.contract.MatchingState.MatchingStatus
@@ -75,31 +92,91 @@ internal fun MatchingScreen(
     onEditProfileClick: () -> Unit,
     onNotificationClick: () -> Unit,
 ) {
-    when (state.matchingStatus) {
-        MatchingStatus.LOADING -> MatchingLoadingScreen()
-        MatchingStatus.PENDING -> MatchingPendingScreen(
-            isImageRejected = state.rejectReason.reasonImage,
-            isDescriptionRejected = state.rejectReason.reasonValues,
-            onCheckMyProfileClick = onCheckMyProfileClick,
-            onNotificationClick = onNotificationClick,
-            onEditProfileClick = onEditProfileClick,
-        )
+    var isShowDialog by remember { mutableStateOf(false) }
 
-        MatchingStatus.WAITING -> MatchingWaitingScreen(
-            onNotificationClick = onNotificationClick,
-            onStoreClick = onStoreClick,
-            onCheckMyProfileClick = onCheckMyProfileClick,
-            remainTime = state.formattedRemainWaitingTime,
+    if (isShowDialog) {
+        AcceptMatchingDialog(
+            nickname = state.matchInfo?.nickname,
+            onDismissRequest = { isShowDialog = false },
+            onAcceptClick = {
+                isShowDialog = false
+                onButtonClick()
+            },
         )
+    }
 
-        MatchingStatus.USER -> MatchingUserScreen(
-            matchInfo = state.matchInfo!!,
-            remainTime = state.formattedRemainWaitingTime,
-            onButtonClick = onButtonClick,
-            onStoreClick = onStoreClick,
-            onNotificationClick = onNotificationClick,
-            onMatchingDetailClick = onMatchingDetailClick,
-        )
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(PieceTheme.colors.black)
+            .blur(isBlur = isShowDialog)
+            .padding(horizontal = 20.dp)
+    ) {
+        // TopBar
+        when (state.matchingStatus) {
+            MatchingStatus.LOADING, MatchingStatus.PENDING -> {
+                PieceMainTopBar(
+                    title = stringResource(R.string.matching_title),
+                    textStyle = PieceTheme.typography.branding,
+                    titleColor = PieceTheme.colors.white,
+                    rightComponent = {
+                        Image(
+                            painter = painterResource(R.drawable.ic_alarm_black),
+                            contentDescription = "알람",
+                            colorFilter = ColorFilter.tint(PieceTheme.colors.white),
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clickable { onNotificationClick() },
+                        )
+                    },
+                    modifier = Modifier.padding(bottom = 20.dp),
+                )
+            }
+
+            MatchingStatus.USER, MatchingStatus.WAITING -> {
+                PiecePuzzleTopBar(
+                    count = 22,
+                    chipColor = PieceTheme.colors.white.copy(alpha = 0.1f),
+                    contentColor = PieceTheme.colors.white,
+                    rightComponent = {
+                        Image(
+                            painter = painterResource(R.drawable.ic_alarm_black),
+                            contentDescription = "알람",
+                            colorFilter = ColorFilter.tint(PieceTheme.colors.white),
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clickable { onNotificationClick() },
+                        )
+                    },
+                    onStoreClick = { onStoreClick() },
+                    modifier = Modifier.padding(bottom = 20.dp),
+                )
+            }
+        }
+
+        // Body
+        when (state.matchingStatus) {
+            MatchingStatus.LOADING -> MatchingLoadingScreen()
+            MatchingStatus.PENDING -> MatchingPendingScreen(
+                isImageRejected = state.rejectReason.reasonImage,
+                isDescriptionRejected = state.rejectReason.reasonValues,
+                onCheckMyProfileClick = onCheckMyProfileClick,
+                onEditProfileClick = onEditProfileClick,
+            )
+
+            MatchingStatus.WAITING -> MatchingWaitingScreen(
+                onCheckMyProfileClick = onCheckMyProfileClick,
+                remainTime = state.formattedRemainWaitingTime,
+            )
+
+            MatchingStatus.USER -> MatchingUserScreen(
+                matchInfo = state.matchInfo!!,
+                remainTime = state.formattedRemainWaitingTime,
+                onButtonClick = onButtonClick,
+                onMatchingDetailClick = onMatchingDetailClick,
+                showDialog = { isShowDialog = true },
+            )
+        }
     }
 
     TrackScreenViewEvent(
@@ -122,7 +199,6 @@ private fun PreviewMatchingPendingScreen() {
             isDescriptionRejected = false,
             onCheckMyProfileClick = {},
             onEditProfileClick = {},
-            onNotificationClick = {},
         )
     }
 }
@@ -133,8 +209,6 @@ private fun PreviewMatchingWaitingScreen() {
     PieceTheme {
         MatchingWaitingScreen(
             onCheckMyProfileClick = {},
-            onStoreClick = {},
-            onNotificationClick = {},
             remainTime = " 00:00:00 ",
         )
     }
@@ -169,9 +243,8 @@ private fun PreviewMatchingUserScreen() {
                 ),
             ),
             onButtonClick = {},
-            onStoreClick = {},
             onMatchingDetailClick = {},
-            onNotificationClick = {},
+            showDialog = {},
             remainTime = " 00:00:00 ",
         )
     }

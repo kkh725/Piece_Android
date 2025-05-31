@@ -1,12 +1,10 @@
 package com.puzzle.matching.graph.main.page
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -18,41 +16,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.puzzle.designsystem.R
-import com.puzzle.designsystem.component.PieceMainTopBar
 import com.puzzle.designsystem.foundation.PieceTheme
 
 @Composable
 internal fun MatchingLoadingScreen() {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(PieceTheme.colors.black)
-            .padding(horizontal = 20.dp)
-            .semantics { contentDescription = "LoadingScreen" },
-    ) {
-        PieceMainTopBar(
-            title = stringResource(R.string.matching_title),
-            textStyle = PieceTheme.typography.branding,
-            titleColor = PieceTheme.colors.white,
-            rightComponent = {
-                Image(
-                    painter = painterResource(R.drawable.ic_alarm_black),
-                    contentDescription = "알람",
-                    colorFilter = ColorFilter.tint(PieceTheme.colors.white),
-                    modifier = Modifier.size(32.dp),
-                )
-            },
-            modifier = Modifier.padding(bottom = 20.dp),
-        )
-
+    Column(modifier = Modifier.semantics { contentDescription = "LoadingScreen" }) {
         Spacer(
             modifier = Modifier
                 .fillMaxWidth()
