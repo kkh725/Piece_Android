@@ -1,17 +1,24 @@
 package com.puzzle.common.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 
 sealed class TopBarState {
+    val modifier: Modifier = Modifier
+
     data class Main(
         val title: String,
-        val rightComponent: @Composable () -> Unit = {}
+        val textStyle: TextStyle,
+        val titleColor: Color,
+        val rightComponent: @Composable () -> Unit = {},
     ) : TopBarState()
 
     data class SubBack(
         val title: String,
         val onBackClick: () -> Unit,
+        val isShowBackButton: Boolean = true,
         val rightComponent: @Composable () -> Unit = {}
     ) : TopBarState()
 
@@ -19,6 +26,7 @@ sealed class TopBarState {
         val title: String,
         val onCloseClick: () -> Unit,
         val contentColor: Color,
+        val closeButtonEnabled: Boolean = true,
     ) : TopBarState()
 
     data class Puzzle(

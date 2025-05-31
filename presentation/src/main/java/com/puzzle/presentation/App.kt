@@ -33,6 +33,7 @@ import com.puzzle.common.ui.LocalSystemBarController
 import com.puzzle.common.ui.NavigationBarColor
 import com.puzzle.common.ui.PieceBottomBarAnimation
 import com.puzzle.common.ui.StatusBarColor
+import com.puzzle.common.ui.TopBarState
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceSnackBar
 import com.puzzle.designsystem.component.PieceSnackBarHost
@@ -52,6 +53,7 @@ import com.puzzle.presentation.topbar.PieceTopBar
 @Composable
 fun App(
     snackBarHostState: SnackbarHostState,
+    topBarState: TopBarState?,
     navController: NavHostController,
     currentDestination: NavDestination?,
     navigateToBottomNaviDestination: (Route) -> Unit,
@@ -64,9 +66,7 @@ fun App(
             )
         },
         containerColor = PieceTheme.colors.white,
-        topBar = {
-            PieceTopBar()
-        },
+        topBar = { PieceTopBar(topBarState) },
         bottomBar = {
             PieceBottomBarAnimation(
                 visible = currentDestination?.shouldHideBottomBar() == false,

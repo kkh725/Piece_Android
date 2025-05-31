@@ -136,6 +136,7 @@ private fun SettingScreen(
         PieceMainTopBar(
             title = stringResource(R.string.setting_screen),
             textStyle = PieceTheme.typography.branding,
+            titleColor = PieceTheme.colors.black,
             modifier = Modifier.padding(horizontal = 20.dp),
         )
 

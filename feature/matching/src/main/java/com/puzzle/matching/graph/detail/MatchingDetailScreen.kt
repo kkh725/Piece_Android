@@ -160,6 +160,7 @@ internal fun MatchingDetailScreen(
 
         PieceSubCloseTopBar(
             title = state.currentPage.title,
+            contentColor = PieceTheme.colors.black,
             onCloseClick = onCloseClick,
             closeButtonEnabled = !(isShowDialog && dialogType == DialogType.PROFILE_IMAGE_DETAIL),
             modifier = Modifier

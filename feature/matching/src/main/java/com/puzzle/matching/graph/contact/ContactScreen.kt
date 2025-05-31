@@ -98,6 +98,7 @@ private fun ContactScreen(
     ) {
         PieceSubCloseTopBar(
             title = "",
+            contentColor = PieceTheme.colors.black,
             onCloseClick = onCloseClick,
             modifier = Modifier
                 .align(Alignment.TopCenter)

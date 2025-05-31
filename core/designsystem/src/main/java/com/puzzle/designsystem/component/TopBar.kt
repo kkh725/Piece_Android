@@ -30,9 +30,9 @@ import com.puzzle.designsystem.foundation.PieceTheme
 @Composable
 fun PieceMainTopBar(
     title: String,
-    textStyle: TextStyle = PieceTheme.typography.headingSM,
+    titleColor: Color,
+    textStyle: TextStyle,
     modifier: Modifier = Modifier,
-    titleColor: Color = PieceTheme.colors.black,
     rightComponent: @Composable () -> Unit = {},
 ) {
     Row(
@@ -93,10 +93,10 @@ fun PieceSubBackTopBar(
 @Composable
 fun PieceSubCloseTopBar(
     title: String,
+    contentColor: Color,
     onCloseClick: () -> Unit,
     modifier: Modifier = Modifier,
     closeButtonEnabled: Boolean = true,
-    contentColor: Color = PieceTheme.colors.black,
 ) {
     Box(
         modifier = modifier
@@ -191,6 +191,8 @@ fun PreviewPieceMainTopBar() {
     PieceTheme {
         PieceMainTopBar(
             title = "Feature Name",
+            titleColor = PieceTheme.colors.black,
+            textStyle = PieceTheme.typography.branding,
             rightComponent = { },
             modifier = Modifier
                 .fillMaxWidth()
@@ -206,6 +208,8 @@ fun PreviewPieceMainTopBarWithRightComponent() {
     PieceTheme {
         PieceMainTopBar(
             title = "Feature Name",
+            titleColor = PieceTheme.colors.black,
+            textStyle = PieceTheme.typography.branding,
             rightComponent = {
                 Image(
                     painter = painterResource(R.drawable.ic_alarm),
@@ -243,6 +247,7 @@ fun PreviewPieceSubCloseTopBar() {
     PieceTheme {
         PieceSubCloseTopBar(
             title = "Page Name",
+            contentColor = PieceTheme.colors.black,
             onCloseClick = { },
             modifier = Modifier
                 .fillMaxWidth()

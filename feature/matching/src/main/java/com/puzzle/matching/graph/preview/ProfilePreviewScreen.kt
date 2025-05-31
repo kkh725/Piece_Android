@@ -110,6 +110,7 @@ private fun ProfilePreviewScreen(
 
         PieceSubCloseTopBar(
             title = currentPage.title,
+            contentColor = PieceTheme.colors.black,
             onCloseClick = onCloseClick,
             modifier = Modifier
                 .fillMaxWidth()
