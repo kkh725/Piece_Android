@@ -7,7 +7,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 
-class CollapsingHeaderNestedScrollConnection(
+class NestedScrollConnection(
     private val headerHeight: Int
 ) : NestedScrollConnection {
 

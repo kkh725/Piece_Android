@@ -117,9 +117,9 @@ fun App(
 
 @Composable
 fun EdgeToEdgeContent(content: @Composable () -> Unit) {
-    val systemBarController = LocalSystemBarState.current
-    val statusBarColor by systemBarController.statusBarColor.collectAsStateWithLifecycle()
-    val navigationBarColor by systemBarController.navigationBarColor.collectAsStateWithLifecycle()
+    val systemBarState = LocalSystemBarState.current
+    val statusBarColor by systemBarState.statusBarColor.collectAsStateWithLifecycle()
+    val navigationBarColor by systemBarState.navigationBarColor.collectAsStateWithLifecycle()
 
     Box(modifier = Modifier.fillMaxSize()) {
         content()
