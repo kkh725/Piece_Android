@@ -49,7 +49,8 @@ internal fun MatchingWaitingScreen(
     ) {
         PiecePuzzleTopBar(
             count = 22,
-            chipColor = PieceTheme.colors.white,
+            chipColor = PieceTheme.colors.white.copy(alpha = 0.1f),
+            contentColor = PieceTheme.colors.white,
             leftComponent = {
                 Image(
                     painter = painterResource(R.drawable.ic_store),
@@ -69,6 +70,7 @@ internal fun MatchingWaitingScreen(
                         .throttledClickable(1500L) { onNotificationClick() },
                 )
             },
+            onStoreClick = onStoreClick,
             modifier = Modifier.padding(bottom = 20.dp),
         )
 

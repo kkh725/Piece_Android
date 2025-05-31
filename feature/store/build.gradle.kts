@@ -21,3 +21,7 @@ android {
         buildConfig = true
     }
 }
+
+dependencies {
+    implementation("com.android.billingclient:billing:7.0.0")
+}

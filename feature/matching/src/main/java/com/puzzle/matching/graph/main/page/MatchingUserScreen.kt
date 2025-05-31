@@ -90,16 +90,8 @@ internal fun MatchingUserScreen(
     ) {
         PiecePuzzleTopBar(
             count = 22,
-            chipColor = PieceTheme.colors.white,
-            leftComponent = {
-                Image(
-                    painter = painterResource(R.drawable.ic_store),
-                    contentDescription = "스토어 버튼",
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clickable { onStoreClick() }
-                )
-            },
+            chipColor = PieceTheme.colors.white.copy(alpha = 0.1f),
+            contentColor = PieceTheme.colors.white,
             rightComponent = {
                 Image(
                     painter = painterResource(R.drawable.ic_alarm_black),
@@ -110,6 +102,7 @@ internal fun MatchingUserScreen(
                         .throttledClickable(1500L) { onNotificationClick() },
                 )
             },
+            onStoreClick = onStoreClick,
             modifier = Modifier.padding(bottom = 20.dp),
         )
 
