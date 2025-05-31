@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package com.puzzle.presentation
 
 import androidx.compose.foundation.background
@@ -15,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsTopHeight
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
@@ -53,7 +50,7 @@ import com.puzzle.presentation.topbar.PieceTopBar
 @Composable
 fun App(
     snackBarHostState: SnackbarHostState,
-    topBarState: TopBarState?,
+    topBarState: TopBarState,
     navController: NavHostController,
     currentDestination: NavDestination?,
     navigateToBottomNaviDestination: (Route) -> Unit,

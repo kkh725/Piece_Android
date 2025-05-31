@@ -14,7 +14,7 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.common.event.PieceEvent
-import com.puzzle.common.event.SnackBarType
+import com.puzzle.common.ui.SnackBarType
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.match.MatchInfo
 import com.puzzle.domain.model.match.MatchStatus.WAITING

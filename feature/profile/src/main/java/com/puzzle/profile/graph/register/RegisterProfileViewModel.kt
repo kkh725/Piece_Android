@@ -6,9 +6,9 @@ import com.puzzle.analytics.AnalyticsHelper
 import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
-import com.puzzle.common.event.SnackBarType
 import com.puzzle.common.toBirthDate
 import com.puzzle.common.toCompactDateString
+import com.puzzle.common.ui.SnackBarType
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.error.HttpResponseException
 import com.puzzle.domain.model.profile.Contact

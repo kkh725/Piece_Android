@@ -4,9 +4,9 @@ import androidx.lifecycle.viewModelScope
 import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
-import com.puzzle.common.event.SnackBarType
 import com.puzzle.common.getRemainingTimeInSec
 import com.puzzle.common.ui.MainDispatcher
+import com.puzzle.common.ui.SnackBarType
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.error.HttpResponseException
 import com.puzzle.domain.model.error.HttpResponseStatus

@@ -9,7 +9,7 @@ import com.puzzle.designsystem.component.PieceSubBackTopBar
 import com.puzzle.designsystem.component.PieceSubCloseTopBar
 
 @Composable
-internal fun PieceTopBar(topBarState: TopBarState?) {
+internal fun PieceTopBar(topBarState: TopBarState) {
     AnimatedContent(targetState = topBarState) { state ->
         when (state) {
             is TopBarState.Main -> PieceMainTopBar(
@@ -49,7 +49,7 @@ internal fun PieceTopBar(topBarState: TopBarState?) {
                 )
             }
 
-            else -> Unit
+            TopBarState.None -> Unit
         }
     }
 }

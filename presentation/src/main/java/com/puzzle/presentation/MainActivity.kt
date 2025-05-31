@@ -93,7 +93,7 @@ class MainActivity : ComponentActivity() {
                 val userRole by viewModel.userRole.collectAsStateWithLifecycle()
                 val navController = rememberNavController()
                 val snackBarHostState = remember { SnackbarHostState() }
-                var topBarState by remember { mutableStateOf<TopBarState?>(null) }
+                var topBarState by remember { mutableStateOf<TopBarState>(TopBarState.None) }
                 var bottomSheetContent by remember { mutableStateOf<BottomSheetComposable?>(null) }
                 val scope = rememberCoroutineScope()
                 val sheetState = rememberModalBottomSheetState(

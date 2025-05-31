@@ -38,4 +38,6 @@ sealed class TopBarState {
         val rightComponent: @Composable () -> Unit = {},
         val onStoreClick: () -> Unit = {}
     ) : TopBarState()
+
+    data object None : TopBarState()
 }

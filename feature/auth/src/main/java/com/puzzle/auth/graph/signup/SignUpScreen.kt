@@ -28,8 +28,8 @@ import com.puzzle.auth.graph.signup.page.SignUpCompletedPage
 import com.puzzle.auth.graph.signup.page.TermDetailPage
 import com.puzzle.auth.graph.signup.page.TermPage
 import com.puzzle.common.event.PieceEvent
-import com.puzzle.common.event.SnackBarType
 import com.puzzle.common.ui.PiecePageTransitionAnimation
+import com.puzzle.common.ui.SnackBarType
 
 @Composable
 internal fun SignUpRoute(
