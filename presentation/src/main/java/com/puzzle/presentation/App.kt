@@ -26,11 +26,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination
 import androidx.navigation.NavHostController
 import com.puzzle.analytics.TrackScreenViewEvent
-import com.puzzle.common.ui.LocalSystemBarController
+import com.puzzle.common.ui.LocalSystemBarState
 import com.puzzle.common.ui.NavigationBarColor
 import com.puzzle.common.ui.PieceBottomBarAnimation
 import com.puzzle.common.ui.StatusBarColor
-import com.puzzle.common.ui.TopBarState
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceSnackBar
 import com.puzzle.designsystem.component.PieceSnackBarHost
@@ -45,12 +44,10 @@ import com.puzzle.navigation.shouldFullScreen
 import com.puzzle.navigation.shouldHideBottomBar
 import com.puzzle.presentation.navigation.AppBottomBar
 import com.puzzle.presentation.navigation.AppNavHost
-import com.puzzle.presentation.topbar.PieceTopBar
 
 @Composable
 fun App(
     snackBarHostState: SnackbarHostState,
-    topBarState: TopBarState,
     navController: NavHostController,
     currentDestination: NavDestination?,
     navigateToBottomNaviDestination: (Route) -> Unit,
@@ -63,7 +60,6 @@ fun App(
             )
         },
         containerColor = PieceTheme.colors.white,
-        topBar = { PieceTopBar(topBarState) },
         bottomBar = {
             PieceBottomBarAnimation(
                 visible = currentDestination?.shouldHideBottomBar() == false,
@@ -111,7 +107,7 @@ fun App(
 
 @Composable
 fun EdgeToEdgeContent(content: @Composable () -> Unit) {
-    val systemBarController = LocalSystemBarController.current
+    val systemBarController = LocalSystemBarState.current
     val statusBarColor by systemBarController.statusBarColor.collectAsStateWithLifecycle()
     val navigationBarColor by systemBarController.navigationBarColor.collectAsStateWithLifecycle()
 
@@ -163,7 +159,7 @@ private fun SetSystemBarColor(currentDestination: NavDestination?) {
         else -> PieceTheme.colors.white
     }
 
-    val systemBarController = LocalSystemBarController.current
+    val systemBarController = LocalSystemBarState.current
 
     LaunchedEffect(statusBarColor) {
         systemBarController.setStatusBarColor(statusBarColor)

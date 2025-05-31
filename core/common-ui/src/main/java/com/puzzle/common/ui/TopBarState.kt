@@ -6,18 +6,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 
 sealed class TopBarState {
-    val modifier: Modifier = Modifier
-
     data class Main(
         val title: String,
         val textStyle: TextStyle,
         val titleColor: Color,
+        val modifier: Modifier = Modifier,
         val rightComponent: @Composable () -> Unit = {},
     ) : TopBarState()
 
     data class SubBack(
         val title: String,
         val onBackClick: () -> Unit,
+        val modifier: Modifier = Modifier,
         val isShowBackButton: Boolean = true,
         val rightComponent: @Composable () -> Unit = {}
     ) : TopBarState()
@@ -26,6 +26,7 @@ sealed class TopBarState {
         val title: String,
         val onCloseClick: () -> Unit,
         val contentColor: Color,
+        val modifier: Modifier = Modifier,
         val closeButtonEnabled: Boolean = true,
     ) : TopBarState()
 
@@ -33,6 +34,7 @@ sealed class TopBarState {
         val count: Int,
         val chipColor: Color,
         val contentColor: Color,
+        val modifier: Modifier = Modifier,
         val isShowPlus: Boolean = true,
         val leftComponent: @Composable () -> Unit = {},
         val rightComponent: @Composable () -> Unit = {},

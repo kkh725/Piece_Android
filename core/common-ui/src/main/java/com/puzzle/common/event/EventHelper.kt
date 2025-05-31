@@ -2,7 +2,6 @@ package com.puzzle.common.event
 
 import androidx.compose.runtime.Composable
 import com.puzzle.common.ui.SnackBarState
-import com.puzzle.common.ui.TopBarState
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.Channel.Factory.BUFFERED
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -27,5 +26,4 @@ sealed class PieceEvent {
     data class ShowBottomSheet(val content: BottomSheetComposable) : PieceEvent()
     data object HideBottomSheet : PieceEvent()
     data object ShowBannedDialog : PieceEvent()
-    data class UpdateTopBar(val state: TopBarState) : PieceEvent()
 }

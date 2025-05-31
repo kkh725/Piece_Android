@@ -30,7 +30,6 @@ import com.puzzle.analytics.LocalAnalyticsHelper
 import com.puzzle.common.event.BottomSheetComposable
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.ui.SnackBarState
-import com.puzzle.common.ui.TopBarState
 import com.puzzle.common.ui.repeatOnStarted
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceModalBottomSheet
@@ -94,7 +93,6 @@ class MainActivity : ComponentActivity() {
                 val userRole by viewModel.userRole.collectAsStateWithLifecycle()
                 val navController = rememberNavController()
                 val snackBarHostState = remember { SnackbarHostState() }
-                var topBarState by remember { mutableStateOf<TopBarState>(TopBarState.None) }
                 var bottomSheetContent by remember { mutableStateOf<BottomSheetComposable?>(null) }
                 val scope = rememberCoroutineScope()
                 val sheetState = rememberModalBottomSheetState(
@@ -138,10 +136,6 @@ class MainActivity : ComponentActivity() {
                                     PieceEvent.ShowBannedDialog -> {
                                         showBannedDialog = true
                                     }
-
-                                    is PieceEvent.UpdateTopBar -> {
-                                        topBarState = event.state
-                                    }
                                 }
                             }
                         }
@@ -175,7 +169,6 @@ class MainActivity : ComponentActivity() {
                         ) {
                             App(
                                 snackBarHostState = snackBarHostState,
-                                topBarState = topBarState,
                                 navController = navController,
                                 currentDestination = currentDestination,
                                 navigateToBottomNaviDestination = { bottomNaviDestination ->

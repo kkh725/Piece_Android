@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.puzzle.analytics.TrackScreenViewEvent
-import com.puzzle.common.ui.LocalSystemBarController
+import com.puzzle.common.ui.LocalSystemBarState
 import com.puzzle.common.ui.PiecePageTransitionAnimation
 import com.puzzle.common.ui.blur
 import com.puzzle.common.ui.clickable
@@ -279,7 +279,7 @@ private fun BackgroundImage(modifier: Modifier = Modifier) {
 
 @Composable
 private fun SetStatusBarColor(page: ProfilePreviewState.Page) {
-    val systemBarController = LocalSystemBarController.current
+    val systemBarController = LocalSystemBarState.current
 
     val statusBarColor = if (page == ProfilePreviewState.Page.BasicInfoPage) Color.Transparent
     else PieceTheme.colors.white
