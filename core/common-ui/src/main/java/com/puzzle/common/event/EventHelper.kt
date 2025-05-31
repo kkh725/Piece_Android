@@ -1,7 +1,7 @@
 package com.puzzle.common.event
 
 import androidx.compose.runtime.Composable
-import com.puzzle.common.ui.SnackBarType
+import com.puzzle.common.ui.SnackBarState
 import com.puzzle.common.ui.TopBarState
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.Channel.Factory.BUFFERED
@@ -22,8 +22,7 @@ class EventHelper @Inject constructor() {
 }
 
 sealed class PieceEvent {
-    data class ShowSnackBar(val msg: String, val type: SnackBarType = SnackBarType.Info) :
-        PieceEvent()
+    data class ShowSnackBar(val state: SnackBarState) : PieceEvent()
     data object HideSnackBar : PieceEvent()
     data class ShowBottomSheet(val content: BottomSheetComposable) : PieceEvent()
     data object HideBottomSheet : PieceEvent()

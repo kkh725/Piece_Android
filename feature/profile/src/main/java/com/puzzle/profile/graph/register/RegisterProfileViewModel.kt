@@ -8,7 +8,7 @@ import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.toBirthDate
 import com.puzzle.common.toCompactDateString
-import com.puzzle.common.ui.SnackBarType
+import com.puzzle.common.ui.SnackBarState
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.error.HttpResponseException
 import com.puzzle.domain.model.profile.Contact
@@ -237,12 +237,7 @@ class RegisterProfileViewModel @Inject constructor(
                 properties = mutableMapOf("result" to false)
             )
 
-            eventHelper.sendEvent(
-                PieceEvent.ShowSnackBar(
-                    msg = "모든 항목을 작성해 주세요",
-                    type = SnackBarType.Info,
-                )
-            )
+            eventHelper.sendEvent(PieceEvent.ShowSnackBar(SnackBarState.Info("모든 항목을 작성해 주세요")))
             return
         }
 
@@ -288,7 +283,7 @@ class RegisterProfileViewModel @Inject constructor(
         }.onFailure { exception ->
             if (exception is HttpResponseException) {
                 exception.msg?.let { message ->
-                    eventHelper.sendEvent(PieceEvent.ShowSnackBar(msg = message))
+                    eventHelper.sendEvent(PieceEvent.ShowSnackBar(SnackBarState.TextOnly(message)))
                 }
                 setState { copy(currentPage = RegisterProfileState.Page.VALUE_TALK) }
                 return@onFailure
@@ -330,7 +325,7 @@ class RegisterProfileViewModel @Inject constructor(
         }.onFailure { exception ->
             if (exception is HttpResponseException) {
                 exception.msg?.let { message ->
-                    eventHelper.sendEvent(PieceEvent.ShowSnackBar(msg = message))
+                    eventHelper.sendEvent(PieceEvent.ShowSnackBar(SnackBarState.TextOnly(message)))
                 }
                 setState { copy(currentPage = RegisterProfileState.Page.VALUE_TALK) }
                 return@onFailure
@@ -370,12 +365,7 @@ class RegisterProfileViewModel @Inject constructor(
                 properties = mutableMapOf("result" to false)
             )
 
-            eventHelper.sendEvent(
-                PieceEvent.ShowSnackBar(
-                    msg = "모든 항목을 작성해 주세요",
-                    type = SnackBarType.Info,
-                )
-            )
+            eventHelper.sendEvent(PieceEvent.ShowSnackBar(SnackBarState.Info("모든 항목을 작성해 주세요")))
             return
         }
 
@@ -419,12 +409,7 @@ class RegisterProfileViewModel @Inject constructor(
         setState { updatedState }
 
         if (updatedState.isInputFieldIncomplete) {
-            eventHelper.sendEvent(
-                PieceEvent.ShowSnackBar(
-                    msg = "모든 항목을 작성해 주세요",
-                    type = SnackBarType.Info,
-                )
-            )
+            eventHelper.sendEvent(PieceEvent.ShowSnackBar(SnackBarState.Info("모든 항목을 작성해 주세요")))
 
             analyticsHelper.trackClickEvent(
                 screenName = "register_basic_profile",

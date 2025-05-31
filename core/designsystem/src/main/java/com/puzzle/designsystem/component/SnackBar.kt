@@ -26,41 +26,26 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.puzzle.common.ui.SnackBarType
+import com.puzzle.common.ui.SnackBarState
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.foundation.PieceTheme
 import kotlinx.coroutines.delay
 
 @Composable
-fun PieceSnackBar(
-    snackBarData: SnackbarData,
-) {
-    val (snackBarType, message) = snackBarData.visuals.message
-        .split("/")
-        .let { parts ->
-            when {
-                parts.size >= 2 -> SnackBarType.create(parts[1]) to parts[0]
-                else -> SnackBarType.TextOnly to snackBarData.visuals.message
-            }
-        }
+fun PieceSnackBar(snackBarData: SnackbarData) {
+    val state = SnackBarState.fromString(snackBarData.visuals.message)
 
-    val image = when (snackBarType) {
-        SnackBarType.TextOnly -> null
-        SnackBarType.Info -> R.drawable.ic_info
-        SnackBarType.Matching -> R.drawable.ic_toast_matching
-    }
-
-    val backgroundColor = when (snackBarType) {
-        SnackBarType.TextOnly, SnackBarType.Info -> PieceTheme.colors.dark3
-        SnackBarType.Matching -> PieceTheme.colors.primaryDefault
+    val (imageRes, bgColor) = when (state) {
+        is SnackBarState.TextOnly -> null to PieceTheme.colors.dark3
+        is SnackBarState.Info -> R.drawable.ic_info to PieceTheme.colors.dark3
+        is SnackBarState.Matching -> R.drawable.ic_toast_matching to PieceTheme.colors.primaryDefault
     }
 
     val configuration = LocalConfiguration.current
     val screenHeight = configuration.screenHeightDp.dp
-
-    val snackBarPosition = when (snackBarType) {
-        SnackBarType.TextOnly, SnackBarType.Info -> 82.dp
-        SnackBarType.Matching -> (screenHeight.value * (7f / 10f)).dp - 36.dp
+    val snackBarPosition = when (state) {
+        is SnackBarState.Matching -> (screenHeight.value * 0.7f).dp - 36.dp
+        else -> 82.dp
     }
 
     Row(
@@ -69,21 +54,20 @@ fun PieceSnackBar(
             .padding(bottom = snackBarPosition, start = 20.dp, end = 20.dp)
             .wrapContentSize()
             .clip(RoundedCornerShape(12.dp))
-            .background(backgroundColor)
+            .background(bgColor)
             .padding(horizontal = 20.dp, vertical = 8.dp),
     ) {
-        if (image != null) {
+        imageRes?.let {
             Image(
-                painter = painterResource(image),
-                colorFilter = if (snackBarType == SnackBarType.Info) ColorFilter.tint(PieceTheme.colors.white)
-                else null,
+                painter = painterResource(it),
+                colorFilter = if (state is SnackBarState.Info) ColorFilter.tint(PieceTheme.colors.white) else null,
                 contentDescription = null,
                 modifier = Modifier.padding(end = 8.dp),
             )
         }
 
         Text(
-            text = message,
+            text = state.message,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             style = PieceTheme.typography.bodySM,
@@ -91,6 +75,7 @@ fun PieceSnackBar(
         )
     }
 }
+
 
 @Composable
 fun PieceSnackBarHost(

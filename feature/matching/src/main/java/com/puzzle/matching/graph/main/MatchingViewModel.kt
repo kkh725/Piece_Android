@@ -6,7 +6,7 @@ import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.getRemainingTimeInSec
 import com.puzzle.common.ui.MainDispatcher
-import com.puzzle.common.ui.SnackBarType
+import com.puzzle.common.ui.SnackBarState
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.error.HttpResponseException
 import com.puzzle.domain.model.error.HttpResponseStatus
@@ -106,10 +106,7 @@ class MatchingViewModel @Inject constructor(
                 MatchStatus.BEFORE_OPEN -> {
                     if (isNewMatching()) {
                         eventHelper.sendEvent(
-                            PieceEvent.ShowSnackBar(
-                                msg = "새로운 매칭 조각이 도착했어요",
-                                type = SnackBarType.Matching
-                            )
+                            PieceEvent.ShowSnackBar(SnackBarState.Matching("새로운 매칭 조각이 도착했어요"))
                         )
                     }
                 }
@@ -164,7 +161,7 @@ class MatchingViewModel @Inject constructor(
                 setState { copy(matchInfo = matchInfo?.copy(matchStatus = MatchStatus.RESPONDED)) }
 
                 eventHelper.sendEvent(
-                    PieceEvent.ShowSnackBar(msg = "매칭을 수락했습니다", type = SnackBarType.Matching)
+                    PieceEvent.ShowSnackBar(SnackBarState.Matching("매칭을 수락했습니다"))
                 )
             }.onFailure { errorHelper.sendError(it) }
     }

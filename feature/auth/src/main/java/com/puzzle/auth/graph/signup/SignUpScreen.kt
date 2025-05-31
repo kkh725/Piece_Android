@@ -29,7 +29,8 @@ import com.puzzle.auth.graph.signup.page.TermDetailPage
 import com.puzzle.auth.graph.signup.page.TermPage
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.ui.PiecePageTransitionAnimation
-import com.puzzle.common.ui.SnackBarType
+import com.puzzle.common.ui.SnackBarState
+import com.puzzle.designsystem.R
 
 @Composable
 internal fun SignUpRoute(
@@ -48,8 +49,7 @@ internal fun SignUpRoute(
         } else {
             viewModel.eventHelper.sendEvent(
                 PieceEvent.ShowSnackBar(
-                    msg = context.getString(com.puzzle.designsystem.R.string.back_description),
-                    type = SnackBarType.TextOnly,
+                    SnackBarState.TextOnly(message = context.getString(R.string.back_description))
                 )
             )
         }

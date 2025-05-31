@@ -41,7 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.common.event.PieceEvent
-import com.puzzle.common.ui.SnackBarType
+import com.puzzle.common.ui.SnackBarState
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceSolidButton
 import com.puzzle.designsystem.foundation.PieceTheme
@@ -59,8 +59,7 @@ internal fun OnboardingRoute(viewModel: OnboardingViewModel = hiltViewModel()) {
         } else {
             viewModel.eventHelper.sendEvent(
                 PieceEvent.ShowSnackBar(
-                    msg = context.getString(com.puzzle.designsystem.R.string.back_description),
-                    type = SnackBarType.TextOnly,
+                    SnackBarState.TextOnly(context.getString(com.puzzle.designsystem.R.string.back_description))
                 )
             )
         }
