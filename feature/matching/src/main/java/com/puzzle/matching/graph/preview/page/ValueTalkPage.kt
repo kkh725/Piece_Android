@@ -29,7 +29,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import com.puzzle.common.ui.CollapsingHeaderNestedScrollConnection
+import com.puzzle.common.ui.NestedScrollConnection
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.profile.MyValueTalk
@@ -49,7 +49,7 @@ internal fun ValueTalkPage(
 
     // 2) 헤더가 얼마나 접혔는지(offset)를 관리해주는 NestedScrollConnection
     val connection = remember(valueTalkHeaderHeightPx) {
-        CollapsingHeaderNestedScrollConnection(valueTalkHeaderHeightPx)
+        NestedScrollConnection(valueTalkHeaderHeightPx)
     }
 
     // 3) 헤더와 리스트 간 공간(Spacer)에 사용할 height (DP)

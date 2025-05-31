@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.puzzle.analytics.AnalyticsHelper
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
-import com.puzzle.common.event.SnackBarType
+import com.puzzle.common.ui.SnackBarState
 import com.puzzle.domain.model.configure.ForceUpdate
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.error.HttpResponseException
@@ -70,12 +70,7 @@ class MainViewModel @Inject constructor(
                 }
 
                 else -> exception.message?.let { errorMsg ->
-                    eventHelper.sendEvent(
-                        PieceEvent.ShowSnackBar(
-                            msg = errorMsg,
-                            type = SnackBarType.Info
-                        )
-                    )
+                    eventHelper.sendEvent(PieceEvent.ShowSnackBar(SnackBarState.Info(errorMsg)))
                 }
             }
         }
@@ -90,12 +85,7 @@ class MainViewModel @Inject constructor(
             PieceErrorCode.PERMANENTLY_BANNED -> eventHelper.sendEvent(PieceEvent.ShowBannedDialog)
 
             else -> exception.msg?.let { errorMsg ->
-                eventHelper.sendEvent(
-                    PieceEvent.ShowSnackBar(
-                        msg = errorMsg,
-                        type = SnackBarType.Info
-                    )
-                )
+                eventHelper.sendEvent(PieceEvent.ShowSnackBar(SnackBarState.Info(errorMsg)))
             }
         }
     }

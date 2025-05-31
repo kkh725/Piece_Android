@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -15,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -26,10 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.puzzle.common.ui.clickable
-import com.puzzle.common.ui.throttledClickable
 import com.puzzle.designsystem.R
-import com.puzzle.designsystem.component.PiecePuzzleTopBar
 import com.puzzle.designsystem.component.PieceSolidButton
 import com.puzzle.designsystem.foundation.PieceTheme
 
@@ -37,41 +32,8 @@ import com.puzzle.designsystem.foundation.PieceTheme
 internal fun MatchingWaitingScreen(
     remainTime: String,
     onCheckMyProfileClick: () -> Unit,
-    onStoreClick: () -> Unit,
-    onNotificationClick: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(PieceTheme.colors.black)
-            .padding(horizontal = 20.dp)
-            .semantics { contentDescription = "WaitingScreen" },
-    ) {
-        PiecePuzzleTopBar(
-            count = 22,
-            chipColor = PieceTheme.colors.white,
-            leftComponent = {
-                Image(
-                    painter = painterResource(R.drawable.ic_store),
-                    contentDescription = "스토어 버튼",
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clickable { onStoreClick() }
-                )
-            },
-            rightComponent = {
-                Image(
-                    painter = painterResource(R.drawable.ic_alarm_black),
-                    contentDescription = "알람",
-                    colorFilter = ColorFilter.tint(PieceTheme.colors.white),
-                    modifier = Modifier
-                        .size(32.dp)
-                        .throttledClickable(1500L) { onNotificationClick() },
-                )
-            },
-            modifier = Modifier.padding(bottom = 20.dp),
-        )
-
+    Column(modifier = Modifier.semantics { contentDescription = "WaitingScreen" }) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
@@ -153,8 +115,6 @@ private fun PreviewMatchingWaitingScreen() {
     PieceTheme {
         MatchingWaitingScreen(
             onCheckMyProfileClick = {},
-            onNotificationClick = {},
-            onStoreClick = {},
             remainTime = " 20:20:20 "
         )
     }

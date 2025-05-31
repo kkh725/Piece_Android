@@ -30,9 +30,9 @@ import com.puzzle.designsystem.foundation.PieceTheme
 @Composable
 fun PieceMainTopBar(
     title: String,
-    textStyle: TextStyle = PieceTheme.typography.headingSM,
+    titleColor: Color,
+    textStyle: TextStyle,
     modifier: Modifier = Modifier,
-    titleColor: Color = PieceTheme.colors.black,
     rightComponent: @Composable () -> Unit = {},
 ) {
     Row(
@@ -93,10 +93,10 @@ fun PieceSubBackTopBar(
 @Composable
 fun PieceSubCloseTopBar(
     title: String,
+    contentColor: Color,
     onCloseClick: () -> Unit,
     modifier: Modifier = Modifier,
     closeButtonEnabled: Boolean = true,
-    contentColor: Color = PieceTheme.colors.black,
 ) {
     Box(
         modifier = modifier
@@ -128,19 +128,23 @@ fun PieceSubCloseTopBar(
 fun PiecePuzzleTopBar(
     count: Int,
     chipColor: Color,
+    contentColor: Color,
     modifier: Modifier = Modifier,
-    leftComponent: @Composable () -> Unit = { Spacer(modifier = Modifier.size(32.dp)) },
-    rightComponent: @Composable () -> Unit = { Spacer(modifier = Modifier.size(32.dp)) },
+    isShowPlus: Boolean = true,
+    leftComponent: @Composable () -> Unit = {},
+    rightComponent: @Composable () -> Unit = {},
+    onStoreClick: () -> Unit = {},
 ) {
     Row(
-        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .height(60.dp),
+            .height(60.dp)
+            .clickable(isShowPlus) { onStoreClick() },
     ) {
         leftComponent()
 
+        val endPadding = if (isShowPlus) 8.dp else 16.dp
         Row(
             horizontalArrangement = Arrangement.spacedBy(
                 space = 4.dp,
@@ -150,20 +154,32 @@ fun PiecePuzzleTopBar(
             modifier = Modifier
                 .clip(RoundedCornerShape(24.dp))
                 .background(chipColor)
-                .padding(start = 12.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+                .padding(start = 12.dp, end = endPadding, top = 8.dp, bottom = 8.dp),
         ) {
             Image(
                 painter = painterResource(R.drawable.ic_puzzle),
                 contentDescription = null,
+                colorFilter = ColorFilter.tint(contentColor),
                 modifier = Modifier.size(24.dp),
             )
 
             Text(
                 text = count.toString(),
                 style = PieceTheme.typography.headingSSB,
-                color = PieceTheme.colors.black,
+                color = contentColor,
             )
+
+            if (isShowPlus) {
+                Image(
+                    painter = painterResource(R.drawable.ic_plus),
+                    contentDescription = null,
+                    colorFilter = ColorFilter.tint(PieceTheme.colors.dark3),
+                    modifier = Modifier.padding(start = 4.dp),
+                )
+            }
         }
+
+        Spacer(modifier = Modifier.weight(1f))
 
         rightComponent()
     }
@@ -175,6 +191,8 @@ fun PreviewPieceMainTopBar() {
     PieceTheme {
         PieceMainTopBar(
             title = "Feature Name",
+            titleColor = PieceTheme.colors.black,
+            textStyle = PieceTheme.typography.branding,
             rightComponent = { },
             modifier = Modifier
                 .fillMaxWidth()
@@ -190,6 +208,8 @@ fun PreviewPieceMainTopBarWithRightComponent() {
     PieceTheme {
         PieceMainTopBar(
             title = "Feature Name",
+            titleColor = PieceTheme.colors.black,
+            textStyle = PieceTheme.typography.branding,
             rightComponent = {
                 Image(
                     painter = painterResource(R.drawable.ic_alarm),
@@ -227,6 +247,7 @@ fun PreviewPieceSubCloseTopBar() {
     PieceTheme {
         PieceSubCloseTopBar(
             title = "Page Name",
+            contentColor = PieceTheme.colors.black,
             onCloseClick = { },
             modifier = Modifier
                 .fillMaxWidth()
@@ -243,6 +264,7 @@ fun PreviewPiecePuzzleTopBar() {
         PiecePuzzleTopBar(
             count = 22,
             chipColor = PieceTheme.colors.white.copy(alpha = 0.1f),
+            contentColor = PieceTheme.colors.black,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 20.dp)

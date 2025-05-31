@@ -74,6 +74,7 @@ private fun MainProfileScreen(
     ) {
         PieceMainTopBar(
             title = stringResource(R.string.main_profile_topbar_title),
+            titleColor = PieceTheme.colors.black,
             textStyle = PieceTheme.typography.branding,
             rightComponent = {
                 Image(

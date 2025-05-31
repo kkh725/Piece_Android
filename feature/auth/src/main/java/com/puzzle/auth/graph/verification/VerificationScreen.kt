@@ -124,6 +124,7 @@ private fun VerificationScreen(
     ) {
         PieceSubCloseTopBar(
             title = "",
+            contentColor = PieceTheme.colors.black,
             onCloseClick = onBackClick,
             closeButtonEnabled = false,
             modifier = Modifier.fillMaxWidth(),

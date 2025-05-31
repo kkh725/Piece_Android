@@ -55,21 +55,22 @@ private fun StoreScreen(
     val scrollState = rememberScrollState()
 
     Column(
-        verticalArrangement = Arrangement.spacedBy(20.dp),
         modifier = modifier
             .fillMaxSize()
             .background(PieceTheme.colors.light3)
-            .verticalScroll(scrollState)
             .padding(horizontal = 20.dp),
     ) {
         PiecePuzzleTopBar(
             count = 22,
             chipColor = PieceTheme.colors.white,
+            contentColor = PieceTheme.colors.black,
+            isShowPlus = false,
             leftComponent = {
                 Image(
                     painter = painterResource(R.drawable.ic_arrow_left),
                     contentDescription = "뒤로 가기 버튼",
                     modifier = Modifier
+                        .padding(end = 8.dp)
                         .size(32.dp)
                         .clickable { onBackClick() }
                 )
@@ -77,9 +78,17 @@ private fun StoreScreen(
             modifier = Modifier.fillMaxWidth(),
         )
 
-        StoreCard()
+        Column(
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(scrollState)
+                .padding(top = 20.dp)
+        ) {
+            StoreCard()
 
-        StoreDescription(onInquiryClick = onInquiryClick)
+            StoreDescription(onInquiryClick = onInquiryClick)
+        }
     }
 }
 

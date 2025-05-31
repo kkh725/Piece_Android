@@ -7,12 +7,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -22,14 +20,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -40,12 +33,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.puzzle.common.ui.blur
 import com.puzzle.common.ui.clickable
-import com.puzzle.common.ui.throttledClickable
 import com.puzzle.common.ui.verticalScrollbar
 import com.puzzle.designsystem.R
-import com.puzzle.designsystem.component.PiecePuzzleTopBar
 import com.puzzle.designsystem.component.PieceSolidButton
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.match.MatchInfo
@@ -55,64 +45,18 @@ import com.puzzle.domain.model.match.MatchStatus.GREEN_LIGHT
 import com.puzzle.domain.model.match.MatchStatus.MATCHED
 import com.puzzle.domain.model.match.MatchStatus.RESPONDED
 import com.puzzle.domain.model.match.MatchStatus.WAITING
-import com.puzzle.matching.graph.detail.dialog.AcceptMatchingDialog
 
 @Composable
 internal fun MatchingUserScreen(
     matchInfo: MatchInfo,
     remainTime: String,
     onButtonClick: () -> Unit,
-    onStoreClick: () -> Unit,
-    onNotificationClick: () -> Unit,
     onMatchingDetailClick: () -> Unit,
+    showDialog: () -> Unit,
 ) {
     val listState = rememberLazyListState()
-    var isShowDialog by remember { mutableStateOf(false) }
 
-    if (isShowDialog) {
-        AcceptMatchingDialog(
-            nickname = matchInfo.nickname,
-            onDismissRequest = { isShowDialog = false },
-            onAcceptClick = {
-                isShowDialog = false
-                onButtonClick()
-            },
-        )
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .blur(isBlur = isShowDialog)
-            .background(PieceTheme.colors.black)
-            .padding(horizontal = 20.dp)
-            .semantics { contentDescription = "UserScreen" },
-    ) {
-        PiecePuzzleTopBar(
-            count = 22,
-            chipColor = PieceTheme.colors.white,
-            leftComponent = {
-                Image(
-                    painter = painterResource(R.drawable.ic_store),
-                    contentDescription = "스토어 버튼",
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clickable { onStoreClick() }
-                )
-            },
-            rightComponent = {
-                Image(
-                    painter = painterResource(R.drawable.ic_alarm_black),
-                    contentDescription = "알람",
-                    colorFilter = ColorFilter.tint(PieceTheme.colors.white),
-                    modifier = Modifier
-                        .size(32.dp)
-                        .throttledClickable(1500L) { onNotificationClick() },
-                )
-            },
-            modifier = Modifier.padding(bottom = 20.dp),
-        )
-
+    Column(modifier = Modifier.semantics { contentDescription = "UserScreen" }) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
@@ -269,7 +213,7 @@ internal fun MatchingUserScreen(
                         when (matchInfo.matchStatus) {
                             BEFORE_OPEN -> onButtonClick()
                             MATCHED -> onButtonClick()
-                            else -> isShowDialog = true
+                            else -> showDialog()
                         }
                     },
                     modifier = Modifier
@@ -387,10 +331,8 @@ private fun PreviewMatchingUserScreen() {
                 )
             ),
             onButtonClick = {},
-            onStoreClick = {},
-
-            onNotificationClick = {},
             onMatchingDetailClick = {},
+            showDialog = {},
             remainTime = " 00:00:00 "
         )
     }
@@ -419,9 +361,8 @@ private fun PreviewMatchingUserScreen2() {
                 )
             ),
             onButtonClick = {},
-            onStoreClick = {},
             onMatchingDetailClick = {},
-            onNotificationClick = {},
+            showDialog = {},
             remainTime = " 00:00:00 "
         )
     }
@@ -450,9 +391,8 @@ private fun PreviewMatchingUserScreen3() {
                 )
             ),
             onButtonClick = {},
-            onStoreClick = {},
             onMatchingDetailClick = {},
-            onNotificationClick = {},
+            showDialog = {},
             remainTime = " 00:00:00 "
         )
     }
@@ -481,9 +421,8 @@ private fun PreviewMatchingUserScreen4() {
                 )
             ),
             onButtonClick = {},
-            onStoreClick = {},
             onMatchingDetailClick = {},
-            onNotificationClick = {},
+            showDialog = {},
             remainTime = " 00:00:00 ",
         )
     }

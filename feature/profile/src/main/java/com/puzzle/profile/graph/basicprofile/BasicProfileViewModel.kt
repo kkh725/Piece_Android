@@ -5,9 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
-import com.puzzle.common.event.SnackBarType
 import com.puzzle.common.toBirthDate
 import com.puzzle.common.toCompactDateString
+import com.puzzle.common.ui.SnackBarState
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.profile.Contact
 import com.puzzle.domain.model.profile.ContactType
@@ -116,10 +116,7 @@ class BasicProfileViewModel @Inject constructor(
 
             if (updatedState.isInputFieldIncomplete) {
                 eventHelper.sendEvent(
-                    PieceEvent.ShowSnackBar(
-                        msg = "모든 항목을 작성해 주세요",
-                        type = SnackBarType.Info,
-                    )
+                    PieceEvent.ShowSnackBar(SnackBarState.Info(message = "모든 항목을 작성해 주세요"))
                 )
                 return@launch
             }

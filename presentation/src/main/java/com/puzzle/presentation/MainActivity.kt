@@ -29,6 +29,7 @@ import com.puzzle.analytics.AnalyticsHelper
 import com.puzzle.analytics.LocalAnalyticsHelper
 import com.puzzle.common.event.BottomSheetComposable
 import com.puzzle.common.event.PieceEvent
+import com.puzzle.common.ui.SnackBarState
 import com.puzzle.common.ui.repeatOnStarted
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceModalBottomSheet
@@ -119,7 +120,8 @@ class MainActivity : ComponentActivity() {
                                 when (event) {
                                     is PieceEvent.ShowSnackBar -> scope.launch {
                                         snackBarHostState.currentSnackbarData?.dismiss()
-                                        snackBarHostState.showSnackbar("${event.msg}/${event.type}")
+                                        val raw = SnackBarState.toRaw(event.state)
+                                        snackBarHostState.showSnackbar(raw)
                                     }
 
                                     PieceEvent.HideSnackBar -> snackBarHostState.currentSnackbarData?.dismiss()
@@ -172,7 +174,11 @@ class MainActivity : ComponentActivity() {
                                 navigateToBottomNaviDestination = { bottomNaviDestination ->
                                     if (isPendingUser(bottomNaviDestination, userRole)) {
                                         eventHelper.sendEvent(
-                                            PieceEvent.ShowSnackBar(msg = getString(R.string.profile_block_descriptioin))
+                                            PieceEvent.ShowSnackBar(
+                                                SnackBarState.TextOnly(
+                                                    getString(R.string.profile_block_descriptioin)
+                                                )
+                                            )
                                         )
                                     } else {
                                         navigationHelper.navigate(BottomBarTo(bottomNaviDestination))
