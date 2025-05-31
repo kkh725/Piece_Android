@@ -47,6 +47,7 @@ import com.puzzle.navigation.shouldFullScreen
 import com.puzzle.navigation.shouldHideBottomBar
 import com.puzzle.presentation.navigation.AppBottomBar
 import com.puzzle.presentation.navigation.AppNavHost
+import com.puzzle.presentation.topbar.PieceTopBar
 
 @Composable
 fun App(
@@ -55,7 +56,6 @@ fun App(
     currentDestination: NavDestination?,
     navigateToBottomNaviDestination: (Route) -> Unit,
 ) {
-
     Scaffold(
         snackbarHost = {
             PieceSnackBarHost(
@@ -64,6 +64,9 @@ fun App(
             )
         },
         containerColor = PieceTheme.colors.white,
+        topBar = {
+            PieceTopBar()
+        },
         bottomBar = {
             PieceBottomBarAnimation(
                 visible = currentDestination?.shouldHideBottomBar() == false,
