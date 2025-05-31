@@ -26,7 +26,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.puzzle.common.ui.clickable
 import com.puzzle.common.ui.throttledClickable
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PiecePuzzleTopBar
@@ -51,15 +50,6 @@ internal fun MatchingWaitingScreen(
             count = 22,
             chipColor = PieceTheme.colors.white.copy(alpha = 0.1f),
             contentColor = PieceTheme.colors.white,
-            leftComponent = {
-                Image(
-                    painter = painterResource(R.drawable.ic_store),
-                    contentDescription = "스토어 버튼",
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clickable { onStoreClick() }
-                )
-            },
             rightComponent = {
                 Image(
                     painter = painterResource(R.drawable.ic_alarm_black),
