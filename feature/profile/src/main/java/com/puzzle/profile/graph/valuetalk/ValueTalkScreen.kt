@@ -67,6 +67,7 @@ import com.puzzle.domain.model.profile.MyValueTalk
 import com.puzzle.profile.graph.valuetalk.contract.ValueTalkIntent
 import com.puzzle.profile.graph.valuetalk.contract.ValueTalkState
 import com.puzzle.profile.graph.valuetalk.contract.ValueTalkState.ScreenState
+import com.puzzle.profile.ui.dialog.ConfirmExitDialog
 import kotlinx.coroutines.delay
 
 @Composable
@@ -99,7 +100,7 @@ internal fun ValueTalkRoute(
 }
 
 @Composable
-private fun ValueTalkScreen(
+internal fun ValueTalkScreen(
     state: ValueTalkState,
     onSaveClick: (List<MyValueTalk>) -> Unit,
     onEditClick: () -> Unit,
@@ -112,10 +113,27 @@ private fun ValueTalkScreen(
     var isContentEdited: Boolean by remember { mutableStateOf(false) }
     var editedValueTalkIds: List<Int> by remember { mutableStateOf(emptyList()) }
     var isAiSummationHelpVisible by remember { mutableStateOf(false) }
+    var isShowExitDialog by remember { mutableStateOf(false) }
 
     BackHandler {
-        onBackClick()
-        valueTalks = state.valueTalks
+        if (state.screenState == ValueTalkState.ScreenState.EDITING) {
+            isShowExitDialog = !isShowExitDialog
+        } else {
+            onBackClick()
+            valueTalks = state.valueTalks
+        }
+    }
+
+    if (isShowExitDialog) {
+        ConfirmExitDialog(
+            title = "작성 중인 가치관 Talk이 사라져요!",
+            subText = "지금 뒤로 가면 가치관 Talk이 저장되지 않습니다.\n계속 이어서 작성해 보세요.",
+            onExitClick = {
+                isShowExitDialog = false
+                onBackClick()
+            },
+            onContinueClick = { isShowExitDialog = false },
+        )
     }
 
     LaunchedEffect(state.screenState) {
@@ -143,8 +161,12 @@ private fun ValueTalkScreen(
                 ScreenState.EDITING -> stringResource(R.string.value_talk_edit_profile_topbar_title)
             },
             onNavigationClick = {
-                onBackClick()
-                valueTalks = state.valueTalks
+                if (state.screenState == ValueTalkState.ScreenState.EDITING) {
+                    isShowExitDialog = !isShowExitDialog
+                } else {
+                    onBackClick()
+                    valueTalks = state.valueTalks
+                }
             },
             rightComponent = {
                 when (state.screenState) {
