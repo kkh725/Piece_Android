@@ -13,4 +13,5 @@ dependencies {
     implementation(libs.coil.network)
     implementation(libs.lottie.compose)
     implementation(libs.android.image.cropper)
+    androidTestImplementation(libs.androidx.test.espresso.core)
 }

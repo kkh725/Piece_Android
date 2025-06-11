@@ -264,7 +264,7 @@ fun PreviewPieceDialogDefault() {
 
 @Preview
 @Composable
-fun PreviewPieceDialogIcon() {
+private fun PreviewPieceDialogIcon() {
     PieceTheme {
         PieceDialog(
             dialogTop = {
@@ -300,7 +300,7 @@ fun PreviewPieceDialogIcon() {
 
 @Preview
 @Composable
-fun PreviewPieceImageDialog() {
+private fun PreviewPieceImageDialog() {
     PieceTheme {
         PieceImageDialog(
             imageUri = R.drawable.ic_image_default,

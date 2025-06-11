@@ -1,5 +1,6 @@
 package com.puzzle.profile.graph.basicprofile
 
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -74,6 +75,7 @@ import com.puzzle.profile.ui.NickNameGuide
 import com.puzzle.profile.ui.bottomsheet.ContactBottomSheet
 import com.puzzle.profile.ui.bottomsheet.JobBottomSheet
 import com.puzzle.profile.ui.bottomsheet.LocationBottomSheet
+import com.puzzle.profile.ui.dialog.ConfirmExitDialog
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -163,7 +165,7 @@ internal fun BasicProfileRoute(
 }
 
 @Composable
-private fun BasicProfileScreen(
+internal fun BasicProfileScreen(
     state: BasicProfileState,
     onSaveClick: () -> Unit,
     onBackClick: () -> Unit,
@@ -188,6 +190,23 @@ private fun BasicProfileScreen(
     val focusManager = LocalFocusManager.current
     val isSaveButtonEnabled = state.profileScreenState == BasicProfileState.ScreenState.EDITING ||
             state.profileScreenState == BasicProfileState.ScreenState.SAVE_FAILED
+    var isShowExitDialog by remember { mutableStateOf(false) }
+
+    BackHandler(enabled = state.profileScreenState == BasicProfileState.ScreenState.EDITING) {
+        isShowExitDialog = !isShowExitDialog
+    }
+
+    if (isShowExitDialog) {
+        ConfirmExitDialog(
+            title = "작성 중인 프로필이 사라져요!",
+            subText = "지금 뒤로 가면 프로필이 저장되지 않습니다.\n계속 이어서 작성해 보세요.",
+            onExitClick = {
+                isShowExitDialog = false
+                onBackClick()
+            },
+            onContinueClick = { isShowExitDialog = false },
+        )
+    }
 
     Column(
         modifier = modifier
@@ -198,7 +217,13 @@ private fun BasicProfileScreen(
     ) {
         PieceSubTopBar(
             title = stringResource(R.string.basic_profile_edit),
-            onNavigationClick = onBackClick,
+            onNavigationClick = {
+                if (state.profileScreenState == BasicProfileState.ScreenState.EDITING) {
+                    isShowExitDialog = !isShowExitDialog
+                } else {
+                    onBackClick()
+                }
+            },
             rightComponent = {
                 Text(
                     text = stringResource(R.string.value_pick_profile_topbar_save),
