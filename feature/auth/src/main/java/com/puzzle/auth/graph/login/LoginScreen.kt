@@ -39,7 +39,7 @@ import com.kakao.sdk.user.UserApiClient
 import com.puzzle.auth.graph.login.contract.LoginIntent
 import com.puzzle.auth.graph.login.contract.LoginSideEffect
 import com.puzzle.common.event.PieceEvent
-import com.puzzle.common.event.SnackBarType
+import com.puzzle.common.ui.SnackBarState
 import com.puzzle.common.ui.repeatOnStarted
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceLoginButton
@@ -60,8 +60,7 @@ internal fun LoginRoute(
         } else {
             viewModel.eventHelper.sendEvent(
                 PieceEvent.ShowSnackBar(
-                    msg = context.getString(com.puzzle.designsystem.R.string.back_description),
-                    type = SnackBarType.TextOnly,
+                    SnackBarState.TextOnly(context.getString(R.string.back_description))
                 )
             )
         }

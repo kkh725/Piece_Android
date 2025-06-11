@@ -30,7 +30,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import com.puzzle.common.ui.CollapsingHeaderNestedScrollConnection
+import com.puzzle.common.ui.NestedScrollConnection
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceChip
 import com.puzzle.designsystem.foundation.PieceTheme
@@ -51,7 +51,7 @@ internal fun ValuePickPage(
     val valuePickHeaderHeightPx = with(density) { valuePickHeaderHeight.roundToPx() }
 
     val connection = remember(valuePickHeaderHeightPx) {
-        CollapsingHeaderNestedScrollConnection(valuePickHeaderHeightPx)
+        NestedScrollConnection(valuePickHeaderHeightPx)
     }
 
     val spaceHeight by remember(density) {

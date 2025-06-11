@@ -32,7 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.puzzle.common.ui.clickable
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceChip
-import com.puzzle.designsystem.component.PieceSubTopBar
+import com.puzzle.designsystem.component.PieceSubBackTopBar
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.profile.AnswerOption
 import com.puzzle.domain.model.profile.MyValuePick
@@ -98,12 +98,12 @@ internal fun ValuePickScreen(
             .fillMaxSize()
             .background(PieceTheme.colors.white),
     ) {
-        PieceSubTopBar(
+        PieceSubBackTopBar(
             title = when (state.screenState) {
                 ScreenState.NORMAL -> stringResource(R.string.value_pick_profile_topbar_title)
                 ScreenState.EDITING -> stringResource(R.string.value_pick_edit_profile_topbar_title)
             },
-            onNavigationClick = {
+            onBackClick = {
                 if (state.screenState == ScreenState.EDITING) {
                     isShowExitDialog = !isShowExitDialog
                 } else {

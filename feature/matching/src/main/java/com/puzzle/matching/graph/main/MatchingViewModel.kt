@@ -4,9 +4,9 @@ import androidx.lifecycle.viewModelScope
 import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
-import com.puzzle.common.event.SnackBarType
 import com.puzzle.common.getRemainingTimeInSec
 import com.puzzle.common.ui.MainDispatcher
+import com.puzzle.common.ui.SnackBarState
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.error.HttpResponseException
 import com.puzzle.domain.model.error.HttpResponseStatus
@@ -24,6 +24,7 @@ import com.puzzle.navigation.NavigationEvent.To
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.navigation.NotificationRoute
 import com.puzzle.navigation.ProfileGraph
+import com.puzzle.navigation.StoreRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
@@ -46,6 +47,8 @@ class MatchingViewModel @Inject constructor(
     override suspend fun processIntent(intent: MatchingIntent) {
         when (intent) {
             MatchingIntent.OnButtonClick -> processOnButtonClick()
+            MatchingIntent.OnStoreClick -> navigationHelper.navigate(To(StoreRoute))
+
             is MatchingIntent.OnMatchingDetailClick ->
                 navigationHelper.navigate(To(MatchingDetailRoute))
 
@@ -103,10 +106,7 @@ class MatchingViewModel @Inject constructor(
                 MatchStatus.BEFORE_OPEN -> {
                     if (isNewMatching()) {
                         eventHelper.sendEvent(
-                            PieceEvent.ShowSnackBar(
-                                msg = "새로운 매칭 조각이 도착했어요",
-                                type = SnackBarType.Matching
-                            )
+                            PieceEvent.ShowSnackBar(SnackBarState.Matching("새로운 매칭 조각이 도착했어요"))
                         )
                     }
                 }
@@ -161,7 +161,7 @@ class MatchingViewModel @Inject constructor(
                 setState { copy(matchInfo = matchInfo?.copy(matchStatus = MatchStatus.RESPONDED)) }
 
                 eventHelper.sendEvent(
-                    PieceEvent.ShowSnackBar(msg = "매칭을 수락했습니다", type = SnackBarType.Matching)
+                    PieceEvent.ShowSnackBar(SnackBarState.Matching("매칭을 수락했습니다"))
                 )
             }.onFailure { errorHelper.sendError(it) }
     }

@@ -27,7 +27,7 @@ class SettingViewModel @Inject constructor(
     private val userRepository: UserRepository,
     private val analyticsHelper: AnalyticsHelper,
     internal val navigationHelper: NavigationHelper,
-    internal val errorHelper: ErrorHelper,
+    internal val errorBus: ErrorHelper,
 ) : BaseViewModel<SettingState, SettingIntent>(SettingState()) {
 
     init {
@@ -44,16 +44,15 @@ class SettingViewModel @Inject constructor(
                         isMatchingNotificationEnabled = it.isMatchNotificationEnabled,
                     )
                 }
-            }.onFailure { errorHelper.sendError(it) }
+            }.onFailure { errorBus.sendError(it) }
         }
-
         syncBlockTime()
     }
 
     private fun syncBlockTime() = viewModelScope.launch {
         userRepository.getBlockSyncTime().onSuccess {
             setState { copy(lastRefreshTime = it.toBlockSyncFormattedTime()) }
-        }.onFailure { errorHelper.sendError(it) }
+        }.onFailure { errorBus.sendError(it) }
     }
 
     internal fun setAppVersion(version: String) = setState {
@@ -95,10 +94,10 @@ class SettingViewModel @Inject constructor(
     private suspend fun logout() {
         authRepository.logout().onSuccess {
             analyticsHelper.clearUserId()
-            errorHelper.clearUserId()
+            errorBus.clearUserId()
 
             navigationHelper.navigate(NavigationEvent.TopLevelTo(AuthGraphBaseRoute))
-        }.onFailure { errorHelper.sendError(it) }
+        }.onFailure { errorBus.sendError(it) }
     }
 
     private fun updateBlockAcquaintances() {
@@ -106,7 +105,7 @@ class SettingViewModel @Inject constructor(
             userRepository.updateBlockAcquaintances(!currentState.isContactBlocked).onSuccess {
                 setState { copy(isContactBlocked = !currentState.isContactBlocked) }
                 syncBlockTime()
-            }.onFailure { errorHelper.sendError(it) }
+            }.onFailure { errorBus.sendError(it) }
         }
     }
 
@@ -116,7 +115,7 @@ class SettingViewModel @Inject constructor(
         blockPhoneNumbersUseCase(phoneNumbers = phoneNumbers).onSuccess {
             syncBlockTime()
         }.onFailure {
-            errorHelper.sendError(it)
+            errorBus.sendError(it)
         }.also { setState { copy(isLoadingContactsBlocked = false) } }
     }
 
@@ -125,7 +124,7 @@ class SettingViewModel @Inject constructor(
             userRepository.updateMatchNotification(!currentState.isMatchingNotificationEnabled)
                 .onSuccess {
                     setState { copy(isMatchingNotificationEnabled = !currentState.isMatchingNotificationEnabled) }
-                }.onFailure { errorHelper.sendError(it) }
+                }.onFailure { errorBus.sendError(it) }
         }
     }
 
@@ -134,7 +133,7 @@ class SettingViewModel @Inject constructor(
             userRepository.updatePushNotification(!currentState.isPushNotificationEnabled)
                 .onSuccess {
                     setState { copy(isPushNotificationEnabled = !currentState.isPushNotificationEnabled) }
-                }.onFailure { errorHelper.sendError(it) }
+                }.onFailure { errorBus.sendError(it) }
         }
     }
 }

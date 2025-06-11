@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-class SystemBarController {
+class SystemBarState {
     private val _statusBarColor = MutableStateFlow(Color.Transparent)
     val statusBarColor: StateFlow<Color> = _statusBarColor.asStateFlow()
 
@@ -30,8 +30,8 @@ class SystemBarController {
     }
 }
 
-val LocalSystemBarController = compositionLocalOf {
-    SystemBarController()
+val LocalSystemBarState = compositionLocalOf {
+    SystemBarState()
 }
 
 @Composable
