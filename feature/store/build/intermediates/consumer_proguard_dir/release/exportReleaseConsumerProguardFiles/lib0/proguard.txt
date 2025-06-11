@@ -1,2 +1,0 @@
--keep,allowobfuscation,allowshrinking class com.puzzle.store.StoreViewModel
--keep,allowobfuscation,allowshrinking class com.puzzle.store.StoreViewModel
