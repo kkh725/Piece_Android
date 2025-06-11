@@ -39,6 +39,7 @@ import com.puzzle.domain.model.profile.MyValuePick
 import com.puzzle.profile.graph.valuepick.contract.ValuePickIntent
 import com.puzzle.profile.graph.valuepick.contract.ValuePickState
 import com.puzzle.profile.graph.valuepick.contract.ValuePickState.ScreenState
+import com.puzzle.profile.ui.dialog.ConfirmExitDialog
 
 @Composable
 internal fun ValuePickRoute(
@@ -55,7 +56,7 @@ internal fun ValuePickRoute(
 }
 
 @Composable
-private fun ValuePickScreen(
+internal fun ValuePickScreen(
     state: ValuePickState,
     onSaveClick: (List<MyValuePick>) -> Unit,
     onEditClick: () -> Unit,
@@ -64,10 +65,26 @@ private fun ValuePickScreen(
 ) {
     var valuePicks: List<MyValuePick> by remember(state.valuePicks) { mutableStateOf(state.valuePicks) }
     var isContentEdited: Boolean by remember { mutableStateOf(false) }
+    var isShowExitDialog by remember { mutableStateOf(false) }
 
     BackHandler {
-        onBackClick()
-        valuePicks = state.valuePicks
+        if (state.screenState == ScreenState.EDITING) {
+            isShowExitDialog = !isShowExitDialog
+        } else {
+            onBackClick()
+            valuePicks = state.valuePicks
+        }
+    }
+
+    if (isShowExitDialog) {
+        ConfirmExitDialog(
+            onExitClick = {
+                isShowExitDialog = false
+                onBackClick()
+                valuePicks = state.valuePicks
+            },
+            onContinueClick = { isShowExitDialog = false },
+        )
     }
 
     LaunchedEffect(state.screenState) {
@@ -87,8 +104,12 @@ private fun ValuePickScreen(
                 ScreenState.EDITING -> stringResource(R.string.value_pick_edit_profile_topbar_title)
             },
             onBackClick = {
-                onBackClick()
-                valuePicks = state.valuePicks
+                if (state.screenState == ScreenState.EDITING) {
+                    isShowExitDialog = !isShowExitDialog
+                } else {
+                    onBackClick()
+                    valuePicks = state.valuePicks
+                }
             },
             rightComponent = {
                 when (state.screenState) {
