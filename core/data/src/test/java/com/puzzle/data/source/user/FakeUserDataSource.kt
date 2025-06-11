@@ -18,27 +18,27 @@ class FakeUserDataSource : UserDataSource {
     }
 
     override suspend fun getSettingsInfo(): Result<GetSettingInfoResponse> {
-        TODO("Not yet implemented")
+        return Result.failure(NotImplementedError())
     }
 
     override suspend fun getRejectReason(): Result<GetRejectReasonResponse> {
-        TODO("Not yet implemented")
+        return Result.failure(NotImplementedError())
     }
 
     override suspend fun updatePushNotification(toggle: Boolean): Result<Unit> {
-        TODO("Not yet implemented")
+        return Result.failure(NotImplementedError())
     }
 
     override suspend fun updateMatchNotification(toggle: Boolean): Result<Unit> {
-        TODO("Not yet implemented")
+        return Result.failure(NotImplementedError())
     }
 
     override suspend fun updateBlockAcquaintances(toggle: Boolean): Result<Unit> {
-        TODO("Not yet implemented")
+        return Result.failure(NotImplementedError())
     }
 
     override suspend fun getBlockSyncTime(): Result<GetBlockSyncTimeResponse> {
-        TODO("Not yet implemented")
+        return Result.failure(NotImplementedError())
     }
 
     companion object {
