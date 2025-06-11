@@ -116,7 +116,7 @@ internal fun ValueTalkScreen(
     var isShowExitDialog by remember { mutableStateOf(false) }
 
     BackHandler {
-        if (state.screenState == ValueTalkState.ScreenState.EDITING) {
+        if (state.screenState == ScreenState.EDITING) {
             isShowExitDialog = !isShowExitDialog
         } else {
             onBackClick()
@@ -126,11 +126,10 @@ internal fun ValueTalkScreen(
 
     if (isShowExitDialog) {
         ConfirmExitDialog(
-            title = "작성 중인 가치관 Talk이 사라져요!",
-            subText = "지금 뒤로 가면 가치관 Talk이 저장되지 않습니다.\n계속 이어서 작성해 보세요.",
             onExitClick = {
                 isShowExitDialog = false
                 onBackClick()
+                valueTalks = state.valueTalks
             },
             onContinueClick = { isShowExitDialog = false },
         )

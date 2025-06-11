@@ -10,8 +10,6 @@ import com.puzzle.designsystem.component.PieceDialogIconTop
 
 @Composable
 internal fun ConfirmExitDialog(
-    title: String,
-    subText: String,
     onContinueClick: () -> Unit,
     onExitClick: () -> Unit,
 ) {
@@ -20,8 +18,8 @@ internal fun ConfirmExitDialog(
         dialogTop = {
             PieceDialogIconTop(
                 iconId = com.puzzle.designsystem.R.drawable.ic_notice,
-                title = title,
-                subText = subText,
+                title = "작성 중인 프로필이 사라져요!",
+                subText = "지금 뒤로 가면 프로필이 저장되지 않습니다.\n계속 이어서 작성해 보세요.",
             )
         },
         dialogBottom = {

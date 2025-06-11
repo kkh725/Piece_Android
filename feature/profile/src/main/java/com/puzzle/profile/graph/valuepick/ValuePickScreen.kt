@@ -78,11 +78,10 @@ internal fun ValuePickScreen(
 
     if (isShowExitDialog) {
         ConfirmExitDialog(
-            title = "작성 중인 가치관 Pick이 사라져요!",
-            subText = "지금 뒤로 가면 가치관 Pick이 저장되지 않습니다.\n계속 이어서 작성해 보세요.",
             onExitClick = {
                 isShowExitDialog = false
                 onBackClick()
+                valuePicks = state.valuePicks
             },
             onContinueClick = { isShowExitDialog = false },
         )
