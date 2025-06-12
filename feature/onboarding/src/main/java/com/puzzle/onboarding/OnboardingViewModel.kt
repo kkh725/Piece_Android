@@ -3,9 +3,9 @@ package com.puzzle.onboarding
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.puzzle.common.event.EventHelper
-import com.puzzle.navigation.AuthGraph
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
+import com.puzzle.navigation.PauseRoute
 import com.puzzle.onboarding.contract.OnboardingIntent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -37,7 +37,7 @@ class OnboardingViewModel @Inject constructor(
         when (intent) {
             is OnboardingIntent.OnStartClick -> navigationHelper.navigate(
                 NavigationEvent.To(
-                    route = AuthGraph.LoginRoute,
+                    route = PauseRoute,
                     popUpTo = true,
                 )
             )

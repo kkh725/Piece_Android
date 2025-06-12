@@ -25,6 +25,7 @@ import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.NavigationEvent.TopLevelTo
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.navigation.OnboardingRoute
+import com.puzzle.navigation.PauseRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted.Companion.WhileSubscribed
@@ -156,7 +157,7 @@ class MainViewModel @Inject constructor(
                 errorHelper.setUserId(userInfo.userId.toString())
 
                 when (userInfo.userRole) {
-                    PENDING, USER -> navigationHelper.navigate(TopLevelTo(route = MatchingGraph.MatchingRoute))
+                    PENDING, USER -> navigationHelper.navigate(TopLevelTo(route = PauseRoute))
                     else -> Unit
                 }
             }

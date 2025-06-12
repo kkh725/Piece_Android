@@ -2,9 +2,15 @@ package com.puzzle.pause
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.puzzle.analytics.AnalyticsHelper
 import com.puzzle.common.event.EventHelper
+import com.puzzle.domain.model.error.ErrorHelper
+import com.puzzle.domain.model.user.UserRole.PENDING
+import com.puzzle.domain.model.user.UserRole.USER
+import com.puzzle.domain.repository.UserRepository
 import com.puzzle.navigation.AuthGraph
-import com.puzzle.navigation.NavigationEvent
+import com.puzzle.navigation.MatchingGraph
+import com.puzzle.navigation.NavigationEvent.TopLevelTo
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.pause.contract.PauseIntent
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -18,8 +24,11 @@ import javax.inject.Inject
 
 @HiltViewModel
 class PauseViewModel @Inject constructor(
+    private val userRepository: UserRepository,
     private val navigationHelper: NavigationHelper,
     internal val eventHelper: EventHelper,
+    private val analyticsHelper: AnalyticsHelper,
+    private val errorHelper: ErrorHelper,
 ) : ViewModel() {
     private val intents = Channel<PauseIntent>(BUFFERED)
 
@@ -33,14 +42,20 @@ class PauseViewModel @Inject constructor(
         intents.send(intent)
     }
 
-    private fun processIntent(intent: PauseIntent) {
+    private suspend fun processIntent(intent: PauseIntent) {
         when (intent) {
-            is PauseIntent.OnCloseClick -> navigationHelper.navigate(
-                NavigationEvent.To(
-                    route = AuthGraph.LoginRoute,
-                    popUpTo = true,
-                )
-            )
+            is PauseIntent.OnCloseClick -> {
+                userRepository.getUserInfo()
+                    .onSuccess { userInfo ->
+                        analyticsHelper.setUserId(userInfo.userId.toString())
+                        errorHelper.setUserId(userInfo.userId.toString())
+
+                        when (userInfo.userRole) {
+                            PENDING, USER -> navigationHelper.navigate(TopLevelTo(route = MatchingGraph.MatchingRoute))
+                            else -> navigationHelper.navigate(TopLevelTo(route = AuthGraph.LoginRoute))
+                        }
+                    }
+            }
         }
     }
 }

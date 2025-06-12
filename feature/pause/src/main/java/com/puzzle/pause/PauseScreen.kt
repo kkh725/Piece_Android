@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.event.SnackBarType
+import com.puzzle.common.ui.clickable
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceSolidButton
 import com.puzzle.designsystem.foundation.PieceTheme
@@ -45,6 +46,8 @@ internal fun PauseRoute(viewModel: PauseViewModel = hiltViewModel()) {
 
     PauseScreen(
         onCloseButtonClick = { viewModel.onIntent(PauseIntent.OnCloseClick) },
+        onNotificationClick = {},
+        onInterviewClick = {},
         onBackPressed = {
             viewModel.eventHelper.sendEvent(
                 PieceEvent.ShowSnackBar(
@@ -59,6 +62,8 @@ internal fun PauseRoute(viewModel: PauseViewModel = hiltViewModel()) {
 internal fun PauseScreen(
     onCloseButtonClick: () -> Unit,
     onBackPressed: () -> Unit,
+    onNotificationClick: () -> Unit,
+    onInterviewClick: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val pagerState = rememberPagerState(
@@ -95,7 +100,11 @@ internal fun PauseScreen(
             Column(modifier = Modifier.fillMaxSize()) {
                 when (page) {
                     0 -> PauseDescriptionContent(modifier = Modifier.padding(top = 49.dp))
-                    1 -> PauseDetailContent(modifier = Modifier.padding(top = 24.dp))
+                    1 -> PauseDetailContent(
+                        onNotificationClick = onNotificationClick,
+                        onInterviewClick = onInterviewClick,
+                        modifier = Modifier.padding(top = 24.dp)
+                    )
                 }
             }
         }
@@ -164,7 +173,11 @@ private fun PauseDescriptionContent(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun PauseDetailContent(modifier: Modifier = Modifier) {
+private fun PauseDetailContent(
+    onNotificationClick: () -> Unit,
+    onInterviewClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val scrollState = rememberScrollState()
 
     Column(
@@ -205,7 +218,9 @@ private fun PauseDetailContent(modifier: Modifier = Modifier) {
             style = PieceTheme.typography.bodySM,
             textDecoration = TextDecoration.Underline,
             color = PieceTheme.colors.primaryDefault,
-            modifier = Modifier.padding(bottom = 8.dp),
+            modifier = Modifier
+                .padding(bottom = 8.dp)
+                .clickable { onNotificationClick() },
         )
 
         Text(
@@ -213,7 +228,9 @@ private fun PauseDetailContent(modifier: Modifier = Modifier) {
             style = PieceTheme.typography.bodySM,
             textDecoration = TextDecoration.Underline,
             color = PieceTheme.colors.primaryDefault,
-            modifier = Modifier.padding(bottom = 24.dp),
+            modifier = Modifier
+                .padding(bottom = 24.dp)
+                .clickable { onInterviewClick() },
         )
     }
 }
@@ -229,6 +246,8 @@ private fun PauseScreenPreview() {
             PauseScreen(
                 onCloseButtonClick = {},
                 onBackPressed = {},
+                onNotificationClick = {},
+                onInterviewClick = {},
             )
         }
     }

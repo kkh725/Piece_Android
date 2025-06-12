@@ -11,6 +11,7 @@ import com.puzzle.matching.navigation.matchingNavGraph
 import com.puzzle.navigation.AuthGraphBaseRoute
 import com.puzzle.notification.navigation.notificationNavigation
 import com.puzzle.onboarding.navigation.onboardingNavigation
+import com.puzzle.pause.navigation.pauseNavigation
 import com.puzzle.profile.navigation.profileNavGraph
 import com.puzzle.setting.navigation.settingNavGraph
 
