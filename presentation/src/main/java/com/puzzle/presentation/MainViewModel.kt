@@ -21,12 +21,12 @@ import com.puzzle.domain.repository.ProfileRepository
 import com.puzzle.domain.repository.TermsRepository
 import com.puzzle.domain.repository.UserRepository
 import com.puzzle.navigation.AuthGraphBaseRoute
-import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.NavigationEvent.TopLevelTo
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.navigation.OnboardingRoute
 import com.puzzle.navigation.PauseRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted.Companion.WhileSubscribed
 import kotlinx.coroutines.flow.asStateFlow
@@ -59,7 +59,6 @@ class MainViewModel @Inject constructor(
 
     init {
         handleError()
-        initConfigure()
     }
 
     private fun handleError() = viewModelScope.launch {
@@ -101,7 +100,7 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    private fun initConfigure() = viewModelScope.launch {
+    internal suspend fun initConfigure() = coroutineScope {
         val forceUpdateJob = launch { checkMinVersion() }
         val loadTermsJob = launch { loadTerms() }
         val loadValuePicksJob = launch { loadValuePicks() }
@@ -134,7 +133,7 @@ class MainViewModel @Inject constructor(
             .onFailure { errorHelper.sendError(it) }
     }
 
-    internal fun checkSessionRouting() = viewModelScope.launch {
+    internal suspend fun checkSessionRouting() {
         // 토큰이 만료 되었을경우 종료
         authRepository.checkTokenHealth()
             .onFailure { exception ->
@@ -143,7 +142,7 @@ class MainViewModel @Inject constructor(
                             (exception is HttpResponseException && exception.status == HttpResponseStatus.Unauthorized)
                             ) -> {
                         navigationHelper.navigate(TopLevelTo(route = OnboardingRoute))
-                        return@launch
+                        return
                     }
 
                     else -> errorHelper.sendError(exception)

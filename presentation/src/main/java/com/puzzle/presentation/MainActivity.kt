@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -48,6 +49,7 @@ import com.puzzle.presentation.network.NetworkMonitor
 import com.puzzle.presentation.network.NetworkScreen
 import com.puzzle.presentation.update.ForceUpdateDialog
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -69,17 +71,23 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         splashScreen.setKeepOnScreenCondition { isInitialized }
 
-        if (intent.extras != null) {
-            // 백그라운드 알림으로 앱에 진입했을 경우,
-            intent.getStringExtra("notificationId")?.let { notificationId ->
-                viewModel.readNotification(notificationId.toIntOrNull() ?: return@let)
-                viewModel.navigationHelper.navigate(NavigationEvent.To(MatchingGraph.MatchingRoute))
+        lifecycleScope.launch {
+            viewModel.initConfigure()
+
+            if (intent.extras != null) {
+                // 백그라운드 알림으로 앱에 진입했을 경우,
+                intent.getStringExtra("notificationId")?.let { notificationId ->
+                    viewModel.readNotification(notificationId.toIntOrNull() ?: return@let)
+                    viewModel.navigationHelper.navigate(NavigationEvent.To(MatchingGraph.MatchingRoute))
+                }
+            } else {
+                // 앱을 직졉 켰을경우,
+                viewModel.checkSessionRouting()
             }
-        } else {
-            // 앱을 직졉 켰을경우,
-            viewModel.checkSessionRouting()
+
+            delay(100L)
+            isInitialized = false
         }
-        isInitialized = false
 
         enableEdgeToEdge()
         WindowCompat.setDecorFitsSystemWindows(window, false)
