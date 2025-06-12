@@ -48,8 +48,6 @@ class MatchingViewModel @Inject constructor(
     override suspend fun processIntent(intent: MatchingIntent) {
         when (intent) {
             MatchingIntent.OnButtonClick -> processOnButtonClick()
-            MatchingIntent.OnStoreClick -> navigationHelper.navigate(To(StoreRoute))
-
             is MatchingIntent.OnMatchingDetailClick ->
                 navigationHelper.navigate(To(MatchingDetailRoute))
 
@@ -62,6 +60,8 @@ class MatchingViewModel @Inject constructor(
             MatchingIntent.OnNoticeClick -> navigationHelper.navigate(
                 To(SettingGraph.WebViewRoute("공지사항", BuildConfig.PIECE_NOTICE_URL))
             )
+
+            MatchingIntent.OnStoreClick -> Unit
         }
     }
 

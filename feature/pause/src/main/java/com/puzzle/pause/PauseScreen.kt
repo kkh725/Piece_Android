@@ -36,7 +36,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.puzzle.common.event.PieceEvent
-import com.puzzle.common.event.SnackBarType
+import com.puzzle.common.ui.SnackBarState
 import com.puzzle.common.ui.clickable
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceSolidButton
@@ -55,8 +55,7 @@ internal fun PauseRoute(viewModel: PauseViewModel = hiltViewModel()) {
         onBackPressed = {
             viewModel.eventHelper.sendEvent(
                 PieceEvent.ShowSnackBar(
-                    msg = context.getString(R.string.back_description),
-                    type = SnackBarType.TextOnly,
+                    SnackBarState.TextOnly(context.getString(R.string.back_description))
                 )
             )
         })

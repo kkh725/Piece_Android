@@ -140,17 +140,7 @@ class MainViewModel @Inject constructor(
             }
 
         // 토큰이 만료되지 않을경우 UserRole에 따라 화면 분기
-        userRepository.getUserInfo()
-            .onSuccess { userInfo ->
-                analyticsHelper.setUserId(userInfo.userId.toString())
-                errorHelper.setUserId(userInfo.userId.toString())
-
-                // 안드로이드 일시중지까지 기능 Block
-                when (userInfo.userRole) {
-                    PENDING, USER -> navigationHelper.navigate(TopLevelTo(route = PauseRoute))
-                    else -> Unit
-                }
-            }
+        navigationHelper.navigate(TopLevelTo(route = PauseRoute))
     }
 
     internal fun readNotification(notificationId: Int) = viewModelScope.launch {
