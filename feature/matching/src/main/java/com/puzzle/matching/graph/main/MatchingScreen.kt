@@ -33,11 +33,12 @@ internal fun MatchingRoute(
     var backPressedTime by remember { mutableLongStateOf(0L) }
     val context = LocalContext.current
 
-    LifecycleStartEffect(viewModel) {
-        viewModel.initMatchInfo()
-
-        onStopOrDispose { viewModel.stopTimer() }
-    }
+    // 안드로이드 일시중지까지 기능 Block
+//    LifecycleStartEffect(viewModel) {
+//        viewModel.initMatchInfo()
+//
+//        onStopOrDispose { viewModel.stopTimer() }
+//    }
 
     BackHandler {
         if (System.currentTimeMillis() - backPressedTime <= 2000L) {

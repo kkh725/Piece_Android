@@ -85,7 +85,7 @@ class MainActivity : ComponentActivity() {
                 viewModel.checkSessionRouting()
             }
 
-            delay(100L)
+            delay(200L)
             isInitialized = false
         }
 
