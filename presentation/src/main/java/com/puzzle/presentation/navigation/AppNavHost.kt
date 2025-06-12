@@ -27,6 +27,7 @@ fun AppNavHost(
         modifier = modifier,
     ) {
         onboardingNavigation()
+        pauseNavigation()
         authNavGraph()
         matchingNavGraph()
         profileNavGraph()

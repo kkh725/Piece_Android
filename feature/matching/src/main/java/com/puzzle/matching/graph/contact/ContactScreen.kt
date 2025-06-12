@@ -312,7 +312,7 @@ private fun ContactInfo(
 @Composable
 private fun BackgroundImage() {
     Image(
-        painter = painterResource(id = R.drawable.matching_contact_bg),
+        painter = painterResource(id = R.drawable.bg_matching_contact),
         contentDescription = "basic info 배경화면",
         contentScale = ContentScale.FillBounds,
         modifier = Modifier.fillMaxSize(),

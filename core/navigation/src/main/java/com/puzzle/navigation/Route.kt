@@ -7,76 +7,79 @@ sealed interface Route
 @Serializable
 data object AuthGraphBaseRoute : Route
 
-sealed class AuthGraph : Route {
+sealed interface AuthGraph : Route {
     @Serializable
-    data object LoginRoute : AuthGraph()
+    data object LoginRoute : AuthGraph
 
     @Serializable
-    data object VerificationRoute : AuthGraph()
+    data object VerificationRoute : AuthGraph
 
     @Serializable
-    data object SignUpRoute : AuthGraph()
+    data object SignUpRoute : AuthGraph
 }
 
 @Serializable
 data object SettingGraphBaseRoute : Route
 
-sealed class SettingGraph : Route {
+sealed interface SettingGraph : Route {
     @Serializable
-    data object SettingRoute : SettingGraph()
+    data object SettingRoute : SettingGraph
 
     @Serializable
-    data object WithdrawRoute : SettingGraph()
+    data object WithdrawRoute : SettingGraph
 
     @Serializable
-    data class WebViewRoute(val title: String, val url: String) : SettingGraph()
+    data class WebViewRoute(val title: String, val url: String) : SettingGraph
 }
 
 @Serializable
 data object MatchingGraphBaseRoute : Route
 
-sealed class MatchingGraph : Route {
+sealed interface MatchingGraph : Route {
     @Serializable
-    data object MatchingRoute : MatchingGraph()
+    data object MatchingRoute : MatchingGraph
 
     @Serializable
-    data object MatchingDetailRoute : MatchingGraph()
+    data object MatchingDetailRoute : MatchingGraph
 
     @Serializable
-    data class ReportRoute(val userId: Int, val userName: String) : MatchingGraph()
+    data class ReportRoute(val userId: Int, val userName: String) : MatchingGraph
 
     @Serializable
-    data class BlockRoute(val matchId: Int, val userName: String) : MatchingGraph()
+    data class BlockRoute(val matchId: Int, val userName: String) : MatchingGraph
 
     @Serializable
-    data object ContactRoute : MatchingGraph()
+    data object ContactRoute : MatchingGraph
 
     @Serializable
-    data object ProfilePreviewRoute : MatchingGraph()
+    data object ProfilePreviewRoute : MatchingGraph
 }
 
 @Serializable
 data object ProfileGraphBaseRoute : Route
 
-sealed class ProfileGraph : Route {
+sealed interface ProfileGraph : Route {
     @Serializable
-    data object RegisterProfileRoute : ProfileGraph()
+    data object RegisterProfileRoute : ProfileGraph
 
     @Serializable
-    data object MainProfileRoute : ProfileGraph()
+    data object MainProfileRoute : ProfileGraph
 
     @Serializable
-    data object ValueTalkProfileRoute : ProfileGraph()
+    data object ValueTalkProfileRoute : ProfileGraph
 
     @Serializable
-    data object ValuePickProfileRoute : ProfileGraph()
+    data object ValuePickProfileRoute : ProfileGraph
 
     @Serializable
-    data object BasicProfileRoute : ProfileGraph()
+    data object BasicProfileRoute : ProfileGraph
 }
 
 @Serializable
 data object OnboardingRoute : Route
+
+@Serializable
+data object PauseRoute : Route
 
 @Serializable
 data object NotificationRoute : Route

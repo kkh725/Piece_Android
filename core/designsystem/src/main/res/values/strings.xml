@@ -11,6 +11,11 @@
     <string name="camera_block_title">안심하고\n소중한 만남을 즐기세요</string>
     <string name="camera_block_description">스크린샷은 제한되어 있어요.\n오직 이 공간에서만, 편안하게 인연을 찾아보세요.</string>
 
+    <!-- Pending -->
+    <string name="pending_title">📢 잠시 쉬어가는 안내 드려요</string>
+    <string name="pending_description">피스를 이용해주시고, 함께해주셔서 정말 고맙습니다.\n피스의 iOS 버전 출시가 예상보다 지연되면서,\n안드로이드 서비스도 잠시 일시중지하기로 결정했습니다.</string>
+    <string name="close">닫기</string>
+
     <!--SignUp-->
     <string name="all_term_agree">약관 전체 동의</string>
     <string name="next">다음</string>
