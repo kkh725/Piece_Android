@@ -73,21 +73,24 @@ class MainActivity : ComponentActivity() {
         splashScreen.setKeepOnScreenCondition { isInitialized }
 
         lifecycleScope.launch {
-            viewModel.initConfigure()
+            try {
+                viewModel.initConfigure()
 
-            if (intent.extras != null) {
-                // 백그라운드 알림으로 앱에 진입했을 경우,
-                intent.getStringExtra("notificationId")?.let { notificationId ->
-                    viewModel.readNotification(notificationId.toIntOrNull() ?: return@let)
-                    viewModel.navigationHelper.navigate(NavigationEvent.To(MatchingGraph.MatchingRoute))
+                if (intent.extras != null) {
+                    // 백그라운드 알림으로 앱에 진입했을 경우,
+                    intent.getStringExtra("notificationId")?.let { notificationId ->
+                        viewModel.readNotification(notificationId.toIntOrNull() ?: return@let)
+                        viewModel.navigationHelper.navigate(NavigationEvent.To(MatchingGraph.MatchingRoute))
+                    }
+                } else {
+                    // 앱을 직졉 켰을경우,
+                    viewModel.checkSessionRouting()
                 }
-            } else {
-                // 앱을 직졉 켰을경우,
-                viewModel.checkSessionRouting()
-            }
 
-            delay(200L)
-            isInitialized = false
+                delay(200L)
+            } finally {
+                isInitialized = false
+            }
         }
 
         enableEdgeToEdge()
