@@ -6,6 +6,7 @@ import com.puzzle.auth.graph.signup.contract.SignUpState
 import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
+import com.puzzle.common.ui.SnackBarState
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.TermsRepository
 import com.puzzle.domain.usecase.match.BlockPhoneNumbersUseCase
@@ -39,7 +40,7 @@ class SignUpViewModel @Inject constructor(
             is SignUpIntent.OnBackClick -> onBackClick()
             is SignUpIntent.OnNextClick -> onNextClick()
             is SignUpIntent.OnDisEnabledButtonClick -> eventHelper.sendEvent(
-                PieceEvent.ShowSnackBar("필수 권한을 허용해주세요")
+                PieceEvent.ShowSnackBar(SnackBarState.TextOnly("필수 권한을 허용해주세요"))
             )
 
             is SignUpIntent.OnAvoidAcquaintancesClick -> blockContacts(intent.phoneNumbers)

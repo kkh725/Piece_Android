@@ -83,3 +83,6 @@ data object PauseRoute : Route
 
 @Serializable
 data object NotificationRoute : Route
+
+@Serializable
+data object StoreRoute : Route

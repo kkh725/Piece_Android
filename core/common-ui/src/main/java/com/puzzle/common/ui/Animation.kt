@@ -19,7 +19,6 @@ private const val AI_GUIDE_MESSAGE_ANIMATION_DURATION = 500
 const val AI_GUIDE_BALLON_DURATION = 5000L
 const val TEXT_DISPLAY_DURATION = 3000L
 const val PAGE_TRANSITION_DURATION = 1000
-
 fun pieceExitTransitionAnimation() = fadeOut(tween(BOTTOM_BAR_ANIMATION_DURATION))
 fun pieceEnterTransitionAnimation() = fadeIn(tween(BOTTOM_BAR_ANIMATION_DURATION))
 

@@ -20,6 +20,8 @@ import com.puzzle.network.source.profile.ProfileDataSource
 import com.puzzle.network.source.profile.ProfileDataSourceImpl
 import com.puzzle.network.source.term.TermDataSource
 import com.puzzle.network.source.term.TermDataSourceImpl
+import com.puzzle.network.source.user.UserDataSource
+import com.puzzle.network.source.user.UserDataSourceImpl
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -59,8 +61,14 @@ abstract class NetworkBindsModule {
     @Binds
     @Singleton
     abstract fun bindsNotificationDataSource(
-        notificationDataSourceImpl: NotificationDataSourceImpl
+        notificationDataSourceImpl: NotificationDataSourceImpl,
     ): NotificationDataSource
+
+    @Binds
+    @Singleton
+    abstract fun bindsUserDataSource(
+        userDataSourceImpl: UserDataSourceImpl,
+    ): UserDataSource
 }
 
 @Module

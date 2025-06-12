@@ -30,7 +30,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.puzzle.analytics.LocalAnalyticsHelper
 import com.puzzle.analytics.TrackScreenViewEvent
-import com.puzzle.common.ui.LocalSystemBarController
+import com.puzzle.common.ui.LocalSystemBarState
 import com.puzzle.common.ui.PiecePageTransitionAnimation
 import com.puzzle.common.ui.blur
 import com.puzzle.common.ui.clickable
@@ -160,6 +160,7 @@ internal fun MatchingDetailScreen(
 
         PieceSubCloseTopBar(
             title = state.currentPage.title,
+            contentColor = PieceTheme.colors.black,
             onCloseClick = onCloseClick,
             closeButtonEnabled = !(isShowDialog && dialogType == DialogType.PROFILE_IMAGE_DETAIL),
             modifier = Modifier
@@ -222,7 +223,7 @@ private fun BackgroundImage() {
 
 @Composable
 private fun SetStatusBarColor(page: MatchingDetailPage) {
-    val systemBarController = LocalSystemBarController.current
+    val systemBarController = LocalSystemBarState.current
     val statusBarColor = if (page == MatchingDetailPage.BasicInfoPage) Color.Transparent
     else PieceTheme.colors.white
 

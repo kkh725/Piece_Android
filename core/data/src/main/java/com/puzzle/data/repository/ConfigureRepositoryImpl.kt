@@ -11,7 +11,7 @@ import javax.inject.Inject
 class ConfigureRepositoryImpl @Inject constructor(
     private val configureDataSource: ConfigDataSource,
 ) : ConfigureRepository {
-    override suspend fun getForceUpdateMinVersion(): Result<ForceUpdate> = suspendRunCatching {
+    override suspend fun getUpdateInfo(): Result<ForceUpdate> = suspendRunCatching {
         configureDataSource.getReferenceType(
             key = Key.getKey(ConfigDataSource.FORCE_UPDATE),
             defaultValue = GetForceUpdateInfoResponse(),

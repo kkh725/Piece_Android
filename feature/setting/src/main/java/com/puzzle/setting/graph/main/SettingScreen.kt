@@ -79,7 +79,7 @@ internal fun SettingRoute(
     LaunchedEffect(viewModel) {
         val version = getVersionInfo(
             context = context,
-            onError = { scope.launch { viewModel.errorHelper.sendError(error = it) } },
+            onError = { scope.launch { viewModel.errorBus.sendError(error = it) } },
         )
         viewModel.setAppVersion(version?.let { "v$it" } ?: "")
     }
@@ -136,6 +136,7 @@ private fun SettingScreen(
         PieceMainTopBar(
             title = stringResource(R.string.setting_screen),
             textStyle = PieceTheme.typography.branding,
+            titleColor = PieceTheme.colors.black,
             modifier = Modifier.padding(horizontal = 20.dp),
         )
 

@@ -59,7 +59,7 @@ import com.puzzle.common.ui.TEXT_DISPLAY_DURATION
 import com.puzzle.common.ui.addFocusCleaner
 import com.puzzle.common.ui.clickable
 import com.puzzle.designsystem.R
-import com.puzzle.designsystem.component.PieceSubTopBar
+import com.puzzle.designsystem.component.PieceSubBackTopBar
 import com.puzzle.designsystem.component.PieceTextInputAI
 import com.puzzle.designsystem.component.PieceTextInputLong
 import com.puzzle.designsystem.foundation.PieceTheme
@@ -67,6 +67,7 @@ import com.puzzle.domain.model.profile.MyValueTalk
 import com.puzzle.profile.graph.valuetalk.contract.ValueTalkIntent
 import com.puzzle.profile.graph.valuetalk.contract.ValueTalkState
 import com.puzzle.profile.graph.valuetalk.contract.ValueTalkState.ScreenState
+import com.puzzle.profile.ui.dialog.ConfirmExitDialog
 import kotlinx.coroutines.delay
 
 @Composable
@@ -99,7 +100,7 @@ internal fun ValueTalkRoute(
 }
 
 @Composable
-private fun ValueTalkScreen(
+internal fun ValueTalkScreen(
     state: ValueTalkState,
     onSaveClick: (List<MyValueTalk>) -> Unit,
     onEditClick: () -> Unit,
@@ -112,10 +113,26 @@ private fun ValueTalkScreen(
     var isContentEdited: Boolean by remember { mutableStateOf(false) }
     var editedValueTalkIds: List<Int> by remember { mutableStateOf(emptyList()) }
     var isAiSummationHelpVisible by remember { mutableStateOf(false) }
+    var isShowExitDialog by remember { mutableStateOf(false) }
 
     BackHandler {
-        onBackClick()
-        valueTalks = state.valueTalks
+        if (state.screenState == ScreenState.EDITING) {
+            isShowExitDialog = !isShowExitDialog
+        } else {
+            onBackClick()
+            valueTalks = state.valueTalks
+        }
+    }
+
+    if (isShowExitDialog) {
+        ConfirmExitDialog(
+            onExitClick = {
+                isShowExitDialog = false
+                onBackClick()
+                valueTalks = state.valueTalks
+            },
+            onContinueClick = { isShowExitDialog = false },
+        )
     }
 
     LaunchedEffect(state.screenState) {
@@ -137,14 +154,18 @@ private fun ValueTalkScreen(
             .background(PieceTheme.colors.white)
             .addFocusCleaner(focusManager),
     ) {
-        PieceSubTopBar(
+        PieceSubBackTopBar(
             title = when (state.screenState) {
                 ScreenState.NORMAL -> stringResource(R.string.value_talk_profile_topbar_title)
                 ScreenState.EDITING -> stringResource(R.string.value_talk_edit_profile_topbar_title)
             },
-            onNavigationClick = {
-                onBackClick()
-                valueTalks = state.valueTalks
+            onBackClick = {
+                if (state.screenState == ValueTalkState.ScreenState.EDITING) {
+                    isShowExitDialog = !isShowExitDialog
+                } else {
+                    onBackClick()
+                    valueTalks = state.valueTalks
+                }
             },
             rightComponent = {
                 when (state.screenState) {

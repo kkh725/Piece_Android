@@ -1,5 +1,6 @@
 package com.puzzle.profile.graph.basicprofile
 
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -60,7 +61,7 @@ import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceChip
 import com.puzzle.designsystem.component.PieceImage
 import com.puzzle.designsystem.component.PieceSolidButton
-import com.puzzle.designsystem.component.PieceSubTopBar
+import com.puzzle.designsystem.component.PieceSubBackTopBar
 import com.puzzle.designsystem.component.PieceTextInputDefault
 import com.puzzle.designsystem.component.PieceTextInputDropDown
 import com.puzzle.designsystem.component.PieceTextInputSnsDropDown
@@ -74,6 +75,7 @@ import com.puzzle.profile.ui.NickNameGuide
 import com.puzzle.profile.ui.bottomsheet.ContactBottomSheet
 import com.puzzle.profile.ui.bottomsheet.JobBottomSheet
 import com.puzzle.profile.ui.bottomsheet.LocationBottomSheet
+import com.puzzle.profile.ui.dialog.ConfirmExitDialog
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -163,7 +165,7 @@ internal fun BasicProfileRoute(
 }
 
 @Composable
-private fun BasicProfileScreen(
+internal fun BasicProfileScreen(
     state: BasicProfileState,
     onSaveClick: () -> Unit,
     onBackClick: () -> Unit,
@@ -188,6 +190,21 @@ private fun BasicProfileScreen(
     val focusManager = LocalFocusManager.current
     val isSaveButtonEnabled = state.profileScreenState == BasicProfileState.ScreenState.EDITING ||
             state.profileScreenState == BasicProfileState.ScreenState.SAVE_FAILED
+    var isShowExitDialog by remember { mutableStateOf(false) }
+
+    BackHandler(enabled = state.profileScreenState == BasicProfileState.ScreenState.EDITING) {
+        isShowExitDialog = !isShowExitDialog
+    }
+
+    if (isShowExitDialog) {
+        ConfirmExitDialog(
+            onExitClick = {
+                isShowExitDialog = false
+                onBackClick()
+            },
+            onContinueClick = { isShowExitDialog = false },
+        )
+    }
 
     Column(
         modifier = modifier
@@ -196,9 +213,15 @@ private fun BasicProfileScreen(
             .background(PieceTheme.colors.white)
             .padding(horizontal = 20.dp),
     ) {
-        PieceSubTopBar(
+        PieceSubBackTopBar(
             title = stringResource(R.string.basic_profile_edit),
-            onNavigationClick = onBackClick,
+            onBackClick = {
+                if (state.profileScreenState == BasicProfileState.ScreenState.EDITING) {
+                    isShowExitDialog = !isShowExitDialog
+                } else {
+                    onBackClick()
+                }
+            },
             rightComponent = {
                 Text(
                     text = stringResource(R.string.value_pick_profile_topbar_save),
