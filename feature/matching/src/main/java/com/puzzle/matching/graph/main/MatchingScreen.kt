@@ -77,6 +77,7 @@ internal fun MatchingScreen(
 ) {
     MatchingPauseScreen(onNoticeClick = onNoticeClick)
 
+    // 안드로이드 일시중지까지 기능 Block
 //    when (state.matchingStatus) {
 //        MatchingStatus.LOADING -> MatchingLoadingScreen()
 //        MatchingStatus.PENDING -> MatchingPendingScreen(
