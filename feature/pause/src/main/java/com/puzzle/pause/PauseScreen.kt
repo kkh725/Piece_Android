@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -26,8 +27,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -89,13 +93,14 @@ internal fun PauseScreen(
             .fillMaxSize()
             .padding(horizontal = 20.dp)
     ) {
-        PauseTopBar()
+        PauseTopBar(
+            currentPage = pagerState.currentPage,
+            onBackClick = { scope.launch { pagerState.animateScrollToPage(0) } },
+        )
 
         HorizontalPager(
             state = pagerState,
-            modifier = Modifier
-                .weight(1f)
-                .padding(bottom = 40.dp)
+            modifier = Modifier.weight(1f),
         ) { page ->
             Column(modifier = Modifier.fillMaxSize()) {
                 when (page) {
@@ -128,19 +133,31 @@ internal fun PauseScreen(
 }
 
 @Composable
-private fun PauseTopBar(modifier: Modifier = Modifier) {
+private fun PauseTopBar(
+    currentPage: Int,
+    onBackClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(64.dp),
     ) {
-        Image(
-            painter = painterResource(R.drawable.ic_onboarding_logo),
-            contentDescription = null,
-            modifier = Modifier
-                .align(Alignment.CenterStart)
-                .padding(start = 20.dp),
-        )
+        when (currentPage) {
+            0 -> Image(
+                painter = painterResource(R.drawable.ic_onboarding_logo),
+                contentDescription = null,
+                modifier = Modifier.align(Alignment.CenterStart)
+            )
+
+            1 -> Image(
+                painter = painterResource(R.drawable.ic_arrow_left),
+                contentDescription = null,
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .clickable { onBackClick() },
+            )
+        }
     }
 }
 
@@ -151,12 +168,13 @@ private fun PauseDescriptionContent(modifier: Modifier = Modifier) {
             painter = painterResource(R.drawable.ic_pending),
             contentDescription = null,
             modifier = Modifier
-                .align(Alignment.CenterHorizontally)
-                .padding(bottom = 66.dp),
+                .padding(bottom = 99.dp)
+                .size(300.dp)
+                .align(Alignment.CenterHorizontally),
         )
 
         Text(
-            text = stringResource(R.string.pending_title),
+            text = stringResource(R.string.pause_title),
             textAlign = TextAlign.Start,
             style = PieceTheme.typography.headingLSB,
             color = PieceTheme.colors.black,
@@ -164,9 +182,21 @@ private fun PauseDescriptionContent(modifier: Modifier = Modifier) {
         )
 
         Text(
-            text = stringResource(R.string.pending_description),
+            text = buildAnnotatedString {
+                append(
+                    "피스를 이용해주시고, 함께해주셔서 정말 고맙습니다.\n" +
+                            "피스의 iOS 버전 출시가 예상보다 지연되면서,\n" +
+                            "안드로이드도 잠시 "
+                )
+
+                withStyle(SpanStyle(color = PieceTheme.colors.dark1)) {
+                    append("일시중지")
+                }
+
+                append("하기로 결정했습니다.")
+            },
             textAlign = TextAlign.Start,
-            style = PieceTheme.typography.bodySM,
+            style = PieceTheme.typography.bodySSB,
             color = PieceTheme.colors.dark3,
         )
     }
@@ -187,7 +217,7 @@ private fun PauseDetailContent(
             .verticalScroll(scrollState),
     ) {
         Text(
-            text = stringResource(R.string.pending_title),
+            text = stringResource(R.string.pause_title),
             style = PieceTheme.typography.headingLSB,
             color = PieceTheme.colors.black,
             modifier = Modifier.padding(bottom = 12.dp),

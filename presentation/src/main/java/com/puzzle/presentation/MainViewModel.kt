@@ -156,6 +156,7 @@ class MainViewModel @Inject constructor(
                 analyticsHelper.setUserId(userInfo.userId.toString())
                 errorHelper.setUserId(userInfo.userId.toString())
 
+                // 안드로이드 일시중지까지 기능 Block
                 when (userInfo.userRole) {
                     PENDING, USER -> navigationHelper.navigate(TopLevelTo(route = PauseRoute))
                     else -> Unit

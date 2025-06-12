@@ -35,6 +35,7 @@ class OnboardingViewModel @Inject constructor(
 
     private fun processIntent(intent: OnboardingIntent) {
         when (intent) {
+            // 안드로이드 일시중지까지 기능 Block
             is OnboardingIntent.OnStartClick -> navigationHelper.navigate(
                 NavigationEvent.To(
                     route = PauseRoute,

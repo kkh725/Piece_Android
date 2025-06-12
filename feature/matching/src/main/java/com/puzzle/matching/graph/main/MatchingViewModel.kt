@@ -16,6 +16,7 @@ import com.puzzle.domain.model.user.ProfileStatus
 import com.puzzle.domain.model.user.UserRole
 import com.puzzle.domain.repository.MatchingRepository
 import com.puzzle.domain.repository.UserRepository
+import com.puzzle.matching.BuildConfig
 import com.puzzle.matching.graph.main.contract.MatchingIntent
 import com.puzzle.matching.graph.main.contract.MatchingState
 import com.puzzle.navigation.MatchingGraph
@@ -24,6 +25,7 @@ import com.puzzle.navigation.NavigationEvent.To
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.navigation.NotificationRoute
 import com.puzzle.navigation.ProfileGraph
+import com.puzzle.navigation.SettingGraph
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
@@ -55,6 +57,9 @@ class MatchingViewModel @Inject constructor(
             )
 
             MatchingIntent.OnNotificationClick -> navigationHelper.navigate(To(NotificationRoute))
+            MatchingIntent.OnNoticeClick -> navigationHelper.navigate(
+                To(SettingGraph.WebViewRoute("공지사항", BuildConfig.PIECE_NOTICE_URL))
+            )
         }
     }
 

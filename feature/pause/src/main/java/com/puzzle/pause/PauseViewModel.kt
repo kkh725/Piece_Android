@@ -44,18 +44,20 @@ class PauseViewModel @Inject constructor(
 
     private suspend fun processIntent(intent: PauseIntent) {
         when (intent) {
-            is PauseIntent.OnCloseClick -> {
-                userRepository.getUserInfo()
-                    .onSuccess { userInfo ->
-                        analyticsHelper.setUserId(userInfo.userId.toString())
-                        errorHelper.setUserId(userInfo.userId.toString())
-
-                        when (userInfo.userRole) {
-                            PENDING, USER -> navigationHelper.navigate(TopLevelTo(route = MatchingGraph.MatchingRoute))
-                            else -> navigationHelper.navigate(TopLevelTo(route = AuthGraph.LoginRoute))
-                        }
-                    }
-            }
+            is PauseIntent.OnCloseClick -> routeByUserRole()
         }
+    }
+
+    private suspend fun routeByUserRole() {
+        userRepository.getUserInfo()
+            .onSuccess { userInfo ->
+                analyticsHelper.setUserId(userInfo.userId.toString())
+                errorHelper.setUserId(userInfo.userId.toString())
+
+                when (userInfo.userRole) {
+                    PENDING, USER -> navigationHelper.navigate(TopLevelTo(route = MatchingGraph.MatchingRoute))
+                    else -> navigationHelper.navigate(TopLevelTo(route = AuthGraph.LoginRoute))
+                }
+            }.onFailure { navigationHelper.navigate(TopLevelTo(route = AuthGraph.LoginRoute)) }
     }
 }

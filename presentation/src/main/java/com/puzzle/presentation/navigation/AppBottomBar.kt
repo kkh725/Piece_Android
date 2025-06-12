@@ -23,7 +23,6 @@ import androidx.navigation.NavDestination
 import com.puzzle.common.ui.NoRippleInteractionSource
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.navigation.MatchingGraphBaseRoute
-import com.puzzle.navigation.ProfileGraph.MainProfileRoute
 import com.puzzle.navigation.Route
 import com.puzzle.navigation.SettingGraphBaseRoute
 import com.puzzle.navigation.isRouteInHierarchy
@@ -85,9 +84,13 @@ internal fun AppBottomBar(
                     selected = currentDestination.isRouteInHierarchy(topLevelRoute.route),
                     colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
                         selectedIconColor = PieceTheme.colors.primaryDefault,
-                        unselectedIconColor = PieceTheme.colors.dark3,
+                        // 안드로이드 일시중지까지 기능 Block
+                        unselectedIconColor = if (topLevelRoute == TopLevelDestination.PROFILE) PieceTheme.colors.light1
+                        else PieceTheme.colors.dark3,
                         selectedTextColor = PieceTheme.colors.primaryDefault,
-                        unselectedTextColor = PieceTheme.colors.dark3,
+                        // 안드로이드 일시중지까지 기능 Block
+                        unselectedTextColor = if (topLevelRoute == TopLevelDestination.PROFILE) PieceTheme.colors.light1
+                        else PieceTheme.colors.dark3,
                         indicatorColor = Color.Transparent,
                     ),
                     interactionSource = remember { NoRippleInteractionSource() },
@@ -97,9 +100,9 @@ internal fun AppBottomBar(
                                 MatchingGraphBaseRoute
                             )
 
-                            TopLevelDestination.PROFILE -> navigateToBottomNaviDestination(
-                                MainProfileRoute
-                            )
+                            // 안드로이드 일시중지까지 기능 Block
+                            TopLevelDestination.PROFILE -> Unit
+//                                navigateToBottomNaviDestination(MainProfileRoute)
 
                             TopLevelDestination.SETTING -> navigateToBottomNaviDestination(
                                 SettingGraphBaseRoute

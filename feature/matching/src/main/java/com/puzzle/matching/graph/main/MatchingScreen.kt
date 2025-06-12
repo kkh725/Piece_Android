@@ -12,7 +12,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.event.SnackBarType
 import com.puzzle.designsystem.foundation.PieceTheme
@@ -20,8 +19,8 @@ import com.puzzle.domain.model.match.MatchInfo
 import com.puzzle.domain.model.match.MatchStatus.WAITING
 import com.puzzle.matching.graph.main.contract.MatchingIntent
 import com.puzzle.matching.graph.main.contract.MatchingState
-import com.puzzle.matching.graph.main.contract.MatchingState.MatchingStatus
 import com.puzzle.matching.graph.main.page.MatchingLoadingScreen
+import com.puzzle.matching.graph.main.page.MatchingPauseScreen
 import com.puzzle.matching.graph.main.page.MatchingPendingScreen
 import com.puzzle.matching.graph.main.page.MatchingUserScreen
 import com.puzzle.matching.graph.main.page.MatchingWaitingScreen
@@ -61,6 +60,7 @@ internal fun MatchingRoute(
         onCheckMyProfileClick = { viewModel.onIntent(MatchingIntent.OnCheckMyProfileClick) },
         onEditProfileClick = { viewModel.onIntent(MatchingIntent.OnEditProfileClick) },
         onNotificationClick = { viewModel.onIntent(MatchingIntent.OnNotificationClick) },
+        onNoticeClick = { viewModel.onIntent(MatchingIntent.OnNoticeClick) },
     )
 }
 
@@ -72,41 +72,44 @@ internal fun MatchingScreen(
     onCheckMyProfileClick: () -> Unit,
     onEditProfileClick: () -> Unit,
     onNotificationClick: () -> Unit,
+    onNoticeClick: () -> Unit,
 ) {
-    when (state.matchingStatus) {
-        MatchingStatus.LOADING -> MatchingLoadingScreen()
-        MatchingStatus.PENDING -> MatchingPendingScreen(
-            isImageRejected = state.rejectReason.reasonImage,
-            isDescriptionRejected = state.rejectReason.reasonValues,
-            onCheckMyProfileClick = onCheckMyProfileClick,
-            onNotificationClick = onNotificationClick,
-            onEditProfileClick = onEditProfileClick,
-        )
+    MatchingPauseScreen(onNoticeClick = onNoticeClick)
 
-        MatchingStatus.WAITING -> MatchingWaitingScreen(
-            onNotificationClick = onNotificationClick,
-            onCheckMyProfileClick = onCheckMyProfileClick,
-            remainTime = state.formattedRemainWaitingTime,
-        )
-
-        MatchingStatus.USER -> MatchingUserScreen(
-            matchInfo = state.matchInfo!!,
-            remainTime = state.formattedRemainWaitingTime,
-            onButtonClick = onButtonClick,
-            onNotificationClick = onNotificationClick,
-            onMatchingDetailClick = onMatchingDetailClick,
-        )
-    }
-
-    TrackScreenViewEvent(
-        key = state.matchingStatus,
-        screenName = when (state.matchingStatus) {
-            MatchingStatus.LOADING -> "match_main_loading"
-            MatchingStatus.PENDING -> "match_main_no_match"
-            MatchingStatus.WAITING -> "match_main_reviewing"
-            MatchingStatus.USER -> "match_main_home"
-        }
-    )
+//    when (state.matchingStatus) {
+//        MatchingStatus.LOADING -> MatchingLoadingScreen()
+//        MatchingStatus.PENDING -> MatchingPendingScreen(
+//            isImageRejected = state.rejectReason.reasonImage,
+//            isDescriptionRejected = state.rejectReason.reasonValues,
+//            onCheckMyProfileClick = onCheckMyProfileClick,
+//            onNotificationClick = onNotificationClick,
+//            onEditProfileClick = onEditProfileClick,
+//        )
+//
+//        MatchingStatus.WAITING -> MatchingWaitingScreen(
+//            onNotificationClick = onNotificationClick,
+//            onCheckMyProfileClick = onCheckMyProfileClick,
+//            remainTime = state.formattedRemainWaitingTime,
+//        )
+//
+//        MatchingStatus.USER -> MatchingUserScreen(
+//            matchInfo = state.matchInfo!!,
+//            remainTime = state.formattedRemainWaitingTime,
+//            onButtonClick = onButtonClick,
+//            onNotificationClick = onNotificationClick,
+//            onMatchingDetailClick = onMatchingDetailClick,
+//        )
+//    }
+//
+//    TrackScreenViewEvent(
+//        key = state.matchingStatus,
+//        screenName = when (state.matchingStatus) {
+//            MatchingStatus.LOADING -> "match_main_loading"
+//            MatchingStatus.PENDING -> "match_main_no_match"
+//            MatchingStatus.WAITING -> "match_main_reviewing"
+//            MatchingStatus.USER -> "match_main_home"
+//        }
+//    )
 }
 
 @Preview
