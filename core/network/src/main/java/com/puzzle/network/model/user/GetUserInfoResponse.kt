@@ -11,9 +11,9 @@ data class GetUserInfoResponse(
     val userId: Int?,
     val profileStatus: String?,
     val role: String?,
-    val hasRoleChanged: Boolean?,
-    val accessToken: String?,
-    val refreshToken: String?,
+    val hasRoleChanged: Boolean? = null,
+    val accessToken: String? = null,
+    val refreshToken: String? = null,
 ) {
     fun toDomain() = UserInfo(
         userId = userId ?: UNKNOWN_INT,

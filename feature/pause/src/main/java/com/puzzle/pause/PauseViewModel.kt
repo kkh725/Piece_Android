@@ -1,5 +1,6 @@
 package com.puzzle.pause
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.puzzle.analytics.AnalyticsHelper
@@ -58,6 +59,10 @@ class PauseViewModel @Inject constructor(
                     PENDING, USER -> navigationHelper.navigate(TopLevelTo(route = MatchingGraph.MatchingRoute))
                     else -> navigationHelper.navigate(TopLevelTo(route = AuthGraph.LoginRoute))
                 }
-            }.onFailure { navigationHelper.navigate(TopLevelTo(route = AuthGraph.LoginRoute)) }
+            }.onFailure {
+                Log.d("test", it.stackTraceToString())
+
+                navigationHelper.navigate(TopLevelTo(route = AuthGraph.LoginRoute))
+            }
     }
 }
