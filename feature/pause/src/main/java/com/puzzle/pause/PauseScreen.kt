@@ -15,9 +15,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
@@ -26,7 +23,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,7 +31,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
@@ -49,7 +44,6 @@ import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceSolidButton
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.pause.contract.PauseIntent
-import kotlinx.coroutines.launch
 
 @Composable
 internal fun PauseRoute(viewModel: PauseViewModel = hiltViewModel()) {
@@ -72,12 +66,6 @@ internal fun PauseScreen(
     onCloseButtonClick: () -> Unit,
     onBackPressed: () -> Unit,
 ) {
-    val scope = rememberCoroutineScope()
-    val pagerState = rememberPagerState(
-        initialPage = 0,
-        pageCount = { 2 },
-    )
-
     val context = LocalContext.current
     var backPressedTime by remember { mutableLongStateOf(0L) }
 
@@ -90,41 +78,20 @@ internal fun PauseScreen(
         backPressedTime = System.currentTimeMillis()
     }
 
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 20.dp)
     ) {
-        PauseTopBar(
-            currentPage = pagerState.currentPage,
-            onBackClick = { scope.launch { pagerState.animateScrollToPage(0) } },
-        )
+        PauseTopBar(modifier = Modifier.align(Alignment.TopCenter))
 
-        HorizontalPager(
-            state = pagerState,
-            modifier = Modifier.weight(1f),
-        ) { page ->
-            Column(modifier = Modifier.fillMaxSize()) {
-                when (page) {
-                    0 -> PauseDescriptionContent(modifier = Modifier.padding(top = 49.dp))
-                    1 -> PauseDetailContent(modifier = Modifier.padding(top = 24.dp))
-                }
-            }
-        }
+        PauseDetailContent(modifier = Modifier.padding(top = 88.dp, bottom = 74.dp))
 
         PieceSolidButton(
-            label = when (pagerState.currentPage) {
-                1 -> stringResource(R.string.close)
-                else -> stringResource(R.string.next)
-            },
-            onClick = {
-                when (pagerState.currentPage) {
-                    1 -> onCloseButtonClick()
-                    else -> scope.launch { pagerState.animateScrollToPage(1) }
-                }
-            },
+            label = stringResource(R.string.close),
+            onClick = onCloseButtonClick,
             modifier = Modifier
+                .align(Alignment.BottomCenter)
                 .padding(bottom = 10.dp, top = 12.dp)
                 .fillMaxWidth(),
         )
@@ -132,71 +99,16 @@ internal fun PauseScreen(
 }
 
 @Composable
-private fun PauseTopBar(
-    currentPage: Int,
-    onBackClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun PauseTopBar(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(64.dp),
     ) {
-        when (currentPage) {
-            0 -> Image(
-                painter = painterResource(R.drawable.ic_onboarding_logo),
-                contentDescription = null,
-                modifier = Modifier.align(Alignment.CenterStart)
-            )
-
-            1 -> Image(
-                painter = painterResource(R.drawable.ic_arrow_left),
-                contentDescription = null,
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .clickable { onBackClick() },
-            )
-        }
-    }
-}
-
-@Composable
-private fun PauseDescriptionContent(modifier: Modifier = Modifier) {
-    Column(modifier = modifier.fillMaxSize()) {
         Image(
-            painter = painterResource(R.drawable.ic_pending),
+            painter = painterResource(R.drawable.ic_onboarding_logo),
             contentDescription = null,
-            modifier = Modifier
-                .padding(bottom = 99.dp)
-                .size(300.dp)
-                .align(Alignment.CenterHorizontally),
-        )
-
-        Text(
-            text = stringResource(R.string.pause_title),
-            textAlign = TextAlign.Start,
-            style = PieceTheme.typography.headingLSB,
-            color = PieceTheme.colors.black,
-            modifier = Modifier.padding(bottom = 12.dp),
-        )
-
-        Text(
-            text = buildAnnotatedString {
-                append(
-                    "피스를 이용해주시고, 함께해주셔서 정말 고맙습니다.\n" +
-                            "피스의 iOS 버전 출시가 예상보다 지연되면서,\n" +
-                            "안드로이드도 잠시 "
-                )
-
-                withStyle(SpanStyle(color = PieceTheme.colors.dark1)) {
-                    append("일시중지")
-                }
-
-                append("하기로 결정했습니다.")
-            },
-            textAlign = TextAlign.Start,
-            style = PieceTheme.typography.bodySSB,
-            color = PieceTheme.colors.dark3,
+            modifier = Modifier.align(Alignment.CenterStart)
         )
     }
 }
