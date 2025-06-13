@@ -1,6 +1,8 @@
 package com.puzzle.pause
 
 import android.app.Activity
+import android.content.Context
+import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
@@ -34,6 +36,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.ui.SnackBarState
@@ -50,8 +53,6 @@ internal fun PauseRoute(viewModel: PauseViewModel = hiltViewModel()) {
 
     PauseScreen(
         onCloseButtonClick = { viewModel.onIntent(PauseIntent.OnCloseClick) },
-        onNotificationClick = {},
-        onInterviewClick = {},
         onBackPressed = {
             viewModel.eventHelper.sendEvent(
                 PieceEvent.ShowSnackBar(
@@ -65,8 +66,6 @@ internal fun PauseRoute(viewModel: PauseViewModel = hiltViewModel()) {
 internal fun PauseScreen(
     onCloseButtonClick: () -> Unit,
     onBackPressed: () -> Unit,
-    onNotificationClick: () -> Unit,
-    onInterviewClick: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val pagerState = rememberPagerState(
@@ -104,11 +103,7 @@ internal fun PauseScreen(
             Column(modifier = Modifier.fillMaxSize()) {
                 when (page) {
                     0 -> PauseDescriptionContent(modifier = Modifier.padding(top = 49.dp))
-                    1 -> PauseDetailContent(
-                        onNotificationClick = onNotificationClick,
-                        onInterviewClick = onInterviewClick,
-                        modifier = Modifier.padding(top = 24.dp)
-                    )
+                    1 -> PauseDetailContent(modifier = Modifier.padding(top = 24.dp))
                 }
             }
         }
@@ -202,11 +197,8 @@ private fun PauseDescriptionContent(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun PauseDetailContent(
-    onNotificationClick: () -> Unit,
-    onInterviewClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun PauseDetailContent(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
     val scrollState = rememberScrollState()
 
     Column(
@@ -249,7 +241,7 @@ private fun PauseDetailContent(
             color = PieceTheme.colors.primaryDefault,
             modifier = Modifier
                 .padding(bottom = 8.dp)
-                .clickable { onNotificationClick() },
+                .clickable { openUrl(context, "https://forms.gle/hS7H5Y7gAvfGdDiHA") },
         )
 
         Text(
@@ -259,9 +251,14 @@ private fun PauseDetailContent(
             color = PieceTheme.colors.primaryDefault,
             modifier = Modifier
                 .padding(bottom = 24.dp)
-                .clickable { onInterviewClick() },
+                .clickable { openUrl(context, "https://forms.gle/LQA42M3RFA81878E9") },
         )
     }
+}
+
+private fun openUrl(context: Context, url: String) {
+    val intent = Intent(Intent.ACTION_VIEW, url.toUri())
+    context.startActivity(intent)
 }
 
 @Preview
@@ -275,8 +272,6 @@ private fun PauseScreenPreview() {
             PauseScreen(
                 onCloseButtonClick = {},
                 onBackPressed = {},
-                onNotificationClick = {},
-                onInterviewClick = {},
             )
         }
     }
