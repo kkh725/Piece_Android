@@ -270,7 +270,7 @@ private fun ProfilePreviewBottomBar(
 @Composable
 private fun BackgroundImage(modifier: Modifier = Modifier) {
     Image(
-        painter = painterResource(id = R.drawable.matchingdetail_bg),
+        painter = painterResource(id = R.drawable.bg_matching_detail),
         contentDescription = "basic info 배경화면",
         contentScale = ContentScale.Crop,
         modifier = modifier.fillMaxSize(),

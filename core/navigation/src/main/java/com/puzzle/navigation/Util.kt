@@ -7,6 +7,7 @@ import kotlin.reflect.KClass
 
 private val HIDDEN_BOTTOM_BAR_ROUTES = setOf(
     OnboardingRoute::class,
+    PauseRoute::class,
     AuthGraphBaseRoute::class,
     MatchingGraph.BlockRoute::class,
     MatchingGraph.ReportRoute::class,

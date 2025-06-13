@@ -214,7 +214,7 @@ internal fun MatchingDetailScreen(
 @Composable
 private fun BackgroundImage() {
     Image(
-        painter = painterResource(id = R.drawable.matchingdetail_bg),
+        painter = painterResource(id = R.drawable.bg_matching_detail),
         contentDescription = "basic info 배경화면",
         contentScale = ContentScale.Crop,
         modifier = Modifier.fillMaxSize(),

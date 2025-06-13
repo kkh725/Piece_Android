@@ -9,4 +9,5 @@ sealed class MatchingIntent : UiIntent {
     data object OnMatchingDetailClick : MatchingIntent()
     data object OnEditProfileClick : MatchingIntent()
     data object OnNotificationClick : MatchingIntent()
+    data object OnNoticeClick : MatchingIntent()
 }

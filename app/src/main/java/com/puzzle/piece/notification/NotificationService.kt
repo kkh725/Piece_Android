@@ -77,7 +77,8 @@ class NotificationService : FirebaseMessagingService() {
 
         val notificationManager: NotificationManager =
             context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        notificationManager.notify(System.currentTimeMillis().toInt(), builder.build())
+        // 안드로이드 일시중지까지 기능 Block
+//        notificationManager.notify(System.currentTimeMillis().toInt(), builder.build())
     }
 
     override fun onDestroy() {
