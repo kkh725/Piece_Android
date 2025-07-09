@@ -13,33 +13,13 @@ class FakeUserDataSource : UserDataSource {
         this.userInfoResponse = userInfoResponse
     }
 
-    override suspend fun getUserInfo(): Result<GetUserInfoResponse> {
-        return Result.success(userInfoResponse)
-    }
-
-    override suspend fun getSettingsInfo(): Result<GetSettingInfoResponse> {
-        return Result.failure(NotImplementedError())
-    }
-
-    override suspend fun getRejectReason(): Result<GetRejectReasonResponse> {
-        return Result.failure(NotImplementedError())
-    }
-
-    override suspend fun updatePushNotification(toggle: Boolean): Result<Unit> {
-        return Result.failure(NotImplementedError())
-    }
-
-    override suspend fun updateMatchNotification(toggle: Boolean): Result<Unit> {
-        return Result.failure(NotImplementedError())
-    }
-
-    override suspend fun updateBlockAcquaintances(toggle: Boolean): Result<Unit> {
-        return Result.failure(NotImplementedError())
-    }
-
-    override suspend fun getBlockSyncTime(): Result<GetBlockSyncTimeResponse> {
-        return Result.failure(NotImplementedError())
-    }
+    override suspend fun getUserInfo(): GetUserInfoResponse = userInfoResponse
+    override suspend fun getBlockSyncTime(): GetBlockSyncTimeResponse = throw NotImplementedError()
+    override suspend fun getSettingsInfo(): GetSettingInfoResponse = throw NotImplementedError()
+    override suspend fun getRejectReason(): GetRejectReasonResponse = throw NotImplementedError()
+    override suspend fun updatePushNotification(toggle: Boolean) {}
+    override suspend fun updateMatchNotification(toggle: Boolean) {}
+    override suspend fun updateBlockAcquaintances(toggle: Boolean) {}
 
     companion object {
         val DUMMY_ROLE_CHANGED_USER_INFO_RESPONSE = GetUserInfoResponse(

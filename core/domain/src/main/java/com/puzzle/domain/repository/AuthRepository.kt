@@ -4,19 +4,19 @@ import com.puzzle.domain.model.auth.OAuthProvider
 import com.puzzle.domain.model.user.UserRole
 
 interface AuthRepository {
-    suspend fun requestAuthCode(phoneNumber: String): Result<Unit>
+    suspend fun requestAuthCode(phoneNumber: String)
     suspend fun verifyAuthCode(
         phoneNumber: String,
         code: String
-    ): Result<OAuthProvider?>
+    ): OAuthProvider?
 
     suspend fun loginOauth(
         oAuthProvider: OAuthProvider,
         oauthCredential: String
-    ): Result<UserRole>
+    ): UserRole
 
-    suspend fun logout(): Result<Unit>
-    suspend fun withdraw(reason: String): Result<Unit>
+    suspend fun logout()
+    suspend fun withdraw(reason: String)
 
-    suspend fun checkTokenHealth(): Result<Unit>
+    suspend fun checkTokenHealth()
 }

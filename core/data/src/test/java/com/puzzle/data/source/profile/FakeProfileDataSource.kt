@@ -24,25 +24,21 @@ class FakeProfileDataSource : ProfileDataSource {
     private var valuePicks = listOf<ValuePickResponse>()
     private var valueTalks = listOf<ValueTalkResponse>()
 
-    override suspend fun loadValuePickQuestions(): Result<LoadValuePickQuestionsResponse> =
-        Result.success(LoadValuePickQuestionsResponse(responses = valuePicks))
-
-    override suspend fun loadValueTalkQuestions(): Result<LoadValueTalkQuestionsResponse> =
-        Result.success(LoadValueTalkQuestionsResponse(responses = valueTalks))
-
-    override suspend fun getMyProfileBasic(): Result<GetMyProfileBasicResponse> {
-        TODO("Not yet implemented")
+    fun setValuePicks(picks: List<ValuePickResponse>) {
+        valuePicks = picks
     }
 
-    override suspend fun getMyValueTalks(): Result<GetMyValueTalksResponse> {
-        TODO("Not yet implemented")
+    fun setValueTalks(talks: List<ValueTalkResponse>) {
+        valueTalks = talks
     }
 
-    override suspend fun getMyValuePicks(): Result<GetMyValuePicksResponse> {
-        TODO("Not yet implemented")
-    }
+    override suspend fun loadValuePickQuestions(): LoadValuePickQuestionsResponse =
+        LoadValuePickQuestionsResponse(responses = valuePicks)
 
-    override suspend fun updateMyValueTalks(valueTalks: List<MyValueTalk>): Result<GetMyValueTalksResponse> {
+    override suspend fun loadValueTalkQuestions(): LoadValueTalkQuestionsResponse =
+        LoadValueTalkQuestionsResponse(responses = valueTalks)
+
+    override suspend fun updateMyValueTalks(valueTalks: List<MyValueTalk>): GetMyValueTalksResponse {
         val responses = valueTalks.map { valueTalk ->
             MyValueTalkResponse(
                 id = valueTalk.id,
@@ -56,10 +52,10 @@ class FakeProfileDataSource : ProfileDataSource {
             )
         }
 
-        return Result.success(GetMyValueTalksResponse(responses = responses))
+        return GetMyValueTalksResponse(responses = responses)
     }
 
-    override suspend fun updateMyValuePicks(valuePicks: List<MyValuePick>): Result<GetMyValuePicksResponse> {
+    override suspend fun updateMyValuePicks(valuePicks: List<MyValuePick>): GetMyValuePicksResponse {
         val responses = valuePicks.map { valuePick ->
             MyValuePickResponse(
                 id = valuePick.id,
@@ -76,15 +72,10 @@ class FakeProfileDataSource : ProfileDataSource {
             )
         }
 
-        return Result.success(GetMyValuePicksResponse(responses = responses))
+        return GetMyValuePicksResponse(responses = responses)
     }
 
-    override suspend fun updateAiSummary(
-        profileTalkId: Int,
-        summary: String
-    ): Result<Unit> {
-        return Result.success(Unit)
-    }
+    override suspend fun updateAiSummary(profileTalkId: Int, summary: String) {}
 
     override suspend fun updateMyProfileBasic(
         description: String,
@@ -98,7 +89,7 @@ class FakeProfileDataSource : ProfileDataSource {
         snsActivityLevel: String,
         imageUrl: String,
         contacts: List<Contact>
-    ): Result<GetMyProfileBasicResponse> {
+    ): GetMyProfileBasicResponse {
         val response = GetMyProfileBasicResponse(
             description = description,
             nickname = nickname,
@@ -120,15 +111,12 @@ class FakeProfileDataSource : ProfileDataSource {
             }
         )
 
-        return Result.success(response)
+        return response
     }
 
-    override suspend fun checkNickname(nickname: String): Result<Boolean> =
-        Result.success(true)
+    override suspend fun checkNickname(nickname: String):Boolean = true
 
-    override suspend fun uploadProfileImage(imageInputStream: InputStream): Result<String> =
-        Result.success("")
-
+    override suspend fun uploadProfileImage(imageInputStream: InputStream): String = ""
     override suspend fun uploadProfile(
         birthdate: String,
         description: String,
@@ -143,13 +131,11 @@ class FakeProfileDataSource : ProfileDataSource {
         contacts: List<Contact>,
         valuePicks: List<ValuePickAnswer>,
         valueTalks: List<ValueTalkAnswer>
-    ): Result<UploadProfileResponse> = Result.success(
-        UploadProfileResponse(
+    ): UploadProfileResponse = UploadProfileResponse(
             role = "PENDING",
             accessToken = "accessToken",
             refreshToken = "refreshToken",
         )
-    )
 
     override suspend fun updateProfile(
         birthdate: String,
@@ -165,19 +151,10 @@ class FakeProfileDataSource : ProfileDataSource {
         contacts: List<Contact>,
         valuePicks: List<ValuePickAnswer>,
         valueTalks: List<ValueTalkAnswer>
-    ): Result<Unit> {
-        TODO("Not yet implemented")
-    }
+    ) {}
 
-    override suspend fun disconnectSSE(): Result<Unit> {
-        TODO("Not yet implemented")
-    }
-
-    fun setValuePicks(picks: List<ValuePickResponse>) {
-        valuePicks = picks
-    }
-
-    fun setValueTalks(talks: List<ValueTalkResponse>) {
-        valueTalks = talks
-    }
+    override suspend fun disconnectSSE() {}
+    override suspend fun getMyProfileBasic(): GetMyProfileBasicResponse = throw NotImplementedError()
+    override suspend fun getMyValueTalks(): GetMyValueTalksResponse = throw NotImplementedError()
+    override suspend fun getMyValuePicks(): GetMyValuePicksResponse = throw NotImplementedError()
 }

@@ -8,6 +8,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
+import com.puzzle.common.suspendRunCatching
 import com.puzzle.designsystem.R
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.NotificationRepository
@@ -40,8 +41,9 @@ class NotificationService : FirebaseMessagingService() {
         super.onNewToken(token)
 
         scope.launch {
-            notificationRepository.updateDeviceToken(token)
-                .onFailure { error -> errorHelper.sendError(error) }
+            suspendRunCatching {
+                notificationRepository.updateDeviceToken(token)
+            }.onFailure { error -> errorHelper.sendError(error) }
         }
     }
 

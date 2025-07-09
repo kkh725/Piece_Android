@@ -23,26 +23,15 @@ class FakeAuthDataSource : AuthDataSource {
     override suspend fun loginOauth(
         provider: OAuthProvider,
         oauthCredential: String
-    ): Result<LoginOauthResponse> {
-        return Result.success(loginResponse)
-    }
+    ): LoginOauthResponse = loginResponse
 
-    override suspend fun requestAuthCode(phoneNumber: String): Result<Unit> {
-        return Result.success(Unit)
-    }
+    override suspend fun requestAuthCode(phoneNumber: String) {}
 
     override suspend fun verifyAuthCode(
         phoneNumber: String,
         code: String
-    ): Result<VerifyAuthCodeResponse> {
-        return Result.success(verifyResponse)
-    }
+    ): VerifyAuthCodeResponse = verifyResponse
 
-    override suspend fun checkTokenHealth(token: String): Result<Unit> {
-        return Result.success(Unit)
-    }
-
-    override suspend fun withdraw(reason: String): Result<Unit> {
-        return Result.success(Unit)
-    }
+    override suspend fun checkTokenHealth(token: String) {}
+    override suspend fun withdraw(reason: String) {}
 }

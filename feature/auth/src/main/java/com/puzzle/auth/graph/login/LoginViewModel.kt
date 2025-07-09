@@ -8,6 +8,7 @@ import com.puzzle.auth.graph.login.contract.LoginState
 import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
+import com.puzzle.common.suspendRunCatching
 import com.puzzle.domain.model.auth.OAuthProvider
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.user.UserRole
@@ -55,10 +56,12 @@ class LoginViewModel @Inject constructor(
     }
 
     internal fun loginOAuth(oAuthProvider: OAuthProvider, token: String) = viewModelScope.launch {
-        authRepository.loginOauth(
-            oAuthProvider = oAuthProvider,
-            oauthCredential = token,
-        ).onSuccess { userRole ->
+        suspendRunCatching {
+            authRepository.loginOauth(
+                oAuthProvider = oAuthProvider,
+                oauthCredential = token,
+            )
+        }.onSuccess { userRole ->
             setLogUserId()
 
             when (userRole) {
@@ -93,11 +96,12 @@ class LoginViewModel @Inject constructor(
             .also { setState { copy(isLoading = false) } }
     }
 
-    private suspend fun setLogUserId() = userRepository.getUserInfo()
-        .onSuccess { userInfo ->
-            analyticsHelper.setUserId(userInfo.userId.toString())
-            errorHelper.setUserId(userInfo.userId.toString())
-        }
+    private suspend fun setLogUserId() = suspendRunCatching {
+        userRepository.getUserInfo()
+    }.onSuccess { userInfo ->
+        analyticsHelper.setUserId(userInfo.userId.toString())
+        errorHelper.setUserId(userInfo.userId.toString())
+    }
 
     internal fun loginFailure(throwable: Throwable) = viewModelScope.launch {
         setState { copy(isLoading = false) }

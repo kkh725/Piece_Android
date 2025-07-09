@@ -9,11 +9,11 @@ import java.time.LocalDateTime
 
 interface UserRepository {
     fun getUserRole(): Flow<UserRole>
-    suspend fun getRejectReason(): Result<RejectReason>
-    suspend fun getUserSettingInfo(): Result<UserSetting>
-    suspend fun getBlockSyncTime(): Result<LocalDateTime>
-    suspend fun getUserInfo(): Result<UserInfo>
-    suspend fun updatePushNotification(toggle: Boolean): Result<Unit>
-    suspend fun updateMatchNotification(toggle: Boolean): Result<Unit>
-    suspend fun updateBlockAcquaintances(toggle: Boolean): Result<Unit>
+    suspend fun getRejectReason(): RejectReason
+    suspend fun getUserSettingInfo(): UserSetting
+    suspend fun getBlockSyncTime(): LocalDateTime
+    suspend fun getUserInfo(): UserInfo
+    suspend fun updatePushNotification(toggle: Boolean)
+    suspend fun updateMatchNotification(toggle: Boolean)
+    suspend fun updateBlockAcquaintances(toggle: Boolean)
 }

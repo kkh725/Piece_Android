@@ -19,32 +19,30 @@ class AuthDataSourceImpl @Inject constructor(
     override suspend fun loginOauth(
         provider: OAuthProvider,
         oauthCredential: String
-    ): Result<LoginOauthResponse> =
-        pieceApi.loginOauth(
-            LoginOauthRequest(
-                providerName = provider.apiValue,
-                oauthCredential = oauthCredential,
-            )
-        ).unwrapData()
+    ): LoginOauthResponse = pieceApi.loginOauth(
+        LoginOauthRequest(
+            providerName = provider.apiValue,
+            oauthCredential = oauthCredential,
+        )
+    ).unwrapData()
 
-    override suspend fun requestAuthCode(phoneNumber: String): Result<Unit> =
+    override suspend fun requestAuthCode(phoneNumber: String) =
         pieceApi.requestAuthCode(RequestAuthCodeRequest(phoneNumber))
             .unwrapData()
 
     override suspend fun verifyAuthCode(
         phoneNumber: String,
         code: String
-    ): Result<VerifyAuthCodeResponse> =
-        pieceApi.verifyAuthCode(
-            VerifyAuthCodeRequest(
-                phoneNumber = phoneNumber,
-                code = code,
-            )
-        ).unwrapData()
+    ): VerifyAuthCodeResponse = pieceApi.verifyAuthCode(
+        VerifyAuthCodeRequest(
+            phoneNumber = phoneNumber,
+            code = code,
+        )
+    ).unwrapData()
 
-    override suspend fun checkTokenHealth(token: String): Result<Unit> =
+    override suspend fun checkTokenHealth(token: String) =
         pieceApi.checkTokenHealth(token).unwrapData()
 
-    override suspend fun withdraw(reason: String): Result<Unit> =
+    override suspend fun withdraw(reason: String) =
         pieceApi.withdraw(WithdrawRequest(reason)).unwrapData()
 }

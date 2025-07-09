@@ -6,6 +6,7 @@ import com.puzzle.auth.graph.signup.contract.SignUpState
 import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
+import com.puzzle.common.suspendRunCatching
 import com.puzzle.common.ui.SnackBarState
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.TermsRepository
@@ -51,7 +52,9 @@ class SignUpViewModel @Inject constructor(
     }
 
     private fun fetchTerms() = viewModelScope.launch {
-        termsRepository.getTerms().onSuccess {
+        suspendRunCatching {
+            termsRepository.getTerms()
+        }.onSuccess {
             setState { copy(terms = it) }
         }.onFailure { errorHelper.sendError(it) }
     }
@@ -107,14 +110,15 @@ class SignUpViewModel @Inject constructor(
                     .map { it.key }
                     .toList()
 
-                termsRepository.agreeTerms(agreeTermsIds)
-                    .onSuccess {
-                        SignUpState.SignUpPage.getNextPage(currentState.currentPage)?.let {
-                            setState { copy(currentPage = it) }
-                        }
-                    }.onFailure {
-                        errorHelper.sendError(it)
+                suspendRunCatching {
+                    termsRepository.agreeTerms(agreeTermsIds)
+                }.onSuccess {
+                    SignUpState.SignUpPage.getNextPage(currentState.currentPage)?.let {
+                        setState { copy(currentPage = it) }
                     }
+                }.onFailure {
+                    errorHelper.sendError(it)
+                }
             }
         } else {
             SignUpState.SignUpPage.getNextPage(currentState.currentPage)?.let {
@@ -124,12 +128,12 @@ class SignUpViewModel @Inject constructor(
     }
 
     private fun blockContacts(phoneNumbers: List<String>) = viewModelScope.launch {
-        blockPhoneNumbersUseCase(phoneNumbers)
-            .onSuccess {
-                setState { copy(isBlockContactsDone = true) }
-                delay(2100L)
-                onNextClick()
-            }
-            .onFailure { errorHelper.sendError(it) }
+        suspendRunCatching {
+            blockPhoneNumbersUseCase(phoneNumbers)
+        }.onSuccess {
+            setState { copy(isBlockContactsDone = true) }
+            delay(2100L)
+            onNextClick()
+        }.onFailure { errorHelper.sendError(it) }
     }
 }

@@ -1,6 +1,5 @@
 package com.puzzle.data.repository
 
-import com.puzzle.common.suspendRunCatching
 import com.puzzle.datastore.datasource.matching.LocalMatchingDataSource
 import com.puzzle.domain.model.match.MatchInfo
 import com.puzzle.domain.model.profile.Contact
@@ -9,11 +8,6 @@ import com.puzzle.domain.model.profile.OpponentProfileBasic
 import com.puzzle.domain.model.profile.OpponentValuePick
 import com.puzzle.domain.model.profile.OpponentValueTalk
 import com.puzzle.domain.repository.MatchingRepository
-import com.puzzle.network.model.matching.GetMatchInfoResponse
-import com.puzzle.network.model.matching.GetOpponentProfileBasicResponse
-import com.puzzle.network.model.matching.GetOpponentProfileImageResponse
-import com.puzzle.network.model.matching.GetOpponentValuePicksResponse
-import com.puzzle.network.model.matching.GetOpponentValueTalksResponse
 import com.puzzle.network.model.profile.ContactResponse
 import com.puzzle.network.source.matching.MatchingDataSource
 import kotlinx.coroutines.async
@@ -24,77 +18,68 @@ class MatchingRepositoryImpl @Inject constructor(
     private val localMatchingDataSource: LocalMatchingDataSource,
     private val matchingDataSource: MatchingDataSource,
 ) : MatchingRepository {
-    override suspend fun reportUser(userId: Int, reason: String): Result<Unit> =
+    override suspend fun reportUser(userId: Int, reason: String) =
         matchingDataSource.reportUser(userId = userId, reason = reason)
 
-    override suspend fun refuseMatch(): Result<Unit> = matchingDataSource.refuseMatch()
+    override suspend fun refuseMatch() = matchingDataSource.refuseMatch()
 
-    override suspend fun blockUser(matchId: Int): Result<Unit> =
-        matchingDataSource.blockUser(matchId)
+    override suspend fun blockUser(matchId: Int) = matchingDataSource.blockUser(matchId)
 
-    override suspend fun blockContacts(phoneNumbers: List<String>): Result<Unit> =
+    override suspend fun blockContacts(phoneNumbers: List<String>) =
         matchingDataSource.blockContacts(phoneNumbers)
 
-    override suspend fun getOpponentContacts(): Result<List<Contact>> =
-        matchingDataSource.getContacts()
-            .mapCatching { response ->
-                response.contacts.orEmpty()
-                    .map(ContactResponse::toDomain)
-            }
-
-    override suspend fun getMatchInfo(): Result<MatchInfo> =
-        matchingDataSource.getMatchInfo().mapCatching(GetMatchInfoResponse::toDomain)
-
-    override suspend fun getOpponentProfile(): Result<OpponentProfile> = suspendRunCatching {
-        coroutineScope {
-            val valueTalksDeferred = async { getOpponentValueTalks() }
-            val valuePicksDeferred = async { getOpponentValuePicks() }
-            val profileBasicDeferred = async { getOpponentProfileBasic() }
-            val profileImageDeferred = async { getOpponentProfileImage() }
-
-            val valuePicks = valuePicksDeferred.await().getOrThrow()
-            val valueTalks = valueTalksDeferred.await().getOrThrow()
-            val profileBasic = profileBasicDeferred.await().getOrThrow()
-            val imageUrl = profileImageDeferred.await().getOrThrow()
-
-            OpponentProfile(
-                matchId = profileBasic.matchId,
-                description = profileBasic.description,
-                nickname = profileBasic.nickname,
-                age = profileBasic.age,
-                birthYear = profileBasic.birthYear,
-                height = profileBasic.height,
-                weight = profileBasic.weight,
-                location = profileBasic.location,
-                job = profileBasic.job,
-                smokingStatus = profileBasic.smokingStatus,
-                valuePicks = valuePicks,
-                valueTalks = valueTalks,
-                imageUrl = imageUrl,
-            )
-        }
+    override suspend fun getOpponentContacts(): List<Contact> {
+        val response = matchingDataSource.getContacts()
+        return response.contacts.map(ContactResponse::toDomain)
     }
 
-    private suspend fun getOpponentValueTalks(): Result<List<OpponentValueTalk>> =
-        matchingDataSource.getOpponentValueTalks()
-            .mapCatching(GetOpponentValueTalksResponse::toDomain)
+    override suspend fun getMatchInfo(): MatchInfo = matchingDataSource.getMatchInfo()
+        .toDomain()
 
-    private suspend fun getOpponentValuePicks(): Result<List<OpponentValuePick>> =
-        matchingDataSource.getOpponentValuePicks()
-            .mapCatching(GetOpponentValuePicksResponse::toDomain)
+    override suspend fun getOpponentProfile(): OpponentProfile = coroutineScope {
+        val valueTalksDeferred = async { getOpponentValueTalks() }
+        val valuePicksDeferred = async { getOpponentValuePicks() }
+        val profileBasicDeferred = async { getOpponentProfileBasic() }
+        val profileImageDeferred = async { getOpponentProfileImage() }
 
-    private suspend fun getOpponentProfileBasic(): Result<OpponentProfileBasic> =
-        matchingDataSource.getOpponentProfileBasic()
-            .mapCatching(GetOpponentProfileBasicResponse::toDomain)
+        val valuePicks = valuePicksDeferred.await()
+        val valueTalks = valueTalksDeferred.await()
+        val profileBasic = profileBasicDeferred.await()
+        val imageUrl = profileImageDeferred.await()
 
-    private suspend fun getOpponentProfileImage(): Result<String> =
-        matchingDataSource.getOpponentProfileImage()
-            .mapCatching(GetOpponentProfileImageResponse::toDomain)
+        OpponentProfile(
+            matchId = profileBasic.matchId,
+            description = profileBasic.description,
+            nickname = profileBasic.nickname,
+            age = profileBasic.age,
+            birthYear = profileBasic.birthYear,
+            height = profileBasic.height,
+            weight = profileBasic.weight,
+            location = profileBasic.location,
+            job = profileBasic.job,
+            smokingStatus = profileBasic.smokingStatus,
+            valuePicks = valuePicks,
+            valueTalks = valueTalks,
+            imageUrl = imageUrl,
+        )
+    }
 
-    override suspend fun checkMatchingPiece(): Result<Unit> =
-        matchingDataSource.checkMatchingPiece()
+    private suspend fun getOpponentValueTalks(): List<OpponentValueTalk> =
+        matchingDataSource.getOpponentValueTalks().toDomain()
 
-    override suspend fun acceptMatching(): Result<Unit> = matchingDataSource.acceptMatching()
+    private suspend fun getOpponentValuePicks(): List<OpponentValuePick> =
+        matchingDataSource.getOpponentValuePicks().toDomain()
+
+    private suspend fun getOpponentProfileBasic(): OpponentProfileBasic =
+        matchingDataSource.getOpponentProfileBasic().toDomain()
+
+    private suspend fun getOpponentProfileImage(): String =
+        matchingDataSource.getOpponentProfileImage().toDomain()
+
+    override suspend fun checkMatchingPiece() = matchingDataSource.checkMatchingPiece()
+
+    override suspend fun acceptMatching() = matchingDataSource.acceptMatching()
+
     override suspend fun isFirstMatching(): Boolean =
         localMatchingDataSource.consumeIsFirstMatching()
 

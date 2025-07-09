@@ -5,15 +5,15 @@ import com.puzzle.domain.model.profile.Contact
 import com.puzzle.domain.model.profile.OpponentProfile
 
 interface MatchingRepository {
-    suspend fun refuseMatch(): Result<Unit>
-    suspend fun reportUser(userId: Int, reason: String): Result<Unit>
-    suspend fun getOpponentContacts(): Result<List<Contact>>
-    suspend fun blockUser(matchId: Int): Result<Unit>
-    suspend fun blockContacts(phoneNumbers: List<String>): Result<Unit>
-    suspend fun getMatchInfo(): Result<MatchInfo>
-    suspend fun getOpponentProfile(): Result<OpponentProfile>
-    suspend fun checkMatchingPiece(): Result<Unit>
-    suspend fun acceptMatching(): Result<Unit>
+    suspend fun refuseMatch()
+    suspend fun reportUser(userId: Int, reason: String)
+    suspend fun getOpponentContacts(): List<Contact>
+    suspend fun blockUser(matchId: Int)
+    suspend fun blockContacts(phoneNumbers: List<String>)
+    suspend fun getMatchInfo(): MatchInfo
+    suspend fun getOpponentProfile(): OpponentProfile
+    suspend fun checkMatchingPiece()
+    suspend fun acceptMatching()
     suspend fun isFirstMatching(): Boolean
     suspend fun isNewMatching(): Boolean
 }

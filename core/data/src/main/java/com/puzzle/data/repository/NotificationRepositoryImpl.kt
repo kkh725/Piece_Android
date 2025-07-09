@@ -9,14 +9,11 @@ import javax.inject.Inject
 class NotificationRepositoryImpl @Inject constructor(
     private val notificationDataSource: NotificationDataSource,
 ) : NotificationRepository {
-    override suspend fun updateDeviceToken(token: String): Result<Unit> =
+    override suspend fun updateDeviceToken(token: String) =
         notificationDataSource.updateDeviceToken(token)
 
-    override suspend fun readNotification(id: Int): Result<Unit> =
-        notificationDataSource.readNotification(id)
+    override suspend fun readNotification(id: Int) = notificationDataSource.readNotification(id)
 
-    override suspend fun getNotifications(cursor: Int?): Result<List<Notification>> =
-        notificationDataSource.getNotifications(cursor).mapCatching {
-            it.map(GetNotificationResponse::toDomain)
-        }
+    override suspend fun getNotifications(cursor: Int?): List<Notification> =
+        notificationDataSource.getNotifications(cursor).map(GetNotificationResponse::toDomain)
 }

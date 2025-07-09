@@ -1,10 +1,10 @@
 package com.puzzle.pause
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.puzzle.analytics.AnalyticsHelper
 import com.puzzle.common.event.EventHelper
+import com.puzzle.common.suspendRunCatching
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.user.UserRole.PENDING
 import com.puzzle.domain.model.user.UserRole.USER
@@ -50,19 +50,18 @@ class PauseViewModel @Inject constructor(
     }
 
     private suspend fun routeByUserRole() {
-        userRepository.getUserInfo()
-            .onSuccess { userInfo ->
-                analyticsHelper.setUserId(userInfo.userId.toString())
-                errorHelper.setUserId(userInfo.userId.toString())
+        suspendRunCatching {
+            userRepository.getUserInfo()
+        }.onSuccess { userInfo ->
+            analyticsHelper.setUserId(userInfo.userId.toString())
+            errorHelper.setUserId(userInfo.userId.toString())
 
-                when (userInfo.userRole) {
-                    PENDING, USER -> navigationHelper.navigate(TopLevelTo(route = MatchingGraph.MatchingRoute))
-                    else -> navigationHelper.navigate(TopLevelTo(route = AuthGraph.LoginRoute))
-                }
-            }.onFailure {
-                Log.d("test", it.stackTraceToString())
-
-                navigationHelper.navigate(TopLevelTo(route = AuthGraph.LoginRoute))
+            when (userInfo.userRole) {
+                PENDING, USER -> navigationHelper.navigate(TopLevelTo(route = MatchingGraph.MatchingRoute))
+                else -> navigationHelper.navigate(TopLevelTo(route = AuthGraph.LoginRoute))
             }
+        }.onFailure {
+            navigationHelper.navigate(TopLevelTo(route = AuthGraph.LoginRoute))
+        }
     }
 }

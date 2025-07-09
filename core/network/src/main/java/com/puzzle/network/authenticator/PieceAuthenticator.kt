@@ -54,11 +54,10 @@ class PieceAuthenticator @Inject constructor(
         // Refresh 토큰을 이용하여 발급
         val token = runBlocking {
             lock.withLock {
-                pieceApi.get()
-                    .refreshToken(RefreshTokenRequest(tokenManager.getRefreshToken()))
+                pieceApi.get().refreshToken(RefreshTokenRequest(tokenManager.getRefreshToken()))
                     .unwrapData()
             }
-        }.getOrNull() ?: return null
+        }
 
         runBlocking {
             val job = launch { tokenManager.setRefreshToken(token.refreshToken) }

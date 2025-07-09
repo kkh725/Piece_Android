@@ -6,11 +6,11 @@ import com.puzzle.network.model.user.GetSettingInfoResponse
 import com.puzzle.network.model.user.GetUserInfoResponse
 
 interface UserDataSource {
-    suspend fun getSettingsInfo(): Result<GetSettingInfoResponse>
-    suspend fun getRejectReason(): Result<GetRejectReasonResponse>
-    suspend fun getUserInfo(): Result<GetUserInfoResponse>
-    suspend fun updatePushNotification(toggle: Boolean): Result<Unit>
-    suspend fun updateMatchNotification(toggle: Boolean): Result<Unit>
-    suspend fun updateBlockAcquaintances(toggle: Boolean): Result<Unit>
-    suspend fun getBlockSyncTime(): Result<GetBlockSyncTimeResponse>
+    suspend fun getSettingsInfo(): GetSettingInfoResponse
+    suspend fun getRejectReason(): GetRejectReasonResponse
+    suspend fun getUserInfo(): GetUserInfoResponse
+    suspend fun updatePushNotification(toggle: Boolean)
+    suspend fun updateMatchNotification(toggle: Boolean)
+    suspend fun updateBlockAcquaintances(toggle: Boolean)
+    suspend fun getBlockSyncTime(): GetBlockSyncTimeResponse
 }

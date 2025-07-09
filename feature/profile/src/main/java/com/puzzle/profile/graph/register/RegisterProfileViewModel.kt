@@ -6,6 +6,7 @@ import com.puzzle.analytics.AnalyticsHelper
 import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
+import com.puzzle.common.suspendRunCatching
 import com.puzzle.common.toBirthDate
 import com.puzzle.common.toCompactDateString
 import com.puzzle.common.ui.SnackBarState
@@ -74,7 +75,9 @@ class RegisterProfileViewModel @Inject constructor(
     }
 
     private suspend fun updateValuePicks() {
-        profileRepository.getMyValuePicks().onSuccess { myValuePicks ->
+        suspendRunCatching {
+            profileRepository.getMyValuePicks()
+        }.onSuccess { myValuePicks ->
             setState {
                 val newValuePicks = valuePicks.map { valuePick ->
                     myValuePicks.find { it.questionId == valuePick.id }?.let { myValuePick ->
@@ -94,7 +97,9 @@ class RegisterProfileViewModel @Inject constructor(
     }
 
     private suspend fun updateValueTalks() {
-        profileRepository.getMyValueTalks().onSuccess { myValueTalks ->
+        suspendRunCatching {
+            profileRepository.getMyValueTalks()
+        }.onSuccess { myValueTalks ->
             setState {
                 val newValueTalks = valueTalks.map { valueTalk ->
                     myValueTalks.find { it.questionId == valueTalk.id }?.let { myValueTalk ->
@@ -115,7 +120,9 @@ class RegisterProfileViewModel @Inject constructor(
     }
 
     private suspend fun updateProfileBasic() {
-        profileRepository.loadMyProfileBasic().onSuccess { myProfileBasic ->
+        suspendRunCatching {
+            profileRepository.loadMyProfileBasic()
+        }.onSuccess { myProfileBasic ->
             setState {
                 copy(
                     description = myProfileBasic.description,
@@ -136,7 +143,9 @@ class RegisterProfileViewModel @Inject constructor(
     }
 
     private suspend fun getValuePickQuestions() {
-        profileRepository.getValuePickQuestions().onSuccess { valuePickQuestions ->
+        suspendRunCatching {
+            profileRepository.getValuePickQuestions()
+        }.onSuccess { valuePickQuestions ->
             setState {
                 copy(
                     valuePicks = valuePickQuestions.map {
@@ -154,7 +163,9 @@ class RegisterProfileViewModel @Inject constructor(
     }
 
     private suspend fun getValueTalkQuestions() {
-        profileRepository.getValueTalkQuestions().onSuccess { valueTalkQuestions ->
+        suspendRunCatching {
+            profileRepository.getValueTalkQuestions()
+        }.onSuccess { valueTalkQuestions ->
             val result = valueTalkQuestions.map {
                 ValueTalkRegisterRO(
                     id = it.id,
@@ -253,31 +264,33 @@ class RegisterProfileViewModel @Inject constructor(
     }
 
     private suspend fun updateProfile(state: RegisterProfileState) {
-        profileRepository.updateProfile(
-            birthdate = state.birthdate.toBirthDate(),
-            description = state.description,
-            height = state.height.toInt(),
-            weight = state.weight.toInt(),
-            imageUrl = state.imageUrl.toString(),
-            job = state.job,
-            location = state.location,
-            nickname = state.nickname,
-            smokingStatus = if (state.isSmoke!!) "흡연" else "비흡연",
-            snsActivityLevel = if (state.isSnsActive!!) "활동" else "은둔",
-            contacts = state.contacts,
-            valuePicks = state.valuePicks.map { valuePick ->
-                ValuePickAnswer(
-                    valuePickId = valuePick.id,
-                    selectedAnswer = valuePick.selectedAnswer,
-                )
-            },
-            valueTalks = state.valueTalks.map {
-                ValueTalkAnswer(
-                    valueTalkId = it.id,
-                    answer = it.answer,
-                )
-            },
-        ).onSuccess {
+        suspendRunCatching {
+            profileRepository.updateProfile(
+                birthdate = state.birthdate.toBirthDate(),
+                description = state.description,
+                height = state.height.toInt(),
+                weight = state.weight.toInt(),
+                imageUrl = state.imageUrl.toString(),
+                job = state.job,
+                location = state.location,
+                nickname = state.nickname,
+                smokingStatus = if (state.isSmoke!!) "흡연" else "비흡연",
+                snsActivityLevel = if (state.isSnsActive!!) "활동" else "은둔",
+                contacts = state.contacts,
+                valuePicks = state.valuePicks.map { valuePick ->
+                    ValuePickAnswer(
+                        valuePickId = valuePick.id,
+                        selectedAnswer = valuePick.selectedAnswer,
+                    )
+                },
+                valueTalks = state.valueTalks.map {
+                    ValueTalkAnswer(
+                        valueTalkId = it.id,
+                        answer = it.answer,
+                    )
+                },
+            )
+        }.onSuccess {
             loadMyProfile()
             setState { copy(currentPage = RegisterProfileState.Page.COMPLETE) }
         }.onFailure { exception ->
@@ -295,31 +308,33 @@ class RegisterProfileViewModel @Inject constructor(
     }
 
     private suspend fun uploadProfile(state: RegisterProfileState) {
-        profileRepository.uploadProfile(
-            birthdate = state.birthdate.toBirthDate(),
-            description = state.description,
-            height = state.height.toInt(),
-            weight = state.weight.toInt(),
-            imageUrl = state.imageUrl.toString(),
-            job = state.job,
-            location = state.location,
-            nickname = state.nickname,
-            smokingStatus = if (state.isSmoke!!) "흡연" else "비흡연",
-            snsActivityLevel = if (state.isSnsActive!!) "활동" else "은둔",
-            contacts = state.contacts,
-            valuePicks = state.valuePicks.map { valuePick ->
-                ValuePickAnswer(
-                    valuePickId = valuePick.id,
-                    selectedAnswer = valuePick.selectedAnswer,
-                )
-            },
-            valueTalks = state.valueTalks.map {
-                ValueTalkAnswer(
-                    valueTalkId = it.id,
-                    answer = it.answer,
-                )
-            },
-        ).onSuccess {
+        suspendRunCatching {
+            profileRepository.uploadProfile(
+                birthdate = state.birthdate.toBirthDate(),
+                description = state.description,
+                height = state.height.toInt(),
+                weight = state.weight.toInt(),
+                imageUrl = state.imageUrl.toString(),
+                job = state.job,
+                location = state.location,
+                nickname = state.nickname,
+                smokingStatus = if (state.isSmoke!!) "흡연" else "비흡연",
+                snsActivityLevel = if (state.isSnsActive!!) "활동" else "은둔",
+                contacts = state.contacts,
+                valuePicks = state.valuePicks.map { valuePick ->
+                    ValuePickAnswer(
+                        valuePickId = valuePick.id,
+                        selectedAnswer = valuePick.selectedAnswer,
+                    )
+                },
+                valueTalks = state.valueTalks.map {
+                    ValueTalkAnswer(
+                        valueTalkId = it.id,
+                        answer = it.answer,
+                    )
+                },
+            )
+        }.onSuccess {
             loadMyProfile()
             setState { copy(currentPage = RegisterProfileState.Page.COMPLETE) }
         }.onFailure { exception ->
@@ -338,16 +353,19 @@ class RegisterProfileViewModel @Inject constructor(
 
     private suspend fun loadMyProfile() = coroutineScope {
         val profileBasicJob = launch {
-            profileRepository.loadMyProfileBasic()
-                .onFailure { errorHelper.sendError(it) }
+            suspendRunCatching {
+                profileRepository.loadMyProfileBasic()
+            }.onFailure { errorHelper.sendError(it) }
         }
         val valueTalksJob = launch {
-            profileRepository.getMyValuePicks()
-                .onFailure { errorHelper.sendError(it) }
+            suspendRunCatching {
+                profileRepository.getMyValuePicks()
+            }.onFailure { errorHelper.sendError(it) }
         }
         val valuePicksJob = launch {
-            profileRepository.getMyValueTalks()
-                .onFailure { errorHelper.sendError(it) }
+            suspendRunCatching {
+                profileRepository.getMyValueTalks()
+            }.onFailure { errorHelper.sendError(it) }
         }
 
         profileBasicJob.join()
@@ -433,16 +451,17 @@ class RegisterProfileViewModel @Inject constructor(
 
     private fun checkNickNameDuplication() {
         viewModelScope.launch {
-            profileRepository.checkNickname(currentState.nickname)
-                .onSuccess { result ->
-                    setState {
-                        copy(
-                            isCheckingButtonEnabled = !result,
-                            nickNameGuide = if (result) NickNameGuide.AVAILABLE
-                            else NickNameGuide.ALREADY_IN_USE,
-                        )
-                    }
-                }.onFailure { errorHelper.sendError(it) }
+            suspendRunCatching {
+                profileRepository.checkNickname(currentState.nickname)
+            }.onSuccess { result ->
+                setState {
+                    copy(
+                        isCheckingButtonEnabled = !result,
+                        nickNameGuide = if (result) NickNameGuide.AVAILABLE
+                        else NickNameGuide.ALREADY_IN_USE,
+                    )
+                }
+            }.onFailure { errorHelper.sendError(it) }
         }
     }
 

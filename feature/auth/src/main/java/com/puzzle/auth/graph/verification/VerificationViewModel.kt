@@ -4,10 +4,11 @@ import androidx.lifecycle.viewModelScope
 import com.puzzle.auth.graph.verification.contract.VerificationIntent
 import com.puzzle.auth.graph.verification.contract.VerificationState
 import com.puzzle.common.base.BaseViewModel
-import com.puzzle.domain.model.timer.Timer
+import com.puzzle.common.suspendRunCatching
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.error.HttpResponseException
 import com.puzzle.domain.model.error.PieceErrorCode
+import com.puzzle.domain.model.timer.Timer
 import com.puzzle.domain.repository.AuthRepository
 import com.puzzle.navigation.AuthGraph
 import com.puzzle.navigation.NavigationEvent
@@ -47,36 +48,39 @@ class VerificationViewModel @Inject constructor(
 
     private fun requestAuthCode(phoneNumber: String) {
         viewModelScope.launch {
-            authRepository.requestAuthCode(phoneNumber)
-                .onSuccess {
-                    setState {
-                        copy(
-                            isValidPhoneNumber = true,
-                            isAuthCodeRequested = true,
-                            authCodeStatus = VerificationState.AuthCodeStatus.INIT,
-                        )
-                    }
-
-                    startTimer()
-                }.onFailure { exception ->
-                    // 휴대폰 번호 옳지 않았을 떄
-                    if (exception is HttpResponseException) {
-                        setState { copy(isValidPhoneNumber = false) }
-                        return@onFailure
-                    }
-
-                    // 네트워크 통신 오류
-                    errorHelper.sendError(exception)
+            suspendRunCatching {
+                authRepository.requestAuthCode(phoneNumber)
+            }.onSuccess {
+                setState {
+                    copy(
+                        isValidPhoneNumber = true,
+                        isAuthCodeRequested = true,
+                        authCodeStatus = VerificationState.AuthCodeStatus.INIT,
+                    )
                 }
+
+                startTimer()
+            }.onFailure { exception ->
+                // 휴대폰 번호 옳지 않았을 떄
+                if (exception is HttpResponseException) {
+                    setState { copy(isValidPhoneNumber = false) }
+                    return@onFailure
+                }
+
+                // 네트워크 통신 오류
+                errorHelper.sendError(exception)
+            }
         }
     }
 
     private fun verifyAuthCode(phoneNumber: String, code: String) {
         viewModelScope.launch {
-            authRepository.verifyAuthCode(
-                phoneNumber = phoneNumber,
-                code = code,
-            ).onSuccess { response ->
+            suspendRunCatching {
+                authRepository.verifyAuthCode(
+                    phoneNumber = phoneNumber,
+                    code = code,
+                )
+            }.onSuccess { response ->
                 timerJob?.cancel()
 
                 // 이미 해당 번호로 가입된 계정이 있을 경우,

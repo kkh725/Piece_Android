@@ -1,6 +1,5 @@
 package com.puzzle.data.repository
 
-import com.puzzle.common.suspendRunCatching
 import com.puzzle.datastore.datasource.token.LocalTokenDataSource
 import com.puzzle.datastore.datasource.user.LocalUserDataSource
 import com.puzzle.domain.model.auth.OAuthProvider
@@ -22,8 +21,8 @@ class AuthRepositoryImpl @Inject constructor(
     override suspend fun loginOauth(
         oAuthProvider: OAuthProvider,
         oauthCredential: String
-    ): Result<UserRole> = suspendRunCatching {
-        val response = authDataSource.loginOauth(oAuthProvider, oauthCredential).getOrThrow()
+    ): UserRole {
+        val response = authDataSource.loginOauth(oAuthProvider, oauthCredential)
 
         coroutineScope {
             val accessTokenJob = launch {
@@ -42,10 +41,10 @@ class AuthRepositoryImpl @Inject constructor(
         }
 
         notificationDataSource.postDeviceToken()
-        UserRole.create(response.role)
+        return UserRole.create(response.role)
     }
 
-    override suspend fun logout(): Result<Unit> = suspendRunCatching {
+    override suspend fun logout() {
         coroutineScope {
             val clearUserRoleJob = launch { localUserDataSource.clearUserRole() }
             val clearTokenJob = launch { localTokenDataSource.clearToken() }
@@ -55,54 +54,53 @@ class AuthRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun withdraw(reason: String): Result<Unit> = suspendRunCatching {
-        authDataSource.withdraw(reason).onSuccess {
-            coroutineScope {
-                val clearUserRoleJob = launch { localUserDataSource.clearUserRole() }
-                val clearTokenJob = launch { localTokenDataSource.clearToken() }
+    override suspend fun withdraw(reason: String) {
+        authDataSource.withdraw(reason)
 
-                clearTokenJob.join()
-                clearUserRoleJob.join()
-            }
+        coroutineScope {
+            val clearUserRoleJob = launch { localUserDataSource.clearUserRole() }
+            val clearTokenJob = launch { localTokenDataSource.clearToken() }
+
+            clearTokenJob.join()
+            clearUserRoleJob.join()
         }
     }
 
-    override suspend fun checkTokenHealth(): Result<Unit> = suspendRunCatching {
+    override suspend fun checkTokenHealth() {
         val accessToken = localTokenDataSource.accessToken.first()
 
         if (accessToken.isBlank()) {
             throw IllegalArgumentException("저장되어있는 토큰이 없습니다.")
         }
 
-        authDataSource.checkTokenHealth(accessToken).getOrThrow()
+        authDataSource.checkTokenHealth(accessToken)
     }
 
-    override suspend fun requestAuthCode(phoneNumber: String): Result<Unit> =
+    override suspend fun requestAuthCode(phoneNumber: String) =
         authDataSource.requestAuthCode(phoneNumber)
 
-    override suspend fun verifyAuthCode(phoneNumber: String, code: String): Result<OAuthProvider?> =
-        suspendRunCatching {
-            val response = authDataSource.verifyAuthCode(
-                phoneNumber = phoneNumber,
-                code = code,
-            ).getOrThrow()
+    override suspend fun verifyAuthCode(phoneNumber: String, code: String): OAuthProvider? {
+        val response = authDataSource.verifyAuthCode(
+            phoneNumber = phoneNumber,
+            code = code,
+        )
 
-            coroutineScope {
-                val accessTokenJob = launch {
-                    response.accessToken?.let { localTokenDataSource.setAccessToken(it) }
-                }
-                val refreshTokenJob = launch {
-                    response.refreshToken?.let { localTokenDataSource.setRefreshToken(it) }
-                }
-                val userRoleJob = launch {
-                    response.role?.let { localUserDataSource.setUserRole(it) }
-                }
-
-                accessTokenJob.join()
-                refreshTokenJob.join()
-                userRoleJob.join()
+        coroutineScope {
+            val accessTokenJob = launch {
+                response.accessToken?.let { localTokenDataSource.setAccessToken(it) }
+            }
+            val refreshTokenJob = launch {
+                response.refreshToken?.let { localTokenDataSource.setRefreshToken(it) }
+            }
+            val userRoleJob = launch {
+                response.role?.let { localUserDataSource.setUserRole(it) }
             }
 
-            response.toDomain()
+            accessTokenJob.join()
+            refreshTokenJob.join()
+            userRoleJob.join()
         }
+
+        return response.toDomain()
+    }
 }

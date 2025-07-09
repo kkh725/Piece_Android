@@ -14,19 +14,19 @@ import com.puzzle.network.model.profile.UploadProfileResponse
 import java.io.InputStream
 
 interface ProfileDataSource {
-    suspend fun loadValuePickQuestions(): Result<LoadValuePickQuestionsResponse>
-    suspend fun loadValueTalkQuestions(): Result<LoadValueTalkQuestionsResponse>
+    suspend fun loadValuePickQuestions(): LoadValuePickQuestionsResponse
+    suspend fun loadValueTalkQuestions(): LoadValueTalkQuestionsResponse
 
-    suspend fun getMyProfileBasic(): Result<GetMyProfileBasicResponse>
-    suspend fun getMyValueTalks(): Result<GetMyValueTalksResponse>
-    suspend fun getMyValuePicks(): Result<GetMyValuePicksResponse>
+    suspend fun getMyProfileBasic():GetMyProfileBasicResponse
+    suspend fun getMyValueTalks(): GetMyValueTalksResponse
+    suspend fun getMyValuePicks(): GetMyValuePicksResponse
 
-    suspend fun updateMyValueTalks(valueTalks: List<MyValueTalk>): Result<GetMyValueTalksResponse>
-    suspend fun updateMyValuePicks(valuePicks: List<MyValuePick>): Result<GetMyValuePicksResponse>
+    suspend fun updateMyValueTalks(valueTalks: List<MyValueTalk>): GetMyValueTalksResponse
+    suspend fun updateMyValuePicks(valuePicks: List<MyValuePick>): GetMyValuePicksResponse
     suspend fun updateAiSummary(
         profileTalkId: Int,
         summary: String
-    ): Result<Unit>
+    )
 
     suspend fun updateMyProfileBasic(
         description: String,
@@ -40,11 +40,11 @@ interface ProfileDataSource {
         snsActivityLevel: String,
         imageUrl: String,
         contacts: List<Contact>,
-    ): Result<GetMyProfileBasicResponse>
+    ): GetMyProfileBasicResponse
 
-    suspend fun checkNickname(nickname: String): Result<Boolean>
+    suspend fun checkNickname(nickname: String): Boolean
 
-    suspend fun uploadProfileImage(imageInputStream: InputStream): Result<String>
+    suspend fun uploadProfileImage(imageInputStream: InputStream):String
     suspend fun uploadProfile(
         birthdate: String,
         description: String,
@@ -59,7 +59,7 @@ interface ProfileDataSource {
         contacts: List<Contact>,
         valuePicks: List<ValuePickAnswer>,
         valueTalks: List<ValueTalkAnswer>,
-    ): Result<UploadProfileResponse>
+    ): UploadProfileResponse
 
     suspend fun updateProfile(
         birthdate: String,
@@ -75,7 +75,7 @@ interface ProfileDataSource {
         contacts: List<Contact>,
         valuePicks: List<ValuePickAnswer>,
         valueTalks: List<ValueTalkAnswer>,
-    ): Result<Unit>
+    )
 
-    suspend fun disconnectSSE(): Result<Unit>
+    suspend fun disconnectSSE()
 }

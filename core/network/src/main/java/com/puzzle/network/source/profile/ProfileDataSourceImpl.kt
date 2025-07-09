@@ -36,22 +36,22 @@ import javax.inject.Singleton
 class ProfileDataSourceImpl @Inject constructor(
     private val pieceApi: PieceApi,
 ) : ProfileDataSource {
-    override suspend fun loadValuePickQuestions(): Result<LoadValuePickQuestionsResponse> =
+    override suspend fun loadValuePickQuestions(): LoadValuePickQuestionsResponse =
         pieceApi.loadValuePickQuestions().unwrapData()
 
-    override suspend fun loadValueTalkQuestions(): Result<LoadValueTalkQuestionsResponse> =
+    override suspend fun loadValueTalkQuestions(): LoadValueTalkQuestionsResponse =
         pieceApi.loadValueTalkQuestions().unwrapData()
 
-    override suspend fun getMyProfileBasic(): Result<GetMyProfileBasicResponse> =
+    override suspend fun getMyProfileBasic(): GetMyProfileBasicResponse =
         pieceApi.getMyProfileBasic().unwrapData()
 
-    override suspend fun getMyValueTalks(): Result<GetMyValueTalksResponse> =
+    override suspend fun getMyValueTalks(): GetMyValueTalksResponse =
         pieceApi.getMyValueTalks().unwrapData()
 
-    override suspend fun getMyValuePicks(): Result<GetMyValuePicksResponse> =
+    override suspend fun getMyValuePicks(): GetMyValuePicksResponse =
         pieceApi.getMyValuePicks().unwrapData()
 
-    override suspend fun updateMyValueTalks(valueTalks: List<MyValueTalk>): Result<GetMyValueTalksResponse> =
+    override suspend fun updateMyValueTalks(valueTalks: List<MyValueTalk>): GetMyValueTalksResponse =
         pieceApi.updateMyValueTalks(
             UpdateMyValueTalkRequests(
                 valueTalks.map {
@@ -64,7 +64,7 @@ class ProfileDataSourceImpl @Inject constructor(
             )
         ).unwrapData()
 
-    override suspend fun updateMyValuePicks(valuePicks: List<MyValuePick>): Result<GetMyValuePicksResponse> =
+    override suspend fun updateMyValuePicks(valuePicks: List<MyValuePick>): GetMyValuePicksResponse =
         pieceApi.updateMyValuePicks(
             UpdateMyValuePickRequests(
                 valuePicks.map {
@@ -79,11 +79,10 @@ class ProfileDataSourceImpl @Inject constructor(
     override suspend fun updateAiSummary(
         profileTalkId: Int,
         summary: String
-    ): Result<Unit> =
-        pieceApi.updateAiSummary(
-            id = profileTalkId,
-            updateAiSummaryRequest = UpdateAiSummaryRequest(summary = summary),
-        ).unwrapData()
+    ) = pieceApi.updateAiSummary(
+        id = profileTalkId,
+        updateAiSummaryRequest = UpdateAiSummaryRequest(summary = summary),
+    ).unwrapData()
 
     override suspend fun updateMyProfileBasic(
         description: String,
@@ -97,7 +96,7 @@ class ProfileDataSourceImpl @Inject constructor(
         snsActivityLevel: String,
         imageUrl: String,
         contacts: List<Contact>,
-    ): Result<GetMyProfileBasicResponse> = pieceApi.updateMyProfileBasic(
+    ): GetMyProfileBasicResponse = pieceApi.updateMyProfileBasic(
         UpdateMyProfileBasicRequest(
             birthdate = birthdate,
             description = description,
@@ -113,12 +112,11 @@ class ProfileDataSourceImpl @Inject constructor(
         )
     ).unwrapData()
 
-    override suspend
-    fun checkNickname(nickname: String): Result<Boolean> =
+    override suspend fun checkNickname(nickname: String): Boolean =
         pieceApi.checkNickname(nickname).unwrapData()
 
     override suspend
-    fun uploadProfileImage(imageInputStream: InputStream): Result<String> {
+    fun uploadProfileImage(imageInputStream: InputStream): String {
         val (imageFileExtension, imageFileName) = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             WEBP_MEDIA_TYPE to "profile_${UUID.randomUUID()}.webp"
         } else {
@@ -151,7 +149,7 @@ class ProfileDataSourceImpl @Inject constructor(
         contacts: List<Contact>,
         valuePicks: List<ValuePickAnswer>,
         valueTalks: List<ValueTalkAnswer>
-    ): Result<UploadProfileResponse> = pieceApi.uploadProfile(
+    ): UploadProfileResponse = pieceApi.uploadProfile(
         UploadProfileRequest(
             birthdate = birthdate,
             description = description,
@@ -193,7 +191,7 @@ class ProfileDataSourceImpl @Inject constructor(
         contacts: List<Contact>,
         valuePicks: List<ValuePickAnswer>,
         valueTalks: List<ValueTalkAnswer>
-    ): Result<Unit> = pieceApi.updateProfile(
+    ) = pieceApi.updateProfile(
         UpdateProfileRequest(
             birthdate = birthdate,
             description = description,
@@ -221,7 +219,7 @@ class ProfileDataSourceImpl @Inject constructor(
         )
     ).unwrapData()
 
-    override suspend fun disconnectSSE(): Result<Unit> = pieceApi.disconnectSSE().unwrapData()
+    override suspend fun disconnectSSE() = pieceApi.disconnectSSE().unwrapData()
 
     companion object {
         private const val WEBP_MEDIA_TYPE = "image/webp"
