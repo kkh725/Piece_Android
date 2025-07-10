@@ -2,6 +2,7 @@ package com.puzzle.network.di
 
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.network.BuildConfig
+import com.puzzle.network.adapter.PieceCallAdapterFactory
 import com.puzzle.network.api.PieceApi
 import com.puzzle.network.api.sse.SseClient
 import com.puzzle.network.api.sse.SseClientImpl
@@ -55,9 +56,11 @@ object RetrofitModule {
     fun providesPieceApi(
         json: Json,
         okHttpClient: OkHttpClient,
+        callAdapterFactory: PieceCallAdapterFactory,
     ): PieceApi = Retrofit.Builder()
         .client(okHttpClient)
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+        .addCallAdapterFactory(callAdapterFactory)
         .baseUrl(BuildConfig.PIECE_BASE_URL)
         .build()
         .create(PieceApi::class.java)
