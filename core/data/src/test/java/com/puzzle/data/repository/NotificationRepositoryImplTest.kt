@@ -10,13 +10,13 @@ import org.junit.jupiter.api.Test
 class NotificationRepositoryImplTest {
     private lateinit var notificationDataSource: SpyNotificationDataSource
     private lateinit var localTokenDataSource: FakeLocalTokenDataSource
-    private lateinit var notificationReposiotry: NotificationRepositoryImpl
+    private lateinit var notificationRepository: NotificationRepositoryImpl
 
     @BeforeEach
     fun setUp() {
         notificationDataSource = SpyNotificationDataSource()
         localTokenDataSource = FakeLocalTokenDataSource()
-        notificationReposiotry = NotificationRepositoryImpl(
+        notificationRepository = NotificationRepositoryImpl(
             notificationDataSource = notificationDataSource,
             localTokenDataSource = localTokenDataSource,
         )
@@ -28,7 +28,7 @@ class NotificationRepositoryImplTest {
         localTokenDataSource.clearToken()
 
         // when
-        notificationReposiotry.updateDeviceToken("deviceToken")
+        notificationRepository.updateDeviceToken("deviceToken")
 
         // then
         val actual = notificationDataSource.updateDeviceTokenCallCount
