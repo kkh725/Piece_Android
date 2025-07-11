@@ -22,8 +22,8 @@ data class ErrorResponse(
     val message: String?,
 )
 
-internal fun <T> Result<ApiResponse<T>>.unwrapData(): T {
-    return getOrThrow().data ?: Unit as T
+internal fun <T> ApiResponse<T>.unwrapData(): T {
+    return data ?: Unit as T
 }
 
 const val UNKNOWN_INT = -1

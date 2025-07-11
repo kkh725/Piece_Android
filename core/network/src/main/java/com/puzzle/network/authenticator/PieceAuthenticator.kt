@@ -1,9 +1,7 @@
 package com.puzzle.network.authenticator
 
-import com.puzzle.domain.model.error.ErrorHelper
-import com.puzzle.domain.model.error.HttpResponseException
+import android.util.Log
 import com.puzzle.domain.model.error.HttpResponseStatus
-import com.puzzle.domain.model.error.PieceErrorCode
 import com.puzzle.network.api.PieceApi
 import com.puzzle.network.interceptor.TokenManager
 import com.puzzle.network.model.token.RefreshTokenRequest
@@ -22,7 +20,6 @@ import javax.inject.Provider
 class PieceAuthenticator @Inject constructor(
     private val tokenManager: TokenManager,
     private val pieceApi: Provider<PieceApi>,
-    private val errorHelper: ErrorHelper,
 ) : Authenticator {
     private val lock = Mutex()
 
@@ -36,7 +33,7 @@ class PieceAuthenticator @Inject constructor(
             return null
         }
 
-        if (originRequest.url.encodedPath.contains("/api/v1/auth/common/refresh")) {
+        if (originRequest.url.encodedPath.contains("/api/login/token/refresh")) {
             runBlocking {
                 tokenManager.setAccessToken("")
                 tokenManager.setRefreshToken("")
@@ -58,24 +55,14 @@ class PieceAuthenticator @Inject constructor(
         val token = try {
             runBlocking {
                 lock.withLock {
-                    pieceApi.get()
+                    val result = pieceApi.get()
                         .refreshToken(RefreshTokenRequest(tokenManager.getRefreshToken()))
-                        .unwrapData()
+                    result
                 }
             }
         } catch (e: Exception) {
-            val httpEx = if (e is HttpResponseException) e else HttpResponseException(
-                status = HttpResponseStatus.create(response.code),
-                errorCode = PieceErrorCode.UNKNOWN,
-                msg = e.message ?: "토큰 갱신 중 알 수 없는 오류가 발생했습니다."
-            )
-
-            runBlocking {
-                errorHelper.sendError(httpEx)
-            }
-
             return null
-        }
+        }.unwrapData()
 
         runBlocking {
             val job = launch { tokenManager.setRefreshToken(token.refreshToken) }

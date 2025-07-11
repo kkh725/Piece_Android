@@ -53,138 +53,138 @@ import retrofit2.http.Query
 
 interface PieceApi {
     @POST("/api/login/oauth")
-    suspend fun loginOauth(@Body loginOauthRequest: LoginOauthRequest): Result<ApiResponse<LoginOauthResponse>>
+    suspend fun loginOauth(@Body loginOauthRequest: LoginOauthRequest): ApiResponse<LoginOauthResponse>
 
     @POST("/api/register/sms/auth/code")
-    suspend fun requestAuthCode(@Body requestAuthCodeRequest: RequestAuthCodeRequest): Result<ApiResponse<Unit>>
+    suspend fun requestAuthCode(@Body requestAuthCodeRequest: RequestAuthCodeRequest): ApiResponse<Unit>
 
     @POST("/api/register/sms/auth/code/verify")
-    suspend fun verifyAuthCode(@Body verifyAuthCodeRequest: VerifyAuthCodeRequest): Result<ApiResponse<VerifyAuthCodeResponse>>
+    suspend fun verifyAuthCode(@Body verifyAuthCodeRequest: VerifyAuthCodeRequest): ApiResponse<VerifyAuthCodeResponse>
 
     @GET("/api/terms")
-    suspend fun loadTerms(): Result<ApiResponse<LoadTermsResponse>>
+    suspend fun loadTerms(): ApiResponse<LoadTermsResponse>
 
     @GET("/api/valuePicks")
-    suspend fun loadValuePickQuestions(): Result<ApiResponse<LoadValuePickQuestionsResponse>>
+    suspend fun loadValuePickQuestions(): ApiResponse<LoadValuePickQuestionsResponse>
 
     @GET("/api/valueTalks")
-    suspend fun loadValueTalkQuestions(): Result<ApiResponse<LoadValueTalkQuestionsResponse>>
+    suspend fun loadValueTalkQuestions(): ApiResponse<LoadValueTalkQuestionsResponse>
 
     @GET("/api/login/token/health-check")
-    suspend fun checkTokenHealth(@Query("token") token: String): Result<ApiResponse<Unit>>
+    suspend fun checkTokenHealth(@Query("token") token: String): ApiResponse<Unit>
 
-    @HTTP(method = "GET", path = "/api/login/token/refresh", hasBody = true)
-    suspend fun refreshToken(@Body refreshTokenRequest: RefreshTokenRequest): Result<ApiResponse<RefreshTokenResponse>>
+    @PATCH("/api/login/token/refresh")
+    suspend fun refreshToken(@Body refreshTokenRequest: RefreshTokenRequest): ApiResponse<RefreshTokenResponse>
 
     @POST("/api/profiles/check-nickname")
-    suspend fun checkNickname(@Query("nickname") nickname: String): Result<ApiResponse<Boolean>>
+    suspend fun checkNickname(@Query("nickname") nickname: String): ApiResponse<Boolean>
 
     @GET("/api/users/info")
-    suspend fun getUserInfo(): Result<ApiResponse<GetUserInfoResponse>>
+    suspend fun getUserInfo(): ApiResponse<GetUserInfoResponse>
 
     @POST("/api/profiles")
-    suspend fun uploadProfile(@Body uploadProfileRequest: UploadProfileRequest): Result<ApiResponse<UploadProfileResponse>>
+    suspend fun uploadProfile(@Body uploadProfileRequest: UploadProfileRequest): ApiResponse<UploadProfileResponse>
 
     @PUT("/api/profiles")
-    suspend fun updateProfile(@Body updateProfileRequest: UpdateProfileRequest): Result<ApiResponse<Unit>>
+    suspend fun updateProfile(@Body updateProfileRequest: UpdateProfileRequest): ApiResponse<Unit>
 
     @Multipart
     @POST("/api/profiles/images")
-    suspend fun uploadProfileImage(@Part file: MultipartBody.Part): Result<ApiResponse<String>>
+    suspend fun uploadProfileImage(@Part file: MultipartBody.Part): ApiResponse<String>
 
     @POST("/api/terms/agree")
-    suspend fun agreeTerms(@Body agreeTermsRequest: AgreeTermsRequest): Result<ApiResponse<Unit>>
+    suspend fun agreeTerms(@Body agreeTermsRequest: AgreeTermsRequest): ApiResponse<Unit>
 
     @POST("/api/reports")
-    suspend fun reportUser(@Body reportUserRequest: ReportUserRequest): Result<ApiResponse<Unit>>
+    suspend fun reportUser(@Body reportUserRequest: ReportUserRequest): ApiResponse<Unit>
 
     @POST("/api/matches/{matchId}/blocks")
-    suspend fun blockUser(@Path("matchId") userId: Int): Result<ApiResponse<Unit>>
+    suspend fun blockUser(@Path("matchId") userId: Int): ApiResponse<Unit>
 
     @GET("/api/matches/contacts")
-    suspend fun getMatchesContacts(): Result<ApiResponse<GetContactsResponse>>
+    suspend fun getMatchesContacts(): ApiResponse<GetContactsResponse>
 
     @POST("/api/blockContacts")
-    suspend fun blockContacts(@Body blockContactsRequest: BlockContactsRequest): Result<ApiResponse<Unit>>
+    suspend fun blockContacts(@Body blockContactsRequest: BlockContactsRequest): ApiResponse<Unit>
 
     @GET("/api/profiles/valueTalks")
-    suspend fun getMyValueTalks(): Result<ApiResponse<GetMyValueTalksResponse>>
+    suspend fun getMyValueTalks(): ApiResponse<GetMyValueTalksResponse>
 
     @GET("/api/profiles/valuePicks")
-    suspend fun getMyValuePicks(): Result<ApiResponse<GetMyValuePicksResponse>>
+    suspend fun getMyValuePicks(): ApiResponse<GetMyValuePicksResponse>
 
     @GET("/api/profiles/basic")
-    suspend fun getMyProfileBasic(): Result<ApiResponse<GetMyProfileBasicResponse>>
+    suspend fun getMyProfileBasic(): ApiResponse<GetMyProfileBasicResponse>
 
     @PUT("/api/profiles/valueTalks")
-    suspend fun updateMyValueTalks(@Body updateMyValueTalkRequests: UpdateMyValueTalkRequests): Result<ApiResponse<GetMyValueTalksResponse>>
+    suspend fun updateMyValueTalks(@Body updateMyValueTalkRequests: UpdateMyValueTalkRequests): ApiResponse<GetMyValueTalksResponse>
 
     @PUT("/api/profiles/valuePicks")
-    suspend fun updateMyValuePicks(@Body updateMyValuePickRequests: UpdateMyValuePickRequests): Result<ApiResponse<GetMyValuePicksResponse>>
+    suspend fun updateMyValuePicks(@Body updateMyValuePickRequests: UpdateMyValuePickRequests): ApiResponse<GetMyValuePicksResponse>
 
     @PUT("/api/matches/refuse")
-    suspend fun refuseMatch(): Result<ApiResponse<Unit>>
+    suspend fun refuseMatch(): ApiResponse<Unit>
 
     @PUT("/api/profiles/basic")
-    suspend fun updateMyProfileBasic(@Body updateMyProfileBasicRequest: UpdateMyProfileBasicRequest): Result<ApiResponse<GetMyProfileBasicResponse>>
+    suspend fun updateMyProfileBasic(@Body updateMyProfileBasicRequest: UpdateMyProfileBasicRequest): ApiResponse<GetMyProfileBasicResponse>
 
     @PATCH("/api/profiles/valueTalks/{profileTalkId}/summary")
     suspend fun updateAiSummary(
         @Path("profileTalkId") id: Int,
         @Body updateAiSummaryRequest: UpdateAiSummaryRequest,
-    ): Result<ApiResponse<Unit>>
+    ): ApiResponse<Unit>
 
     @GET("/api/matches/infos")
-    suspend fun getMatchInfo(): Result<ApiResponse<GetMatchInfoResponse>>
+    suspend fun getMatchInfo(): ApiResponse<GetMatchInfoResponse>
 
     @GET("/api/matches/values/talks")
-    suspend fun getOpponentValueTalks(): Result<ApiResponse<GetOpponentValueTalksResponse>>
+    suspend fun getOpponentValueTalks(): ApiResponse<GetOpponentValueTalksResponse>
 
     @GET("/api/matches/values/picks")
-    suspend fun getOpponentValuePicks(): Result<ApiResponse<GetOpponentValuePicksResponse>>
+    suspend fun getOpponentValuePicks(): ApiResponse<GetOpponentValuePicksResponse>
 
     @GET("/api/matches/profiles/basic")
-    suspend fun getOpponentProfileBasic(): Result<ApiResponse<GetOpponentProfileBasicResponse>>
+    suspend fun getOpponentProfileBasic(): ApiResponse<GetOpponentProfileBasicResponse>
 
     @GET("/api/matches/images")
-    suspend fun getOpponentProfileImage(): Result<ApiResponse<GetOpponentProfileImageResponse>>
+    suspend fun getOpponentProfileImage(): ApiResponse<GetOpponentProfileImageResponse>
 
     @PATCH("/api/matches/pieces/check")
-    suspend fun checkMatchingPiece(): Result<ApiResponse<Unit>>
+    suspend fun checkMatchingPiece(): ApiResponse<Unit>
 
     @POST("/api/matches/accept")
-    suspend fun acceptMatching(): Result<ApiResponse<Unit>>
+    suspend fun acceptMatching(): ApiResponse<Unit>
 
     @GET("/api/settings/infos")
-    suspend fun getSettingInfos(): Result<ApiResponse<GetSettingInfoResponse>>
+    suspend fun getSettingInfos(): ApiResponse<GetSettingInfoResponse>
 
     @PUT("/api/settings/notification")
-    suspend fun updatePushNotification(@Body updateSettingRequest: UpdateSettingRequest): Result<ApiResponse<Unit>>
+    suspend fun updatePushNotification(@Body updateSettingRequest: UpdateSettingRequest): ApiResponse<Unit>
 
     @PUT("/api/settings/notification/match")
-    suspend fun updateMatchNotification(@Body updateSettingRequest: UpdateSettingRequest): Result<ApiResponse<Unit>>
+    suspend fun updateMatchNotification(@Body updateSettingRequest: UpdateSettingRequest): ApiResponse<Unit>
 
     @PUT("/api/settings/block/acquaintance")
-    suspend fun updateBlockAcquaintances(@Body updateSettingRequest: UpdateSettingRequest): Result<ApiResponse<Unit>>
+    suspend fun updateBlockAcquaintances(@Body updateSettingRequest: UpdateSettingRequest): ApiResponse<Unit>
 
     @GET("/api/users/reject")
-    suspend fun getRejectReason(): Result<ApiResponse<GetRejectReasonResponse>>
+    suspend fun getRejectReason(): ApiResponse<GetRejectReasonResponse>
 
     @GET("/api/settings/blocks/contacts/sync-time")
-    suspend fun getBlockSyncTime(): Result<ApiResponse<GetBlockSyncTimeResponse>>
+    suspend fun getBlockSyncTime(): ApiResponse<GetBlockSyncTimeResponse>
 
     @DELETE("/api/sse/personal/disconnect")
-    suspend fun disconnectSSE(): Result<ApiResponse<Unit>>
+    suspend fun disconnectSSE(): ApiResponse<Unit>
 
     @HTTP(method = "DELETE", path = "/api/users", hasBody = true)
-    suspend fun withdraw(@Body withdrawRequest: WithdrawRequest): Result<ApiResponse<Unit>>
+    suspend fun withdraw(@Body withdrawRequest: WithdrawRequest): ApiResponse<Unit>
 
     @POST("/api/users/fcm-token")
-    suspend fun postDeviceToken(@Body postDeviceTokenRequest: PostDeviceTokenRequest): Result<ApiResponse<Unit>>
+    suspend fun postDeviceToken(@Body postDeviceTokenRequest: PostDeviceTokenRequest): ApiResponse<Unit>
 
     @GET("/api/notifications")
-    suspend fun getNotifications(@Query("cursor") cursor: Int?): Result<ApiResponse<List<GetNotificationResponse>>>
+    suspend fun getNotifications(@Query("cursor") cursor: Int?): ApiResponse<List<GetNotificationResponse>>
 
     @PUT("/api/notifications/{notificationId}/read")
-    suspend fun readNotification(@Path("notificationId") id: Int): Result<ApiResponse<Unit>>
+    suspend fun readNotification(@Path("notificationId") id: Int): ApiResponse<Unit>
 }
