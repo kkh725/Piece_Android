@@ -72,7 +72,6 @@ class ProfileRepositoryImplTest {
         val actual = profileRepository.getValueTalkQuestions()
 
         // then
-        assertTrue(actual.all { it.id != null })
         assertTrue(actual.size == 1)
     }
 

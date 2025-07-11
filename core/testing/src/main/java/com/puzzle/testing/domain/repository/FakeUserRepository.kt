@@ -38,31 +38,23 @@ class FakeUserRepository : UserRepository {
 
     override fun getUserRole(): Flow<UserRole> = flowOf(userRole)
 
-    override suspend fun getUserInfo(): Result<UserInfo> {
-        return userInfo?.let { Result.success(it) }
-            ?: Result.failure(IllegalStateException("UserInfo not set"))
+    override suspend fun getUserInfo(): UserInfo {
+        return userInfo ?: throw IllegalStateException("UserInfo not set")
     }
 
-    override suspend fun getRejectReason(): Result<RejectReason> {
-        return rejectReason?.let { Result.success(it) }
-            ?: Result.failure(IllegalStateException("RejectReason not set"))
+    override suspend fun getRejectReason(): RejectReason {
+        return rejectReason ?: throw IllegalStateException("RejectReason not set")
     }
 
-    override suspend fun getUserSettingInfo(): Result<UserSetting> {
-        return userSetting?.let { Result.success(it) }
-            ?: Result.failure(IllegalStateException("UserSetting not set"))
+    override suspend fun getUserSettingInfo(): UserSetting {
+        return userSetting ?: throw IllegalStateException("UserSetting not set")
     }
 
-    override suspend fun getBlockSyncTime(): Result<LocalDateTime> {
-        return Result.success(blockSyncTime)
+    override suspend fun getBlockSyncTime(): LocalDateTime {
+        return blockSyncTime
     }
 
-    override suspend fun updatePushNotification(toggle: Boolean): Result<Unit> =
-        Result.success(Unit)
-
-    override suspend fun updateMatchNotification(toggle: Boolean): Result<Unit> =
-        Result.success(Unit)
-
-    override suspend fun updateBlockAcquaintances(toggle: Boolean): Result<Unit> =
-        Result.success(Unit)
+    override suspend fun updatePushNotification(toggle: Boolean) {}
+    override suspend fun updateMatchNotification(toggle: Boolean) {}
+    override suspend fun updateBlockAcquaintances(toggle: Boolean) {}
 }

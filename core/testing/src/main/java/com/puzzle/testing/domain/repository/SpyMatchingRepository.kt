@@ -7,15 +7,19 @@ import com.puzzle.domain.repository.MatchingRepository
 import com.puzzle.testing.domain.model.match.MockMatchInfo
 
 class SpyMatchingRepository : MatchingRepository {
-
-    private var matchInfoResult: Result<MatchInfo> = Result.success(MockMatchInfo.default())
+    private var matchInfoErrorFlag: Boolean = false
+    private var matchInfoResult: MatchInfo = MockMatchInfo.default()
     private var opponentProfile: OpponentProfile? = null
     private var isFirstMatchingValue: Boolean = false
     private var isNewMatchingValue: Boolean = true
     val blockedNumbers = mutableListOf<String>()
 
-    fun setMatchInfoResult(result: Result<MatchInfo>) {
+    fun setMatchInfoResult(result: MatchInfo) {
         matchInfoResult = result
+    }
+
+    fun setMatchInfoErrorFlag(flag: Boolean) {
+        matchInfoErrorFlag = flag
     }
 
     fun setOpponentProfile(profile: OpponentProfile) {
@@ -30,28 +34,27 @@ class SpyMatchingRepository : MatchingRepository {
         this.isNewMatchingValue = value
     }
 
-    override suspend fun getMatchInfo(): Result<MatchInfo> = matchInfoResult
-    override suspend fun getOpponentProfile(): Result<OpponentProfile> {
-        return opponentProfile?.let { Result.success(it) }
-            ?: Result.failure(IllegalStateException("OpponentProfile not set"))
+    override suspend fun getMatchInfo(): MatchInfo {
+        if (matchInfoErrorFlag) throw IllegalStateException("MatchInfo throw Error")
+        return matchInfoResult
+    }
+
+    override suspend fun getOpponentProfile(): OpponentProfile {
+        return opponentProfile ?: throw IllegalStateException("OpponentProfile not set")
     }
 
     override suspend fun isFirstMatching(): Boolean = isFirstMatchingValue
     override suspend fun isNewMatching(): Boolean = isNewMatchingValue
 
-    override suspend fun blockContacts(phoneNumbers: List<String>): Result<Unit> {
+    override suspend fun blockContacts(phoneNumbers: List<String>) {
         blockedNumbers.clear()
         blockedNumbers.addAll(phoneNumbers)
-        return Result.success(Unit)
     }
 
-    override suspend fun refuseMatch(): Result<Unit> = Result.success(Unit)
-    override suspend fun reportUser(userId: Int, reason: String): Result<Unit> =
-        Result.success(Unit)
-
-    override suspend fun getOpponentContacts(): Result<List<Contact>> = Result.success(emptyList())
-    override suspend fun blockUser(matchId: Int): Result<Unit> = Result.success(Unit)
-
-    override suspend fun checkMatchingPiece(): Result<Unit> = Result.success(Unit)
-    override suspend fun acceptMatching(): Result<Unit> = Result.success(Unit)
+    override suspend fun refuseMatch() {}
+    override suspend fun reportUser(userId: Int, reason: String) {}
+    override suspend fun getOpponentContacts(): List<Contact> = emptyList()
+    override suspend fun blockUser(matchId: Int) {}
+    override suspend fun checkMatchingPiece() {}
+    override suspend fun acceptMatching() {}
 }
