@@ -17,7 +17,7 @@ class SseClientImpl @Inject constructor(
     private var sseEventSource: BackgroundEventSource? = null
     override val aiSummaryResponse = sseEventHandler.sseChannel
 
-    override suspend fun connect(): Result<Unit> = suspendRunCatching {
+    override suspend fun connect() {
         sseEventSource = BackgroundEventSource.Builder(
             sseEventHandler,
             EventSource.Builder(
@@ -35,7 +35,7 @@ class SseClientImpl @Inject constructor(
         sseEventSource?.start()
     }
 
-    override suspend fun disconnect(): Result<Unit> = suspendRunCatching {
+    override suspend fun disconnect() {
         sseEventSource?.close()
         sseEventSource = null
     }

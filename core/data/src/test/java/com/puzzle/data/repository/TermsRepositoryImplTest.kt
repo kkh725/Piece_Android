@@ -44,7 +44,7 @@ class TermsRepositoryImplTest {
         termDataSource.setTerms(invalidTerms)
 
         // when
-        val actual = termsRepository.getTerms().getOrThrow()
+        val actual = termsRepository.getTerms()
 
         // then
         assertTrue(actual.all { it.id != UNKNOWN_INT })

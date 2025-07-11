@@ -2,6 +2,7 @@ package com.puzzle.notification
 
 import androidx.lifecycle.viewModelScope
 import com.puzzle.common.base.BaseViewModel
+import com.puzzle.common.suspendRunCatching
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.notification.Notification
 import com.puzzle.domain.repository.NotificationRepository
@@ -43,49 +44,51 @@ class NotificationViewModel @Inject constructor(
 
                 setState { copy(pagingState = PAGINATING) }
 
-                notificationRepository.getNotifications(currentState.notifications?.lastOrNull()?.id)
-                    .onSuccess { newNotifications ->
-                        setState {
-                            val oldNotifications = notifications ?: emptyList()
+                suspendRunCatching {
+                    notificationRepository.getNotifications(currentState.notifications?.lastOrNull()?.id)
+                }.onSuccess { newNotifications ->
+                    setState {
+                        val oldNotifications = notifications ?: emptyList()
 
-                            copy(
-                                notifications = oldNotifications
-                                    .plus(newNotifications)
-                                    .toList(),
-                                pagingState = if (newNotifications.size == PAGING_SIZE) IDLE else END
-                            )
-                        }
-                    }.onFailure { error ->
-                        setState { copy(pagingState = ERROR) }
-
-                        if (error is ConnectException) {
-                            return@onFailure
-                        }
-
-                        if (error is UnknownHostException) {
-                            return@onFailure
-                        }
-
-                        errorHelper.sendError(error)
+                        copy(
+                            notifications = oldNotifications
+                                .plus(newNotifications)
+                                .toList(),
+                            pagingState = if (newNotifications.size == PAGING_SIZE) IDLE else END
+                        )
                     }
+                }.onFailure { error ->
+                    setState { copy(pagingState = ERROR) }
+
+                    if (error is ConnectException) {
+                        return@onFailure
+                    }
+
+                    if (error is UnknownHostException) {
+                        return@onFailure
+                    }
+
+                    errorHelper.sendError(error)
+                }
             }
         }
     }
 
     private fun readNotification(notification: Notification) {
         viewModelScope.launch {
-            notificationRepository.readNotification(notification.id)
-                .onSuccess {
-                    setState {
-                        copy(
-                            notifications = notifications?.map { item ->
-                                if (item.id == notification.id) item.copy(isRead = true) else item
-                            }
-                        )
-                    }
+            suspendRunCatching {
+                notificationRepository.readNotification(notification.id)
+            }.onSuccess {
+                setState {
+                    copy(
+                        notifications = notifications?.map { item ->
+                            if (item.id == notification.id) item.copy(isRead = true) else item
+                        }
+                    )
+                }
 
-                    navigationHelper.navigate(To(MatchingGraph.MatchingRoute))
-                }.onFailure { errorHelper.sendError(it) }
+                navigationHelper.navigate(To(MatchingGraph.MatchingRoute))
+            }.onFailure { errorHelper.sendError(it) }
         }
     }
 }

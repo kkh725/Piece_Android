@@ -7,12 +7,6 @@ import kotlinx.coroutines.flow.flow
 
 class FakeSseClient : SseClient {
     override val aiSummaryResponse: Flow<SseAiSummaryResponse> = flow { }
-
-    override suspend fun connect(): Result<Unit> {
-        return Result.success(Unit)
-    }
-
-    override suspend fun disconnect(): Result<Unit> {
-        return Result.success(Unit)
-    }
+    override suspend fun connect() {}
+    override suspend fun disconnect() {}
 }

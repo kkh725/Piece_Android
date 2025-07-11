@@ -71,6 +71,7 @@ dependencies {
     implementation(projects.presentation)
     implementation(projects.core.data)
     implementation(projects.core.domain)
+    implementation(projects.core.common)
     baselineProfile(projects.benchmarks)
 
     implementation(libs.kakao.user)

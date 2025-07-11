@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
+import com.puzzle.common.suspendRunCatching
 import com.puzzle.common.ui.SnackBarState
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.profile.MyValueTalk
@@ -29,7 +30,9 @@ class ValueTalkViewModel @Inject constructor(
     }
 
     private fun initValueTalk() = viewModelScope.launch {
-        profileRepository.getMyValueTalks().onSuccess {
+        suspendRunCatching {
+            profileRepository.getMyValueTalks()
+        }.onSuccess {
             setState { copy(valueTalks = it) }
         }.onFailure { errorHelper.sendError(it) }
 
@@ -48,15 +51,17 @@ class ValueTalkViewModel @Inject constructor(
 
     internal fun connectSse() {
         viewModelScope.launch {
-            profileRepository.connectSSE()
-                .onFailure { errorHelper.sendError(it) }
+            suspendRunCatching {
+                profileRepository.connectSSE()
+            }.onFailure { errorHelper.sendError(it) }
         }
     }
 
     internal fun disconnectSse() {
         viewModelScope.launch {
-            profileRepository.disconnectSSE()
-                .onFailure { errorHelper.sendError(it) }
+            suspendRunCatching {
+                profileRepository.disconnectSSE()
+            }.onFailure { errorHelper.sendError(it) }
         }
     }
 
@@ -86,23 +91,24 @@ class ValueTalkViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            profileRepository.updateMyValueTalks(valueTalks)
-                .onSuccess {
-                    val newValueTalks = currentState.valueTalks.zip(valueTalks) { old, new ->
-                        if (old.answer == new.answer) {
-                            new
-                        } else {
-                            new.copy(summary = "")
-                        }
+            suspendRunCatching {
+                profileRepository.updateMyValueTalks(valueTalks)
+            }.onSuccess {
+                val newValueTalks = currentState.valueTalks.zip(valueTalks) { old, new ->
+                    if (old.answer == new.answer) {
+                        new
+                    } else {
+                        new.copy(summary = "")
                     }
+                }
 
-                    setState {
-                        copy(
-                            screenState = ValueTalkState.ScreenState.NORMAL,
-                            valueTalks = newValueTalks,
-                        )
-                    }
-                }.onFailure { errorHelper.sendError(it) }
+                setState {
+                    copy(
+                        screenState = ValueTalkState.ScreenState.NORMAL,
+                        valueTalks = newValueTalks,
+                    )
+                }
+            }.onFailure { errorHelper.sendError(it) }
         }
     }
 
@@ -110,10 +116,12 @@ class ValueTalkViewModel @Inject constructor(
         valueTalks.find { it.answer.length < 30 } == null
 
     private fun updateAiSummaryClick(valueTalk: MyValueTalk) = viewModelScope.launch {
-        profileRepository.updateAiSummary(
-            profileTalkId = valueTalk.id,
-            summary = valueTalk.summary,
-        ).onSuccess {
+        suspendRunCatching {
+            profileRepository.updateAiSummary(
+                profileTalkId = valueTalk.id,
+                summary = valueTalk.summary,
+            )
+        }.onSuccess {
             setState {
                 val newValueTalks = valueTalks.map {
                     if (it.id == valueTalk.id) valueTalk

@@ -22,9 +22,5 @@
 -if interface * { @retrofit2.http.* public *** *(...); }
 -keep,allowoptimization,allowshrinking,allowobfuscation class <3>
 
-## DTO 및 CallAdapter에서 사용중인 Result 난독화 방지
--keep class com.puzzle.network.model.** { *; }
--keep class kotlin.Result { *; }
-
 # ConfigDataSource.Key 객체의 난독화 방지
 -keep class com.puzzle.network.source.configure.ConfigDataSource$Key { *; }

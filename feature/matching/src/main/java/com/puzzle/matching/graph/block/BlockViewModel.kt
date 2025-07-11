@@ -3,6 +3,7 @@ package com.puzzle.matching.graph.block
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.puzzle.common.base.BaseViewModel
+import com.puzzle.common.suspendRunCatching
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.MatchingRepository
 import com.puzzle.matching.graph.block.contract.BlockIntent
@@ -38,9 +39,11 @@ class BlockViewModel @Inject constructor(
     }
 
     private fun blockUser() = viewModelScope.launch {
-        matchingRepository.blockUser(matchId = matchId)
-            .onSuccess { setState { copy(isBlockDone = true) } }
-            .onFailure { errorHelper.sendError(it) }
+        suspendRunCatching {
+            matchingRepository.blockUser(matchId = matchId)
+        }.onSuccess {
+            setState { copy(isBlockDone = true) }
+        }.onFailure { errorHelper.sendError(it) }
     }
 }
 

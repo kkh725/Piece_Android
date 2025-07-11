@@ -1,5 +1,6 @@
 package com.puzzle.network.authenticator
 
+import android.util.Log
 import com.puzzle.domain.model.error.HttpResponseStatus
 import com.puzzle.network.api.PieceApi
 import com.puzzle.network.interceptor.TokenManager
@@ -32,7 +33,7 @@ class PieceAuthenticator @Inject constructor(
             return null
         }
 
-        if (originRequest.url.encodedPath.contains("/api/v1/auth/common/refresh")) {
+        if (originRequest.url.encodedPath.contains("/api/login/token/refresh")) {
             runBlocking {
                 tokenManager.setAccessToken("")
                 tokenManager.setRefreshToken("")
@@ -51,14 +52,17 @@ class PieceAuthenticator @Inject constructor(
             return null
         }
 
-        // Refresh 토큰을 이용하여 발급
-        val token = runBlocking {
-            lock.withLock {
-                pieceApi.get()
-                    .refreshToken(RefreshTokenRequest(tokenManager.getRefreshToken()))
-                    .unwrapData()
+        val token = try {
+            runBlocking {
+                lock.withLock {
+                    val result = pieceApi.get()
+                        .refreshToken(RefreshTokenRequest(tokenManager.getRefreshToken()))
+                    result
+                }
             }
-        }.getOrNull() ?: return null
+        } catch (e: Exception) {
+            return null
+        }.unwrapData()
 
         runBlocking {
             val job = launch { tokenManager.setRefreshToken(token.refreshToken) }

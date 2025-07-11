@@ -3,6 +3,7 @@ package com.puzzle.setting.graph.main
 import androidx.lifecycle.viewModelScope
 import com.puzzle.analytics.AnalyticsHelper
 import com.puzzle.common.base.BaseViewModel
+import com.puzzle.common.suspendRunCatching
 import com.puzzle.common.toBlockSyncFormattedTime
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.AuthRepository
@@ -36,7 +37,9 @@ class SettingViewModel @Inject constructor(
 
     private fun initSetting() = viewModelScope.launch {
         launch {
-            userRepository.getUserSettingInfo().onSuccess {
+            suspendRunCatching {
+                userRepository.getUserSettingInfo()
+            }.onSuccess {
                 setState {
                     copy(
                         isContactBlocked = it.isAcquaintanceBlockEnabled,
@@ -50,7 +53,9 @@ class SettingViewModel @Inject constructor(
     }
 
     private fun syncBlockTime() = viewModelScope.launch {
-        userRepository.getBlockSyncTime().onSuccess {
+        suspendRunCatching {
+            userRepository.getBlockSyncTime()
+        }.onSuccess {
             setState { copy(lastRefreshTime = it.toBlockSyncFormattedTime()) }
         }.onFailure { errorBus.sendError(it) }
     }
@@ -92,7 +97,9 @@ class SettingViewModel @Inject constructor(
         navigationHelper.navigate(To(SettingGraph.WebViewRoute(title = title, url = url)))
 
     private suspend fun logout() {
-        authRepository.logout().onSuccess {
+        suspendRunCatching {
+            authRepository.logout()
+        }.onSuccess {
             analyticsHelper.clearUserId()
             errorBus.clearUserId()
 
@@ -102,7 +109,9 @@ class SettingViewModel @Inject constructor(
 
     private fun updateBlockAcquaintances() {
         viewModelScope.launch {
-            userRepository.updateBlockAcquaintances(!currentState.isContactBlocked).onSuccess {
+            suspendRunCatching {
+                userRepository.updateBlockAcquaintances(!currentState.isContactBlocked)
+            }.onSuccess {
                 setState { copy(isContactBlocked = !currentState.isContactBlocked) }
                 syncBlockTime()
             }.onFailure { errorBus.sendError(it) }
@@ -112,7 +121,9 @@ class SettingViewModel @Inject constructor(
     private fun blockContacts(phoneNumbers: List<String>) = viewModelScope.launch {
         setState { copy(isLoadingContactsBlocked = true) }
 
-        blockPhoneNumbersUseCase(phoneNumbers = phoneNumbers).onSuccess {
+        suspendRunCatching {
+            blockPhoneNumbersUseCase(phoneNumbers = phoneNumbers)
+        }.onSuccess {
             syncBlockTime()
         }.onFailure {
             errorBus.sendError(it)
@@ -121,19 +132,21 @@ class SettingViewModel @Inject constructor(
 
     private fun updateMatchNotification() {
         viewModelScope.launch {
-            userRepository.updateMatchNotification(!currentState.isMatchingNotificationEnabled)
-                .onSuccess {
-                    setState { copy(isMatchingNotificationEnabled = !currentState.isMatchingNotificationEnabled) }
-                }.onFailure { errorBus.sendError(it) }
+            suspendRunCatching {
+                userRepository.updateMatchNotification(!currentState.isMatchingNotificationEnabled)
+            }.onSuccess {
+                setState { copy(isMatchingNotificationEnabled = !currentState.isMatchingNotificationEnabled) }
+            }.onFailure { errorBus.sendError(it) }
         }
     }
 
     private fun updatePushNotification() {
         viewModelScope.launch {
-            userRepository.updatePushNotification(!currentState.isPushNotificationEnabled)
-                .onSuccess {
-                    setState { copy(isPushNotificationEnabled = !currentState.isPushNotificationEnabled) }
-                }.onFailure { errorBus.sendError(it) }
+            suspendRunCatching {
+                userRepository.updatePushNotification(!currentState.isPushNotificationEnabled)
+            }.onSuccess {
+                setState { copy(isPushNotificationEnabled = !currentState.isPushNotificationEnabled) }
+            }.onFailure { errorBus.sendError(it) }
         }
     }
 }

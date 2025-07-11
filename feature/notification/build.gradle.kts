@@ -5,3 +5,7 @@ plugins {
 android {
     namespace = "com.puzzle.notification"
 }
+
+dependencies {
+    implementation(projects.core.common)
+}

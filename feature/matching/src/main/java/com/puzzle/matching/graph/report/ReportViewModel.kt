@@ -3,6 +3,7 @@ package com.puzzle.matching.graph.report
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.puzzle.common.base.BaseViewModel
+import com.puzzle.common.suspendRunCatching
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.MatchingRepository
 import com.puzzle.matching.graph.report.contract.ReportIntent
@@ -44,8 +45,10 @@ class ReportViewModel @Inject constructor(
     }
 
     private fun reportUser(reason: String) = viewModelScope.launch {
-        matchingRepository.reportUser(userId = userId, reason = reason)
-            .onSuccess { setState { copy(isReportDone = true) } }
-            .onFailure { errorHelper.sendError(it) }
+        suspendRunCatching {
+            matchingRepository.reportUser(userId = userId, reason = reason)
+        }.onSuccess {
+            setState { copy(isReportDone = true) }
+        }.onFailure { errorHelper.sendError(it) }
     }
 }

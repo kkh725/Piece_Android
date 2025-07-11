@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
+import com.puzzle.common.suspendRunCatching
 import com.puzzle.common.toBirthDate
 import com.puzzle.common.toCompactDateString
 import com.puzzle.common.ui.SnackBarState
@@ -43,7 +44,9 @@ class BasicProfileViewModel @Inject constructor(
     }
 
     private fun initMyProfile() = viewModelScope.launch {
-        profileRepository.loadMyProfileBasic().onSuccess {
+        suspendRunCatching {
+            profileRepository.loadMyProfileBasic()
+        }.onSuccess {
             setState {
                 copy(
                     description = it.description,
@@ -121,19 +124,21 @@ class BasicProfileViewModel @Inject constructor(
                 return@launch
             }
 
-            profileRepository.updateMyProfileBasic(
-                description = currentState.description,
-                nickname = currentState.nickname,
-                birthdate = currentState.birthdate.toBirthDate(),
-                height = currentState.height.toInt(),
-                weight = currentState.weight.toInt(),
-                location = currentState.location,
-                job = currentState.job,
-                smokingStatus = if (currentState.isSmoke == true) "흡연" else "비흡연",
-                snsActivityLevel = if (currentState.isSnsActive == true) "활동" else "은둔",
-                imageUrl = currentState.imageUrl,
-                contacts = currentState.contacts,
-            ).onSuccess {
+            suspendRunCatching {
+                profileRepository.updateMyProfileBasic(
+                    description = currentState.description,
+                    nickname = currentState.nickname,
+                    birthdate = currentState.birthdate.toBirthDate(),
+                    height = currentState.height.toInt(),
+                    weight = currentState.weight.toInt(),
+                    location = currentState.location,
+                    job = currentState.job,
+                    smokingStatus = if (currentState.isSmoke == true) "흡연" else "비흡연",
+                    snsActivityLevel = if (currentState.isSnsActive == true) "활동" else "은둔",
+                    imageUrl = currentState.imageUrl,
+                    contacts = currentState.contacts,
+                )
+            }.onSuccess {
                 setState {
                     copy(
                         profileScreenState = ScreenState.SAVED,
@@ -150,7 +155,9 @@ class BasicProfileViewModel @Inject constructor(
 
     private fun checkNickNameDuplication() {
         viewModelScope.launch {
-            profileRepository.checkNickname(currentState.nickname).onSuccess { result ->
+            suspendRunCatching {
+                profileRepository.checkNickname(currentState.nickname)
+            }.onSuccess { result ->
                 setState {
                     copy(
                         isCheckingButtonEnabled = !result,

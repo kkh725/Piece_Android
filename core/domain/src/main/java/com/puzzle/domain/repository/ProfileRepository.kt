@@ -13,16 +13,16 @@ import kotlinx.coroutines.flow.Flow
 
 interface ProfileRepository {
     val aiSummary: Flow<AiSummary>
-    suspend fun getValuePickQuestions(): Result<List<ValuePickQuestion>>
-    suspend fun loadValuePickQuestions(): Result<List<ValuePickQuestion>>
-    suspend fun loadValueTalkQuestions(): Result<List<ValueTalkQuestion>>
-    suspend fun getValueTalkQuestions(): Result<List<ValueTalkQuestion>>
-    suspend fun loadMyProfileBasic(): Result<MyProfileBasic>
-    suspend fun getMyValueTalks(): Result<List<MyValueTalk>>
-    suspend fun getMyValuePicks(): Result<List<MyValuePick>>
+    suspend fun getValuePickQuestions(): List<ValuePickQuestion>
+    suspend fun loadValuePickQuestions(): List<ValuePickQuestion>
+    suspend fun loadValueTalkQuestions(): List<ValueTalkQuestion>
+    suspend fun getValueTalkQuestions(): List<ValueTalkQuestion>
+    suspend fun loadMyProfileBasic(): MyProfileBasic
+    suspend fun getMyValueTalks(): List<MyValueTalk>
+    suspend fun getMyValuePicks(): List<MyValuePick>
 
-    suspend fun updateMyValueTalks(valueTalks: List<MyValueTalk>): Result<List<MyValueTalk>>
-    suspend fun updateMyValuePicks(valuePicks: List<MyValuePick>): Result<List<MyValuePick>>
+    suspend fun updateMyValueTalks(valueTalks: List<MyValueTalk>): List<MyValueTalk>
+    suspend fun updateMyValuePicks(valuePicks: List<MyValuePick>): List<MyValuePick>
     suspend fun updateMyProfileBasic(
         description: String,
         nickname: String,
@@ -35,11 +35,11 @@ interface ProfileRepository {
         snsActivityLevel: String,
         imageUrl: String,
         contacts: List<Contact>,
-    ): Result<MyProfileBasic>
+    ): MyProfileBasic
 
-    suspend fun updateAiSummary(profileTalkId: Int, summary: String): Result<Unit>
+    suspend fun updateAiSummary(profileTalkId: Int, summary: String)
 
-    suspend fun checkNickname(nickname: String): Result<Boolean>
+    suspend fun checkNickname(nickname: String): Boolean
     suspend fun uploadProfile(
         birthdate: String,
         description: String,
@@ -54,7 +54,7 @@ interface ProfileRepository {
         contacts: List<Contact>,
         valuePicks: List<ValuePickAnswer>,
         valueTalks: List<ValueTalkAnswer>,
-    ): Result<Unit>
+    )
 
     suspend fun updateProfile(
         birthdate: String,
@@ -70,8 +70,8 @@ interface ProfileRepository {
         contacts: List<Contact>,
         valuePicks: List<ValuePickAnswer>,
         valueTalks: List<ValueTalkAnswer>
-    ): Result<Unit>
+    )
 
-    suspend fun connectSSE(): Result<Unit>
-    suspend fun disconnectSSE(): Result<Unit>
+    suspend fun connectSSE()
+    suspend fun disconnectSSE()
 }

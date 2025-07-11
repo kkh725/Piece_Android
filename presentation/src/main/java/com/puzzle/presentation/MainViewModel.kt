@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.puzzle.analytics.AnalyticsHelper
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
+import com.puzzle.common.suspendRunCatching
 import com.puzzle.common.ui.SnackBarState
 import com.puzzle.domain.model.configure.ForceUpdate
 import com.puzzle.domain.model.error.ErrorHelper
@@ -12,8 +13,6 @@ import com.puzzle.domain.model.error.HttpResponseException
 import com.puzzle.domain.model.error.HttpResponseStatus
 import com.puzzle.domain.model.error.PieceErrorCode
 import com.puzzle.domain.model.user.UserRole.NONE
-import com.puzzle.domain.model.user.UserRole.PENDING
-import com.puzzle.domain.model.user.UserRole.USER
 import com.puzzle.domain.repository.AuthRepository
 import com.puzzle.domain.repository.ConfigureRepository
 import com.puzzle.domain.repository.NotificationRepository
@@ -103,48 +102,55 @@ class MainViewModel @Inject constructor(
     }
 
     private suspend fun checkMinVersion() {
-        configureRepository.getUpdateInfo()
-            .onSuccess { _forceUpdate.value = it }
-            .onFailure { errorHelper.sendError(it) }
+        suspendRunCatching {
+            configureRepository.getUpdateInfo()
+        }.onSuccess {
+            _forceUpdate.value = it
+        }.onFailure { errorHelper.sendError(it) }
     }
 
     private suspend fun loadTerms() {
-        termsRepository.loadTerms()
-            .onFailure { errorHelper.sendError(it) }
+        suspendRunCatching {
+            termsRepository.loadTerms()
+        }.onFailure { errorHelper.sendError(it) }
     }
 
     private suspend fun loadValuePicks() {
-        profileRepository.loadValuePickQuestions()
-            .onFailure { errorHelper.sendError(it) }
+        suspendRunCatching {
+            profileRepository.loadValuePickQuestions()
+        }.onFailure { errorHelper.sendError(it) }
     }
 
     private suspend fun loadValueTalks() {
-        profileRepository.loadValueTalkQuestions()
-            .onFailure { errorHelper.sendError(it) }
+        suspendRunCatching {
+            profileRepository.loadValueTalkQuestions()
+        }.onFailure { errorHelper.sendError(it) }
     }
 
     internal suspend fun checkSessionRouting() {
         // 토큰이 만료 되었을경우 종료
-        authRepository.checkTokenHealth()
-            .onFailure { exception ->
-                when {
-                    (exception is IllegalArgumentException ||
-                            (exception is HttpResponseException && exception.status == HttpResponseStatus.Unauthorized)
-                            ) -> {
-                        navigationHelper.navigate(TopLevelTo(route = OnboardingRoute))
-                        return
-                    }
-
-                    else -> errorHelper.sendError(exception)
+        suspendRunCatching {
+            authRepository.checkTokenHealth()
+        }.onFailure { exception ->
+            when {
+                (exception is IllegalArgumentException ||
+                        (exception is HttpResponseException && exception.status == HttpResponseStatus.Unauthorized)
+                        ) -> {
+                    navigationHelper.navigate(TopLevelTo(route = OnboardingRoute))
+                    return
                 }
+
+                else -> errorHelper.sendError(exception)
             }
+        }
 
         // 토큰이 만료되지 않을경우 UserRole에 따라 화면 분기
         navigationHelper.navigate(TopLevelTo(route = PauseRoute))
     }
 
     internal fun readNotification(notificationId: Int) = viewModelScope.launch {
-        notificationRepository.readNotification(notificationId)
-            .onFailure { errorHelper.sendError(it) }
+        suspendRunCatching {
+            notificationRepository.readNotification(notificationId)
+        }.onFailure { errorHelper.sendError(it) }
     }
 }

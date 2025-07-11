@@ -2,6 +2,7 @@ package com.puzzle.profile.graph.main
 
 import androidx.lifecycle.viewModelScope
 import com.puzzle.common.base.BaseViewModel
+import com.puzzle.common.suspendRunCatching
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.ProfileRepository
 import com.puzzle.navigation.NavigationEvent.To
@@ -21,7 +22,9 @@ class MainProfileViewModel @Inject constructor(
     private val errorHelper: ErrorHelper,
 ) : BaseViewModel<MainProfileState, MainProfileIntent>(MainProfileState()) {
     internal fun initMainProfile() = viewModelScope.launch {
-        profileRepository.loadMyProfileBasic().onSuccess {
+        suspendRunCatching {
+            profileRepository.loadMyProfileBasic()
+        }.onSuccess {
             setState {
                 copy(
                     selfDescription = it.description,

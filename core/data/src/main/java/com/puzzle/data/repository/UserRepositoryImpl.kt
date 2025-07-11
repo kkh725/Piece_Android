@@ -1,6 +1,5 @@
 package com.puzzle.data.repository
 
-import com.puzzle.common.suspendRunCatching
 import com.puzzle.datastore.datasource.token.LocalTokenDataSource
 import com.puzzle.datastore.datasource.user.LocalUserDataSource
 import com.puzzle.domain.model.user.RejectReason
@@ -8,9 +7,6 @@ import com.puzzle.domain.model.user.UserInfo
 import com.puzzle.domain.model.user.UserRole
 import com.puzzle.domain.model.user.UserSetting
 import com.puzzle.domain.repository.UserRepository
-import com.puzzle.network.model.user.GetBlockSyncTimeResponse
-import com.puzzle.network.model.user.GetRejectReasonResponse
-import com.puzzle.network.model.user.GetSettingInfoResponse
 import com.puzzle.network.source.user.UserDataSource
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -28,18 +24,17 @@ class UserRepositoryImpl @Inject constructor(
         .userRole
         .map(UserRole::create)
 
-    override suspend fun getRejectReason(): Result<RejectReason> = userDataSource.getRejectReason()
-        .map(GetRejectReasonResponse::toDomain)
+    override suspend fun getRejectReason(): RejectReason =
+        userDataSource.getRejectReason().toDomain()
 
-    override suspend fun getUserSettingInfo(): Result<UserSetting> =
-        userDataSource.getSettingsInfo().mapCatching(GetSettingInfoResponse::toDomain)
+    override suspend fun getUserSettingInfo(): UserSetting =
+        userDataSource.getSettingsInfo().toDomain()
 
-    override suspend fun getBlockSyncTime(): Result<LocalDateTime> =
-        userDataSource.getBlockSyncTime().mapCatching(GetBlockSyncTimeResponse::toDomain)
+    override suspend fun getBlockSyncTime(): LocalDateTime =
+        userDataSource.getBlockSyncTime().toDomain()
 
-    override suspend fun getUserInfo(): Result<UserInfo> = suspendRunCatching {
+    override suspend fun getUserInfo(): UserInfo {
         val response = userDataSource.getUserInfo()
-            .getOrThrow()
 
         coroutineScope {
             val accessTokenJob = launch {
@@ -57,15 +52,15 @@ class UserRepositoryImpl @Inject constructor(
             userRoleJob.join()
         }
 
-        response.toDomain()
+        return response.toDomain()
     }
 
-    override suspend fun updatePushNotification(toggle: Boolean): Result<Unit> =
+    override suspend fun updatePushNotification(toggle: Boolean) =
         userDataSource.updatePushNotification(toggle)
 
-    override suspend fun updateMatchNotification(toggle: Boolean): Result<Unit> =
+    override suspend fun updateMatchNotification(toggle: Boolean) =
         userDataSource.updateMatchNotification(toggle)
 
-    override suspend fun updateBlockAcquaintances(toggle: Boolean): Result<Unit> =
+    override suspend fun updateBlockAcquaintances(toggle: Boolean) =
         userDataSource.updateBlockAcquaintances(toggle)
 }

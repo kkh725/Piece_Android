@@ -12,24 +12,23 @@ import javax.inject.Inject
 class UserDataSourceImpl @Inject constructor(
     private val pieceApi: PieceApi,
 ) : UserDataSource {
-    override suspend fun getSettingsInfo(): Result<GetSettingInfoResponse> =
+    override suspend fun getSettingsInfo(): GetSettingInfoResponse =
         pieceApi.getSettingInfos().unwrapData()
 
-    override suspend fun getRejectReason(): Result<GetRejectReasonResponse> =
+    override suspend fun getRejectReason(): GetRejectReasonResponse =
         pieceApi.getRejectReason().unwrapData()
 
-    override suspend fun getUserInfo(): Result<GetUserInfoResponse> =
-        pieceApi.getUserInfo().unwrapData()
+    override suspend fun getUserInfo(): GetUserInfoResponse = pieceApi.getUserInfo().unwrapData()
 
-    override suspend fun updatePushNotification(toggle: Boolean): Result<Unit> =
+    override suspend fun updatePushNotification(toggle: Boolean) =
         pieceApi.updatePushNotification(UpdateSettingRequest(toggle)).unwrapData()
 
-    override suspend fun updateMatchNotification(toggle: Boolean): Result<Unit> =
+    override suspend fun updateMatchNotification(toggle: Boolean) =
         pieceApi.updateMatchNotification(UpdateSettingRequest(toggle)).unwrapData()
 
-    override suspend fun updateBlockAcquaintances(toggle: Boolean): Result<Unit> =
+    override suspend fun updateBlockAcquaintances(toggle: Boolean) =
         pieceApi.updateBlockAcquaintances(UpdateSettingRequest(toggle)).unwrapData()
 
-    override suspend fun getBlockSyncTime(): Result<GetBlockSyncTimeResponse> =
+    override suspend fun getBlockSyncTime(): GetBlockSyncTimeResponse =
         pieceApi.getBlockSyncTime().unwrapData()
 }

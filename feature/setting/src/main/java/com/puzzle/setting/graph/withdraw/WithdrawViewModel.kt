@@ -3,6 +3,7 @@ package com.puzzle.setting.graph.withdraw
 import androidx.lifecycle.viewModelScope
 import com.puzzle.analytics.AnalyticsHelper
 import com.puzzle.common.base.BaseViewModel
+import com.puzzle.common.suspendRunCatching
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.AuthRepository
 import com.puzzle.navigation.AuthGraphBaseRoute
@@ -53,14 +54,14 @@ class WithdrawViewModel @Inject constructor(
                 else -> currentState.selectedReason?.label ?: ""
             }
 
-            authRepository.withdraw(reason)
-                .onSuccess {
-                    analyticsHelper.clearUserId()
-                    errorHelper.clearUserId()
+            suspendRunCatching {
+                authRepository.withdraw(reason)
+            }.onSuccess {
+                analyticsHelper.clearUserId()
+                errorHelper.clearUserId()
 
-                    navigationHelper.navigate(NavigationEvent.TopLevelTo(AuthGraphBaseRoute))
-                }
-                .onFailure { errorHelper.sendError(it) }
+                navigationHelper.navigate(NavigationEvent.TopLevelTo(AuthGraphBaseRoute))
+            }.onFailure { errorHelper.sendError(it) }
         }
     }
 

@@ -8,16 +8,16 @@ import com.puzzle.network.model.matching.GetOpponentValuePicksResponse
 import com.puzzle.network.model.matching.GetOpponentValueTalksResponse
 
 interface MatchingDataSource {
-    suspend fun refuseMatch(): Result<Unit>
-    suspend fun reportUser(userId: Int, reason: String): Result<Unit>
-    suspend fun blockUser(matchId: Int): Result<Unit>
-    suspend fun blockContacts(phoneNumbers: List<String>): Result<Unit>
-    suspend fun getMatchInfo(): Result<GetMatchInfoResponse>
-    suspend fun getContacts(): Result<GetContactsResponse>
-    suspend fun getOpponentValueTalks(): Result<GetOpponentValueTalksResponse>
-    suspend fun getOpponentValuePicks(): Result<GetOpponentValuePicksResponse>
-    suspend fun getOpponentProfileBasic(): Result<GetOpponentProfileBasicResponse>
-    suspend fun getOpponentProfileImage(): Result<GetOpponentProfileImageResponse>
-    suspend fun checkMatchingPiece(): Result<Unit>
-    suspend fun acceptMatching(): Result<Unit>
+    suspend fun refuseMatch()
+    suspend fun reportUser(userId: Int, reason: String)
+    suspend fun blockUser(matchId: Int)
+    suspend fun blockContacts(phoneNumbers: List<String>)
+    suspend fun getMatchInfo(): GetMatchInfoResponse
+    suspend fun getContacts(): GetContactsResponse
+    suspend fun getOpponentValueTalks(): GetOpponentValueTalksResponse
+    suspend fun getOpponentValuePicks(): GetOpponentValuePicksResponse
+    suspend fun getOpponentProfileBasic(): GetOpponentProfileBasicResponse
+    suspend fun getOpponentProfileImage(): GetOpponentProfileImageResponse
+    suspend fun checkMatchingPiece()
+    suspend fun acceptMatching()
 }

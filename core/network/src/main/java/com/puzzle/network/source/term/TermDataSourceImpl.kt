@@ -11,8 +11,8 @@ import javax.inject.Singleton
 class TermDataSourceImpl @Inject constructor(
     private val pieceApi: PieceApi,
 ) : TermDataSource {
-    override suspend fun loadTerms(): Result<LoadTermsResponse> = pieceApi.loadTerms().unwrapData()
+    override suspend fun loadTerms(): LoadTermsResponse = pieceApi.loadTerms().unwrapData()
 
-    override suspend fun agreeTerms(agreeTermsId: List<Int>): Result<Unit> =
+    override suspend fun agreeTerms(agreeTermsId: List<Int>) =
         pieceApi.agreeTerms(AgreeTermsRequest(agreeTermsId)).unwrapData()
 }

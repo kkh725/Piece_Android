@@ -69,10 +69,9 @@ class ProfileRepositoryImplTest {
         )
 
         // when
-        val actual = profileRepository.getValueTalkQuestions().getOrThrow()
+        val actual = profileRepository.getValueTalkQuestions()
 
         // then
-        assertTrue(actual.all { it.id != null })
         assertTrue(actual.size == 1)
     }
 
@@ -180,7 +179,7 @@ class ProfileRepositoryImplTest {
         // then
         val storedValueTalks = localProfileDataSource.myValueTalks.first()
         assertEquals(updatedValueTalks, storedValueTalks)
-        assertEquals(updatedValueTalks, result.getOrNull())
+        assertEquals(updatedValueTalks, result)
     }
 
     @Test
@@ -203,7 +202,7 @@ class ProfileRepositoryImplTest {
         // then
         val storedValuePicks = localProfileDataSource.myValuePicks.first()
         assertEquals(updatedValuePicks, storedValuePicks)
-        assertEquals(updatedValuePicks, result.getOrNull())
+        assertEquals(updatedValuePicks, result)
     }
 
     @Test

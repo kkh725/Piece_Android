@@ -5,6 +5,7 @@ import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.getRemainingTimeInSec
+import com.puzzle.common.suspendRunCatching
 import com.puzzle.common.ui.MainDispatcher
 import com.puzzle.common.ui.SnackBarState
 import com.puzzle.domain.model.error.ErrorHelper
@@ -66,24 +67,25 @@ class MatchingViewModel @Inject constructor(
     }
 
     internal fun initMatchInfo() = viewModelScope.launch(dispatcher) {
-        userRepository.getUserInfo()
-            .onSuccess { userInfo ->
-                setState { copy(userRole = userInfo.userRole) }
+        suspendRunCatching {
+            userRepository.getUserInfo()
+        }.onSuccess { userInfo ->
+            setState { copy(userRole = userInfo.userRole) }
 
-                when {
-                    userInfo.profileStatus == ProfileStatus.REJECTED -> getRejectReason()
-                    userInfo.userRole == UserRole.USER -> getMatchInfo()
-                    userInfo.userRole == UserRole.BANNED -> {
-                        eventHelper.sendEvent(PieceEvent.ShowBannedDialog)
-                        return@launch
-                    }
-
-                    else -> Unit
+            when {
+                userInfo.profileStatus == ProfileStatus.REJECTED -> getRejectReason()
+                userInfo.userRole == UserRole.USER -> getMatchInfo()
+                userInfo.userRole == UserRole.BANNED -> {
+                    eventHelper.sendEvent(PieceEvent.ShowBannedDialog)
+                    return@launch
                 }
 
-                setState { copy(isLoading = false) }
+                else -> Unit
+            }
 
-            }.onFailure { errorHelper.sendError(it) }
+            setState { copy(isLoading = false) }
+
+        }.onFailure { errorHelper.sendError(it) }
 
     }
 
@@ -92,46 +94,49 @@ class MatchingViewModel @Inject constructor(
     }
 
     private suspend fun getRejectReason() {
-        userRepository.getRejectReason()
-            .onSuccess { setState { copy(rejectReason = it) } }
-            .onFailure { errorHelper.sendError(it) }
+        suspendRunCatching {
+            userRepository.getRejectReason()
+        }.onSuccess {
+            setState { copy(rejectReason = it) }
+        }.onFailure { errorHelper.sendError(it) }
     }
 
-    private suspend fun getMatchInfo() = matchingRepository.getMatchInfo()
-        .onSuccess {
-            setState { copy(matchInfo = it) }
+    private suspend fun getMatchInfo() = suspendRunCatching {
+        matchingRepository.getMatchInfo()
+    }.onSuccess {
+        setState { copy(matchInfo = it) }
 
-            when (it.matchStatus) {
-                MatchStatus.REFUSED -> {
-                    startTimer()
-                    return@onSuccess
-                }
-
-                MatchStatus.BEFORE_OPEN -> {
-                    if (isNewMatching()) {
-                        eventHelper.sendEvent(
-                            PieceEvent.ShowSnackBar(SnackBarState.Matching("새로운 매칭 조각이 도착했어요"))
-                        )
-                    }
-                }
-
-                else -> Unit
+        when (it.matchStatus) {
+            MatchStatus.REFUSED -> {
+                startTimer()
+                return@onSuccess
             }
 
-            matchingRepository.getOpponentProfile()
-            startTimer()
-        }.onFailure {
-            if (it is HttpResponseException) {
-                // 1. 회원가입하고 처음 매칭을 하는데 아직 오후 10시가 안되었을 때
-                // 2. 상대방 아이디가 없어졌을 때
-                if (it.status == HttpResponseStatus.NotFound) {
-                    startTimer()
-                    return@onFailure
+            MatchStatus.BEFORE_OPEN -> {
+                if (isNewMatching()) {
+                    eventHelper.sendEvent(
+                        PieceEvent.ShowSnackBar(SnackBarState.Matching("새로운 매칭 조각이 도착했어요"))
+                    )
                 }
             }
 
-            errorHelper.sendError(it)
+            else -> Unit
         }
+
+        matchingRepository.getOpponentProfile()
+        startTimer()
+    }.onFailure {
+        if (it is HttpResponseException) {
+            // 1. 회원가입하고 처음 매칭을 하는데 아직 오후 10시가 안되었을 때
+            // 2. 상대방 아이디가 없어졌을 때
+            if (it.status == HttpResponseStatus.NotFound) {
+                startTimer()
+                return@onFailure
+            }
+        }
+
+        errorHelper.sendError(it)
+    }
 
     private suspend fun isNewMatching() = matchingRepository.isNewMatching()
 
@@ -150,31 +155,34 @@ class MatchingViewModel @Inject constructor(
 
     private fun checkMatchingPiece() {
         viewModelScope.launch(dispatcher) {
-            matchingRepository.checkMatchingPiece()
-                .onSuccess {
-                    setState { copy(matchInfo = matchInfo?.copy(matchStatus = MatchStatus.WAITING)) }
-                }.onFailure { errorHelper.sendError(it) }
+            suspendRunCatching {
+                matchingRepository.checkMatchingPiece()
+            }.onSuccess {
+                setState { copy(matchInfo = matchInfo?.copy(matchStatus = MatchStatus.WAITING)) }
+            }.onFailure { errorHelper.sendError(it) }
 
             navigationHelper.navigate(To(MatchingDetailRoute))
         }
     }
 
     private fun acceptMatchingInWaiting() = viewModelScope.launch {
-        matchingRepository.acceptMatching()
-            .onSuccess {
-                setState { copy(matchInfo = matchInfo?.copy(matchStatus = MatchStatus.RESPONDED)) }
+        suspendRunCatching {
+            matchingRepository.acceptMatching()
+        }.onSuccess {
+            setState { copy(matchInfo = matchInfo?.copy(matchStatus = MatchStatus.RESPONDED)) }
 
-                eventHelper.sendEvent(
-                    PieceEvent.ShowSnackBar(SnackBarState.Matching("매칭을 수락했습니다"))
-                )
-            }.onFailure { errorHelper.sendError(it) }
+            eventHelper.sendEvent(
+                PieceEvent.ShowSnackBar(SnackBarState.Matching("매칭을 수락했습니다"))
+            )
+        }.onFailure { errorHelper.sendError(it) }
     }
 
     private fun acceptMatchingInGreenLight() = viewModelScope.launch {
-        matchingRepository.acceptMatching()
-            .onSuccess {
-                setState { copy(matchInfo = matchInfo?.copy(matchStatus = MatchStatus.MATCHED)) }
-            }.onFailure { errorHelper.sendError(it) }
+        suspendRunCatching {
+            matchingRepository.acceptMatching()
+        }.onSuccess {
+            setState { copy(matchInfo = matchInfo?.copy(matchStatus = MatchStatus.MATCHED)) }
+        }.onFailure { errorHelper.sendError(it) }
     }
 
     private fun startTimer() {

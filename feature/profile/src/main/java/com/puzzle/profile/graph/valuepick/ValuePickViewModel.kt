@@ -2,6 +2,7 @@ package com.puzzle.profile.graph.valuepick
 
 import androidx.lifecycle.viewModelScope
 import com.puzzle.common.base.BaseViewModel
+import com.puzzle.common.suspendRunCatching
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.profile.MyValuePick
 import com.puzzle.domain.repository.ProfileRepository
@@ -25,7 +26,9 @@ class ValuePickViewModel @Inject constructor(
     }
 
     private fun initValuePick() = viewModelScope.launch {
-        profileRepository.getMyValuePicks().onSuccess {
+        suspendRunCatching {
+            profileRepository.getMyValuePicks()
+        }.onSuccess {
             setState { copy(valuePicks = it) }
         }.onFailure { errorHelper.sendError(it) }
     }
@@ -41,16 +44,16 @@ class ValuePickViewModel @Inject constructor(
     private fun setEditMode() = setState { copy(screenState = ValuePickState.ScreenState.EDITING) }
 
     private fun updateValuePicks(valuePicks: List<MyValuePick>) = viewModelScope.launch {
-        profileRepository.updateMyValuePicks(valuePicks)
-            .onSuccess {
-                setState {
-                    copy(
-                        valuePicks = it,
-                        screenState = ValuePickState.ScreenState.NORMAL,
-                    )
-                }
+        suspendRunCatching {
+            profileRepository.updateMyValuePicks(valuePicks)
+        }.onSuccess {
+            setState {
+                copy(
+                    valuePicks = it,
+                    screenState = ValuePickState.ScreenState.NORMAL,
+                )
             }
-            .onFailure { errorHelper.sendError(it) }
+        }.onFailure { errorHelper.sendError(it) }
     }
 
     private fun processOnBackClick() {

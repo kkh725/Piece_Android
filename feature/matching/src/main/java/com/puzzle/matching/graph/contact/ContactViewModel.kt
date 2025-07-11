@@ -2,6 +2,7 @@ package com.puzzle.matching.graph.contact
 
 import androidx.lifecycle.viewModelScope
 import com.puzzle.common.base.BaseViewModel
+import com.puzzle.common.suspendRunCatching
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.profile.Contact
 import com.puzzle.domain.repository.MatchingRepository
@@ -26,7 +27,9 @@ class ContactViewModel @Inject constructor(
 
     private fun initContactInfo() = viewModelScope.launch {
         val opponentProfileJob = launch {
-            matchingRepository.getOpponentProfile().onSuccess { response ->
+            suspendRunCatching {
+                matchingRepository.getOpponentProfile()
+            }.onSuccess { response ->
                 setState {
                     copy(
                         nickName = response.nickname,
@@ -37,7 +40,9 @@ class ContactViewModel @Inject constructor(
         }
 
         val opponentContactsJob = launch {
-            matchingRepository.getOpponentContacts().onSuccess { response ->
+            suspendRunCatching {
+                matchingRepository.getOpponentContacts()
+            }.onSuccess { response ->
                 setState {
                     copy(
                         contacts = response,

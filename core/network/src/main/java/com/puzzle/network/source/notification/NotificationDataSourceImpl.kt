@@ -14,12 +14,10 @@ class NotificationDataSourceImpl @Inject constructor(
     private val pieceApi: PieceApi,
     private val firebaseMessaging: FirebaseMessaging,
 ) : NotificationDataSource {
-    override suspend fun updateDeviceToken(token: String): Result<Unit> {
+    override suspend fun updateDeviceToken(token: String) =
         pieceApi.postDeviceToken(PostDeviceTokenRequest(token)).unwrapData()
-        return Result.success(Unit)
-    }
 
-    override suspend fun postDeviceToken(): Result<Unit> {
+    override suspend fun postDeviceToken() {
         val deviceToken = getDeviceToken()
         return pieceApi.postDeviceToken(PostDeviceTokenRequest(deviceToken)).unwrapData()
     }
@@ -38,9 +36,9 @@ class NotificationDataSourceImpl @Inject constructor(
         }
     }
 
-    override suspend fun getNotifications(cursor: Int?): Result<List<GetNotificationResponse>> =
+    override suspend fun getNotifications(cursor: Int?): List<GetNotificationResponse> =
         pieceApi.getNotifications(cursor).unwrapData()
 
-    override suspend fun readNotification(id: Int): Result<Unit> =
+    override suspend fun readNotification(id: Int): Unit =
         pieceApi.readNotification(id).unwrapData()
 }

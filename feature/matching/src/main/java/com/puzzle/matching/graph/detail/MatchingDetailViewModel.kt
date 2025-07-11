@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
+import com.puzzle.common.suspendRunCatching
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.MatchingRepository
 import com.puzzle.matching.graph.detail.contract.MatchingDetailIntent
@@ -32,7 +33,9 @@ class MatchingDetailViewModel @Inject constructor(
         setState { copy(isLoading = true) }
 
         val opponentProfileJob = launch {
-            matchingRepository.getOpponentProfile().onSuccess { response ->
+            suspendRunCatching {
+                matchingRepository.getOpponentProfile()
+            }.onSuccess { response ->
                 setState { copy(profile = response) }
             }.onFailure {
                 errorHelper.sendError(it)
@@ -40,7 +43,9 @@ class MatchingDetailViewModel @Inject constructor(
         }
 
         val matchInfoJob = launch {
-            matchingRepository.getMatchInfo().onSuccess { response ->
+            suspendRunCatching {
+                matchingRepository.getMatchInfo()
+            }.onSuccess { response ->
                 setState {
                     copy(
                         matchId = response.matchId,
@@ -75,15 +80,16 @@ class MatchingDetailViewModel @Inject constructor(
     }
 
     private fun declineMatching() = viewModelScope.launch {
-        matchingRepository.refuseMatch()
-            .onSuccess {
-                navigationHelper.navigate(
-                    NavigationEvent.To(
-                        route = MatchingGraph.MatchingRoute,
-                        popUpTo = true,
-                    )
+        suspendRunCatching {
+            matchingRepository.refuseMatch()
+        }.onSuccess {
+            navigationHelper.navigate(
+                NavigationEvent.To(
+                    route = MatchingGraph.MatchingRoute,
+                    popUpTo = true,
                 )
-            }.onFailure { errorHelper.sendError(it) }
+            )
+        }.onFailure { errorHelper.sendError(it) }
     }
 
     private fun setNextPage() {
@@ -125,16 +131,16 @@ class MatchingDetailViewModel @Inject constructor(
     }
 
     private fun acceptMatching() = viewModelScope.launch {
-        matchingRepository.acceptMatching()
-            .onSuccess {
-                navigationHelper.navigate(
-                    NavigationEvent.To(
-                        route = MatchingGraph.MatchingRoute,
-                        popUpTo = true,
-                    )
+        suspendRunCatching {
+            matchingRepository.acceptMatching()
+        }.onSuccess {
+            navigationHelper.navigate(
+                NavigationEvent.To(
+                    route = MatchingGraph.MatchingRoute,
+                    popUpTo = true,
                 )
-            }
-            .onFailure { errorHelper.sendError(it) }
+            )
+        }.onFailure { errorHelper.sendError(it) }
     }
 
     private fun showBottomSheet(content: @Composable () -> Unit) {

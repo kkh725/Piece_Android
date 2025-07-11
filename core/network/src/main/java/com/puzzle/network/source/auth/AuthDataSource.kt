@@ -8,10 +8,10 @@ interface AuthDataSource {
     suspend fun loginOauth(
         provider: OAuthProvider,
         oauthCredential: String
-    ): Result<LoginOauthResponse>
+    ): LoginOauthResponse
 
-    suspend fun requestAuthCode(phoneNumber: String): Result<Unit>
-    suspend fun verifyAuthCode(phoneNumber: String, code: String): Result<VerifyAuthCodeResponse>
-    suspend fun checkTokenHealth(token: String): Result<Unit>
-    suspend fun withdraw(reason:String):Result<Unit>
+    suspend fun requestAuthCode(phoneNumber: String)
+    suspend fun verifyAuthCode(phoneNumber: String, code: String): VerifyAuthCodeResponse
+    suspend fun checkTokenHealth(token: String)
+    suspend fun withdraw(reason:String)
 }
