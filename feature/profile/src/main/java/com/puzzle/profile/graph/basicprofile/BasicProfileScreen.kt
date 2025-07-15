@@ -1,5 +1,10 @@
 package com.puzzle.profile.graph.basicprofile
 
+import android.Manifest.permission.READ_EXTERNAL_STORAGE
+import android.Manifest.permission.READ_MEDIA_IMAGES
+import android.Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED
+import android.os.Build.VERSION.SDK_INT
+import android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -53,6 +58,8 @@ import com.canhub.cropper.CropImageContract
 import com.canhub.cropper.CropImageContractOptions
 import com.canhub.cropper.CropImageOptions
 import com.canhub.cropper.CropImageView
+import com.google.accompanist.permissions.ExperimentalPermissionsApi
+import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import com.puzzle.common.ui.PieceVisibleAnimation
 import com.puzzle.common.ui.addFocusCleaner
 import com.puzzle.common.ui.animateScrollWhenFocus
@@ -947,6 +954,7 @@ private fun NickNameContent(
     }
 }
 
+@OptIn(ExperimentalPermissionsApi::class)
 @Composable
 private fun PhotoContent(
     imageUrl: String,
@@ -956,6 +964,14 @@ private fun PhotoContent(
     modifier: Modifier = Modifier,
 ) {
     val isSaveFailed: Boolean = imageUrlInputState == InputState.WARNING && imageUrl.isEmpty()
+
+    val galleryPermissions = rememberMultiplePermissionsState(
+        listOfNotNull(
+            if (SDK_INT < 33) READ_EXTERNAL_STORAGE else READ_MEDIA_IMAGES,
+            if (SDK_INT >= UPSIDE_DOWN_CAKE) READ_MEDIA_VISUAL_USER_SELECTED else null
+        )
+    )
+    val hasGalleryPermission = galleryPermissions.allPermissionsGranted
 
     val imageCropLauncher = rememberLauncherForActivityResult(CropImageContract()) { result ->
         if (result.isSuccessful) {
@@ -997,9 +1013,13 @@ private fun PhotoContent(
                     throttleTime = 2000L,
                     enabled = pendingImageUrl == null,
                 ) {
-                    singlePhotoPickerLauncher.launch(
-                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                    )
+                    if (hasGalleryPermission) {
+                        singlePhotoPickerLauncher.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                        )
+                    } else {
+                        galleryPermissions.launchMultiplePermissionRequest()
+                    }
                 }
                 .clip(RoundedCornerShape(20.dp)),
         ) {

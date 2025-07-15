@@ -9,6 +9,7 @@ android {
 dependencies {
     implementation(projects.core.common)
 
+    implementation(libs.accompanist.permission)
     implementation(libs.coil.compose)
     implementation(libs.coil.network)
     implementation(libs.lottie.compose)

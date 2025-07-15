@@ -3,9 +3,9 @@ package com.puzzle.onboarding
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.puzzle.common.event.EventHelper
+import com.puzzle.navigation.AuthGraph
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
-import com.puzzle.navigation.PauseRoute
 import com.puzzle.onboarding.contract.OnboardingIntent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -18,7 +18,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class OnboardingViewModel @Inject constructor(
-    internal val navigationHelper: NavigationHelper,
+    private val navigationHelper: NavigationHelper,
     internal val eventHelper: EventHelper,
 ) : ViewModel() {
     private val intents = Channel<OnboardingIntent>(BUFFERED)
@@ -35,10 +35,9 @@ class OnboardingViewModel @Inject constructor(
 
     private fun processIntent(intent: OnboardingIntent) {
         when (intent) {
-            // 안드로이드 일시중지까지 기능 Block
             is OnboardingIntent.OnStartClick -> navigationHelper.navigate(
                 NavigationEvent.To(
-                    route = PauseRoute,
+                    route = AuthGraph.LoginRoute,
                     popUpTo = true,
                 )
             )

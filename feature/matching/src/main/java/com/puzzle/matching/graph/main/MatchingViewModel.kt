@@ -27,6 +27,7 @@ import com.puzzle.navigation.NavigationHelper
 import com.puzzle.navigation.NotificationRoute
 import com.puzzle.navigation.ProfileGraph
 import com.puzzle.navigation.SettingGraph
+import com.puzzle.navigation.StoreRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
@@ -63,6 +64,7 @@ class MatchingViewModel @Inject constructor(
             )
 
             MatchingIntent.OnStoreClick -> Unit
+//                navigationHelper.navigate(To(StoreRoute))
         }
     }
 

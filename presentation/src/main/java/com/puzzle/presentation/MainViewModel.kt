@@ -13,6 +13,8 @@ import com.puzzle.domain.model.error.HttpResponseException
 import com.puzzle.domain.model.error.HttpResponseStatus
 import com.puzzle.domain.model.error.PieceErrorCode
 import com.puzzle.domain.model.user.UserRole.NONE
+import com.puzzle.domain.model.user.UserRole.PENDING
+import com.puzzle.domain.model.user.UserRole.USER
 import com.puzzle.domain.repository.AuthRepository
 import com.puzzle.domain.repository.ConfigureRepository
 import com.puzzle.domain.repository.NotificationRepository
@@ -20,10 +22,10 @@ import com.puzzle.domain.repository.ProfileRepository
 import com.puzzle.domain.repository.TermsRepository
 import com.puzzle.domain.repository.UserRepository
 import com.puzzle.navigation.AuthGraphBaseRoute
+import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.NavigationEvent.TopLevelTo
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.navigation.OnboardingRoute
-import com.puzzle.navigation.PauseRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -145,7 +147,17 @@ class MainViewModel @Inject constructor(
         }
 
         // 토큰이 만료되지 않을경우 UserRole에 따라 화면 분기
-        navigationHelper.navigate(TopLevelTo(route = PauseRoute))
+        suspendRunCatching {
+            userRepository.getUserInfo()
+        }.onSuccess { userInfo ->
+            analyticsHelper.setUserId(userInfo.userId.toString())
+            errorHelper.setUserId(userInfo.userId.toString())
+
+            when (userInfo.userRole) {
+                PENDING, USER -> navigationHelper.navigate(TopLevelTo(route = MatchingGraph.MatchingRoute))
+                else -> Unit
+            }
+        }
     }
 
     internal fun readNotification(notificationId: Int) = viewModelScope.launch {
