@@ -433,6 +433,7 @@ private fun InfoItem(
         if (content != null) {
             Text(
                 text = content,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 style = PieceTheme.typography.headingSSB,
                 color = PieceTheme.colors.black,
