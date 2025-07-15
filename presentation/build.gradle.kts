@@ -34,7 +34,6 @@ dependencies {
     implementation(projects.feature.matching)
     implementation(projects.feature.profile)
     implementation(projects.feature.notification)
-    implementation(projects.feature.pause)
     implementation(projects.core.common)
 
     implementation(libs.androidx.core.splashscreen)
