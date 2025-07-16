@@ -57,14 +57,14 @@ fun NetworkScreen(networkState: NetworkState) {
                 Spacer(modifier = Modifier.weight(1f))
 
                 Text(
-                    text = "네트워크 연결이 불안정합니다",
+                    text = "네트워크 연결이 불안정해요!",
                     style = PieceTheme.typography.headingLSB,
                     color = PieceTheme.colors.black,
                     modifier = Modifier.padding(bottom = 12.dp),
                 )
 
                 Text(
-                    text = "네트워크가 원활한 곳으로 이동해 주세요!",
+                    text = "네트워크가 원활한 곳으로 이동해 주세요.",
                     style = PieceTheme.typography.bodySM,
                     color = PieceTheme.colors.dark3,
                     modifier = Modifier.padding(bottom = 12.dp),
