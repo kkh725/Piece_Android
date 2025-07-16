@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="back_description">뒤로 가기를 한 번 더 누르시면 앱이 종료돼요</string>
+    <string name="back_description">뒤로 가기를 한 번 더 누르면 앱이 종료돼요</string>
     <string name="profile_block_descriptioin">아직 심사 중입니다.</string>
 
     <!-- Onboarding -->
