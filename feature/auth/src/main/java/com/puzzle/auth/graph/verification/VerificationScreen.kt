@@ -215,8 +215,8 @@ private fun AuthCodeBody(
     val authCodeStatusColor = when (authCodeStatus) {
         AuthCodeStatus.INIT -> PieceTheme.colors.dark3
         AuthCodeStatus.VERIFIED, AuthCodeStatus.DUPLICATED -> PieceTheme.colors.primaryDefault
-        AuthCodeStatus.INVALID -> PieceTheme.colors.subDefault
-        AuthCodeStatus.TIME_EXPIRED -> PieceTheme.colors.subDefault
+        AuthCodeStatus.INVALID -> PieceTheme.colors.error
+        AuthCodeStatus.TIME_EXPIRED -> PieceTheme.colors.error
     }
 
     val isVerifyButtonEnabled =
@@ -363,7 +363,7 @@ private fun PhoneNumberBody(
             },
             style = PieceTheme.typography.bodySM,
             color = if (!isValidPhoneNumber) {
-                PieceTheme.colors.subDefault
+                PieceTheme.colors.error
             } else {
                 PieceTheme.colors.dark3
             },

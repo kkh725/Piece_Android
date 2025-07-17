@@ -25,14 +25,14 @@
     <string name="avoid_acquaintances">아는 사람 차단하기</string>
     <string name="generate_profile">프로필 생성하기</string>
     <string name="check_profile">프로필 확인하기</string>
-    <string name="avoid_acquaintances_description">연락처에 등록된 번호로 가입한 사용자는\n매칭 대상에서 제외되어, 개인정보가 보호됩니다.</string>
-    <string name="avoid_acquaintances_complete">지인 차단 완료</string>
+    <string name="avoid_acquaintances_description">연락처에 포함된 사용자는 서로 볼 수 없어요.\n모든 정보는 암호화하여 안전하게 보관해요.</string>
+    <string name="avoid_acquaintances_complete">차단 완료</string>
     <string name="permission_gallery">사진 [필수]</string>
-    <string name="permission_gallery_description">프로필 생성 시 사진 첨부를 위해 필요해요.</string>
+    <string name="permission_gallery_description">프로필 사진 첨부를 위해 필요해요.</string>
     <string name="permission_notification">알림 [선택]</string>
-    <string name="permission_notification_description">매칭 현황 등 중요 메시지 수신을 위해 필요해요.</string>
+    <string name="permission_notification_description">중요 메시지 수신을 위해 꼭 필요해요.</string>
     <string name="permission_contacts">연락처 [선택]</string>
-    <string name="permission_contacts_description">지인을 수집하기 위해 필요해요.</string>
+    <string name="permission_contacts_description">아는 사람 차단하기 기능을 위해 필요해요.</string>
     <string name="profile_warning_title">작성 중인 프로필이 사라져요!</string>
     <string name="profile_warning_description">지금 뒤로 가면 프로필이 저장되지 않습니다.\n계속 이어서 작성해 보세요.</string>
     <string name="back">뒤로</string>
@@ -65,6 +65,7 @@
     <string name="other_accepted_matching">상대방이 매칭을 수락했어요!</string>
     <string name="connected_with_other">상대방과 연결되었어요!</string>
     <string name="contact">연락처</string>
+    <string name="contact_subtitle">공개하고 싶은 연락처를 선택해 주세요.<br>1개 이상 필수로 작성해야 해요.</string>
     <string name="check_contact">연락처 확인하기</string>
     <string name="check_photo">사진 보기</string>
     <string name="please_edit_profile">프로필을 수정해주세요</string>
@@ -79,16 +80,16 @@
     <string name="verification_subtitle">신뢰도 높은 매칭과 안전한 커뮤니티를 위해\n휴대폰 번호로 인증해 주세요.</string>
     <string name="confirm">확인</string>
     <string name="verification_next">다음</string>
-    <string name="verification_do_not_share">어떤 경우에도 타인에게 공유하지 마세요</string>
+    <string name="verification_do_not_share">어떤 경우에도 타인에게 공유하지 마세요.</string>
     <string name="verification_verified">전화번호 인증을 완료했어요</string>
     <string name="verification_invalid_code">올바른 인증번호가 아니에요</string>
-    <string name="verification_time_expired">유효시간이 지났어요! ‘인증번호 재전송’을 눌러주세요</string>
+    <string name="verification_time_expired">유효시간이 지났어요. ‘인증번호 재전송’을 눌러주세요.</string>
     <string name="verification_verifiaction_code">인증번호</string>
     <string name="verification_resend">인증번호 재전송</string>
     <string name="verification_request">인증번호 받기</string>
-    <string name="verification_phone_number_hint">- 없이 숫자만 입력해주세요</string>
+    <string name="verification_phone_number_hint">- 없이 숫자만 입력해주세요.</string>
     <string name="verification_phone_number">휴대폰 번호</string>
-    <string name="verification_invalid_phone_number">올바른 전화번호가 아니에요</string>
+    <string name="verification_invalid_phone_number">번호가 정확한 지 확인해 주세요.</string>
     <string name="already_registered_subtext">가입하신 수단으로 다시 로그인해 주세요.</string>
     <string name="already_registered_title">%s 계정으로 가입되어 있어요</string>
 
@@ -185,15 +186,15 @@
     <string name="main_profile_topbar_title">Profile</string>
     <string name="main_profile_my_matching_piece_title">나의 매칭 조각</string>
     <string name="main_profile_value_talk_title">가치관 Talk</string>
-    <string name="main_profile_value_talk_content">꿈과 목표, 관심사와 취향, 연애에 관련된\n내 생각을 확인하고 수정할 수 있습니다.</string>
+    <string name="main_profile_value_talk_content">꿈과 목표, 관심사와 취향, 연애에 관련된\n내 생각을 확인하고 수정할 수 있어요.</string>
     <string name="main_profile_value_pick_title">가치관 Pick</string>
-    <string name="main_profile_value_pick_content">퀴즈를 통해 나의 연애 스타일을 파악해보고\n선택한 답변을 수정할 수 있습니다.</string>
+    <string name="main_profile_value_pick_content">퀴즈를 통해 나의 연애 스타일을 파악해보고\n선택한 답변을 수정할 수 있어요.</string>
 
     <!--Base Profile-->
     <string name="basic_profile_nickname_header">닉네임</string>
     <string name="basic_profile_nickname_duplication_check">중복검사</string>
     <string name="empty"> </string>
-    <string name="profile_photo_hint">얼굴이 잘 나온 사진으로 등록해 주세요</string>
+    <string name="profile_photo_hint">얼굴이 잘 보이는 사진으로 등록해 주세요.</string>
     <string name="basic_profile_edit">기본 정보 수정</string>
     <string name="basic_profile_nickname_length_limit">6</string>
     <string name="basic_profile_nickname_length_guide">6자 이하로 작성해 주세요</string>
@@ -202,8 +203,8 @@
     <string name="basic_profile_nickname_available">사용할 수 있는 닉네임입니다.</string>
     <string name="basic_profile_nickname_duplicate_check_required">닉네임 중복 검사를 진행해 주세요.</string>
     <string name="basic_profile_required_field">필수 항목을 입력해 주세요.</string>
-    <string name="basic_profile_page_header">간단한 정보로\n당신을 표현하세요</string>
-    <string name="basic_profile_page_sub_header">작성 후에도 언제든 수정 가능하니,\n편안하게 작성해 주세요.</string>
+    <string name="basic_profile_page_header">간단한 정보로\n당신을 표현해 주세요</string>
+    <string name="basic_profile_page_sub_header">작성 후에도 언제든 수정할 수 있어요.</string>
     <string name="basic_profile_contact_header">연락처</string>
     <string name="basic_profile_contact_add">연락처 추가하기</string>
     <string name="basic_profile_sns_activity_header">SNS 활동</string>
@@ -243,7 +244,7 @@
     <string name="value_pick_profile_topbar_save">저장</string>
     <string name="value_pick_profile_topbar_edit">수정</string>
     <string name="value_pick_profile_page_header">가치관 Pick,\n당신의 연애 취향을 알려주세요</string>
-    <string name="value_pick_profile_page_sub_header">선택한 답변으로 연애 스타일을 쉽게 확인할 수 있어요.\n서로의 우선순위와 취향을 이해하는 데 큰 도움이 될 거예요.</string>
+    <string name="value_pick_profile_page_sub_header">선택 후에도 언제든 수정할 수 있어요.</string>
 
     <!--Summation-->
     <string name="summation_description">당신의 생각을 한층 더 매력적으로!\nAI가 정리해 드릴게요</string>
@@ -251,10 +252,10 @@
     <string name="summation_help">AI가 내 가치관을 두 줄로 요약해서 보여줘요.\nAI 요약이 마음에 안 든다면, 수정할 수 있어요</string>
 
     <!--Finish-->
-    <string name="finish_register_profile_header">프로필 생성을 마쳤습니다!</string>
-    <string name="finish_edit_profile_header">프로필 수정을 마쳤습니다!</string>
-    <string name="finish_register_profile_sub_header">작성 후 24시간 이내에 심사가 진행됩니다.\n생성한 프로필을 검토하며 기다려 주세요.</string>
-    <string name="finish_edit_profile_sub_header">작성 후 24시간 이내에 재심사가 진행됩니다.\n생성한 프로필을 검토하며 기다려 주세요.</string>
+    <string name="finish_register_profile_header">프로필 생성을 완료했어요!</string>
+    <string name="finish_edit_profile_header">프로필 수정을 완료했어요!</string>
+    <string name="finish_register_profile_sub_header">작성 후 24시간 이내에 심사가 진행돼요.\n푸쉬 알림을 켜면 결과를 빠르게 확인할 수 있어요.</string>
+    <string name="finish_edit_profile_sub_header">작성 후 24시간 이내에 심사가 진행돼요.\n푸쉬 알림을 켜면 결과를 빠르게 확인할 수 있어요.</string>
     <string name="finish_register_profile_tohome">홈으로</string>
 
     <!--Update-->

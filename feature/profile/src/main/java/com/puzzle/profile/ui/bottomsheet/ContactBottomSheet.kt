@@ -38,7 +38,10 @@ internal fun ContactBottomSheet(
             .pointerInput(Unit) {}
             .padding(horizontal = 20.dp),
     ) {
-        PieceBottomSheetHeader(title = stringResource(R.string.contact))
+        PieceBottomSheetHeader(
+            title = stringResource(R.string.contact),
+            subTitle = stringResource(R.string.contact_subtitle),
+        )
 
         Column(
             modifier = Modifier
