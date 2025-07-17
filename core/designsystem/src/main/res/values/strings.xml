@@ -154,7 +154,7 @@
 
     <!--Setting-->
     <string name="withdraw_page">탈퇴하기</string>
-    <string name="reason_page_header">지금 탈퇴화면\n새로운 인연을 만날 수 없어요</string>
+    <string name="reason_page_header">지금 탈퇴하면\n새로운 인연을 만날 수 없어요</string>
     <string name="reason_page_second_header">"탈퇴하는 이유를 알려주세요.\n반영하여 더 나은 사용자 경험을 제공할게요!</string>
     <string name="withdraw_other_reaseon_textfield_hint">자유롭게 작성해 주세요</string>
     <string name="confirm_page_header">정말 탈퇴하시겠어요?</string>

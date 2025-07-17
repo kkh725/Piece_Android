@@ -23,7 +23,12 @@ class EventHelper @Inject constructor() {
 sealed class PieceEvent {
     data class ShowSnackBar(val state: SnackBarState) : PieceEvent()
     data object HideSnackBar : PieceEvent()
-    data class ShowBottomSheet(val content: BottomSheetComposable) : PieceEvent()
+    data class ShowBottomSheet(val content: BottomSheetContent) : PieceEvent()
     data object HideBottomSheet : PieceEvent()
     data object ShowBannedDialog : PieceEvent()
 }
+
+data class BottomSheetContent(
+    val sheetContent: BottomSheetComposable,
+    val onDismiss: () -> Unit = {},
+)

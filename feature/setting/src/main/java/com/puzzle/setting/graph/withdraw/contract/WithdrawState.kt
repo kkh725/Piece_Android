@@ -7,6 +7,7 @@ data class WithdrawState(
     val currentPage: WithdrawPage = WithdrawPage.REASON,
     val isLoading: Boolean = false,
     val selectedReason: WithdrawReason? = null,
+    val foundPartnerWay: PartnerFoundMethod? = null,
     val reason: String = "",
 ) : UiState
 
@@ -38,7 +39,7 @@ enum class WithdrawPage {
     }
 }
 
-enum class PartnerFoundWay(@StringRes val stringRes: Int) {
+enum class PartnerFoundMethod(@StringRes val stringRes: Int) {
     PIECE(com.puzzle.designsystem.R.string.withdraw_found_partner_piece),
     OTHER(com.puzzle.designsystem.R.string.withdraw_found_partner_other);
 }

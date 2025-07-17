@@ -28,7 +28,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navOptions
 import com.puzzle.analytics.AnalyticsHelper
 import com.puzzle.analytics.LocalAnalyticsHelper
-import com.puzzle.common.event.BottomSheetComposable
+import com.puzzle.common.event.BottomSheetContent
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.ui.SnackBarState
 import com.puzzle.common.ui.repeatOnStarted
@@ -104,7 +104,7 @@ class MainActivity : ComponentActivity() {
                 val userRole by viewModel.userRole.collectAsStateWithLifecycle()
                 val navController = rememberNavController()
                 val snackBarHostState = remember { SnackbarHostState() }
-                var bottomSheetContent by remember { mutableStateOf<BottomSheetComposable?>(null) }
+                var bottomSheetContent by remember { mutableStateOf<BottomSheetContent?>(null) }
                 val scope = rememberCoroutineScope()
                 val sheetState = rememberModalBottomSheetState(
                     initialValue = ModalBottomSheetValue.Hidden,
@@ -142,7 +142,11 @@ class MainActivity : ComponentActivity() {
                                         sheetState.show()
                                     }
 
-                                    PieceEvent.HideBottomSheet -> scope.launch { sheetState.hide() }
+                                    PieceEvent.HideBottomSheet -> scope.launch {
+                                        bottomSheetContent =
+                                            bottomSheetContent?.copy(onDismiss = {})
+                                        sheetState.hide()
+                                    }
 
                                     PieceEvent.ShowBannedDialog -> {
                                         showBannedDialog = true
@@ -180,6 +184,7 @@ class MainActivity : ComponentActivity() {
                         ) {
                             App(
                                 snackBarHostState = snackBarHostState,
+                                sheetState = sheetState,
                                 navController = navController,
                                 currentDestination = currentDestination,
                                 navigateToBottomNaviDestination = { bottomNaviDestination ->

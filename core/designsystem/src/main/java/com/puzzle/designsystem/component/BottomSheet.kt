@@ -1,5 +1,6 @@
 package com.puzzle.designsystem.component
 
+import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,8 @@ import androidx.compose.material.ModalBottomSheetValue
 import androidx.compose.material.rememberModalBottomSheetState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,18 +31,26 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.puzzle.common.event.BottomSheetContent
 import com.puzzle.common.ui.PieceVisibleAnimation
 import com.puzzle.common.ui.clickable
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.foundation.PieceTheme
+import kotlinx.coroutines.launch
 
 @Composable
 fun PieceModalBottomSheet(
     sheetState: ModalBottomSheetState,
+    sheetContent: BottomSheetContent?,
     modifier: Modifier = Modifier,
-    sheetContent: @Composable (() -> Unit)?,
     content: @Composable () -> Unit,
 ) {
+    LaunchedEffect(sheetState.currentValue) {
+        if (sheetState.currentValue == ModalBottomSheetValue.Hidden) {
+            sheetContent?.onDismiss?.invoke()
+        }
+    }
+
     ModalBottomSheetLayout(
         sheetGesturesEnabled = false,
         sheetContentColor = PieceTheme.colors.white,
@@ -55,7 +66,7 @@ fun PieceModalBottomSheet(
                         .clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp))
                 )
 
-                sheetContent?.invoke()
+                sheetContent?.sheetContent?.invoke()
             }
         },
         modifier = modifier.fillMaxWidth(),
@@ -137,8 +148,8 @@ fun PieceBottomSheetListItemDefault(
                     else PieceTheme.colors.primaryDefault,
                 ),
                 modifier = Modifier
-                    .size(32.dp)
-                    .padding(start = 36.dp),
+                    .padding(start = 36.dp)
+                    .size(32.dp),
             )
         }
     }
@@ -202,42 +213,44 @@ private fun PreviewModalBottomSheet() {
     PieceTheme {
         PieceModalBottomSheet(
             sheetState = rememberModalBottomSheetState(ModalBottomSheetValue.Expanded),
-            sheetContent = {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .pointerInput(Unit) {}
-                        .padding(horizontal = 20.dp)
-                ) {
-                    PieceBottomSheetHeader(
-                        title = "활동 지역",
-                        subTitle = "주로 활동하는 지역을 선택해주세요."
-                    )
-
-                    LazyColumn(
+            sheetContent = BottomSheetContent(
+                sheetContent = {
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(400.dp)
-                            .padding(top = 12.dp),
+                            .pointerInput(Unit) {}
+                            .padding(horizontal = 20.dp)
                     ) {
-                        items(mocklocationList) { location ->
-                            PieceBottomSheetListItemDefault(
-                                label = location,
-                                checked = location == "서울특별시",
-                                onChecked = {},
-                            )
-                        }
-                    }
+                        PieceBottomSheetHeader(
+                            title = "활동 지역",
+                            subTitle = "주로 활동하는 지역을 선택해주세요."
+                        )
 
-                    PieceSolidButton(
-                        label = "적용하기",
-                        onClick = {},
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 12.dp, bottom = 10.dp),
-                    )
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(400.dp)
+                                .padding(top = 12.dp),
+                        ) {
+                            items(mocklocationList) { location ->
+                                PieceBottomSheetListItemDefault(
+                                    label = location,
+                                    checked = location == "서울특별시",
+                                    onChecked = {},
+                                )
+                            }
+                        }
+
+                        PieceSolidButton(
+                            label = "적용하기",
+                            onClick = {},
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 12.dp, bottom = 10.dp),
+                        )
+                    }
                 }
-            },
+            ),
             content = {}
         )
     }

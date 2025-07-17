@@ -20,13 +20,13 @@ import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceBottomSheetHeader
 import com.puzzle.designsystem.component.PieceBottomSheetListItemDefault
 import com.puzzle.designsystem.component.PieceSolidButton
-import com.puzzle.setting.graph.withdraw.contract.PartnerFoundWay
+import com.puzzle.setting.graph.withdraw.contract.PartnerFoundMethod
 
 @Composable
 internal fun PartnerFoundWayBottomSheet(
-    onButtonClicked: (PartnerFoundWay) -> Unit,
+    onButtonClicked: (PartnerFoundMethod) -> Unit,
 ) {
-    var selected by remember { mutableStateOf<PartnerFoundWay?>(null) }
+    var selected by remember { mutableStateOf<PartnerFoundMethod?>(null) }
     val scrollState = rememberScrollState()
 
     Column(
@@ -47,11 +47,11 @@ internal fun PartnerFoundWayBottomSheet(
                 .padding(top = 12.dp)
                 .verticalScroll(scrollState),
         ) {
-            PartnerFoundWay.entries.forEach { way ->
+            PartnerFoundMethod.entries.forEach { method ->
                 PieceBottomSheetListItemDefault(
-                    label = stringResource(way.stringRes),
-                    checked = selected == way,
-                    onChecked = { selected = way },
+                    label = stringResource(method.stringRes),
+                    checked = selected == method,
+                    onChecked = { selected = method },
                 )
             }
         }
