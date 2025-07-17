@@ -38,7 +38,14 @@ class WithdrawViewModel @Inject constructor(
     }
 
     private fun moveToPreviousScreen() {
-        navigationHelper.navigate(NavigationEvent.Up)
+        val previous = WithdrawState.WithdrawPage.getPreviousPage(currentState.currentPage)
+
+        if (previous == null) {
+            navigationHelper.navigate(NavigationEvent.Up)
+            return
+        }
+
+        setState { copy(currentPage = previous) }
     }
 
     private fun moveToWithdrawPage() {

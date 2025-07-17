@@ -160,6 +160,10 @@
     <string name="confirm_page_header">정말 탈퇴하시겠어요?</string>
     <string name="confirm_page_second_header">탈퇴하면 계정과 관련된 모든 정보가 삭제되며\n복구할 수 없습니다.</string>
     <string name="withdraw">탈퇴할래요</string>
+    <string name="withdraw_found_partner_header">헤어짐은 아쉽지만, 축하드려요!</string>
+    <string name="withdraw_found_partner_subtitle">인연을 어디에서 만났는지 알려주세요.</string>
+    <string name="withdraw_found_partner_piece">피스를 통해 만났어요</string>
+    <string name="withdraw_found_partner_other">다른 경로로 만났어요</string>
     <string name="setting_screen">Setting</string>
     <string name="setting_other">기타</string>
     <string name="setting_logout">로그아웃</string>
