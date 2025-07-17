@@ -119,7 +119,7 @@ private fun EditPhotoGuideText() {
     Text(
         text = buildAnnotatedString {
             withStyle(style = SpanStyle(color = PieceTheme.colors.subDefault)) {
-                append("얼굴이 잘나온 사진")
+                append("얼굴이 잘 보이는 사진")
             }
 
             append("으로 변경해주세요")

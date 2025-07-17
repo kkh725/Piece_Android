@@ -16,8 +16,8 @@ internal fun BannedDialog(
         dialogTop = {
             PieceDialogIconTop(
                 iconId = R.drawable.ic_notice,
-                title = "계정 이용이 영구 제한되었습니다.",
-                subText = "궁금한 점이 있다면 고객센터로 문의해주세요.",
+                title = "계정 이용이 영구 제한되었어요",
+                subText = "궁금한 점이 있다면 고객센터로 문의해 주세요.",
             )
         },
         dialogBottom = {

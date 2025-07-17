@@ -25,7 +25,7 @@ internal fun AcceptMatchingDialog(
                     withStyle(style = SpanStyle(color = PieceTheme.colors.primaryDefault)) {
                         append(nickname)
                     }
-                    append("님과의\n인연을 이어가시겠습니까?")
+                    append("님과의\n인연을 이어갈까요?")
                 },
                 subText = stringResource(R.string.matching_accept_subtext),
             )
