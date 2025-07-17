@@ -65,9 +65,8 @@ internal fun MatchingWaitingScreen(
         ) {
             Text(
                 text = buildAnnotatedString {
-                    append("진중한 만남을 위한\n")
                     withStyle(SpanStyle(color = PieceTheme.colors.primaryDefault)) {
-                        append("매칭 조각")
+                        append("새로운 인연")
                     }
                     append("이 곧 도착할 거예요!")
                 },
@@ -78,7 +77,7 @@ internal fun MatchingWaitingScreen(
             )
 
             Text(
-                text = "매일 밤 10시에 매칭 조각이 도착해요\n생성한 프로필을 검토하며 기다려 주세요.",
+                text = "내 운명의 상대를 찾을지도 몰라요.\n놓치지 않도록 푸쉬 알림을 켜주세요!",
                 style = PieceTheme.typography.bodySM,
                 color = PieceTheme.colors.dark3,
                 textAlign = TextAlign.Center,

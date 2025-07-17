@@ -26,7 +26,7 @@ internal fun DeclineMatchingDialog(
                     withStyle(style = SpanStyle(color = PieceTheme.colors.error)) {
                         append("거절")
                     }
-                    append("하시겠습니까?")
+                    append("할까요?")
                 },
                 subText = stringResource(R.string.matching_refuse_subtext),
             )

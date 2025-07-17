@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="back_description">뒤로 가기를 한 번 더 누르면 앱이 종료돼요</string>
-    <string name="profile_block_descriptioin">아직 심사 중입니다.</string>
+    <string name="profile_block_descriptioin">아직 프로필을 심사하고 있어요</string>
 
     <!-- Onboarding -->
     <string name="skip">건너뛰기</string>
@@ -41,13 +41,13 @@
     <!--Matching-->
     <string name="matching_title">Matching</string>
     <string name="matching_pending_description">심사가 완료되면 소중한 인연이 공개됩니다.</string>
-    <string name="matching_pending_subtext">작성 후 24시간 이내에 심사가 진행됩니다.\n생성한 프로필을 검토하며 기다려 주세요.</string>
+    <string name="matching_pending_subtext">작성 후 24시간 이내에 심사가 진행돼요.\n푸쉬 알림을 켜면 결과를 빠르게 확인할 수 있어요.</string>
     <string name="matching_refuse_subtext">매칭을 거절하면 이후에 되돌릴 수 없으니\n신중히 선택해 주세요.</string>
-    <string name="matching_accept_subtext">서로 매칭을 수락하면, 연락처가 공개됩니다.</string>
+    <string name="matching_accept_subtext">서로 수락하면, 연락처가 공개돼요.</string>
     <string name="check_the_matching_pieces">매칭 조각을 확인해주세요!</string>
     <string name="same_value_as_me">나와 같은 가치관</string>
-    <string name="accept_matching">매칭 수락하기</string>
-    <string name="refuse_matching">매칭 거절하기</string>
+    <string name="accept_matching">인연 수락하기</string>
+    <string name="refuse_matching">인연 거절하기</string>
     <string name="check_matching_pieces">매칭 조각 확인하기</string>
     <string name="check_my_profile">내 프로필 확인하기</string>
     <string name="responded">응답 완료</string>
@@ -65,7 +65,7 @@
     <string name="other_accepted_matching">상대방이 매칭을 수락했어요!</string>
     <string name="connected_with_other">상대방과 연결되었어요!</string>
     <string name="contact">연락처</string>
-    <string name="contact_subtitle">공개하고 싶은 연락처를 선택해 주세요.<br>1개 이상 필수로 작성해야 해요.</string>
+    <string name="contact_subtitle">공개하고 싶은 연락처를 선택해 주세요.\n1개 이상 필수로 작성해야 해요.</string>
     <string name="check_contact">연락처 확인하기</string>
     <string name="check_photo">사진 보기</string>
     <string name="please_edit_profile">프로필을 수정해주세요</string>
@@ -97,8 +97,8 @@
     <string name="basicinfo_title" />
     <string name="valuetalk_title">가치관 Talk</string>
     <string name="valuepick_title">가치관 Pick</string>
-    <string name="valuepick_bottom_bar_label">매칭 수락하기</string>
-    <string name="basicinfo_main_label">오늘의 매칭 조각</string>
+    <string name="valuepick_bottom_bar_label">인연 수락하기</string>
+    <string name="basicinfo_main_label">오늘의 인연</string>
     <string name="basicinfocard_age">나이</string>
     <string name="basicinfocard_age_particle">만</string>
     <string name="basicinfocard_age_classifier">세</string>
@@ -115,13 +115,13 @@
     <string name="valuepick_all">전체</string>
     <string name="valuepick_same">나와 같은</string>
     <string name="valuepick_different">나와 다른</string>
-    <string name="valuepick_refuse">매칭 거절하기</string>
+    <string name="valuepick_refuse">인연 거절하기</string>
     <string name="valuepick_similar">나와 같은</string>
     <string name="ai_loading_description">작성해주신 내용을 AI가 요약하고 있어요</string>
     <string name="ai_description">AI 요약으로 내용을 더 잘 이해할 수 있도록 도와드려요.\n프로필 생성 후, "프로필-가치관 Talk"에서 확인해보세요!</string>
 
     <!-- Matching Contact -->
-    <string name="matching_contact_header">님과 퍼즐 완성 !</string>
+    <string name="matching_contact_header">님과 마음이 통했어요!</string>
     <string name="matching_contact_sub_header">망설이지 말고 연락해 보세요\n두 분의 평화로운 사랑을 피스가 응원해요</string>
     <string name="matching_contact_kakao_id">카카오톡 아이디</string>
     <string name="matching_contact_open_chat_id">카카오톡 오픈채팅방</string>
@@ -132,9 +132,9 @@
     <!-- Report -->
     <string name="report">신고하기</string>
     <string name="report_subtitle">신고하면 되돌릴 수 없으니,\n신중한 신고 부탁드립니다.</string>
-    <string name="report_done_title">%1$s님을 신고했습니다.</string>
+    <string name="report_done_title">%1$s님을 신고했어요</string>
     <string name="report_done_subtitle">신고된 내용은 신속하게 검토하여\n조치하겠습니다.</string>
-    <string name="report_main_title">%1$s님을\n신고하시겠습니까?</string>
+    <string name="report_main_title">%1$s님을\n신고할까요?</string>
     <string name="report_main_subtitle">신고된 내용은 신속하게 검토하여 조치하겠습니다.</string>
     <string name="cancel">취소</string>
     <string name="report_home">홈으로</string>
@@ -142,12 +142,12 @@
     <!-- Block -->
     <string name="block">차단하기</string>
     <string name="block_title">차단</string>
-    <string name="block_main_title">%1$s님을\n차단하시겠습니까?</string>
-    <string name="block_main_subtitle">차단하면 상대방의 매칭이 즉시 종료되며,\n상대방에게 차단 사실을 알리지 않습니다.</string>
-    <string name="block_dialog_title">%1$s님을\n차단하시겠습니까 ?</string>
+    <string name="block_main_title">%1$s님을\n차단할까요?</string>
+    <string name="block_main_subtitle">하단 내용을 확인해 주세요.</string>
+    <string name="block_dialog_title">%1$s님을\n차단할까요?</string>
     <string name="block_dialog_subtitle">차단하면 상대방을 영영 만날 수 없게 되며,\n되돌릴 수 없습니다.</string>
     <string name="block_done_title">%1$s님을 차단했습니다.</string>
-    <string name="block_done_subtitle">매칭이 즉시 종료되며,\n상대방에게 차단 사실을 알리지 않습니다.</string>
+    <string name="block_done_subtitle">상대방과의 만남이 즉시 종료됩니다.</string>
     <string name="block_matching_end">차단하는 즉시\n상대방과의 매칭이 종료됩니다.</string>
     <string name="block_no_more_matching">차단된 상대와\n더 이상 매칭되지 않습니다.</string>
     <string name="block_no_notification">상대방에게 \n차단한 사실을 알리지 않습니다.</string>
@@ -155,10 +155,10 @@
     <!--Setting-->
     <string name="withdraw_page">탈퇴하기</string>
     <string name="reason_page_header">지금 탈퇴화면\n새로운 인연을 만날 수 없어요</string>
-    <string name="reason_page_second_header">"탈퇴하는 이유를 알려주세요.\n반영하여 더 나은 사용자 경험을 제공하겠습니다.</string>
+    <string name="reason_page_second_header">"탈퇴하는 이유를 알려주세요.\n반영하여 더 나은 사용자 경험을 제공할게요!</string>
     <string name="withdraw_other_reaseon_textfield_hint">자유롭게 작성해 주세요</string>
     <string name="confirm_page_header">정말 탈퇴하시겠어요?</string>
-    <string name="confirm_page_second_header">탈퇴하면 계정과 관련된 모든 정보가 삭제되며\n복구할 수 없습니다. 탈퇴하시겠습니까?</string>
+    <string name="confirm_page_second_header">탈퇴하면 계정과 관련된 모든 정보가 삭제되며\n복구할 수 없습니다.</string>
     <string name="withdraw">탈퇴할래요</string>
     <string name="setting_screen">Setting</string>
     <string name="setting_other">기타</string>
@@ -172,9 +172,9 @@
     <string name="setting_inquiry">문의</string>
     <string name="setting_contact_us">문의하기</string>
     <string name="setting_system">시스템 설정</string>
-    <string name="setting_block_contacts">지인 차단</string>
+    <string name="setting_block_contacts">아는 사람 차단</string>
     <string name="setting_sync_contacts">연락처 동기화</string>
-    <string name="setting_update_contacts">내 연락처 목록을 즉시 업데이트합니다.</string>
+    <string name="setting_update_contacts">나의 연락처 목록이 즉시 업데이트돼요.</string>
     <string name="setting_block_new_contacts">연락처에 새로 추가된 지인을 차단할 수 있어요.</string>
     <string name="setting_last_refresh">마지막 새로고침</string>
     <string name="setting_notification">알림</string>
@@ -249,7 +249,7 @@
     <!--Summation-->
     <string name="summation_description">당신의 생각을 한층 더 매력적으로!\nAI가 정리해 드릴게요</string>
     <string name="wait_please">"잠시만 기다려주세요"</string>
-    <string name="summation_help">AI가 내 가치관을 두 줄로 요약해서 보여줘요.\nAI 요약이 마음에 안 든다면, 수정할 수 있어요</string>
+    <string name="summation_help">AI가 내 가치관을 두 줄로 요약해서 보여줘요.\nAI 요약은 자유롭게 수정할 수 있어요.</string>
 
     <!--Finish-->
     <string name="finish_register_profile_header">프로필 생성을 완료했어요!</string>
