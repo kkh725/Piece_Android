@@ -1,6 +1,5 @@
 package com.puzzle.designsystem.component
 
-import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
@@ -21,10 +20,8 @@ import androidx.compose.material.rememberModalBottomSheetState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
@@ -36,7 +33,6 @@ import com.puzzle.common.ui.PieceVisibleAnimation
 import com.puzzle.common.ui.clickable
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.foundation.PieceTheme
-import kotlinx.coroutines.launch
 
 @Composable
 fun PieceModalBottomSheet(
@@ -55,7 +51,7 @@ fun PieceModalBottomSheet(
         sheetGesturesEnabled = false,
         sheetContentColor = PieceTheme.colors.white,
         sheetBackgroundColor = PieceTheme.colors.white,
-        sheetShape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
+        sheetShape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
         sheetState = sheetState,
         sheetContent = {
             Column(modifier = Modifier.navigationBarsPadding()) {
@@ -63,7 +59,6 @@ fun PieceModalBottomSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(28.dp)
-                        .clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp))
                 )
 
                 sheetContent?.sheetContent?.invoke()
