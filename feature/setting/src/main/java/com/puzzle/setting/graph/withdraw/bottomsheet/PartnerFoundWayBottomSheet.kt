@@ -49,7 +49,7 @@ internal fun PartnerFoundWayBottomSheet(
         ) {
             PartnerFoundMethod.entries.forEach { method ->
                 PieceBottomSheetListItemDefault(
-                    label = stringResource(method.stringRes),
+                    label = method.displayText,
                     checked = selected == method,
                     onChecked = { selected = method },
                 )

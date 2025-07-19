@@ -1,6 +1,5 @@
 package com.puzzle.setting.graph.withdraw.contract
 
-import androidx.annotation.StringRes
 import com.puzzle.common.base.UiState
 
 data class WithdrawState(
@@ -39,7 +38,7 @@ enum class WithdrawPage {
     }
 }
 
-enum class PartnerFoundMethod(@StringRes val stringRes: Int) {
-    PIECE(com.puzzle.designsystem.R.string.withdraw_found_partner_piece),
-    OTHER(com.puzzle.designsystem.R.string.withdraw_found_partner_other);
+enum class PartnerFoundMethod(val displayText: String) {
+    PIECE("피스를 통해 만났어요"),
+    OTHER("다른 경로로 만났어요");
 }

@@ -79,6 +79,7 @@ class WithdrawViewModel @Inject constructor(
         viewModelScope.launch {
             val reason = when (currentState.selectedReason) {
                 WithdrawReason.Other -> currentState.reason
+                WithdrawReason.FoundPartner -> currentState.foundPartnerWay?.displayText ?: ""
                 else -> currentState.selectedReason?.label ?: ""
             }
 
