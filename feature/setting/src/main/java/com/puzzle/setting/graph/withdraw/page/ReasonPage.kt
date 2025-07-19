@@ -27,15 +27,16 @@ import com.puzzle.designsystem.component.PieceRadio
 import com.puzzle.designsystem.component.PieceSolidButton
 import com.puzzle.designsystem.component.PieceTextInputLong
 import com.puzzle.designsystem.foundation.PieceTheme
-import com.puzzle.setting.graph.withdraw.contract.WithdrawState
+import com.puzzle.setting.graph.withdraw.contract.WithdrawReason
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
 internal fun ColumnScope.ReasonPage(
-    selectedReason: WithdrawState.WithdrawReason?,
+    selectedReason: WithdrawReason?,
     reason: String,
-    onReasonsClick: (WithdrawState.WithdrawReason) -> Unit,
+    onReasonsClick: (WithdrawReason) -> Unit,
+    onFoundPartnerClick: () -> Unit,
     updateReason: (String) -> Unit,
     onNextClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -60,13 +61,16 @@ internal fun ColumnScope.ReasonPage(
                 modifier = modifier.padding(top = 12.dp, bottom = 40.dp),
             )
 
-            WithdrawState.WithdrawReason.entries.forEach { reason ->
-                if (reason == WithdrawState.WithdrawReason.Other) return@forEach
+            WithdrawReason.entries.forEach { reason ->
+                if (reason == WithdrawReason.Other) return@forEach
 
                 PieceRadio(
                     selected = (reason == selectedReason),
                     label = reason.label,
-                    onSelectedChange = { onReasonsClick(reason) },
+                    onSelectedChange = {
+                        if (reason == WithdrawReason.FoundPartner) onFoundPartnerClick()
+                        else onReasonsClick(reason)
+                    },
                     modifier = modifier,
                 )
             }
@@ -74,17 +78,17 @@ internal fun ColumnScope.ReasonPage(
     }
 
     PieceRadio(
-        selected = selectedReason == WithdrawState.WithdrawReason.Other,
-        label = WithdrawState.WithdrawReason.Other.label,
+        selected = selectedReason == WithdrawReason.Other,
+        label = WithdrawReason.Other.label,
         onSelectedChange = {
             keyboardController?.hide()
             isKeyboardVisible = false
-            onReasonsClick(WithdrawState.WithdrawReason.Other)
+            onReasonsClick(WithdrawReason.Other)
         },
         modifier = modifier.padding(top = 6.dp),
     )
 
-    PieceVisibleAnimation(visible = selectedReason == WithdrawState.WithdrawReason.Other) {
+    PieceVisibleAnimation(visible = selectedReason == WithdrawReason.Other) {
         PieceTextInputLong(
             value = reason,
             onValueChange = updateReason,
@@ -100,7 +104,7 @@ internal fun ColumnScope.ReasonPage(
     Spacer(modifier = modifier.weight(1f))
 
     val isNextButtonEnabled = selectedReason != null &&
-            (selectedReason != WithdrawState.WithdrawReason.Other || reason.isNotEmpty())
+            (selectedReason != WithdrawReason.Other || reason.isNotEmpty())
     PieceSolidButton(
         label = "다음",
         enabled = isNextButtonEnabled,
@@ -127,11 +131,12 @@ private fun PreviewConfirmPage() {
                 .background(PieceTheme.colors.white)
         ) {
             ReasonPage(
-                WithdrawState.WithdrawReason.Other,
+                selectedReason = WithdrawReason.Other,
                 reason = "",
-                {},
-                {},
-                {},
+                onNextClick = {},
+                onReasonsClick = {},
+                onFoundPartnerClick = {},
+                updateReason = {},
             )
         }
     }

@@ -22,7 +22,10 @@ import com.puzzle.common.ui.addFocusCleaner
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceSubBackTopBar
 import com.puzzle.designsystem.foundation.PieceTheme
+import com.puzzle.setting.graph.withdraw.bottomsheet.PartnerFoundWayBottomSheet
 import com.puzzle.setting.graph.withdraw.contract.WithdrawIntent
+import com.puzzle.setting.graph.withdraw.contract.WithdrawPage
+import com.puzzle.setting.graph.withdraw.contract.WithdrawReason
 import com.puzzle.setting.graph.withdraw.contract.WithdrawState
 import com.puzzle.setting.graph.withdraw.page.ConfirmPage
 import com.puzzle.setting.graph.withdraw.page.ReasonPage
@@ -36,6 +39,13 @@ internal fun WithdrawRoute(
     WithdrawScreen(
         state = state,
         onReasonsClick = { viewModel.onIntent(WithdrawIntent.OnReasonsClick(it)) },
+        onFoundPartnerClick = {
+            viewModel.onIntent(WithdrawIntent.OnPartnerFoundingClick({
+                PartnerFoundWayBottomSheet(
+                    onButtonClicked = { viewModel.onIntent(WithdrawIntent.OnFoundPartnerMethodClick(it)) }
+                )
+            }))
+        },
         updateReason = { viewModel.onIntent(WithdrawIntent.UpdateReason(it)) },
         onWithdrawClick = { viewModel.onIntent(WithdrawIntent.OnWithdrawClick) },
         onNextClick = { viewModel.onIntent(WithdrawIntent.OnNextClick) },
@@ -46,7 +56,8 @@ internal fun WithdrawRoute(
 @Composable
 private fun WithdrawScreen(
     state: WithdrawState,
-    onReasonsClick: (WithdrawState.WithdrawReason) -> Unit,
+    onReasonsClick: (WithdrawReason) -> Unit,
+    onFoundPartnerClick: () -> Unit,
     updateReason: (String) -> Unit,
     onWithdrawClick: () -> Unit,
     onNextClick: () -> Unit,
@@ -80,10 +91,11 @@ private fun WithdrawScreen(
             )
 
             when (it) {
-                WithdrawState.WithdrawPage.REASON -> ReasonPage(
+                WithdrawPage.REASON -> ReasonPage(
                     selectedReason = state.selectedReason,
                     reason = state.reason,
                     onReasonsClick = onReasonsClick,
+                    onFoundPartnerClick = onFoundPartnerClick,
                     updateReason = updateReason,
                     onNextClick = onNextClick,
                     modifier = Modifier
@@ -91,7 +103,7 @@ private fun WithdrawScreen(
                         .padding(horizontal = 20.dp),
                 )
 
-                WithdrawState.WithdrawPage.CONFIRM -> ConfirmPage(
+                WithdrawPage.CONFIRM -> ConfirmPage(
                     onWithdrawClick = onWithdrawClick,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -104,8 +116,8 @@ private fun WithdrawScreen(
     TrackScreenViewEvent(
         key = state.currentPage,
         screenName = when (state.currentPage) {
-            WithdrawState.WithdrawPage.REASON -> "withdrawal_reason"
-            WithdrawState.WithdrawPage.CONFIRM -> "withdrawal_confirm"
+            WithdrawPage.REASON -> "withdrawal_reason"
+            WithdrawPage.CONFIRM -> "withdrawal_confirm"
         }
     )
 }
@@ -121,6 +133,7 @@ private fun PreviewSettingScreen() {
             ),
             onReasonsClick = {},
             onWithdrawClick = {},
+            onFoundPartnerClick = {},
             onNextClick = {},
             onBackClick = {},
             updateReason = {},

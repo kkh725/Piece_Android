@@ -3,6 +3,7 @@ package com.puzzle.matching.graph.detail
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewModelScope
 import com.puzzle.common.base.BaseViewModel
+import com.puzzle.common.event.BottomSheetContent
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.suspendRunCatching
@@ -144,7 +145,7 @@ class MatchingDetailViewModel @Inject constructor(
     }
 
     private fun showBottomSheet(content: @Composable () -> Unit) {
-        eventHelper.sendEvent(PieceEvent.ShowBottomSheet(content))
+        eventHelper.sendEvent(PieceEvent.ShowBottomSheet(BottomSheetContent(content)))
     }
 
     private fun hideBottomSheet() {

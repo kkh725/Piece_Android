@@ -1,5 +1,6 @@
 package com.puzzle.presentation
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -13,12 +14,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.material.ModalBottomSheetState
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -45,14 +48,18 @@ import com.puzzle.navigation.shouldFullScreen
 import com.puzzle.navigation.shouldHideBottomBar
 import com.puzzle.presentation.navigation.AppBottomBar
 import com.puzzle.presentation.navigation.AppNavHost
+import kotlinx.coroutines.launch
 
 @Composable
 fun App(
     snackBarHostState: SnackbarHostState,
+    sheetState: ModalBottomSheetState,
     navController: NavHostController,
     currentDestination: NavDestination?,
     navigateToBottomNaviDestination: (Route) -> Unit,
 ) {
+    val scope = rememberCoroutineScope()
+
     Scaffold(
         snackbarHost = {
             PieceSnackBarHost(
@@ -102,6 +109,10 @@ fun App(
                 navController = navController,
                 modifier = contentModifier,
             )
+
+            BackHandler(sheetState.isVisible) {
+                scope.launch { sheetState.hide() }
+            }
         }
     }
 
