@@ -1,5 +1,6 @@
 package com.puzzle.piece.notification
 
+import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
@@ -88,7 +89,23 @@ class NotificationService : FirebaseMessagingService() {
     }
 
     companion object {
-        const val BACKGROUND_CHANNEL = "백그라운드 알림"
-        const val BACKGROUND_CHANNEL_DESCRIPTION = "백그라운드 알림을 관리하는 채널입니다."
+        private const val BACKGROUND_CHANNEL = "백그라운드 알림"
+        private const val BACKGROUND_CHANNEL_DESCRIPTION = "백그라운드 알림을 관리하는 채널입니다."
+
+        fun createNotificationChannel(context: Context) {
+            val channelId = BACKGROUND_CHANNEL
+            val channelName = BACKGROUND_CHANNEL
+            val channel = NotificationChannel(
+                channelId,
+                channelName,
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                description = BACKGROUND_CHANNEL_DESCRIPTION
+            }
+
+            val notificationManager =
+                context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+            notificationManager.createNotificationChannel(channel)
+        }
     }
 }
