@@ -44,7 +44,9 @@ class NotificationService : FirebaseMessagingService() {
         scope.launch {
             suspendRunCatching {
                 notificationRepository.updateDeviceToken(token)
-            }.onFailure { error -> errorHelper.sendError(error) }
+            }.onFailure { error ->
+                errorHelper.sendError(error)
+            }
         }
     }
 

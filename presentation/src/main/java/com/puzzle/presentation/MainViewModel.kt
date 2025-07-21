@@ -45,8 +45,8 @@ class MainViewModel @Inject constructor(
     private val notificationRepository: NotificationRepository,
     private val errorHelper: ErrorHelper,
     private val analyticsHelper: AnalyticsHelper,
-    internal val navigationHelper: NavigationHelper,
-    internal val eventHelper: EventHelper,
+    private val navigationHelper: NavigationHelper,
+    private val eventHelper: EventHelper,
 ) : ViewModel() {
     private val _forceUpdate = MutableStateFlow<ForceUpdate?>(null)
     val forceUpdate = _forceUpdate.asStateFlow()

@@ -24,5 +24,7 @@ android {
 }
 
 dependencies {
+    implementation(projects.core.navigation)
+
     implementation(libs.amplitude.analytics)
 }

@@ -19,18 +19,18 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavDestination
 import com.puzzle.common.ui.NoRippleInteractionSource
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.navigation.MatchingGraphBaseRoute
 import com.puzzle.navigation.ProfileGraph
 import com.puzzle.navigation.Route
 import com.puzzle.navigation.SettingGraphBaseRoute
-import com.puzzle.navigation.isRouteInHierarchy
+import com.puzzle.presentation.ui.PieceAppState
+import com.puzzle.presentation.ui.isRouteInHierarchy
 
 @Composable
 internal fun AppBottomBar(
-    currentDestination: NavDestination?,
+    appState: PieceAppState,
     navigateToBottomNaviDestination: (Route) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -82,7 +82,7 @@ internal fun AppBottomBar(
                         }
                     },
                     alwaysShowLabel = false,
-                    selected = currentDestination.isRouteInHierarchy(topLevelRoute.route),
+                    selected = appState.currentDestination.isRouteInHierarchy(topLevelRoute.route),
                     colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
                         selectedIconColor = PieceTheme.colors.primaryDefault,
                         unselectedIconColor = PieceTheme.colors.dark3,

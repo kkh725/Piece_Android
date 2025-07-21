@@ -151,7 +151,7 @@ fun Modifier.windowInsetsPadding(): Modifier = composed {
 fun Modifier.blur(
     isBlur: Boolean,
     radius: Dp = 5.dp,
-): Modifier = composed { if (isBlur) this.blur(radius) else this }
+): Modifier = if (isBlur) this.blur(radius) else this
 
 @Composable
 fun Modifier.animateScrollWhenFocus(

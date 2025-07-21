@@ -1,14 +1,12 @@
 package com.puzzle.common.event
 
-import androidx.compose.runtime.Composable
+import com.puzzle.common.ui.BottomSheetContent
 import com.puzzle.common.ui.SnackBarState
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.Channel.Factory.BUFFERED
 import kotlinx.coroutines.flow.receiveAsFlow
 import javax.inject.Inject
 import javax.inject.Singleton
-
-typealias BottomSheetComposable = @Composable (() -> Unit)
 
 @Singleton
 class EventHelper @Inject constructor() {
@@ -27,8 +25,3 @@ sealed class PieceEvent {
     data object HideBottomSheet : PieceEvent()
     data object ShowBannedDialog : PieceEvent()
 }
-
-data class BottomSheetContent(
-    val sheetContent: BottomSheetComposable,
-    val onDismiss: () -> Unit = {},
-)
