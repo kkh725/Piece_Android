@@ -1,7 +1,7 @@
 package com.puzzle.setting.graph.withdraw.contract
 
 import com.puzzle.common.base.UiIntent
-import com.puzzle.common.event.BottomSheetComposable
+import com.puzzle.common.ui.BottomSheetComposable
 
 sealed class WithdrawIntent : UiIntent {
     data class OnReasonsClick(val withdrawReason: WithdrawReason) : WithdrawIntent()

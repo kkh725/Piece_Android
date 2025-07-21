@@ -3,6 +3,10 @@ package com.puzzle.analytics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.navigation.NavController
+import androidx.navigation.NavDestination
+import androidx.navigation.NavHostController
 import com.puzzle.analytics.AnalyticsEvent.PropertiesKeys.ACTION_NAME
 import com.puzzle.analytics.AnalyticsEvent.PropertiesKeys.BUTTON_NAME
 import com.puzzle.analytics.AnalyticsEvent.PropertiesKeys.SCREEN_NAME
@@ -81,5 +85,26 @@ fun TrackScreenViewEvent(
                 ),
             ),
         )
+    }
+}
+
+@Composable
+fun TrackNavigationDestination(navController: NavHostController) {
+    val analyticsHelper = LocalAnalyticsHelper.current
+
+    LifecycleStartEffect(navController) {
+        val listener = NavController.OnDestinationChangedListener { _, destination, _ ->
+            val screenName = destination.getRouteName()
+
+            analyticsHelper.logEvent(
+                AnalyticsEvent(
+                    type = SCREEN_VIEW,
+                    properties = mutableMapOf(SCREEN_NAME to screenName)
+                )
+            )
+        }
+
+        navController.addOnDestinationChangedListener(listener)
+        onStopOrDispose { navController.removeOnDestinationChangedListener(listener) }
     }
 }

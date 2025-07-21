@@ -17,6 +17,7 @@ sealed class SnackBarState {
             val (msg, typeStr) = raw.split(DELIMITERS).let {
                 if (it.size >= 2) it[0] to it[1] else raw to TEXT_ONLY_TYPE
             }
+
             return when (typeStr) {
                 INFO_TYPE -> Info(msg)
                 MATCHING_TYPE -> Matching(msg)
@@ -30,6 +31,7 @@ sealed class SnackBarState {
                 is Info -> INFO_TYPE
                 is Matching -> MATCHING_TYPE
             }
+
             return "${state.message}${DELIMITERS}${type}"
         }
     }

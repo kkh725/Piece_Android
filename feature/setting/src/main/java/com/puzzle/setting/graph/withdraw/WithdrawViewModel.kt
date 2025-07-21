@@ -3,10 +3,10 @@ package com.puzzle.setting.graph.withdraw
 import androidx.lifecycle.viewModelScope
 import com.puzzle.analytics.AnalyticsHelper
 import com.puzzle.common.base.BaseViewModel
-import com.puzzle.common.event.BottomSheetContent
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.suspendRunCatching
+import com.puzzle.common.ui.BottomSheetContent
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.AuthRepository
 import com.puzzle.navigation.AuthGraphBaseRoute
@@ -43,7 +43,7 @@ class WithdrawViewModel @Inject constructor(
                 eventHelper.sendEvent(
                     PieceEvent.ShowBottomSheet(
                         BottomSheetContent(
-                            sheetContent = intent.content,
+                            sheetComposable = intent.content,
                             onDismiss = { selectReason(null) },
                         )
                     )

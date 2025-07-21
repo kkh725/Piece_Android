@@ -4,12 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewModelScope
 import com.puzzle.analytics.AnalyticsHelper
 import com.puzzle.common.base.BaseViewModel
-import com.puzzle.common.event.BottomSheetContent
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.suspendRunCatching
 import com.puzzle.common.toBirthDate
 import com.puzzle.common.toCompactDateString
+import com.puzzle.common.ui.BottomSheetContent
 import com.puzzle.common.ui.SnackBarState
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.error.HttpResponseException
