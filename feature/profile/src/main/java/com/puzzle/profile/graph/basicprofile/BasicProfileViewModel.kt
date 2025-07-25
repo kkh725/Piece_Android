@@ -146,6 +146,7 @@ class BasicProfileViewModel @Inject constructor(
                         else null,
                     )
                 }
+                eventHelper.sendEvent(PieceEvent.ShowSnackBar(SnackBarState.TextOnly("프로필이 수정되었어요")))
             }.onFailure {
                 setState { copy(profileScreenState = ScreenState.SAVE_FAILED) }
                 errorHelper.sendError(it)
