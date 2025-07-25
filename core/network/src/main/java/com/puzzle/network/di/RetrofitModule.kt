@@ -7,6 +7,7 @@ import com.puzzle.network.api.sse.SseClient
 import com.puzzle.network.api.sse.SseClientImpl
 import com.puzzle.network.api.sse.SseEventHandler
 import com.puzzle.network.authenticator.PieceAuthenticator
+import com.puzzle.network.calladapter.PieceCallAdapterFactory
 import com.puzzle.network.interceptor.PieceInterceptor
 import com.puzzle.network.interceptor.TokenManager
 import dagger.Module
@@ -55,9 +56,11 @@ object RetrofitModule {
     fun providesPieceApi(
         json: Json,
         okHttpClient: OkHttpClient,
+        callAdapterFactory: PieceCallAdapterFactory,
     ): PieceApi = Retrofit.Builder()
         .client(okHttpClient)
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+        .addCallAdapterFactory(callAdapterFactory)
         .baseUrl(BuildConfig.PIECE_BASE_URL)
         .build()
         .create(PieceApi::class.java)

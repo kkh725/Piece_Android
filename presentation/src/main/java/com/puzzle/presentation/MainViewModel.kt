@@ -1,5 +1,6 @@
 package com.puzzle.presentation
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.puzzle.analytics.AnalyticsHelper
@@ -64,6 +65,8 @@ class MainViewModel @Inject constructor(
 
     private fun handleError() = viewModelScope.launch {
         errorHelper.errorEvent.collect { exception ->
+            Log.d("test", exception.stackTraceToString())
+
             when (exception) {
                 is HttpResponseException -> {
                     handleHttpError(exception)
