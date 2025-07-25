@@ -186,7 +186,8 @@ internal fun MatchingUserScreen(
                         .verticalScrollbar(
                             state = listState,
                             color = PieceTheme.colors.light2
-                        ),
+                        )
+                        .padding(bottom = 20.dp),
                 ) {
                     items(items = matchInfo.matchedValueList) { value -> ValueTag(value) }
 
@@ -216,9 +217,7 @@ internal fun MatchingUserScreen(
                             else -> showDialog()
                         }
                     },
-                    modifier = Modifier
-                        .padding(top = 16.dp)
-                        .fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }

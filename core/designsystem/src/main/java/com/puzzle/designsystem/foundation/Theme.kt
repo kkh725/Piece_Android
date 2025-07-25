@@ -13,10 +13,7 @@ private val LocalTypography = staticCompositionLocalOf {
 }
 
 @Composable
-fun PieceTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    content: @Composable () -> Unit
-) {
+fun PieceTheme(content: @Composable () -> Unit) {
     CompositionLocalProvider(content = content)
 }
 

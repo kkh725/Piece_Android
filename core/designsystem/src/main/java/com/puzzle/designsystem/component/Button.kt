@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -89,7 +90,7 @@ fun PieceOutlinedButton(
         ),
         contentPadding = PaddingValues(vertical = 14.dp),
         modifier = modifier
-            .height(52.dp)
+            .heightIn(min = 52.dp)
             .widthIn(min = 100.dp),
     ) {
         Text(
@@ -117,7 +118,7 @@ fun PieceSubButton(
             disabledContentColor = PieceTheme.colors.dark2,
         ),
         modifier = modifier
-            .height(52.dp)
+            .heightIn(min = 52.dp)
             .widthIn(min = 100.dp),
     ) {
         Text(
@@ -231,7 +232,7 @@ fun PieceRoundingSolidButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(46.dp),
+        shape = RoundedCornerShape(8.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = PieceTheme.colors.primaryDefault,
             contentColor = PieceTheme.colors.white,
@@ -261,7 +262,7 @@ fun PieceRoundingOutlinedButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(46.dp),
+        shape = RoundedCornerShape(8.dp),
         border = BorderStroke(width = 1.dp, color = PieceTheme.colors.primaryDefault),
         colors = ButtonDefaults.buttonColors(
             containerColor = PieceTheme.colors.white,

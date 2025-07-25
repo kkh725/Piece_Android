@@ -131,7 +131,7 @@ internal fun MatchingScreen(
                                 .clickable { onNotificationClick() },
                         )
                     },
-                    modifier = Modifier.padding(bottom = 20.dp),
+                    modifier = Modifier.padding(bottom = 16.dp),
                 )
             }
 
@@ -151,7 +151,7 @@ internal fun MatchingScreen(
                         )
                     },
                     onStoreClick = { onStoreClick() },
-                    modifier = Modifier.padding(bottom = 20.dp),
+                    modifier = Modifier.padding(bottom = 16.dp),
                 )
             }
         }

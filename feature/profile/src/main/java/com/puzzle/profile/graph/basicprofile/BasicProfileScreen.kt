@@ -82,6 +82,7 @@ import com.puzzle.profile.ui.NickNameGuide
 import com.puzzle.profile.ui.bottomsheet.ContactBottomSheet
 import com.puzzle.profile.ui.bottomsheet.JobBottomSheet
 import com.puzzle.profile.ui.bottomsheet.LocationBottomSheet
+import com.puzzle.profile.ui.dialog.ConfirmChangeImageDialog
 import com.puzzle.profile.ui.dialog.ConfirmExitDialog
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -964,7 +965,6 @@ private fun PhotoContent(
     modifier: Modifier = Modifier,
 ) {
     val isSaveFailed: Boolean = imageUrlInputState == InputState.WARNING && imageUrl.isEmpty()
-
     val galleryPermissions = rememberMultiplePermissionsState(
         listOfNotNull(
             if (SDK_INT < 33) READ_EXTERNAL_STORAGE else READ_MEDIA_IMAGES,
@@ -1003,6 +1003,24 @@ private fun PhotoContent(
         }
     )
 
+    var isShowConfirmImageDialog by remember { mutableStateOf(false) }
+    if (isShowConfirmImageDialog) {
+        ConfirmChangeImageDialog(
+            onExitClick = { isShowConfirmImageDialog = false },
+            onEditClick = {
+                isShowConfirmImageDialog = false
+
+                if (hasGalleryPermission) {
+                    singlePhotoPickerLauncher.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    )
+                } else {
+                    galleryPermissions.launchMultiplePermissionRequest()
+                }
+            },
+        )
+    }
+
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier.fillMaxWidth()
@@ -1012,15 +1030,7 @@ private fun PhotoContent(
                 .throttledClickable(
                     throttleTime = 2000L,
                     enabled = pendingImageUrl == null,
-                ) {
-                    if (hasGalleryPermission) {
-                        singlePhotoPickerLauncher.launch(
-                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                        )
-                    } else {
-                        galleryPermissions.launchMultiplePermissionRequest()
-                    }
-                }
+                ) { isShowConfirmImageDialog = true }
                 .clip(RoundedCornerShape(20.dp)),
         ) {
             PieceImage(
