@@ -94,14 +94,16 @@ internal fun MatchingWaitingScreen(
                     .padding(bottom = 14.dp),
             )
 
-            Spacer(modifier = Modifier.weight(1f))
+            Spacer(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(bottom = 20.dp),
+            )
 
             PieceSolidButton(
                 label = stringResource(R.string.check_my_profile),
                 onClick = onCheckMyProfileClick,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 20.dp),
+                modifier = Modifier.fillMaxWidth(),
             )
         }
     }
