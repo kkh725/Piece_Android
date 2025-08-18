@@ -7,6 +7,7 @@ import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.suspendRunCatching
 import com.puzzle.common.ui.BottomSheetContent
+import com.puzzle.common.ui.SnackBarState
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.MatchingRepository
 import com.puzzle.matching.graph.detail.contract.MatchingDetailIntent
@@ -84,6 +85,10 @@ class MatchingDetailViewModel @Inject constructor(
         suspendRunCatching {
             matchingRepository.refuseMatch()
         }.onSuccess {
+            eventHelper.sendEvent(
+                PieceEvent.ShowSnackBar(SnackBarState.Matching("인연을 거절했어요"))
+            )
+
             navigationHelper.navigate(
                 NavigationEvent.To(
                     route = MatchingGraph.MatchingRoute,
