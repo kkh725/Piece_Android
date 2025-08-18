@@ -117,7 +117,7 @@ class MatchingViewModel @Inject constructor(
             MatchStatus.BEFORE_OPEN -> {
                 if (isNewMatching()) {
                     eventHelper.sendEvent(
-                        PieceEvent.ShowSnackBar(SnackBarState.Matching("새로운 매칭 조각이 도착했어요"))
+                        PieceEvent.ShowSnackBar(SnackBarState.Matching("새로운 인연이 도착했어요"))
                     )
                 }
             }
@@ -174,7 +174,7 @@ class MatchingViewModel @Inject constructor(
             setState { copy(matchInfo = matchInfo?.copy(matchStatus = MatchStatus.RESPONDED)) }
 
             eventHelper.sendEvent(
-                PieceEvent.ShowSnackBar(SnackBarState.Matching("매칭을 수락했습니다"))
+                PieceEvent.ShowSnackBar(SnackBarState.Matching("인연을 수락했어요"))
             )
         }.onFailure { errorHelper.sendError(it) }
     }
