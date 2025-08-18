@@ -45,11 +45,8 @@ internal fun ValuePickPage(
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
-
     val valuePickHeaderHeight = 104.dp
-
     val valuePickHeaderHeightPx = with(density) { valuePickHeaderHeight.roundToPx() }
-
     val connection = remember(valuePickHeaderHeightPx) {
         NestedScrollConnection(valuePickHeaderHeightPx)
     }

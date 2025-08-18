@@ -143,13 +143,14 @@ private fun SettingScreen(
         HorizontalDivider(
             color = PieceTheme.colors.light2,
             thickness = 1.dp,
-            modifier = Modifier.padding(bottom = 16.dp),
+            modifier = Modifier.padding(top = 16.dp),
         )
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
+                .padding(top = 16.dp)
                 .padding(horizontal = 20.dp),
         ) {
             NotificationBody(

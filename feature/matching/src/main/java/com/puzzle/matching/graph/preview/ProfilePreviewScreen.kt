@@ -101,7 +101,6 @@ private fun ProfilePreviewScreen(
             currentPage = currentPage,
             modifier = Modifier
                 .fillMaxSize()
-                .statusBarsPadding()
                 .padding(
                     top = topBarHeight,
                     bottom = bottomBarHeight,
@@ -114,7 +113,6 @@ private fun ProfilePreviewScreen(
             onCloseClick = onCloseClick,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(topBarHeight)
                 .align(Alignment.TopCenter)
                 .then(
                     if (currentPage != ProfilePreviewState.Page.BasicInfoPage) {
