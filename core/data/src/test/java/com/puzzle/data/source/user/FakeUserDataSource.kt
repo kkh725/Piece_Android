@@ -18,7 +18,6 @@ class FakeUserDataSource : UserDataSource {
     override suspend fun getSettingsInfo(): GetSettingInfoResponse = throw NotImplementedError()
     override suspend fun getRejectReason(): GetRejectReasonResponse = throw NotImplementedError()
     override suspend fun updatePushNotification(toggle: Boolean) {}
-    override suspend fun updateMatchNotification(toggle: Boolean) {}
     override suspend fun updateBlockAcquaintances(toggle: Boolean) {}
 
     companion object {

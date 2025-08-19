@@ -44,7 +44,6 @@ class SettingViewModel @Inject constructor(
                     copy(
                         isContactBlocked = it.isAcquaintanceBlockEnabled,
                         isPushNotificationEnabled = it.isNotificationEnabled,
-                        isMatchingNotificationEnabled = it.isMatchNotificationEnabled,
                     )
                 }
             }.onFailure { errorBus.sendError(it) }
@@ -85,7 +84,6 @@ class SettingViewModel @Inject constructor(
             )
 
             SettingIntent.UpdateBlockAcquaintances -> updateBlockAcquaintances()
-            SettingIntent.UpdateMatchNotification -> updateMatchNotification()
             SettingIntent.UpdatePushNotification -> updatePushNotification()
             is SettingIntent.OnRefreshClick -> blockContacts(intent.phoneNumbers)
         }
@@ -128,16 +126,6 @@ class SettingViewModel @Inject constructor(
         }.onFailure {
             errorBus.sendError(it)
         }.also { setState { copy(isLoadingContactsBlocked = false) } }
-    }
-
-    private fun updateMatchNotification() {
-        viewModelScope.launch {
-            suspendRunCatching {
-                userRepository.updateMatchNotification(!currentState.isMatchingNotificationEnabled)
-            }.onSuccess {
-                setState { copy(isMatchingNotificationEnabled = !currentState.isMatchingNotificationEnabled) }
-            }.onFailure { errorBus.sendError(it) }
-        }
     }
 
     private fun updatePushNotification() {

@@ -93,7 +93,6 @@ internal fun SettingRoute(
         onTermsOfUseClick = { viewModel.onIntent(SettingIntent.OnTermsOfUseClick) },
         onInquiryClick = { viewModel.onIntent(SettingIntent.OnInquiryClick) },
         onUpdatePushNotification = { viewModel.onIntent(SettingIntent.UpdatePushNotification) },
-        onUpdateMatchNotification = { viewModel.onIntent(SettingIntent.UpdateMatchNotification) },
         onUpdateBlockAcquaintances = { viewModel.onIntent(SettingIntent.UpdateBlockAcquaintances) },
         onRefreshClick = {
             val phoneNumbers = readContactPhoneNumbers(context)
@@ -112,7 +111,6 @@ private fun SettingScreen(
     onTermsOfUseClick: () -> Unit,
     onInquiryClick: () -> Unit,
     onUpdatePushNotification: () -> Unit,
-    onUpdateMatchNotification: () -> Unit,
     onUpdateBlockAcquaintances: () -> Unit,
     onRefreshClick: () -> Unit,
 ) {
@@ -154,9 +152,7 @@ private fun SettingScreen(
                 .padding(horizontal = 20.dp),
         ) {
             NotificationBody(
-                isMatchingNotificationEnabled = state.isMatchingNotificationEnabled,
                 isPushNotificationEnabled = state.isPushNotificationEnabled,
-                onMatchingNotificationCheckedChange = onUpdateMatchNotification,
                 onPushNotificationCheckedChange = onUpdatePushNotification,
             )
 
@@ -196,9 +192,7 @@ private fun SettingScreen(
 
 @Composable
 private fun NotificationBody(
-    isMatchingNotificationEnabled: Boolean,
     isPushNotificationEnabled: Boolean,
-    onMatchingNotificationCheckedChange: () -> Unit,
     onPushNotificationCheckedChange: () -> Unit,
 ) {
     val notificationPermission =
@@ -215,31 +209,6 @@ private fun NotificationBody(
         color = PieceTheme.colors.dark2,
         modifier = Modifier.padding(bottom = 8.dp),
     )
-
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 17.dp),
-    ) {
-        Text(
-            text = stringResource(R.string.setting_match_notification),
-            style = PieceTheme.typography.headingSSB,
-            color = PieceTheme.colors.dark1,
-            modifier = Modifier.weight(1f),
-        )
-
-        PieceToggle(
-            checked = isPermissionGranted && isMatchingNotificationEnabled,
-            onCheckedChange = {
-                if (isPermissionGranted) {
-                    onMatchingNotificationCheckedChange()
-                } else {
-                    handlePermission(context, notificationPermission)
-                }
-            }
-        )
-    }
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -613,7 +582,6 @@ private fun PreviewSettingScreen() {
             state = SettingState(
                 oAuthProvider = OAuthProvider.KAKAO,
                 email = "example@kakao.com",
-                isMatchingNotificationEnabled = true,
                 isPushNotificationEnabled = false,
                 isContactBlocked = true,
                 lastRefreshTime = "MM월 DD일 오전 00:00",
@@ -626,7 +594,6 @@ private fun PreviewSettingScreen() {
             onTermsOfUseClick = {},
             onInquiryClick = {},
             onUpdatePushNotification = {},
-            onUpdateMatchNotification = {},
             onUpdateBlockAcquaintances = {},
             onRefreshClick = {},
         )
