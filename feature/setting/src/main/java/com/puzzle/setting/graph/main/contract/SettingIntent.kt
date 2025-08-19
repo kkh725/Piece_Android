@@ -10,7 +10,6 @@ sealed class SettingIntent : UiIntent {
     data object OnTermsOfUseClick : SettingIntent()
     data object OnInquiryClick : SettingIntent()
     data object UpdatePushNotification : SettingIntent()
-    data object UpdateMatchNotification : SettingIntent()
     data object UpdateBlockAcquaintances : SettingIntent()
     data class OnRefreshClick(val phoneNumbers: List<String>) : SettingIntent()
 }

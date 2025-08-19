@@ -23,9 +23,6 @@ class UserDataSourceImpl @Inject constructor(
     override suspend fun updatePushNotification(toggle: Boolean) =
         pieceApi.updatePushNotification(UpdateSettingRequest(toggle)).unwrapData()
 
-    override suspend fun updateMatchNotification(toggle: Boolean) =
-        pieceApi.updateMatchNotification(UpdateSettingRequest(toggle)).unwrapData()
-
     override suspend fun updateBlockAcquaintances(toggle: Boolean) =
         pieceApi.updateBlockAcquaintances(UpdateSettingRequest(toggle)).unwrapData()
 

@@ -161,9 +161,6 @@ interface PieceApi {
     @PUT("/api/settings/notification")
     suspend fun updatePushNotification(@Body updateSettingRequest: UpdateSettingRequest): ApiResponse<Unit>
 
-    @PUT("/api/settings/notification/match")
-    suspend fun updateMatchNotification(@Body updateSettingRequest: UpdateSettingRequest): ApiResponse<Unit>
-
     @PUT("/api/settings/block/acquaintance")
     suspend fun updateBlockAcquaintances(@Body updateSettingRequest: UpdateSettingRequest): ApiResponse<Unit>
 

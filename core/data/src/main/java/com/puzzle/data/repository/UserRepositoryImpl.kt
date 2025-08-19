@@ -58,9 +58,6 @@ class UserRepositoryImpl @Inject constructor(
     override suspend fun updatePushNotification(toggle: Boolean) =
         userDataSource.updatePushNotification(toggle)
 
-    override suspend fun updateMatchNotification(toggle: Boolean) =
-        userDataSource.updateMatchNotification(toggle)
-
     override suspend fun updateBlockAcquaintances(toggle: Boolean) =
         userDataSource.updateBlockAcquaintances(toggle)
 }

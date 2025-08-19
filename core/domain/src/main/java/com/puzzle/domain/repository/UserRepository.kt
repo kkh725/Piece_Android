@@ -14,6 +14,5 @@ interface UserRepository {
     suspend fun getBlockSyncTime(): LocalDateTime
     suspend fun getUserInfo(): UserInfo
     suspend fun updatePushNotification(toggle: Boolean)
-    suspend fun updateMatchNotification(toggle: Boolean)
     suspend fun updateBlockAcquaintances(toggle: Boolean)
 }
