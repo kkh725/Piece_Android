@@ -125,7 +125,11 @@ class MatchingViewModel @Inject constructor(
             else -> Unit
         }
 
-        matchingRepository.getOpponentProfile()
+        suspendRunCatching {
+            matchingRepository.getOpponentProfile()
+        }.onFailure {
+            errorHelper.sendError(it)
+        }
         startTimer()
     }.onFailure {
         if (it is HttpResponseException) {

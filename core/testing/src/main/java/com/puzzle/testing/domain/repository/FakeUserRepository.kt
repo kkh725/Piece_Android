@@ -55,6 +55,5 @@ class FakeUserRepository : UserRepository {
     }
 
     override suspend fun updatePushNotification(toggle: Boolean) {}
-    override suspend fun updateMatchNotification(toggle: Boolean) {}
     override suspend fun updateBlockAcquaintances(toggle: Boolean) {}
 }
