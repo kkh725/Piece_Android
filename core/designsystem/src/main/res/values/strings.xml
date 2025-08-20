@@ -48,7 +48,7 @@
     <string name="same_value_as_me">나와 같은 가치관</string>
     <string name="accept_matching">인연 수락하기</string>
     <string name="refuse_matching">인연 거절하기</string>
-    <string name="check_matching_pieces">매칭 조각 확인하기</string>
+    <string name="check_matching_pieces">인연 확인하기</string>
     <string name="check_my_profile">내 프로필 확인하기</string>
     <string name="responded">응답 완료</string>
     <string name="matched">매칭 완료</string>
