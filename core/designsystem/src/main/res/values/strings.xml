@@ -44,14 +44,14 @@
     <string name="matching_pending_subtext">작성 후 24시간 이내에 심사가 진행돼요.\n푸쉬 알림을 켜면 결과를 빠르게 확인할 수 있어요.</string>
     <string name="matching_refuse_subtext">매칭을 거절하면 이후에 되돌릴 수 없으니\n신중히 선택해 주세요.</string>
     <string name="matching_accept_subtext">서로 수락하면, 연락처가 공개돼요.</string>
-    <string name="check_the_matching_pieces">매칭 조각을 확인해주세요!</string>
+    <string name="check_the_matching_pieces">인연을 확인해주세요!</string>
     <string name="same_value_as_me">나와 같은 가치관</string>
     <string name="accept_matching">인연 수락하기</string>
     <string name="refuse_matching">인연 거절하기</string>
     <string name="check_matching_pieces">인연 확인하기</string>
     <string name="check_my_profile">내 프로필 확인하기</string>
     <string name="responded">응답 완료</string>
-    <string name="matched">매칭 완료</string>
+    <string name="matched">만남 시작</string>
     <string name="green_light">그린라이트</string>
     <string name="precious_connection_start">소중한 인연이 시작되기까지 </string>
     <string name="time_remaining"> 남았어요</string>
