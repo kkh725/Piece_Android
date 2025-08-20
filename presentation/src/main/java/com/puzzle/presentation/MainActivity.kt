@@ -44,6 +44,7 @@ import com.puzzle.navigation.Route
 import com.puzzle.navigation.SettingGraph
 import com.puzzle.presentation.dialog.BannedDialog
 import com.puzzle.presentation.network.NetworkMonitor
+import com.puzzle.presentation.notification.NotificationType
 import com.puzzle.presentation.ui.PieceApp
 import com.puzzle.presentation.ui.PieceAppState
 import com.puzzle.presentation.ui.rememberPieceAppState
@@ -151,7 +152,12 @@ class MainActivity : ComponentActivity() {
     private fun handleNotificationIntent(intent: Intent?) {
         intent?.getStringExtra(NOTIFCATION_ID)?.let { notificationId ->
             viewModel.readNotification(notificationId.toIntOrNull() ?: return@let)
-            navigationHelper.navigate(To(MatchingGraph.MatchingRoute))
+
+            // 우선은 모두 매칭 화면으로 네비게이션
+            val notificationType = NotificationType.create(notificationId)
+            when (notificationType) {
+                else -> navigationHelper.navigate(To(MatchingGraph.MatchingRoute))
+            }
         }
     }
 
