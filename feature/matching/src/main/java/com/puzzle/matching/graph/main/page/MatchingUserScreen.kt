@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.puzzle.analytics.LocalAnalyticsHelper
 import com.puzzle.common.ui.clickable
 import com.puzzle.common.ui.verticalScrollbar
 import com.puzzle.designsystem.R
@@ -54,6 +55,7 @@ internal fun MatchingUserScreen(
     onMatchingDetailClick: () -> Unit,
     showDialog: () -> Unit,
 ) {
+    val analyticsHelper = LocalAnalyticsHelper.current
     val listState = rememberLazyListState()
 
     Column(modifier = Modifier.semantics { contentDescription = "UserScreen" }) {
@@ -96,6 +98,11 @@ internal fun MatchingUserScreen(
                             BEFORE_OPEN -> onButtonClick()
                             else -> onMatchingDetailClick()
                         }
+
+                        analyticsHelper.trackClickEvent(
+                            screenName = "match_main_home",
+                            buttonName = "userDescription",
+                        )
                     },
             ) {
                 Text(
@@ -212,7 +219,14 @@ internal fun MatchingUserScreen(
                     enabled = matchInfo.matchStatus != RESPONDED,
                     onClick = {
                         when (matchInfo.matchStatus) {
-                            BEFORE_OPEN -> onButtonClick()
+                            BEFORE_OPEN -> {
+                                analyticsHelper.trackClickEvent(
+                                    screenName = "match_main_home",
+                                    buttonName = "checkRelationShip",
+                                )
+                                onButtonClick()
+                            }
+
                             MATCHED -> onButtonClick()
                             else -> showDialog()
                         }
