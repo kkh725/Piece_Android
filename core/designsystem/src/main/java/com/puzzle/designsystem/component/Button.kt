@@ -232,7 +232,7 @@ fun PieceRoundingSolidButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(46.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = PieceTheme.colors.primaryDefault,
             contentColor = PieceTheme.colors.white,
