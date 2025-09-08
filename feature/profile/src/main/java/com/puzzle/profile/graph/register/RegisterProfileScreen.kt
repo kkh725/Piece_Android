@@ -291,8 +291,8 @@ private fun RegisterProfileScreen(
         key = state.currentPage,
         screenName = when (state.currentPage) {
             RegisterProfileState.Page.BASIC_PROFILE -> "basic_info_main"
-            RegisterProfileState.Page.VALUE_PICK -> "value_pick_input"
             RegisterProfileState.Page.VALUE_TALK -> "value_talk_input"
+            RegisterProfileState.Page.VALUE_PICK -> "value_pick_input"
             RegisterProfileState.Page.AI_LOADING -> "profile_ai_loading"
             RegisterProfileState.Page.COMPLETE -> "profile_complete"
         }

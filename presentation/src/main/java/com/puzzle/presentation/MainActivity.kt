@@ -91,14 +91,13 @@ class MainActivity : ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
         setContent {
-            val forceUpdate by viewModel.forceUpdate.collectAsStateWithLifecycle()
-            val userRole by viewModel.userRole.collectAsStateWithLifecycle()
+            CompositionLocalProvider(LocalAnalyticsHelper provides analyticsHelper) {
+                val forceUpdate by viewModel.forceUpdate.collectAsStateWithLifecycle()
+                val userRole by viewModel.userRole.collectAsStateWithLifecycle()
+                val snackBarHostState = remember { SnackbarHostState() }
+                val appState = rememberPieceAppState(networkMonitor = networkMonitor)
 
-            val snackBarHostState = remember { SnackbarHostState() }
-            val appState = rememberPieceAppState(networkMonitor = networkMonitor)
-
-            PieceTheme {
-                CompositionLocalProvider(LocalAnalyticsHelper provides analyticsHelper) {
+                PieceTheme {
                     PieceApp(
                         appState = appState,
                         forceUpdate = forceUpdate,
@@ -134,12 +133,12 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                 }
-            }
 
-            HandleSideEffects(
-                appState = appState,
-                snackBarHostState = snackBarHostState,
-            )
+                HandleSideEffects(
+                    appState = appState,
+                    snackBarHostState = snackBarHostState,
+                )
+            }
         }
     }
 
