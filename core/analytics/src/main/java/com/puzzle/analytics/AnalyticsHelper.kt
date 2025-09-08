@@ -5,7 +5,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.navigation.NavController
-import androidx.navigation.NavDestination
 import androidx.navigation.NavHostController
 import com.puzzle.analytics.AnalyticsEvent.PropertiesKeys.ACTION_NAME
 import com.puzzle.analytics.AnalyticsEvent.PropertiesKeys.BUTTON_NAME
