@@ -54,7 +54,7 @@ fun PieceApp(
 ) {
     val scope = rememberCoroutineScope()
 
-    DebugDrawer {
+    DebugDrawer(navController = appState.navController) {
         PieceModalBottomSheet(bottomSheetState = appState.bottomSheetState) {
             Scaffold(
                 snackbarHost = {

@@ -19,4 +19,6 @@ android {
 dependencies {
     implementation(projects.core.designsystem)
     implementation(projects.core.commonUi)
+    implementation(projects.core.analytics)
+    implementation(projects.core.navigation)
 }

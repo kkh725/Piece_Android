@@ -281,6 +281,5 @@ class MainActivity : ComponentActivity() {
     companion object {
         private const val NOTIFCATION_ID = "notificationId"
         private const val NOTIFCATION_TYPE = "notificationType"
-        private const val BLOCK_SCREENSHOT_BUILD_TYPE = "release"
     }
 }
