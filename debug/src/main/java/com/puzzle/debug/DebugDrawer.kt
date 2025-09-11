@@ -1,4 +1,4 @@
-package com.puzzle.presentation.debug
+package com.puzzle.debug
 
 import android.content.Context
 import android.hardware.Sensor
