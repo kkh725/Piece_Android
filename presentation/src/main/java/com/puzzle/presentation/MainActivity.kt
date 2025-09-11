@@ -13,6 +13,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -28,6 +29,7 @@ import com.puzzle.common.event.PieceEvent.ShowBannedDialog
 import com.puzzle.common.event.PieceEvent.ShowBottomSheet
 import com.puzzle.common.event.PieceEvent.ShowSnackBar
 import com.puzzle.common.ui.SnackBarState
+import com.puzzle.common.ui.isRelease
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.user.UserRole
@@ -92,6 +94,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             CompositionLocalProvider(LocalAnalyticsHelper provides analyticsHelper) {
+                val scope = rememberCoroutineScope()
                 val forceUpdate by viewModel.forceUpdate.collectAsStateWithLifecycle()
                 val userRole by viewModel.userRole.collectAsStateWithLifecycle()
                 val snackBarHostState = remember { SnackbarHostState() }
@@ -267,9 +270,9 @@ class MainActivity : ComponentActivity() {
 
     private fun blockScreenShot() {
         // 디버그, QA 모드에서는 스크린샷을 허용합니다
-        if (BuildConfig.BUILD_TYPE == BLOCK_SCREENSHOT_BUILD_TYPE) {
-            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        }
+        if (!isRelease()) return
+
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }
 
     private fun isPendingUser(bottomBarDestination: Route, userRole: UserRole): Boolean =
