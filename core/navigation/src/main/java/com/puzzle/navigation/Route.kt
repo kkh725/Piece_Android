@@ -86,3 +86,6 @@ data object NotificationRoute : Route
 
 @Serializable
 data object StoreRoute : Route
+
+@Serializable
+data object AnalyticsRoute : Route

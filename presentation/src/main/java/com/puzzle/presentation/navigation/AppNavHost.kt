@@ -7,6 +7,7 @@ import androidx.navigation.compose.NavHost
 import com.puzzle.auth.navigation.authNavGraph
 import com.puzzle.common.ui.pieceEnterTransitionAnimation
 import com.puzzle.common.ui.pieceExitTransitionAnimation
+import com.puzzle.debug.analyticsNavigation
 import com.puzzle.matching.navigation.matchingNavGraph
 import com.puzzle.navigation.AuthGraphBaseRoute
 import com.puzzle.notification.navigation.notificationNavigation
@@ -32,5 +33,6 @@ fun AppNavHost(
         profileNavGraph()
         settingNavGraph()
         notificationNavigation()
+        analyticsNavigation()
     }
 }

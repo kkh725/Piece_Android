@@ -10,4 +10,8 @@ android {
         release { consumerProguardFiles("consumer-rules.pro") }
         getByName("qa") { consumerProguardFiles("consumer-rules.pro") }
     }
+
+    buildFeatures {
+        buildConfig = true
+    }
 }

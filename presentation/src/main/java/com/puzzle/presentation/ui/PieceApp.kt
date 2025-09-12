@@ -29,6 +29,7 @@ import com.puzzle.common.ui.LocalSystemBarState
 import com.puzzle.common.ui.NavigationBarColor
 import com.puzzle.common.ui.PieceBottomBarAnimation
 import com.puzzle.common.ui.StatusBarColor
+import com.puzzle.debug.DebugDrawer
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceModalBottomSheet
 import com.puzzle.designsystem.component.PieceSnackBar
@@ -53,65 +54,67 @@ fun PieceApp(
 ) {
     val scope = rememberCoroutineScope()
 
-    PieceModalBottomSheet(bottomSheetState = appState.bottomSheetState) {
-        Scaffold(
-            snackbarHost = {
-                PieceSnackBarHost(
-                    hostState = snackBarHostState,
-                    snackbar = { snackBarData -> PieceSnackBar(snackBarData) },
+    DebugDrawer(navController = appState.navController) {
+        PieceModalBottomSheet(bottomSheetState = appState.bottomSheetState) {
+            Scaffold(
+                snackbarHost = {
+                    PieceSnackBarHost(
+                        hostState = snackBarHostState,
+                        snackbar = { snackBarData -> PieceSnackBar(snackBarData) },
+                    )
+                },
+                containerColor = PieceTheme.colors.white,
+                bottomBar = {
+                    PieceBottomBarAnimation(
+                        visible = !appState.shouldHideBottomBar,
+                        modifier = Modifier.navigationBarsPadding(),
+                    ) {
+                        AppBottomBar(
+                            appState = appState,
+                            navigateToBottomNaviDestination = navigateToBottomNaviDestination,
+                        )
+                    }
+                },
+                floatingActionButton = {
+                    if (!appState.shouldHideBottomBar) {
+                        PieceTopShadowFab(
+                            onClick = { navigateToBottomNaviDestination(MatchingGraphBaseRoute) },
+                            iconResId = R.drawable.ic_matching,
+                        )
+                    }
+                },
+                floatingActionButtonPosition = FabPosition.Center,
+            ) { innerPadding ->
+                val isFullScreen = appState.shouldFullScreen
+                val topPadding by animateDpAsState(
+                    targetValue = if (isFullScreen) 0.dp else innerPadding.calculateTopPadding(),
+                    label = "topPadding",
                 )
-            },
-            containerColor = PieceTheme.colors.white,
-            bottomBar = {
-                PieceBottomBarAnimation(
-                    visible = !appState.shouldHideBottomBar,
-                    modifier = Modifier.navigationBarsPadding(),
-                ) {
-                    AppBottomBar(
-                        appState = appState,
-                        navigateToBottomNaviDestination = navigateToBottomNaviDestination,
-                    )
-                }
-            },
-            floatingActionButton = {
-                if (!appState.shouldHideBottomBar) {
-                    PieceTopShadowFab(
-                        onClick = { navigateToBottomNaviDestination(MatchingGraphBaseRoute) },
-                        iconResId = R.drawable.ic_matching,
-                    )
-                }
-            },
-            floatingActionButtonPosition = FabPosition.Center,
-        ) { innerPadding ->
-            val isFullScreen = appState.shouldFullScreen
-            val topPadding by animateDpAsState(
-                targetValue = if (isFullScreen) 0.dp else innerPadding.calculateTopPadding(),
-                label = "topPadding",
-            )
-            val bottomPadding by animateDpAsState(
-                targetValue = if (isFullScreen) 0.dp else innerPadding.calculateBottomPadding(),
-                label = "bottomPadding"
-            )
-            val contentModifier = Modifier.padding(
-                top = topPadding,
-                bottom = bottomPadding
-            )
-
-            EdgeToEdgeContent {
-                AppNavHost(
-                    navController = appState.navController,
-                    modifier = contentModifier,
+                val bottomPadding by animateDpAsState(
+                    targetValue = if (isFullScreen) 0.dp else innerPadding.calculateBottomPadding(),
+                    label = "bottomPadding"
+                )
+                val contentModifier = Modifier.padding(
+                    top = topPadding,
+                    bottom = bottomPadding
                 )
 
-                BackHandler(appState.bottomSheetState.isVisible) {
-                    scope.launch { appState.bottomSheetState.hide() }
+                EdgeToEdgeContent {
+                    AppNavHost(
+                        navController = appState.navController,
+                        modifier = contentModifier,
+                    )
+
+                    BackHandler(appState.bottomSheetState.isVisible) {
+                        scope.launch { appState.bottomSheetState.hide() }
+                    }
                 }
             }
-        }
 
-        NetworkScreen(appState.networkState)
-        ForceUpdateDialog(forceUpdate)
-        SetSystemBarColor(appState)
+            NetworkScreen(appState.networkState)
+            ForceUpdateDialog(forceUpdate)
+            SetSystemBarColor(appState)
+        }
     }
 }
 

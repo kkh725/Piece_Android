@@ -94,13 +94,14 @@ fun TrackNavigationDestination(navController: NavHostController) {
     LifecycleStartEffect(navController) {
         val listener = NavController.OnDestinationChangedListener { _, destination, _ ->
             val screenName = destination.getRouteName()
-
-            analyticsHelper.logEvent(
-                AnalyticsEvent(
-                    type = SCREEN_VIEW,
-                    properties = mutableMapOf(SCREEN_NAME to screenName)
+            if (screenName != null) {
+                analyticsHelper.logEvent(
+                    AnalyticsEvent(
+                        type = SCREEN_VIEW,
+                        properties = mutableMapOf(SCREEN_NAME to screenName)
+                    )
                 )
-            )
+            }
         }
 
         navController.addOnDestinationChangedListener(listener)

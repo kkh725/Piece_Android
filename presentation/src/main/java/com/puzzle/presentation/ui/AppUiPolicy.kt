@@ -1,5 +1,6 @@
 package com.puzzle.presentation.ui
 
+import com.puzzle.navigation.AnalyticsRoute
 import com.puzzle.navigation.AuthGraphBaseRoute
 import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.NotificationRoute
@@ -27,6 +28,7 @@ object AppUiPolicy {
         SettingGraph.WebViewRoute::class,
         NotificationRoute::class,
         StoreRoute::class,
+        AnalyticsRoute::class,
     )
 
     val fullScreenRoutes = setOf(
