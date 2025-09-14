@@ -143,5 +143,5 @@ internal fun JobBottomSheet(
         )
     }
 
-    TrackScreenViewEvent(screenName = "basic_info_job_bottonsheet")
+    TrackScreenViewEvent(screenName = "basic_info_job_bottomsheet")
 }

@@ -44,5 +44,5 @@ internal fun AcceptMatchingDialog(
         onDismissRequest = onDismissRequest,
     )
 
-    TrackScreenViewEvent(screenName = "match_main_accpet_popup")
+    TrackScreenViewEvent(screenName = "match_main_accept_popup")
 }

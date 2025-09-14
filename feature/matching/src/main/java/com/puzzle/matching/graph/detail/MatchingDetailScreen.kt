@@ -121,6 +121,11 @@ internal fun MatchingDetailScreen(
             DialogType.PROFILE_IMAGE_DETAIL -> ProfileImageDialog(
                 imageUri = state.profile?.imageUrl.orEmpty(),
                 matchStatus = state.matchStatus,
+                entryRoute = when (state.currentPage) {
+                    MatchingDetailPage.BasicInfoPage -> "basic_profile"
+                    MatchingDetailPage.ValuePickPage -> "value_pick"
+                    MatchingDetailPage.ValueTalkPage -> "value_talk"
+                },
                 onDismissRequest = { isShowDialog = false },
                 onApproveClick = { dialogType = DialogType.ACCEPT_MATCHING }
             )

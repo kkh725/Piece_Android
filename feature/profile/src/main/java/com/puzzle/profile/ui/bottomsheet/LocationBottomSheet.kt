@@ -73,5 +73,5 @@ internal fun LocationBottomSheet(
         )
     }
 
-    TrackScreenViewEvent(screenName = "basic_info_region_bottonsheet")
+    TrackScreenViewEvent(screenName = "basic_info_region_bottomsheet")
 }

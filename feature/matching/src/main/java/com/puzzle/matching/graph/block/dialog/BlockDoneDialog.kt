@@ -36,5 +36,5 @@ internal fun BlockDoneDialog(
         },
     )
 
-    TrackScreenViewEvent(screenName = "report_complete_popup")
+    TrackScreenViewEvent(screenName = "block_complete_popup")
 }
