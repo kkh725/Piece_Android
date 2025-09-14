@@ -73,15 +73,22 @@ val LocalAnalyticsHelper = staticCompositionLocalOf<AnalyticsHelper> {
 fun TrackScreenViewEvent(
     key: Any? = Unit,
     screenName: String?,
+    params: Map<String, Any?> = emptyMap(),
     analyticsHelper: AnalyticsHelper = LocalAnalyticsHelper.current,
 ) = LaunchedEffect(key) {
     if (screenName != null) {
+        val properties = mutableMapOf<String, Any?>(
+            SCREEN_NAME to screenName
+        ).apply {
+            if (params.isNotEmpty()) {
+                putAll(params)
+            }
+        }
+
         analyticsHelper.logEvent(
             AnalyticsEvent(
                 type = SCREEN_VIEW,
-                properties = mutableMapOf(
-                    SCREEN_NAME to screenName,
-                ),
+                properties = properties,
             ),
         )
     }

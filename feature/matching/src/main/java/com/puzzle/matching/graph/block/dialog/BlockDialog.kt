@@ -32,5 +32,5 @@ internal fun BlockDialog(
         },
     )
 
-    TrackScreenViewEvent(screenName = "report_confirm_popup")
+    TrackScreenViewEvent(screenName = "block_confirm_popup")
 }

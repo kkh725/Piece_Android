@@ -11,6 +11,7 @@ import com.puzzle.domain.model.match.MatchStatus
 internal fun ProfileImageDialog(
     imageUri: String?,
     matchStatus: MatchStatus?,
+    entryRoute: String,
     onDismissRequest: () -> Unit,
     onApproveClick: () -> Unit,
 ) {
@@ -22,5 +23,8 @@ internal fun ProfileImageDialog(
         onDismissRequest = onDismissRequest,
     )
 
-    TrackScreenViewEvent(screenName = "match_detail_photo")
+    TrackScreenViewEvent(
+        screenName = "match_detail_photo",
+        params = mapOf("entry_route" to entryRoute),
+    )
 }

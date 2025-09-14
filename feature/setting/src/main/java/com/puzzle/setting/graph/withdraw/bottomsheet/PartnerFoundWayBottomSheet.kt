@@ -66,5 +66,5 @@ internal fun PartnerFoundWayBottomSheet(
         )
     }
 
-    TrackScreenViewEvent(screenName = "withdrawal_found_partner_bottonsheet")
+    TrackScreenViewEvent(screenName = "withdrawal_found_partner_bottomsheet")
 }

@@ -82,5 +82,5 @@ internal fun ContactBottomSheet(
         )
     }
 
-    TrackScreenViewEvent(screenName = "basic_info_contact_bottonsheet")
+    TrackScreenViewEvent(screenName = "basic_info_contact_bottomsheet")
 }
