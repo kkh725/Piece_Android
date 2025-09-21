@@ -12,7 +12,7 @@ class AmplitudeAnalyticsHelper @Inject constructor(
     }
 
     override fun setUserId(userId: String?) {
-        amplitude.setUserId(userId)
+        amplitude.setUserId("piece_android_$userId")
     }
 
     private fun AnalyticsEvent.toAmplitudeEvent(): BaseEvent = BaseEvent().apply {
