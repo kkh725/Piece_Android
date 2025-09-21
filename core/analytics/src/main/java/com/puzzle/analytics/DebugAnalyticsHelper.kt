@@ -21,7 +21,7 @@ class DebugAnalyticsHelper @Inject constructor(
     }
 
     override fun setUserId(userId: String?) {
-        this.userId = userId ?: ""
+        this.userId = userId?.let { "piece_android_$userId" } ?: ""
         Log.d("DebugAnalyticsHelper", "setUserId 호출 : ${this.userId}")
     }
 }
