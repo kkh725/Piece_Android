@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -89,31 +91,33 @@ private fun MainProfileScreen(
             modifier = Modifier.padding(horizontal = 20.dp),
         )
 
-        BasicProfile(
-            imageUrl = state.imageUrl,
-            nickName = state.nickName,
-            selfDescription = state.selfDescription,
-            age = state.age,
-            birthYear = state.birthYear,
-            height = state.height,
-            location = state.location,
-            job = state.job,
-            smokingStatus = state.smokingStatus,
-            weight = state.weight,
-            onBasicProfileClick = onBasicProfileClick,
-            modifier = Modifier.padding(horizontal = 20.dp)
-        )
+        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            BasicProfile(
+                imageUrl = state.imageUrl,
+                nickName = state.nickName,
+                selfDescription = state.selfDescription,
+                age = state.age,
+                birthYear = state.birthYear,
+                height = state.height,
+                location = state.location,
+                job = state.job,
+                smokingStatus = state.smokingStatus,
+                weight = state.weight,
+                onBasicProfileClick = onBasicProfileClick,
+                modifier = Modifier.padding(horizontal = 20.dp)
+            )
 
-        HorizontalDivider(
-            thickness = 12.dp,
-            color = PieceTheme.colors.light3,
-        )
+            HorizontalDivider(
+                thickness = 12.dp,
+                color = PieceTheme.colors.light3,
+            )
 
-        MyMatchingPiece(
-            onValueTalkClick = onValueTalkClick,
-            onValuePickClick = onValuePickClick,
-            modifier = Modifier.padding(horizontal = 20.dp)
-        )
+            MyMatchingPiece(
+                onValueTalkClick = onValueTalkClick,
+                onValuePickClick = onValuePickClick,
+                modifier = Modifier.padding(horizontal = 20.dp)
+            )
+        }
     }
 }
 
