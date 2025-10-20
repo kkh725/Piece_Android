@@ -76,6 +76,24 @@ class AuthRepositoryImpl @Inject constructor(
         authDataSource.checkTokenHealth(accessToken)
     }
 
+    override suspend fun saveUserInfoForTest(
+        accessToken: String,
+        refreshToken: String,
+        userRole: String
+    ) {
+        coroutineScope {
+            val accessTokenJob = launch { localTokenDataSource.setAccessToken(accessToken) }
+            val refreshTokenJob = launch { localTokenDataSource.setRefreshToken(refreshToken) }
+            val userRoleJob = launch { localUserDataSource.setUserRole(userRole) }
+
+            accessTokenJob.join()
+            refreshTokenJob.join()
+            userRoleJob.join()
+        }
+
+        notificationDataSource.postDeviceToken()
+    }
+
     override suspend fun requestAuthCode(phoneNumber: String) =
         authDataSource.requestAuthCode(phoneNumber)
 

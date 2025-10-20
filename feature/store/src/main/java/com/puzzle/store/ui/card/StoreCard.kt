@@ -24,9 +24,12 @@ import com.puzzle.designsystem.foundation.PieceTheme
 
 @Composable
 internal fun StoreCard(
-    onClick: () -> Unit,
+    name: String,
+    price: String,
     isOnSale: Boolean,
     modifier: Modifier = Modifier,
+    originPrice: String? = null,
+    salePercent: Int? = null,
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -34,7 +37,6 @@ internal fun StoreCard(
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(PieceTheme.colors.white)
-            .clickable { onClick() }
             .padding(start = 16.dp, end = 20.dp, top = 16.dp, bottom = 16.dp),
     ) {
         Row(
@@ -48,7 +50,7 @@ internal fun StoreCard(
             )
 
             Text(
-                text = "30 퍼즐",
+                text = name,
                 style = PieceTheme.typography.bodyMR,
                 color = PieceTheme.colors.black,
             )
@@ -57,7 +59,7 @@ internal fun StoreCard(
 
             if (isOnSale) {
                 Text(
-                    text = "5%",
+                    text = "${salePercent}%",
                     style = PieceTheme.typography.bodyMSB,
                     color = PieceTheme.colors.subDefault,
                     modifier = Modifier.padding(end = 4.dp),
@@ -65,7 +67,7 @@ internal fun StoreCard(
             }
 
             Text(
-                text = "57,000원",
+                text = "${price}원",
                 style = PieceTheme.typography.bodyMR,
                 color = PieceTheme.colors.black,
             )
@@ -73,7 +75,7 @@ internal fun StoreCard(
 
         if (isOnSale) {
             Text(
-                text = "59,700",
+                text = originPrice.toString(),
                 style = PieceTheme.typography.bodySR,
                 color = PieceTheme.colors.dark3,
                 textDecoration = TextDecoration.LineThrough,
@@ -95,12 +97,16 @@ private fun PreviewStoreCard() {
                 .padding(20.dp),
         ) {
             StoreCard(
-                onClick = {},
+                name = "30 퍼즐",
+                price = "57,000",
                 isOnSale = true,
+                originPrice = "59,000",
+                salePercent = 5,
             )
 
             StoreCard(
-                onClick = {},
+                name = "30 퍼즐",
+                price = "57,000",
                 isOnSale = false,
             )
         }

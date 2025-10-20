@@ -1,132 +1,268 @@
-@file:OptIn(ExperimentalLayoutApi::class)
+@file:OptIn(ExperimentalLayoutApi::class, ExperimentalLayoutApi::class)
 
 package com.puzzle.store
 
+import android.app.Activity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.puzzle.billing.model.NormalProduct
+import com.puzzle.billing.model.PieceProduct
+import com.puzzle.billing.model.PromotionProduct
+import com.puzzle.store.ui.AdaptiveLayout
 import com.puzzle.common.ui.clickable
+import com.puzzle.common.ui.repeatOnStarted
 import com.puzzle.designsystem.R
+import com.puzzle.designsystem.component.PieceImage
 import com.puzzle.designsystem.component.PiecePuzzleTopBar
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.store.contract.StoreIntent
+import com.puzzle.store.contract.StoreSideEffect
 import com.puzzle.store.contract.StoreState
-import com.puzzle.store.ui.card.PromotionStoreCard
 import com.puzzle.store.ui.card.StoreCard
 import com.puzzle.store.ui.text.DescriptionText
+import kotlinx.collections.immutable.ImmutableList
 
 @Composable
 internal fun StoreRoute(viewModel: StoreViewModel = hiltViewModel()) {
+    val context = LocalContext.current
+    val activity = context as Activity
+    val lifecycleOwner = LocalLifecycleOwner.current
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    StoreScreen(
-        state = state,
-        onBackClick = { viewModel.onIntent(StoreIntent.OnBackClick) },
-        onInquiryClick = { viewModel.onIntent(StoreIntent.OnInquiryClick) },
+    LaunchedEffect(viewModel) {
+        lifecycleOwner.repeatOnStarted {
+            viewModel.sideEffects.collect { sideEffect ->
+                when (sideEffect) {
+                    is StoreSideEffect.PurchaseProduct -> viewModel.billingHelper.purchaseProduct(
+                        activity = activity,
+                        purchaseProduct = sideEffect.product
+                    )
+                }
+            }
+        }
+    }
+
+    AdaptiveLayout(
+        compactContent = {
+            CompactStoreScreen(
+                state = state,
+                onBackClick = { viewModel.onIntent(StoreIntent.OnBackClick) },
+                onInquiryClick = { viewModel.onIntent(StoreIntent.OnInquiryClick) },
+                onPurchaseClick = { purchaseProduct ->
+                    viewModel.onIntent(StoreIntent.OnPurchaseClick(purchaseProduct))
+                },
+            )
+        },
+        expandedContent = {
+            ExpandedStoreScreen(
+                state = state,
+                onBackClick = { viewModel.onIntent(StoreIntent.OnBackClick) },
+                onInquiryClick = { viewModel.onIntent(StoreIntent.OnInquiryClick) },
+                onPurchaseClick = { purchaseProduct ->
+                    viewModel.onIntent(StoreIntent.OnPurchaseClick(purchaseProduct))
+                },
+            )
+        }
     )
 }
 
 @Composable
-private fun StoreScreen(
+private fun CompactStoreScreen(
     state: StoreState,
     onBackClick: () -> Unit,
     onInquiryClick: () -> Unit,
+    onPurchaseClick: (PieceProduct) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val scrollState = rememberScrollState()
-
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(PieceTheme.colors.light3)
-            .padding(horizontal = 20.dp),
+            .padding(horizontal = 20.dp)
     ) {
-        PiecePuzzleTopBar(
-            count = 22,
-            chipColor = PieceTheme.colors.white,
-            contentColor = PieceTheme.colors.black,
-            isShowPlus = false,
-            leftComponent = {
-                Image(
-                    painter = painterResource(R.drawable.ic_arrow_left),
-                    contentDescription = "뒤로 가기 버튼",
-                    modifier = Modifier
-                        .padding(end = 8.dp)
-                        .size(32.dp)
-                        .clickable { onBackClick() }
-                )
-            },
-            modifier = Modifier.fillMaxWidth(),
+        StoreTopBar(
+            count = state.puzzleCount,
+            onBackClick = onBackClick,
+            modifier = modifier.padding(bottom = 20.dp)
         )
 
-        Column(
-            verticalArrangement = Arrangement.spacedBy(20.dp),
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(scrollState)
-                .padding(top = 20.dp)
-        ) {
-            StoreCard()
+        PromotionProductList(
+            promotionProductList = state.promotionProductList,
+            onPurchaseClick = onPurchaseClick,
+            modifier = Modifier.padding(bottom = 12.dp)
+        )
 
-            StoreDescription(onInquiryClick = onInquiryClick)
+        NormalProductList(
+            normalProductList = state.normalProductList,
+            onPurchaseClick = onPurchaseClick
+        )
+
+        StoreDescription(
+            onInquiryClick = onInquiryClick,
+            modifier = Modifier.padding(top = 32.dp, bottom = 60.dp)
+        )
+    }
+}
+
+@Composable
+private fun ExpandedStoreScreen(
+    state: StoreState,
+    onBackClick: () -> Unit,
+    onInquiryClick: () -> Unit,
+    onPurchaseClick: (PieceProduct) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(PieceTheme.colors.light3)
+            .padding(horizontal = 20.dp)
+    ) {
+        StoreTopBar(
+            count = state.puzzleCount,
+            onBackClick = onBackClick,
+            modifier = modifier.padding(bottom = 20.dp)
+        )
+
+        Row(modifier = Modifier.fillMaxSize()) {
+            PromotionProductList(
+                promotionProductList = state.promotionProductList,
+                onPurchaseClick = onPurchaseClick,
+                modifier = Modifier
+            )
+
+            Spacer(modifier = Modifier.width(40.dp))
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+            ) {
+                NormalProductList(
+                    normalProductList = state.normalProductList,
+                    onPurchaseClick = onPurchaseClick,
+                )
+
+                StoreDescription(
+                    onInquiryClick = onInquiryClick,
+                    modifier = Modifier.padding(top = 32.dp, bottom = 60.dp)
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun StoreCard() {
-    Column(
+private fun StoreTopBar(
+    count: Int,
+    onBackClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    PiecePuzzleTopBar(
+        count = count,
+        chipColor = PieceTheme.colors.white,
+        contentColor = PieceTheme.colors.black,
+        isShowPlus = false,
+        leftComponent = {
+            Image(
+                painter = painterResource(R.drawable.ic_arrow_left),
+                contentDescription = "뒤로 가기 버튼",
+                modifier = Modifier
+                    .padding(end = 8.dp)
+                    .size(32.dp)
+                    .clickable(onClick = onBackClick)
+            )
+        },
+        modifier = modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun PromotionProductList(
+    promotionProductList: ImmutableList<PromotionProduct>,
+    onPurchaseClick: (PieceProduct) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val listState = rememberLazyListState()
+
+    LazyColumn(
+        state = listState,
         verticalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier
     ) {
-        PromotionStoreCard(onClick = {})
-
-        StoreCard(
-            onClick = {},
-            isOnSale = false,
-        )
-
-        StoreCard(
-            onClick = {},
-            isOnSale = true,
-        )
-
-        StoreCard(
-            onClick = {},
-            isOnSale = true,
-        )
-
-        StoreCard(
-            onClick = {},
-            isOnSale = true,
-        )
+        items(promotionProductList) { product ->
+            PieceImage(
+                model = product.imageUrl,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onPurchaseClick(product) }
+            )
+        }
     }
 }
 
 @Composable
-private fun StoreDescription(onInquiryClick: () -> Unit) {
+private fun NormalProductList(
+    normalProductList: ImmutableList<NormalProduct>,
+    onPurchaseClick: (PieceProduct) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val listState = rememberLazyListState()
+
+    LazyColumn(
+        state = listState,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier
+    ) {
+        items(normalProductList) { product ->
+            StoreCard(
+                name = product.name,
+                price = product.price,
+                isOnSale = product.isOnSale,
+                originPrice = product.originPrice,
+                salePercent = product.salePercent,
+                modifier = Modifier.clickable { onPurchaseClick(product) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun StoreDescription(
+    onInquiryClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.padding(top = 12.dp, bottom = 60.dp),
+        modifier = modifier,
     ) {
         DescriptionText(
             descriptionContent = {
@@ -178,12 +314,30 @@ private fun StoreDescription(onInquiryClick: () -> Unit) {
 
 @Preview
 @Composable
-private fun PreviewStoreScreen() {
+private fun PreviewCompactStoreScreen() {
     PieceTheme {
-        StoreScreen(
+        CompactStoreScreen(
             state = StoreState(),
             onBackClick = {},
             onInquiryClick = {},
+            onPurchaseClick = {},
         )
     }
 }
+
+@Preview(
+    widthDp = 1092,  // 2184px / 2 (Compose는 dp 기준, 픽셀 밀도에 따라 조정)
+    heightDp = 984,  // 1968px / 2
+)
+@Composable
+private fun PreviewExpandedStoreScreen() {
+    PieceTheme {
+        ExpandedStoreScreen(
+            state = StoreState(),
+            onBackClick = {},
+            onInquiryClick = {},
+            onPurchaseClick = {},
+        )
+    }
+}
+

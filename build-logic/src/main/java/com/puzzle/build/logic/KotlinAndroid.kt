@@ -54,6 +54,8 @@ internal fun Project.configureKotlinAndroid() {
         implementation(platform(libs.findLibrary("firebase-bom").get()))
         implementation(libs.findLibrary("firebase-analytics").get())
         implementation(libs.findLibrary("firebase-crashlytics").get())
+
+        implementation(libs.findLibrary("kotlinx-collections-immutable").get())
     }
 
     configureKotlin()

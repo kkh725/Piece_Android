@@ -17,6 +17,8 @@ import com.puzzle.network.model.matching.GetOpponentValueTalksResponse
 import com.puzzle.network.model.matching.ReportUserRequest
 import com.puzzle.network.model.notification.GetNotificationResponse
 import com.puzzle.network.model.notification.PostDeviceTokenRequest
+import com.puzzle.network.model.payment.GetAvailableProductResponse
+import com.puzzle.network.model.payment.VerifyPurchaseProductRequest
 import com.puzzle.network.model.profile.GetMyProfileBasicResponse
 import com.puzzle.network.model.profile.GetMyValuePicksResponse
 import com.puzzle.network.model.profile.GetMyValueTalksResponse
@@ -184,4 +186,10 @@ interface PieceApi {
 
     @PUT("/api/notifications/{notificationId}/read")
     suspend fun readNotification(@Path("notificationId") id: Int): ApiResponse<Unit>
+
+    @GET("/api/cash-products")
+    suspend fun getAvailableProduct(): ApiResponse<GetAvailableProductResponse>
+
+    @POST("/api/payments/in-app")
+    suspend fun verifyPurchaseProduct(@Body verifyPurchaseProductRequest: VerifyPurchaseProductRequest): ApiResponse<Unit>
 }

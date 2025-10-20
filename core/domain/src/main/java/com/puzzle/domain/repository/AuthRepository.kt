@@ -19,4 +19,10 @@ interface AuthRepository {
     suspend fun withdraw(reason: String)
 
     suspend fun checkTokenHealth()
+
+    suspend fun saveUserInfoForTest(
+        accessToken: String,
+        refreshToken: String,
+        userRole: String,
+    )
 }

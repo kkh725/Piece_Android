@@ -6,6 +6,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -31,6 +32,7 @@ import com.puzzle.common.ui.blur
 import com.puzzle.common.ui.clickable
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceMainTopBar
+import com.puzzle.designsystem.component.PiecePuzzleTopBar
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.match.MatchInfo
 import com.puzzle.domain.model.match.MatchStatus.WAITING
@@ -78,7 +80,6 @@ internal fun MatchingRoute(
         onCheckMyProfileClick = { viewModel.onIntent(MatchingIntent.OnCheckMyProfileClick) },
         onEditProfileClick = { viewModel.onIntent(MatchingIntent.OnEditProfileClick) },
         onNotificationClick = { viewModel.onIntent(MatchingIntent.OnNotificationClick) },
-        onNoticeClick = { viewModel.onIntent(MatchingIntent.OnNoticeClick) },
     )
 }
 
@@ -91,7 +92,6 @@ internal fun MatchingScreen(
     onCheckMyProfileClick: () -> Unit,
     onEditProfileClick: () -> Unit,
     onNotificationClick: () -> Unit,
-    onNoticeClick: () -> Unit,
 ) {
     var isShowDialog by remember { mutableStateOf(false) }
 
@@ -114,22 +114,46 @@ internal fun MatchingScreen(
             .padding(horizontal = 20.dp)
     ) {
         // TopBar
-        PieceMainTopBar(
-            title = stringResource(R.string.matching_title),
-            textStyle = PieceTheme.typography.branding,
-            titleColor = PieceTheme.colors.white,
-            rightComponent = {
-                Image(
-                    painter = painterResource(R.drawable.ic_alarm_black),
-                    contentDescription = "알람",
-                    colorFilter = ColorFilter.tint(PieceTheme.colors.white),
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clickable { onNotificationClick() },
+        when (state.matchingStatus) {
+            MatchingStatus.LOADING, MatchingStatus.PENDING -> {
+                PieceMainTopBar(
+                    title = stringResource(R.string.matching_title),
+                    textStyle = PieceTheme.typography.branding,
+                    titleColor = PieceTheme.colors.white,
+                    rightComponent = {
+                        Image(
+                            painter = painterResource(R.drawable.ic_alarm_black),
+                            contentDescription = "알람",
+                            colorFilter = ColorFilter.tint(PieceTheme.colors.white),
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clickable { onNotificationClick() },
+                        )
+                    },
+                    modifier = Modifier.padding(bottom = 16.dp),
                 )
-            },
-            modifier = Modifier.padding(bottom = 16.dp),
-        )
+            }
+
+            MatchingStatus.USER, MatchingStatus.WAITING -> {
+                PiecePuzzleTopBar(
+                    count = 22,
+                    chipColor = PieceTheme.colors.white.copy(alpha = 0.1f),
+                    contentColor = PieceTheme.colors.white,
+                    rightComponent = {
+                        Image(
+                            painter = painterResource(R.drawable.ic_alarm_black),
+                            contentDescription = "알람",
+                            colorFilter = ColorFilter.tint(PieceTheme.colors.white),
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clickable { onNotificationClick() },
+                        )
+                    },
+                    onStoreClick = { onStoreClick() },
+                    modifier = Modifier.padding(bottom = 16.dp),
+                )
+            }
+        }
 
         // Body
         when (state.matchingStatus) {

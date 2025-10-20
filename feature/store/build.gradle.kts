@@ -23,5 +23,8 @@ android {
 }
 
 dependencies {
-    implementation("com.android.billingclient:billing:7.0.0")
+    implementation(projects.core.common)
+    implementation(projects.core.billing)
+
+    implementation(libs.compose.material3.adaptive)
 }

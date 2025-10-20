@@ -1,0 +1,26 @@
+package com.puzzle.billing.model
+
+import com.android.billingclient.api.ProductDetails
+
+sealed interface PieceProduct {
+    val detail: ProductDetails
+    val price: String
+}
+
+data class NormalProduct(
+    override val detail: ProductDetails,
+    override val price: String,
+    val name: String,
+    val description: String,
+    val priceAmountMicros: Long,
+    val currencyCode: String,
+    val isOnSale: Boolean,
+    val originPrice: String,
+    val salePercent: Int
+) : PieceProduct
+
+data class PromotionProduct(
+    override val detail: ProductDetails,
+    override val price: String,
+    val imageUrl : String
+) : PieceProduct

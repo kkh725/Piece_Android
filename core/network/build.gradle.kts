@@ -56,4 +56,5 @@ dependencies {
     implementation(libs.okhttp.logging)
     implementation(libs.firebase.config)
     implementation(libs.firebase.messaging)
+    implementation(libs.android.billingclient)
 }

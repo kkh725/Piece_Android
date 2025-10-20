@@ -425,7 +425,6 @@ private fun InquiryBody(onContactUsClick: () -> Unit) {
     )
 }
 
-
 @Composable
 private fun AnnouncementBody(
     version: String,
@@ -559,7 +558,6 @@ private fun readContactPhoneNumbers(context: Context): List<String> {
     val contentResolver = context.contentResolver
     val uri = ContactsContract.CommonDataKinds.Phone.CONTENT_URI
     val projection = arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER)
-
     contentResolver.query(uri, projection, null, null, null)?.use { cursor ->
         val numberIndex =
             cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)

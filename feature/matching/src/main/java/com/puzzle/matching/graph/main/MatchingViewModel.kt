@@ -59,12 +59,7 @@ class MatchingViewModel @Inject constructor(
             )
 
             MatchingIntent.OnNotificationClick -> navigationHelper.navigate(To(NotificationRoute))
-            MatchingIntent.OnNoticeClick -> navigationHelper.navigate(
-                To(SettingGraph.WebViewRoute("공지사항", BuildConfig.PIECE_NOTICE_URL))
-            )
-
-            MatchingIntent.OnStoreClick -> Unit
-//                navigationHelper.navigate(To(StoreRoute))
+            MatchingIntent.OnStoreClick -> navigationHelper.navigate(To(StoreRoute))
         }
     }
 

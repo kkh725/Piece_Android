@@ -25,6 +25,8 @@ androidxComposeNavigation = "2.8.8"
 androidxComposeFoundation = "1.7.8"
 # https://developer.android.com/jetpack/androidx/releases/exifinterface
 androidxExifinterface = "1.4.0"
+# https://developer.android.com/google/play/billing/integrate
+androidBilling = "8.0.0"
 
 ## Material
 material = "1.12.0"
@@ -90,7 +92,7 @@ googleAuth = "21.3.0"
 kakao = "2.20.6"
 
 # https://coil-kt.github.io/coil/#jetpack-compose
-coil = "3.1.0"
+coil = "3.3.0"
 # https://airbnb.io/lottie/#/android-compose
 lottie-compose = "6.5.2"
 # https://github.com/CanHub/Android-Image-Cropper
@@ -103,6 +105,13 @@ accompanist = "0.37.0"
 ## Amplitude
 # https://amplitude.com/docs/sdks/analytics/android
 amplitude = "1.16.8"
+
+# adaptive
+compose-material3-adaptive = "1.1.0"
+
+# immutable
+# https://github.com/Kotlin/kotlinx.collections.immutable
+immutable = "0.4.0"
 
 [libraries]
 android-gradlePlugin = { group = "com.android.tools.build", name = "gradle", version.ref = "androidGradlePlugin" }
@@ -173,6 +182,8 @@ mockk-agent = { group = "io.mockk", name = "mockk-agent", version.ref = "mockk" 
 
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
 coil-network = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
+coil-svg = { group = "io.coil-kt.coil3", name = "coil-svg", version.ref = "coil" }
+
 lottie-compose = { module = "com.airbnb.android:lottie-compose", version.ref = "lottie-compose" }
 android-image-cropper = { module = "com.vanniktech:android-image-cropper", version.ref = "androidImageCropper" }
 
@@ -182,6 +193,8 @@ androidx-credentials-play-services-auth = { module = "androidx.credentials:crede
 google-auth = { module = "com.google.android.gms:play-services-auth", version.ref = "googleAuth" }
 kakao-user = { module = "com.kakao.sdk:v2-user", version.ref = "kakao" }
 
+android-billingclient = { module = "com.android.billingclient:billing-ktx", version.ref = "androidBilling" }
+
 amplitude-analytics = { module = "com.amplitude:analytics-android", version.ref = "amplitude" }
 
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
@@ -190,6 +203,9 @@ firebase-crashlytics = { group = "com.google.firebase", name = "firebase-crashly
 firebase-config = { group = "com.google.firebase", name = "firebase-config-ktx" }
 firebase-messaging = { group = "com.google.firebase", name = "firebase-messaging" }
 
+compose-material3-adaptive = { group = "androidx.compose.material3.adaptive", name = "adaptive", version.ref = "compose-material3-adaptive" }
+
+kotlinx-collections-immutable = { module = "org.jetbrains.kotlinx:kotlinx-collections-immutable", version.ref = "immutable" }
 [bundles]
 
 [plugins]
