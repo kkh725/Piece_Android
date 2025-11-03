@@ -18,7 +18,6 @@ import com.puzzle.domain.model.user.UserRole.USER
 import com.puzzle.domain.repository.AuthRepository
 import com.puzzle.domain.repository.ConfigureRepository
 import com.puzzle.domain.repository.NotificationRepository
-import com.puzzle.domain.repository.PaymentRepository
 import com.puzzle.domain.repository.ProfileRepository
 import com.puzzle.domain.repository.TermsRepository
 import com.puzzle.domain.repository.UserRepository

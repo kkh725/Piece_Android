@@ -1,7 +1,7 @@
 package com.puzzle.data.di
 
-import com.puzzle.billing.BillingHelper
-import com.puzzle.data.billing.BillingHelperImpl
+import com.puzzle.billing.domain.BillingHelper
+import com.puzzle.billing.data.BillingHelperImpl
 import com.puzzle.data.image.ImageResizeProcessor
 import com.puzzle.data.image.ImageResizeProcessorImpl
 import com.puzzle.data.repository.AuthRepositoryImpl
@@ -9,7 +9,7 @@ import com.puzzle.data.repository.ConfigureRepositoryImpl
 import com.puzzle.data.repository.ErrorRepositoryImpl
 import com.puzzle.data.repository.MatchingRepositoryImpl
 import com.puzzle.data.repository.NotificationRepositoryImpl
-import com.puzzle.data.repository.PaymentRepositoryImpl
+import com.puzzle.billing.data.PaymentRepositoryImpl
 import com.puzzle.data.repository.ProfileRepositoryImpl
 import com.puzzle.data.repository.TermsRepositoryImpl
 import com.puzzle.data.repository.TokenManagerImpl
@@ -19,7 +19,7 @@ import com.puzzle.domain.repository.ConfigureRepository
 import com.puzzle.domain.repository.ErrorRepository
 import com.puzzle.domain.repository.MatchingRepository
 import com.puzzle.domain.repository.NotificationRepository
-import com.puzzle.domain.repository.PaymentRepository
+import com.puzzle.billing.domain.PaymentRepository
 import com.puzzle.domain.repository.ProfileRepository
 import com.puzzle.domain.repository.TermsRepository
 import com.puzzle.domain.repository.UserRepository
@@ -27,6 +27,8 @@ import com.puzzle.network.interceptor.TokenManager
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
+import dagger.hilt.android.components.ViewModelComponent
+import dagger.hilt.android.scopes.ViewModelScoped
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
@@ -99,9 +101,14 @@ abstract class DataModule {
     abstract fun bindTokenManager(
         tokenManagerImpl: TokenManagerImpl,
     ): TokenManager
+}
+
+@Module
+@InstallIn(ViewModelComponent::class)
+abstract class BillingModule {
 
     @Binds
-    @Singleton
+    @ViewModelScoped
     abstract fun bindBillingHelper(
         billingHelperImpl: BillingHelperImpl
     ): BillingHelper

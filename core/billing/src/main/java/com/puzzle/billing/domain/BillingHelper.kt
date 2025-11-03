@@ -1,4 +1,4 @@
-package com.puzzle.billing
+package com.puzzle.billing.domain
 
 import android.app.Activity
 import com.puzzle.billing.model.PieceProduct
@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.StateFlow
 
 interface BillingHelper {
     val purchaseProduct: StateFlow<PurchaseProduct?>
-    suspend fun getAvailableProducts(cashProducts: CashProduct): ImmutableList<PieceProduct>
+    suspend fun getAvailableProducts(): CashProduct
+    suspend fun processAvailableProducts(cashProducts: CashProduct): ImmutableList<PieceProduct>
     fun purchaseProduct(activity: Activity, purchaseProduct: PieceProduct)
+    suspend fun verifyPurchaseProduct(purchaseProduct: PurchaseProduct)
 }

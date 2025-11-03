@@ -1,34 +1,39 @@
-package com.puzzle.data.billing
+package com.puzzle.billing.data
 
 import android.app.Activity
 import android.content.Context
 import android.util.Log
 import com.android.billingclient.api.BillingClient
-import com.android.billingclient.api.BillingClient.BillingResponseCode
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
 import com.android.billingclient.api.BillingResult
-import com.android.billingclient.api.ConsumeParams
 import com.android.billingclient.api.PendingPurchasesParams
 import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
-import com.android.billingclient.api.QueryPurchasesParams
 import com.android.billingclient.api.queryProductDetails
-import com.puzzle.billing.BillingHelper
+import com.puzzle.billing.domain.BillingHelper
+import com.puzzle.billing.domain.PaymentRepository
 import com.puzzle.billing.model.NormalProduct
 import com.puzzle.billing.model.PieceProduct
 import com.puzzle.billing.model.PromotionProduct
+import com.puzzle.common.suspendRunCatching
+import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.payment.CashProduct
 import com.puzzle.domain.model.payment.Product
 import com.puzzle.domain.model.payment.PurchaseProduct
 import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.android.scopes.ViewModelScoped
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -36,6 +41,7 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 class BillingHelperImpl @Inject constructor(
+    private val paymentRepository: PaymentRepository,
     @ApplicationContext context: Context,
 ) : BillingHelper {
     private val _purchaseProduct = MutableStateFlow<PurchaseProduct?>(null)
@@ -44,7 +50,7 @@ class BillingHelperImpl @Inject constructor(
     private val purchasesUpdatedListener = PurchasesUpdatedListener { result, purchases ->
         Log.d("purchasesUpdateListener", "$result $purchases")
 
-        if (result.responseCode == BillingResponseCode.OK && !purchases.isNullOrEmpty()) {
+        if (result.responseCode == BillingClient.BillingResponseCode.OK && !purchases.isNullOrEmpty()) {
             purchases.forEach { purchase ->
                 val token = purchase.purchaseToken
                 val uuid = purchase.products.firstOrNull() ?: return@forEach
@@ -63,7 +69,9 @@ class BillingHelperImpl @Inject constructor(
         .enableAutoServiceReconnection()
         .build()
 
-    override suspend fun getAvailableProducts(cashProducts: CashProduct): ImmutableList<PieceProduct> {
+    override suspend fun getAvailableProducts(): CashProduct = paymentRepository.getAvailableProduct()
+
+    override suspend fun processAvailableProducts(cashProducts: CashProduct): ImmutableList<PieceProduct> {
         connectGooglePlayIfNeeded()
 
         val productList = cashProducts.products.map {
@@ -108,10 +116,13 @@ class BillingHelperImpl @Inject constructor(
 
         val billingResult = billingClient.launchBillingFlow(activity, billingFlowParams)
 
-        if (billingResult.responseCode != BillingResponseCode.OK) {
+        if (billingResult.responseCode != BillingClient.BillingResponseCode.OK) {
             Log.e("Billing", "Purchase failed: ${billingResult.debugMessage}")
         }
     }
+
+    override suspend fun verifyPurchaseProduct(purchaseProduct: PurchaseProduct) =
+        paymentRepository.verifyPurchaseProduct(purchaseProduct)
 
     private suspend fun connectGooglePlayIfNeeded() = suspendCancellableCoroutine { continuation ->
         if (billingClient.isReady) {
@@ -121,7 +132,9 @@ class BillingHelperImpl @Inject constructor(
 
         billingClient.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(result: BillingResult) {
-                if (result.responseCode == BillingResponseCode.OK) continuation.resume(Unit)
+                if (result.responseCode == BillingClient.BillingResponseCode.OK) continuation.resume(
+                    Unit
+                )
                 else continuation.resumeWithException(Exception("Billing setup failed: ${result.debugMessage}"))
             }
 
@@ -160,4 +173,5 @@ class BillingHelperImpl @Inject constructor(
             }
         }
     }
+
 }

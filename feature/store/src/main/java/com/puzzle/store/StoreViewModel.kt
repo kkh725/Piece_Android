@@ -2,13 +2,12 @@ package com.puzzle.store
 
 import android.util.Log
 import androidx.lifecycle.viewModelScope
-import com.puzzle.billing.BillingHelper
+import com.puzzle.billing.domain.BillingHelper
 import com.puzzle.billing.model.NormalProduct
 import com.puzzle.billing.model.PromotionProduct
 import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.suspendRunCatching
 import com.puzzle.domain.model.error.ErrorHelper
-import com.puzzle.domain.repository.PaymentRepository
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationEvent.To
 import com.puzzle.navigation.NavigationHelper
@@ -27,7 +26,6 @@ import javax.inject.Inject
 
 @HiltViewModel
 class StoreViewModel @Inject constructor(
-    private val paymentRepository: PaymentRepository,
     private val navigationHelper: NavigationHelper,
     private val errorHelper: ErrorHelper,
     internal val billingHelper: BillingHelper,
@@ -61,13 +59,10 @@ class StoreViewModel @Inject constructor(
     }
 
     private suspend fun collectPurchaseProducts() {
-        Log.d("TAG", "getAvailableProducts: dd2")
-
         billingHelper.purchaseProduct.collectLatest { product ->
             if (product != null) {
                 suspendRunCatching {
-                    Log.d("TAG", "getAvailableProducts: dd3")
-                    paymentRepository.purchaseProduct(product)
+                    billingHelper.verifyPurchaseProduct(product)
                 }.onSuccess {
                     Log.d(this@StoreViewModel.javaClass.name, "purchaseProduct api success")
                 }.onFailure {
@@ -80,11 +75,11 @@ class StoreViewModel @Inject constructor(
 
     private suspend fun getAvailableProducts() {
         suspendRunCatching {
-            val availableProducts = paymentRepository.getAvailableProduct()
-            billingHelper.getAvailableProducts(availableProducts)
-
+            val availableProducts = billingHelper.getAvailableProducts()
+            billingHelper.processAvailableProducts(availableProducts)
         }.onSuccess { products ->
-            val promotionProductList = products.filterIsInstance<PromotionProduct>().toImmutableList()
+            val promotionProductList =
+                products.filterIsInstance<PromotionProduct>().toImmutableList()
             val normalProductList = products.filterIsInstance<NormalProduct>().toImmutableList()
 
             setState {

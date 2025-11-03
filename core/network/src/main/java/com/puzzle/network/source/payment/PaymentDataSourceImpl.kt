@@ -13,6 +13,6 @@ class PaymentDataSourceImpl @Inject constructor(
     override suspend fun getAvailableProduct(): GetAvailableProductResponse =
         pieceApi.getAvailableProduct().unwrapData()
 
-    override suspend fun purchaseProduct(purchaseProduct: PurchaseProduct) =
+    override suspend fun verifyPurchaseProduct(purchaseProduct: PurchaseProduct) =
         pieceApi.verifyPurchaseProduct(purchaseProduct.toDto()).unwrapData()
 }

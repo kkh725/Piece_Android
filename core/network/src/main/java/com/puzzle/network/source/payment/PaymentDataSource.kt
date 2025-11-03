@@ -5,5 +5,5 @@ import com.puzzle.network.model.payment.GetAvailableProductResponse
 
 interface PaymentDataSource {
     suspend fun getAvailableProduct(): GetAvailableProductResponse
-    suspend fun purchaseProduct(purchaseProduct: PurchaseProduct)
+    suspend fun verifyPurchaseProduct(purchaseProduct: PurchaseProduct)
 }

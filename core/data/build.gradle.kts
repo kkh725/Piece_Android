@@ -15,5 +15,4 @@ dependencies {
     implementation(projects.core.billing)
 
     implementation(libs.androidx.exifinterface)
-    implementation(libs.android.billingclient)
 }
