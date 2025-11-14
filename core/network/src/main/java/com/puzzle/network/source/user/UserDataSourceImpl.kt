@@ -6,6 +6,7 @@ import com.puzzle.network.model.user.GetBlockSyncTimeResponse
 import com.puzzle.network.model.user.GetRejectReasonResponse
 import com.puzzle.network.model.user.GetSettingInfoResponse
 import com.puzzle.network.model.user.GetUserInfoResponse
+import com.puzzle.network.model.user.GetUserPuzzleResponse
 import com.puzzle.network.model.user.UpdateSettingRequest
 import javax.inject.Inject
 
@@ -19,6 +20,9 @@ class UserDataSourceImpl @Inject constructor(
         pieceApi.getRejectReason().unwrapData()
 
     override suspend fun getUserInfo(): GetUserInfoResponse = pieceApi.getUserInfo().unwrapData()
+
+    override suspend fun getUserPuzzle(): GetUserPuzzleResponse =
+        pieceApi.getUserPuzzle().unwrapData()
 
     override suspend fun updatePushNotification(toggle: Boolean) =
         pieceApi.updatePushNotification(UpdateSettingRequest(toggle)).unwrapData()

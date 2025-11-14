@@ -4,6 +4,7 @@ import com.puzzle.datastore.datasource.token.LocalTokenDataSource
 import com.puzzle.datastore.datasource.user.LocalUserDataSource
 import com.puzzle.domain.model.user.RejectReason
 import com.puzzle.domain.model.user.UserInfo
+import com.puzzle.domain.model.user.UserPuzzle
 import com.puzzle.domain.model.user.UserRole
 import com.puzzle.domain.model.user.UserSetting
 import com.puzzle.domain.repository.UserRepository
@@ -54,6 +55,9 @@ class UserRepositoryImpl @Inject constructor(
 
         return response.toDomain()
     }
+
+    override suspend fun getUserPuzzle(): UserPuzzle =
+        userDataSource.getUserPuzzle().toDomain()
 
     override suspend fun updatePushNotification(toggle: Boolean) =
         userDataSource.updatePushNotification(toggle)

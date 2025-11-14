@@ -2,6 +2,7 @@ package com.puzzle.testing.domain.repository
 
 import com.puzzle.domain.model.user.RejectReason
 import com.puzzle.domain.model.user.UserInfo
+import com.puzzle.domain.model.user.UserPuzzle
 import com.puzzle.domain.model.user.UserRole
 import com.puzzle.domain.model.user.UserSetting
 import com.puzzle.domain.repository.UserRepository
@@ -12,6 +13,8 @@ import java.time.LocalDateTime
 class FakeUserRepository : UserRepository {
     private var userRole: UserRole = UserRole.PENDING
     private var userInfo: UserInfo? = null
+
+    private var userPuzzle: UserPuzzle? = null
     private var rejectReason: RejectReason? = null
     private var userSetting: UserSetting? = null
     private var blockSyncTime: LocalDateTime = LocalDateTime.now()
@@ -22,6 +25,10 @@ class FakeUserRepository : UserRepository {
 
     fun setUserInfo(info: UserInfo) {
         this.userInfo = info
+    }
+
+    fun setUserPuzzle(puzzle: UserPuzzle){
+        this.userPuzzle = puzzle
     }
 
     fun setRejectReason(reason: RejectReason) {
@@ -40,6 +47,10 @@ class FakeUserRepository : UserRepository {
 
     override suspend fun getUserInfo(): UserInfo {
         return userInfo ?: throw IllegalStateException("UserInfo not set")
+    }
+
+    override suspend fun getUserPuzzle(): UserPuzzle {
+        return userPuzzle ?: throw IllegalStateException("UserPuzzle not set")
     }
 
     override suspend fun getRejectReason(): RejectReason {

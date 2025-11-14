@@ -278,4 +278,14 @@
     <string name="alarm_matching_accepted_content">당신을 기다리는 조각이 있어요🧩\n마음이 닿으면 응답해보세요💕</string>
     <string name="alarm_matching_success_title">퍼즐이 완성되었어요🎉</string>
     <string name="alarm_matching_success_content">OOO님과 연락처가 공개되었어요.\n대화를 시작해보세요!</string>
+
+    <!--Store-->
+    <string name="store_purchase_success_dialog_title">퍼즐 %1$s개를 구매했어요.</string>
+    <string name="store_purchase_success_dialog_subtext">지금 바로 새로운 인연을 만나보세요!</string>
+    <string name="store_purchase_success_dialog_btn_label">홈으로</string>
+    <string name="store_description_1">구매한 퍼즐은 새로운 매칭 조각 열기, 연락처 확인하기, 사진 보기, 매칭 수락하기 등에 사용할 수 있습니다.</string>
+    <string name="store_description_2">사용하지 않은 퍼즐에 한해, 구매일로부터 7일 이내 청약 철회가 가능합니다.</string>
+    <string name="store_description_3">결제에 문제가 있으신 경우, </string>
+    <string name="store_description_4">고객센터</string>
+    <string name="store_description_5">로 문의 주세요.</string>
 </resources>

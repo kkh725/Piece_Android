@@ -1,6 +1,5 @@
 package com.puzzle.store
 
-import android.util.Log
 import androidx.lifecycle.viewModelScope
 import com.puzzle.billing.domain.BillingHelper
 import com.puzzle.billing.model.NormalProduct
@@ -8,6 +7,7 @@ import com.puzzle.billing.model.PromotionProduct
 import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.suspendRunCatching
 import com.puzzle.domain.model.error.ErrorHelper
+import com.puzzle.domain.repository.UserRepository
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationEvent.To
 import com.puzzle.navigation.NavigationHelper
@@ -21,11 +21,13 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.Channel.Factory.BUFFERED
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class StoreViewModel @Inject constructor(
+    private val userRepository: UserRepository,
     private val navigationHelper: NavigationHelper,
     private val errorHelper: ErrorHelper,
     internal val billingHelper: BillingHelper,
@@ -36,8 +38,15 @@ class StoreViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            launch { getAvailableProducts() }
-            launch { collectPurchaseProducts() }
+            val job1 = launch { getUserPuzzle() }
+            val job2 = launch { getAvailableProducts() }
+
+            joinAll(job1, job2)
+            setState { copy(isLoading = false) }
+        }
+
+        viewModelScope.launch {
+            collectPurchaseProducts()
         }
     }
 
@@ -55,6 +64,8 @@ class StoreViewModel @Inject constructor(
 
             is StoreIntent.OnPurchaseClick ->
                 _sideEffects.send(StoreSideEffect.PurchaseProduct(intent.purchaseProduct))
+
+            StoreIntent.DismissPurchaseDialog -> setState { copy(purchasedPuzzleCount = 0) }
         }
     }
 
@@ -63,10 +74,10 @@ class StoreViewModel @Inject constructor(
             if (product != null) {
                 suspendRunCatching {
                     billingHelper.verifyPurchaseProduct(product)
-                }.onSuccess {
-                    Log.d(this@StoreViewModel.javaClass.name, "purchaseProduct api success")
+                }.onSuccess { verifyPurchaseProduct ->
+                    getUserPuzzle()
+                    setState { copy(purchasedPuzzleCount = verifyPurchaseProduct.rewardPuzzleCount) }
                 }.onFailure {
-                    Log.e(this@StoreViewModel.javaClass.name, "purchaseProduct api fail")
                     errorHelper.sendError(it)
                 }
             }
@@ -91,6 +102,19 @@ class StoreViewModel @Inject constructor(
         }.onFailure {
             errorHelper.sendError(it)
         }
+    }
+
+    private suspend fun getUserPuzzle() {
+        suspendRunCatching {
+            userRepository.getUserPuzzle()
+        }.onSuccess { userPuzzle ->
+            setState { copy(puzzleCount = userPuzzle.count) }
+        }.onFailure { errorHelper.sendError(it) }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        billingHelper.release()
     }
 }
 

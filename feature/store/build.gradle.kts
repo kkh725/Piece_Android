@@ -24,6 +24,7 @@ android {
 
 dependencies {
     implementation(projects.core.common)
+    testImplementation(projects.core.testing)
     implementation(projects.core.billing)
 
     implementation(libs.compose.material3.adaptive)

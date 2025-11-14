@@ -13,5 +13,5 @@ class PaymentRepositoryImpl @Inject constructor(
         paymentDataSource.getAvailableProduct().toDomain()
 
     override suspend fun verifyPurchaseProduct(purchaseProduct: PurchaseProduct) =
-        paymentDataSource.verifyPurchaseProduct(purchaseProduct)
+        paymentDataSource.verifyPurchaseProduct(purchaseProduct).toDomain()
 }

@@ -4,6 +4,7 @@ import com.puzzle.network.model.user.GetBlockSyncTimeResponse
 import com.puzzle.network.model.user.GetRejectReasonResponse
 import com.puzzle.network.model.user.GetSettingInfoResponse
 import com.puzzle.network.model.user.GetUserInfoResponse
+import com.puzzle.network.model.user.GetUserPuzzleResponse
 import com.puzzle.network.source.user.UserDataSource
 
 class FakeUserDataSource : UserDataSource {
@@ -14,6 +15,8 @@ class FakeUserDataSource : UserDataSource {
     }
 
     override suspend fun getUserInfo(): GetUserInfoResponse = userInfoResponse
+    override suspend fun getUserPuzzle(): GetUserPuzzleResponse = throw NotImplementedError()
+
     override suspend fun getBlockSyncTime(): GetBlockSyncTimeResponse = throw NotImplementedError()
     override suspend fun getSettingsInfo(): GetSettingInfoResponse = throw NotImplementedError()
     override suspend fun getRejectReason(): GetRejectReasonResponse = throw NotImplementedError()

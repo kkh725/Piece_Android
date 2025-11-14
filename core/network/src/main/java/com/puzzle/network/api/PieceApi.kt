@@ -31,6 +31,7 @@ import com.puzzle.network.model.profile.UpdateMyValueTalkRequests
 import com.puzzle.network.model.profile.UpdateProfileRequest
 import com.puzzle.network.model.profile.UploadProfileRequest
 import com.puzzle.network.model.profile.UploadProfileResponse
+import com.puzzle.network.model.payment.VerifyPurchaseProductResponse
 import com.puzzle.network.model.terms.AgreeTermsRequest
 import com.puzzle.network.model.terms.LoadTermsResponse
 import com.puzzle.network.model.token.RefreshTokenRequest
@@ -39,6 +40,7 @@ import com.puzzle.network.model.user.GetBlockSyncTimeResponse
 import com.puzzle.network.model.user.GetRejectReasonResponse
 import com.puzzle.network.model.user.GetSettingInfoResponse
 import com.puzzle.network.model.user.GetUserInfoResponse
+import com.puzzle.network.model.user.GetUserPuzzleResponse
 import com.puzzle.network.model.user.UpdateSettingRequest
 import okhttp3.MultipartBody
 import retrofit2.http.Body
@@ -83,6 +85,9 @@ interface PieceApi {
 
     @GET("/api/users/info")
     suspend fun getUserInfo(): ApiResponse<GetUserInfoResponse>
+
+    @GET("/api/users/puzzle")
+    suspend fun getUserPuzzle(): ApiResponse<GetUserPuzzleResponse>
 
     @POST("/api/profiles")
     suspend fun uploadProfile(@Body uploadProfileRequest: UploadProfileRequest): ApiResponse<UploadProfileResponse>
@@ -191,5 +196,5 @@ interface PieceApi {
     suspend fun getAvailableProduct(): ApiResponse<GetAvailableProductResponse>
 
     @POST("/api/payments/in-app")
-    suspend fun verifyPurchaseProduct(@Body verifyPurchaseProductRequest: VerifyPurchaseProductRequest): ApiResponse<Unit>
+    suspend fun verifyPurchaseProduct(@Body verifyPurchaseProductRequest: VerifyPurchaseProductRequest): ApiResponse<VerifyPurchaseProductResponse>
 }

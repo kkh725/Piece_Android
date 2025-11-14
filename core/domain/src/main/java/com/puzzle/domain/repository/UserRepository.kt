@@ -2,6 +2,7 @@ package com.puzzle.domain.repository
 
 import com.puzzle.domain.model.user.RejectReason
 import com.puzzle.domain.model.user.UserInfo
+import com.puzzle.domain.model.user.UserPuzzle
 import com.puzzle.domain.model.user.UserRole
 import com.puzzle.domain.model.user.UserSetting
 import kotlinx.coroutines.flow.Flow
@@ -13,6 +14,7 @@ interface UserRepository {
     suspend fun getUserSettingInfo(): UserSetting
     suspend fun getBlockSyncTime(): LocalDateTime
     suspend fun getUserInfo(): UserInfo
+    suspend fun getUserPuzzle(): UserPuzzle
     suspend fun updatePushNotification(toggle: Boolean)
     suspend fun updateBlockAcquaintances(toggle: Boolean)
 }

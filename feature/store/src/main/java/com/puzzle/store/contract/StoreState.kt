@@ -7,7 +7,12 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
 data class StoreState(
+    val isLoading: Boolean = true,
     val puzzleCount : Int = 20,
+    val purchasedPuzzleCount : Int = 0,
     val promotionProductList: ImmutableList<PromotionProduct> = persistentListOf(),
     val normalProductList: ImmutableList<NormalProduct> = persistentListOf()
-) : UiState
+) : UiState {
+    val isShowPurchaseDialog: Boolean
+        get() = purchasedPuzzleCount > 0
+}

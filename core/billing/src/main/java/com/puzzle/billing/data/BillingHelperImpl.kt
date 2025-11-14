@@ -17,23 +17,16 @@ import com.puzzle.billing.domain.PaymentRepository
 import com.puzzle.billing.model.NormalProduct
 import com.puzzle.billing.model.PieceProduct
 import com.puzzle.billing.model.PromotionProduct
-import com.puzzle.common.suspendRunCatching
-import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.payment.CashProduct
 import com.puzzle.domain.model.payment.Product
 import com.puzzle.domain.model.payment.PurchaseProduct
 import dagger.hilt.android.qualifiers.ApplicationContext
-import dagger.hilt.android.scopes.ViewModelScoped
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -67,7 +60,9 @@ class BillingHelperImpl @Inject constructor(
         .setListener(purchasesUpdatedListener)
         .enablePendingPurchases(pendingPurchasesParams)
         .enableAutoServiceReconnection()
-        .build()
+        .build().also{
+            Log.d("BillingClient", "BillingClient created")
+        }
 
     override suspend fun getAvailableProducts(): CashProduct = paymentRepository.getAvailableProduct()
 
@@ -171,6 +166,15 @@ class BillingHelperImpl @Inject constructor(
                     imageUrl = serverProduct.imageUrl
                 )
             }
+        }
+    }
+
+    override fun release() {
+        if (billingClient.isReady) {
+            Log.d("BillingClient", "BillingClient connection closing...")
+            billingClient.endConnection()
+        } else {
+            Log.d("BillingClient", "BillingClient release called, but it wasn't ready")
         }
     }
 
