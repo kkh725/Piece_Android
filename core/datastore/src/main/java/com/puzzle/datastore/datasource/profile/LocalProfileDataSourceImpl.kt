@@ -1,13 +1,12 @@
 package com.puzzle.datastore.datasource.profile
 
 import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.stringPreferencesKey
-import com.google.gson.Gson
-import com.puzzle.datastore.util.fromJsonOrNull
-import com.puzzle.datastore.util.getValue
-import com.puzzle.datastore.util.setValue
+import com.puzzle.datastore.mapper.toMyValuePicks
+import com.puzzle.datastore.mapper.toMyValueTalks
+import com.puzzle.datastore.mapper.toProto
+import com.puzzle.datastore.mapper.toValuePickQuestions
+import com.puzzle.datastore.mapper.toValueTalkQuestions
+import com.puzzle.datastore.proto.ProfileData
 import com.puzzle.domain.model.profile.MyValuePick
 import com.puzzle.domain.model.profile.MyValueTalk
 import com.puzzle.domain.model.profile.ValuePickQuestion
@@ -15,59 +14,67 @@ import com.puzzle.domain.model.profile.ValueTalkQuestion
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
-import javax.inject.Named
 import javax.inject.Singleton
 
 @Singleton
 class LocalProfileDataSourceImpl @Inject constructor(
-    @Named("profile") private val dataStore: DataStore<Preferences>,
-    private val gson: Gson,
+    private val dataStore: DataStore<ProfileData>,
 ) : LocalProfileDataSource {
-    override val myValuePicks: Flow<List<MyValuePick>?> = dataStore.getValue(MY_VALUE_PICKS, "")
-        .map { gson.fromJsonOrNull(it) }
 
-    override val myValueTalks: Flow<List<MyValueTalk>?> = dataStore.getValue(MY_VALUE_TALKS, "")
-        .map { gson.fromJsonOrNull(it) }
+    override val myValuePicks: Flow<List<MyValuePick>?> = dataStore.data
+        .map { it.toMyValuePicks() }
 
-    override val valuePickQuestions: Flow<List<ValuePickQuestion>?> =
-        dataStore.getValue(VALUE_PICK_QUESTIONS, "")
-            .map { gson.fromJsonOrNull(it) }
+    override val myValueTalks: Flow<List<MyValueTalk>?> = dataStore.data
+        .map { it.toMyValueTalks() }
 
-    override val valueTalkQuestions: Flow<List<ValueTalkQuestion>?> =
-        dataStore.getValue(VALUE_TALK_QUESTIONS, "")
-            .map { gson.fromJsonOrNull(it) }
+    override val valuePickQuestions: Flow<List<ValuePickQuestion>?> = dataStore.data
+        .map { it.toValuePickQuestions() }
+
+    override val valueTalkQuestions: Flow<List<ValueTalkQuestion>?> = dataStore.data
+        .map { it.toValueTalkQuestions() }
 
     override suspend fun setValuePickQuestions(valuePicks: List<ValuePickQuestion>) {
-        val jsonString = gson.toJson(valuePicks)
-        dataStore.setValue(VALUE_PICK_QUESTIONS, jsonString)
-    }
-
-    override suspend fun setValueTalkQuestions(valueTalks: List<ValueTalkQuestion>) {
-        val jsonString = gson.toJson(valueTalks)
-        dataStore.setValue(VALUE_TALK_QUESTIONS, jsonString)
-    }
-
-    override suspend fun setMyValuePicks(valuePicks: List<MyValuePick>) {
-        val jsonString = gson.toJson(valuePicks)
-        dataStore.setValue(MY_VALUE_PICKS, jsonString)
-    }
-
-    override suspend fun setMyValueTalks(valueTalks: List<MyValueTalk>) {
-        val jsonString = gson.toJson(valueTalks)
-        dataStore.setValue(MY_VALUE_TALKS, jsonString)
-    }
-
-    override suspend fun clearMyProfile() {
-        dataStore.edit { preferences ->
-            preferences.remove(MY_VALUE_TALKS)
-            preferences.remove(MY_VALUE_PICKS)
+        dataStore.updateData { currentData ->
+            currentData.toBuilder()
+                .clearValuePickQuestions()
+                .addAllValuePickQuestions(valuePicks.map { it.toProto() })
+                .build()
         }
     }
 
-    companion object {
-        private val VALUE_PICK_QUESTIONS = stringPreferencesKey("VALUE_PICK_QUESTIONS")
-        private val VALUE_TALK_QUESTIONS = stringPreferencesKey("VALUE_TALK_QUESTIONS")
-        private val MY_VALUE_PICKS = stringPreferencesKey("MY_VALUE_PICKS")
-        private val MY_VALUE_TALKS = stringPreferencesKey("MY_VALUE_TALKS")
+    override suspend fun setValueTalkQuestions(valueTalks: List<ValueTalkQuestion>) {
+        dataStore.updateData { currentData ->
+            currentData.toBuilder()
+                .clearValueTalkQuestions()
+                .addAllValueTalkQuestions(valueTalks.map { it.toProto() })
+                .build()
+        }
+    }
+
+    override suspend fun setMyValuePicks(valuePicks: List<MyValuePick>) {
+        dataStore.updateData { currentData ->
+            currentData.toBuilder()
+                .clearMyValuePicks()
+                .addAllMyValuePicks(valuePicks.map { it.toProto() })
+                .build()
+        }
+    }
+
+    override suspend fun setMyValueTalks(valueTalks: List<MyValueTalk>) {
+        dataStore.updateData { currentData ->
+            currentData.toBuilder()
+                .clearMyValueTalks()
+                .addAllMyValueTalks(valueTalks.map { it.toProto() })
+                .build()
+        }
+    }
+
+    override suspend fun clearMyProfile() {
+        dataStore.updateData { currentData ->
+            currentData.toBuilder()
+                .clearMyValueTalks()
+                .clearMyValuePicks()
+                .build()
+        }
     }
 }

@@ -21,22 +21,52 @@ import com.puzzle.network.source.profile.ProfileDataSource
 import java.io.InputStream
 
 class FakeProfileDataSource : ProfileDataSource {
+
+    private var myValuePicks = listOf<MyValuePickResponse>()
+    private var myValueTalks = listOf<MyValueTalkResponse>()
     private var valuePicks = listOf<ValuePickResponse>()
     private var valueTalks = listOf<ValueTalkResponse>()
 
-    fun setValuePicks(picks: List<ValuePickResponse>) {
+    internal var getMyValuePicksCallCount = 0
+    internal var getMyValueTalksCallCount = 0
+
+    internal var loadValuePickQuestionsCallCount = 0
+    internal var loadValueTalkQuestionsCallCount = 0
+
+    internal fun setMyValuePicks(picks: List<MyValuePickResponse>) {
+        myValuePicks = picks
+    }
+
+    internal fun setMyValueTalks(talks: List<MyValueTalkResponse>) {
+        myValueTalks = talks
+    }
+    internal fun setValuePicks(picks: List<ValuePickResponse>) {
         valuePicks = picks
     }
 
-    fun setValueTalks(talks: List<ValueTalkResponse>) {
+    internal fun setValueTalks(talks: List<ValueTalkResponse>) {
         valueTalks = talks
     }
 
-    override suspend fun loadValuePickQuestions(): LoadValuePickQuestionsResponse =
-        LoadValuePickQuestionsResponse(responses = valuePicks)
+    override suspend fun getMyValuePicks(): GetMyValuePicksResponse {
+        getMyValuePicksCallCount++
+        return GetMyValuePicksResponse(responses = myValuePicks)
+    }
 
-    override suspend fun loadValueTalkQuestions(): LoadValueTalkQuestionsResponse =
-        LoadValueTalkQuestionsResponse(responses = valueTalks)
+    override suspend fun getMyValueTalks(): GetMyValueTalksResponse {
+        getMyValueTalksCallCount++
+        return GetMyValueTalksResponse(responses = myValueTalks)
+    }
+
+    override suspend fun loadValuePickQuestions(): LoadValuePickQuestionsResponse {
+        loadValuePickQuestionsCallCount++
+        return LoadValuePickQuestionsResponse(responses = valuePicks)
+    }
+
+    override suspend fun loadValueTalkQuestions(): LoadValueTalkQuestionsResponse {
+        loadValueTalkQuestionsCallCount++
+        return LoadValueTalkQuestionsResponse(responses = valueTalks)
+    }
 
     override suspend fun updateMyValueTalks(valueTalks: List<MyValueTalk>): GetMyValueTalksResponse {
         val responses = valueTalks.map { valueTalk ->
@@ -132,10 +162,10 @@ class FakeProfileDataSource : ProfileDataSource {
         valuePicks: List<ValuePickAnswer>,
         valueTalks: List<ValueTalkAnswer>
     ): UploadProfileResponse = UploadProfileResponse(
-            role = "PENDING",
-            accessToken = "accessToken",
-            refreshToken = "refreshToken",
-        )
+        role = "PENDING",
+        accessToken = "accessToken",
+        refreshToken = "refreshToken",
+    )
 
     override suspend fun updateProfile(
         birthdate: String,
@@ -155,6 +185,41 @@ class FakeProfileDataSource : ProfileDataSource {
 
     override suspend fun disconnectSSE() {}
     override suspend fun getMyProfileBasic(): GetMyProfileBasicResponse = throw NotImplementedError()
-    override suspend fun getMyValueTalks(): GetMyValueTalksResponse = throw NotImplementedError()
-    override suspend fun getMyValuePicks(): GetMyValuePicksResponse = throw NotImplementedError()
+
+    companion object {
+        val DUMMY_MY_VALUE_TALK_RESPONSE = MyValueTalkResponse(
+            id = 1,
+            questionId = 1,
+            title = "ㅂㅈㄷㄱ",
+            category = "ㅂㅈㄷㄱ",
+            answer = "ㅂㅈㄷㄱ",
+            summary = "ㅂㅈㄷㄱ",
+            guides = emptyList(),
+            placeholder = "ㅂㅈㄷㄱ"
+
+        )
+
+        val DUMMY_MY_VALUE_PICK_RESPONSE = MyValuePickResponse(
+            id = 1,
+            questionId = 1,
+            category = "ㅁㄴㅇㄹ",
+            question = "ㅁㄴㅇㄹ",
+            answerOptions = emptyList(),
+            selectedAnswer = 1
+        )
+        val DUMMY_VALUE_TALK_RESPONSE = ValueTalkResponse(
+            id = 1,
+            category = "ㅁㄴㅇㄹ",
+            title = "ㅁㄴㅇㄹ",
+            placeholder = "ㅁㄴㅇㄹ",
+            guides = emptyList()
+        )
+
+        val DUMMY_VALUE_PICK_RESPONSE = ValuePickResponse(
+            id = 1,
+            category = "ㅋㅌㅊㅍ",
+            question = "ㅋㅌㅊㅍ",
+            answers = emptyList()
+        )
+    }
 }

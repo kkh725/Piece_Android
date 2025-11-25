@@ -4,6 +4,10 @@ import com.puzzle.data.FakeSseClient
 import com.puzzle.data.image.SpyImageResizeProcessor
 import com.puzzle.data.source.profile.FakeLocalProfileDataSource
 import com.puzzle.data.source.profile.FakeProfileDataSource
+import com.puzzle.data.source.profile.FakeProfileDataSource.Companion.DUMMY_MY_VALUE_PICK_RESPONSE
+import com.puzzle.data.source.profile.FakeProfileDataSource.Companion.DUMMY_MY_VALUE_TALK_RESPONSE
+import com.puzzle.data.source.profile.FakeProfileDataSource.Companion.DUMMY_VALUE_PICK_RESPONSE
+import com.puzzle.data.source.profile.FakeProfileDataSource.Companion.DUMMY_VALUE_TALK_RESPONSE
 import com.puzzle.data.source.token.FakeLocalTokenDataSource
 import com.puzzle.data.source.user.FakeLocalUserDataSource
 import com.puzzle.domain.model.profile.Contact
@@ -284,4 +288,81 @@ class ProfileRepositoryImplTest {
         assertEquals(originValueTalks.map { it.id }, storedValueTalks.map { it.id })
         assertEquals(storedValueTalks.first { it.id == 1 }.summary, "변경된 요약")
     }
+
+    @Test
+    fun `로컬이 비어있을 때 MyValueTalk API fallback이 발생한다`() = runTest {
+        // given
+        // localProfileDataSource 현재 비어있음 (FakeLocalProfileDataSource 초기 상태, API Fallback 유도 조건)
+        profileDataSource.setMyValueTalks(listOf(DUMMY_MY_VALUE_TALK_RESPONSE))
+
+        // when
+        val result = profileRepository.getMyValueTalks()
+
+        // then
+        assertEquals(1, profileDataSource.getMyValueTalksCallCount)
+
+        assertEquals(1, result.size)
+
+        val saved = localProfileDataSource.myValueTalks.first()
+        assertEquals(1, saved?.size)
+        assertEquals(result.first(), saved?.first())
+    }
+
+    @Test
+    fun `로컬이 비어있을 때 MyValuePick API fallback이 발생한다`() = runTest {
+        // given
+        // localProfileDataSource 현재 비어있음 (FakeLocalProfileDataSource 초기 상태, API Fallback 유도 조건)
+        profileDataSource.setMyValuePicks(listOf(DUMMY_MY_VALUE_PICK_RESPONSE))
+
+        // when
+        val result = profileRepository.getMyValuePicks()
+
+        // then
+        assertEquals(1, profileDataSource.getMyValuePicksCallCount)
+
+        assertEquals(1, result.size)
+
+        val saved = localProfileDataSource.myValuePicks.first()
+        assertEquals(1, saved?.size)
+        assertEquals(result.first(), saved?.first())
+    }
+
+    @Test
+    fun `로컬이 비어있을 때 ValuePickQuestions API fallback이 발생한다`() = runTest {
+        // given
+        // localProfileDataSource 현재 비어있음 (FakeLocalProfileDataSource 초기 상태, API Fallback 유도 조건)
+        profileDataSource.setValuePicks(listOf(DUMMY_VALUE_PICK_RESPONSE))
+
+        // when
+        val result = profileRepository.getValuePickQuestions()
+
+        // then
+        assertEquals(1, profileDataSource.loadValuePickQuestionsCallCount)
+
+        assertEquals(1, result.size)
+
+        val saved = localProfileDataSource.valuePickQuestions.first()
+        assertEquals(1, saved?.size)
+        assertEquals(result.first(), saved?.first())
+    }
+
+    @Test
+    fun `로컬이 비어있을 때 ValueTalkQuestions API fallback이 발생한다`() = runTest {
+        // given
+        // localProfileDataSource 현재 비어있음 (FakeLocalProfileDataSource 초기 상태, API Fallback 유도 조건)
+        profileDataSource.setValueTalks(listOf(DUMMY_VALUE_TALK_RESPONSE))
+
+        // when
+        val result = profileRepository.getValueTalkQuestions()
+
+        // then
+        assertEquals(1, profileDataSource.loadValueTalkQuestionsCallCount)
+
+        assertEquals(1, result.size)
+
+        val saved = localProfileDataSource.valueTalkQuestions.first()
+        assertEquals(1, saved?.size)
+        assertEquals(result.first(), saved?.first())
+    }
+
 }

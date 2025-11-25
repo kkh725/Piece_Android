@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+option java_package = "com.puzzle.datastore.proto";
+option java_multiple_files = true;
+
+message ProtoTerm {
+  int32 id = 1;
+  string title = 2;
+  string content = 3;
+  bool required = 4;
+  string start_date = 5;
+}
+
+message TermData {
+  repeated ProtoTerm terms = 1;
+}

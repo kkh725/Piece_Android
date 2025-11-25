@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+option java_package = "com.puzzle.datastore.proto";
+option java_multiple_files = true;
+
+message ProtoAnswerOption {
+  int32 number = 1;
+  string content = 2;
+}
+
+message ProtoMyValuePick {
+  int32 id = 1;
+  int32 question_id = 2;
+  string category = 3;
+  string question = 4;
+  repeated ProtoAnswerOption answer_options = 5;
+  int32 selected_answer = 6;
+}
+
+message ProtoMyValueTalk {
+  int32 id = 1;
+  int32 question_id = 2;
+  string category = 3;
+  string title = 4;
+  string answer = 5;
+  string summary = 6;
+  repeated string guides = 7;
+  string placeholder = 8;
+}
+
+message ProtoValuePickQuestion {
+  int32 id = 1;
+  string category = 2;
+  string question = 3;
+  repeated ProtoAnswerOption answer_options = 4;
+}
+
+message ProtoValueTalkQuestion {
+  int32 id = 1;
+  string category = 2;
+  string title = 3;
+  string placeholder = 4;
+  repeated string guides = 5;
+}
+
+message ProfileData {
+  repeated ProtoMyValuePick my_value_picks = 1;
+  repeated ProtoMyValueTalk my_value_talks = 2;
+  repeated ProtoValuePickQuestion value_pick_questions = 3;
+  repeated ProtoValueTalkQuestion value_talk_questions = 4;
+}

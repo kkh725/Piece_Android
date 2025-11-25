@@ -7,6 +7,7 @@ import com.puzzle.network.model.UNKNOWN_INT
 import com.puzzle.network.source.term.TermDataSource
 import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
+import javax.inject.Named
 
 class TermsRepositoryImpl @Inject constructor(
     private val termDataSource: TermDataSource,

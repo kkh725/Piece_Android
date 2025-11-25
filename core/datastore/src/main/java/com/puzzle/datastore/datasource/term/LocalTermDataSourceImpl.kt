@@ -1,39 +1,28 @@
 package com.puzzle.datastore.datasource.term
 
 import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.stringPreferencesKey
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
-import com.puzzle.datastore.util.fromJsonOrNull
-import com.puzzle.datastore.util.getValue
-import com.puzzle.datastore.util.setValue
+import com.puzzle.datastore.mapper.toTermData
+import com.puzzle.datastore.mapper.toTerms
+import com.puzzle.datastore.proto.TermData
 import com.puzzle.domain.model.terms.Term
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
-import javax.inject.Named
 import javax.inject.Singleton
 
 @Singleton
 class LocalTermDataSourceImpl @Inject constructor(
-    @Named("term") private val dataStore: DataStore<Preferences>,
-    private val gson: Gson,
+    private val dataStore: DataStore<TermData>,
 ) : LocalTermDataSource {
-    override val terms: Flow<List<Term>?> = dataStore.getValue(TERM, "")
-        .map { gson.fromJsonOrNull(it) }
+
+    override val terms: Flow<List<Term>?> = dataStore.data
+        .map { it.toTerms() }
 
     override suspend fun setTerms(terms: List<Term>) {
-        val jsonString = gson.toJson(terms)
-        dataStore.setValue(TERM, jsonString)
+        dataStore.updateData { terms.toTermData() }
     }
 
     override suspend fun clearTerms() {
-        dataStore.edit { preferences -> preferences.remove(TERM) }
-    }
-
-    companion object {
-        private val TERM = stringPreferencesKey("TERM")
+        dataStore.updateData { TermData.getDefaultInstance() }
     }
 }

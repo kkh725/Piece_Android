@@ -5,25 +5,10 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
-import com.google.gson.Gson
-import com.google.gson.JsonSyntaxException
-import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import java.io.IOException
-
-
-inline fun <reified T> Gson.fromJsonOrNull(json: String): T? {
-    return try {
-        val type = object : TypeToken<T>() {}.type
-        fromJson<T>(json, type)
-    } catch (e: JsonSyntaxException) {
-        null
-    } catch (e: Exception) {
-        null
-    }
-}
 
 internal fun <T> DataStore<Preferences>.getValue(
     key: Preferences.Key<T>,

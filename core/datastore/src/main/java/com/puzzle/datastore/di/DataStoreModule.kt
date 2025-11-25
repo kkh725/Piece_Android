@@ -2,26 +2,30 @@ package com.puzzle.datastore.di
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.DataStoreFactory
+import androidx.datastore.dataStoreFile
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
-import com.google.gson.Gson
-import com.google.gson.GsonBuilder
-import com.google.gson.TypeAdapter
-import com.google.gson.stream.JsonReader
-import com.google.gson.stream.JsonWriter
 import com.puzzle.datastore.datasource.matching.LocalMatchingDataSource
 import com.puzzle.datastore.datasource.matching.LocalMatchingDataSourceImpl
+import com.puzzle.datastore.datasource.profile.LocalProfileDataSource
+import com.puzzle.datastore.datasource.profile.LocalProfileDataSourceImpl
+import com.puzzle.datastore.datasource.term.LocalTermDataSource
+import com.puzzle.datastore.datasource.term.LocalTermDataSourceImpl
 import com.puzzle.datastore.datasource.token.LocalTokenDataSource
 import com.puzzle.datastore.datasource.token.LocalTokenDataSourceImpl
 import com.puzzle.datastore.datasource.user.LocalUserDataSource
 import com.puzzle.datastore.datasource.user.LocalUserDataSourceImpl
+import com.puzzle.datastore.proto.ProfileData
+import com.puzzle.datastore.proto.TermData
+import com.puzzle.datastore.serializer.ProfileDataSerializer
+import com.puzzle.datastore.serializer.TermDataSerializer
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import java.time.LocalDateTime
 import javax.inject.Named
 import javax.inject.Singleton
 
@@ -37,29 +41,8 @@ object DataStoreProvidesModule {
     private const val MATCHING_DATASTORE_NAME = "MATCHING_PREFERENCES"
     private val Context.matchingDataStore by preferencesDataStore(name = MATCHING_DATASTORE_NAME)
 
-    private const val PROFILE_DATASTORE_NAME = "PROFILE_PREFERENCES"
-    private val Context.profileDataStore by preferencesDataStore(name = PROFILE_DATASTORE_NAME)
-
-    private const val TERM_DATASTORE_NAME = "TERM_PREFERENCES"
-    private val Context.termDataStore by preferencesDataStore(name = TERM_DATASTORE_NAME)
-
-    @Provides
-    @Singleton
-    fun provideGson(): Gson = GsonBuilder()
-        .registerTypeAdapter(LocalDateTime::class.java, object : TypeAdapter<LocalDateTime>() {
-            override fun write(out: JsonWriter, value: LocalDateTime?) {
-                value?.let { out.value(it.toString()) } ?: out.nullValue()
-            }
-
-            override fun read(input: JsonReader): LocalDateTime? {
-                return try {
-                    LocalDateTime.parse(input.nextString())
-                } catch (e: Exception) {
-                    null
-                }
-            }
-        })
-        .create()
+    private const val TERM_PROTO_FILE = "term_datastore_proto.pb"
+    private const val PROFILE_PROTO_FILE = "profile_datastore_proto.pb"
 
     @Provides
     @Singleton
@@ -84,17 +67,33 @@ object DataStoreProvidesModule {
 
     @Provides
     @Singleton
-    @Named("profile")
-    fun provideProfileDataStore(
-        @ApplicationContext context: Context
-    ): DataStore<Preferences> = context.profileDataStore
+    fun provideTermDataSerializer(): TermDataSerializer = TermDataSerializer()
 
     @Provides
     @Singleton
-    @Named("term")
-    fun provideTermDataStore(
-        @ApplicationContext context: Context
-    ): DataStore<Preferences> = context.termDataStore
+    fun provideProfileDataSerializer(): ProfileDataSerializer = ProfileDataSerializer()
+
+    @Provides
+    @Singleton
+    fun provideTermProtoDataStore(
+        @ApplicationContext context: Context,
+        serializer: TermDataSerializer
+    ): DataStore<TermData> =
+        DataStoreFactory.create(
+            serializer = serializer,
+            produceFile = { context.dataStoreFile(TERM_PROTO_FILE) }
+        )
+
+    @Provides
+    @Singleton
+    fun provideProfileProtoDataStore(
+        @ApplicationContext context: Context,
+        serializer: ProfileDataSerializer
+    ): DataStore<ProfileData> =
+        DataStoreFactory.create(
+            serializer = serializer,
+            produceFile = { context.dataStoreFile(PROFILE_PROTO_FILE) }
+        )
 }
 
 @Module
@@ -121,13 +120,14 @@ abstract class DatastoreBindsModule {
 
     @Binds
     @Singleton
-    abstract fun bindsLocalProfileDataSource(
-        localProfileDataSourceImpl: com.puzzle.datastore.datasource.profile.LocalProfileDataSourceImpl
-    ): com.puzzle.datastore.datasource.profile.LocalProfileDataSource
+    abstract fun bindsLocalTermDataSource(
+        localTermDataSourceImpl: LocalTermDataSourceImpl
+    ): LocalTermDataSource
 
     @Binds
     @Singleton
-    abstract fun bindsLocalTermDataSource(
-        localTermDataSourceImpl: com.puzzle.datastore.datasource.term.LocalTermDataSourceImpl
-    ): com.puzzle.datastore.datasource.term.LocalTermDataSource
+    abstract fun bindsLocalProfileDataSource(
+        localProfileDataSourceImpl: LocalProfileDataSourceImpl
+    ): LocalProfileDataSource
+
 }
