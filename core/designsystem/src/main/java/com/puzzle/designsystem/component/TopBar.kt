@@ -71,7 +71,7 @@ fun PieceSubBackTopBar(
         if (isShowBackButton) {
             Image(
                 painter = painterResource(R.drawable.ic_arrow_left),
-                contentDescription = "뒤로 가기 버튼",
+                contentDescription = "뒤로가기 버튼",
                 modifier = Modifier
                     .size(32.dp)
                     .clickable { onBackClick() }
@@ -185,6 +185,59 @@ fun PiecePuzzleTopBar(
     }
 }
 
+@Composable
+fun PieceTimerWithCloseTopBar(
+    title: String,
+    remainTime: String,
+    contentColor: Color,
+    closeButtonEnabled: Boolean,
+    onCloseClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(60.dp),
+    ) {
+        if (!remainTime.isNotEmpty()) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.align(Alignment.CenterStart)
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.ic_clock),
+                    contentDescription = null,
+                    colorFilter = ColorFilter.tint(PieceTheme.colors.error)
+                )
+                Text(
+                    text = remainTime,
+                    style = PieceTheme.typography.bodySM,
+                    color = PieceTheme.colors.error,
+                )
+            }
+        }
+
+        Text(
+            text = title,
+            style = PieceTheme.typography.headingSSB,
+            color = contentColor,
+            modifier = Modifier.align(Alignment.Center),
+        )
+
+        if (closeButtonEnabled) {
+            Image(
+                painter = painterResource(R.drawable.ic_close),
+                contentDescription = "닫기 버튼",
+                colorFilter = ColorFilter.tint(contentColor),
+                modifier = Modifier
+                    .size(32.dp)
+                    .clickable { onCloseClick() }
+                    .align(Alignment.CenterEnd),
+            )
+        }
+    }
+}
+
 @Preview
 @Composable
 fun PreviewPieceMainTopBar() {
@@ -222,6 +275,23 @@ fun PreviewPieceMainTopBarWithRightComponent() {
                 .fillMaxWidth()
                 .padding(vertical = 20.dp)
                 .background(PieceTheme.colors.white),
+        )
+    }
+}
+
+@Preview
+@Composable
+fun PreviewPieceMainTopBarWithRightComponent2() {
+    PieceTheme {
+        PieceTimerWithCloseTopBar(
+            remainTime = "01:01",
+            title = "title",
+            onCloseClick = {},
+            contentColor = PieceTheme.colors.black,
+            closeButtonEnabled = true,
+            modifier = Modifier
+                .padding(vertical = 20.dp)
+                .background(PieceTheme.colors.white)
         )
     }
 }

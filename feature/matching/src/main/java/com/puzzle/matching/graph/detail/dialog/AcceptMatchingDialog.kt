@@ -5,11 +5,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.tooling.preview.Preview
 import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceDialog
 import com.puzzle.designsystem.component.PieceDialogBottom
 import com.puzzle.designsystem.component.PieceDialogDefaultTop
+import com.puzzle.designsystem.component.PiecePurchaseDialogBottom
 import com.puzzle.designsystem.foundation.PieceTheme
 
 @Composable
@@ -25,7 +27,7 @@ internal fun AcceptMatchingDialog(
                     withStyle(style = SpanStyle(color = PieceTheme.colors.primaryDefault)) {
                         append(nickname)
                     }
-                    append("님과의\n인연을 이어갈까요?")
+                    append(stringResource(R.string.purchase_contact_title))
                 },
                 subText = stringResource(R.string.matching_accept_subtext),
             )
@@ -45,4 +47,16 @@ internal fun AcceptMatchingDialog(
     )
 
     TrackScreenViewEvent(screenName = "match_main_accept_popup")
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun PreviewAcceptMatchingDialog() {
+    PieceTheme {
+        AcceptMatchingDialog(
+            nickname = "감성적인 여우",
+            onDismissRequest = {},
+            onAcceptClick = {},
+        )
+    }
 }

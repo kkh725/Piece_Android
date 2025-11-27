@@ -2,7 +2,6 @@ package com.puzzle.matching.graph.main.page
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,49 +28,33 @@ import androidx.compose.ui.unit.dp
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceSolidButton
 import com.puzzle.designsystem.foundation.PieceTheme
+import com.puzzle.matching.graph.main.component.card.NewMatchingCard
 
 @Composable
 internal fun MatchingWaitingScreen(
-    remainTime: String,
+    canFreeMatch : Boolean,
     onCheckMyProfileClick: () -> Unit,
+    onNewMatchingCardClick : () -> Unit,
 ) {
-    Column(modifier = Modifier.semantics { contentDescription = "WaitingScreen" }) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
-                .background(PieceTheme.colors.white.copy(alpha = 0.1f)),
-        ) {
-            Text(
-                text = buildAnnotatedString {
-                    append(stringResource(R.string.precious_connection_start))
-                    withStyle(style = SpanStyle(color = PieceTheme.colors.subDefault)) {
-                        append(remainTime)
-                    }
-                    append(stringResource(R.string.time_remaining))
-                },
-                style = PieceTheme.typography.bodySM,
-                color = PieceTheme.colors.light1,
-                modifier = Modifier.padding(vertical = 12.dp),
-            )
-        }
-
+    Column(
+        modifier = Modifier
+            .semantics { contentDescription = "WaitingScreen" }
+            .verticalScroll(rememberScrollState())
+    ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
-                .padding(top = 8.dp, bottom = 30.dp)
+                .padding(top = 8.dp, bottom = 12.dp)
                 .clip(RoundedCornerShape(12.dp))
                 .background(PieceTheme.colors.white)
-                .padding(20.dp)
-                .verticalScroll(rememberScrollState()),
+                .padding(20.dp),
         ) {
             Text(
                 text = buildAnnotatedString {
                     withStyle(SpanStyle(color = PieceTheme.colors.primaryDefault)) {
-                        append("새로운 인연")
+                        append(stringResource(R.string.new_match_middle))
                     }
-                    append("이 곧 도착할 거예요!")
+                    append(stringResource(R.string.new_match_suffix))
                 },
                 style = PieceTheme.typography.headingMSB,
                 color = PieceTheme.colors.black,
@@ -80,7 +63,7 @@ internal fun MatchingWaitingScreen(
             )
 
             Text(
-                text = "내 운명의 상대를 찾을지도 몰라요.\n놓치지 않도록 푸쉬 알림을 켜주세요!",
+                text = stringResource(R.string.new_match_body),
                 style = PieceTheme.typography.bodySM,
                 color = PieceTheme.colors.dark3,
                 textAlign = TextAlign.Center,
@@ -109,6 +92,12 @@ internal fun MatchingWaitingScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+
+        NewMatchingCard(
+            modifier = Modifier.padding(bottom = 18.dp),
+            isFreeMatching = canFreeMatch,
+            onNewMatchingCardClick = onNewMatchingCardClick
+        )
     }
 }
 
@@ -119,7 +108,8 @@ private fun PreviewMatchingWaitingScreen() {
     PieceTheme {
         MatchingWaitingScreen(
             onCheckMyProfileClick = {},
-            remainTime = " 20:20:20 "
+            onNewMatchingCardClick = {},
+            canFreeMatch = true
         )
     }
 }

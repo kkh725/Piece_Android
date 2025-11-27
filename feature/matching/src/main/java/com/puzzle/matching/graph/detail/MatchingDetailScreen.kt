@@ -39,12 +39,16 @@ import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceLoading
 import com.puzzle.designsystem.component.PieceOutlinedButton
 import com.puzzle.designsystem.component.PieceRoundingSolidButton
-import com.puzzle.designsystem.component.PieceSubCloseTopBar
+import com.puzzle.designsystem.component.PieceTimerWithCloseTopBar
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.match.MatchStatus
 import com.puzzle.domain.model.profile.OpponentProfile
 import com.puzzle.matching.graph.detail.bottomsheet.MatchingDetailMoreBottomSheet
+import com.puzzle.matching.graph.detail.common.constant.BasicDialogType.AcceptMatching
+import com.puzzle.matching.graph.detail.common.constant.BasicDialogType.DeclineMatching
+import com.puzzle.matching.graph.detail.common.constant.BasicDialogType.ProfileImageDetail
 import com.puzzle.matching.graph.detail.common.constant.DialogType
+import com.puzzle.matching.graph.detail.common.constant.PurchaseDialogType
 import com.puzzle.matching.graph.detail.contract.MatchingDetailIntent
 import com.puzzle.matching.graph.detail.contract.MatchingDetailState
 import com.puzzle.matching.graph.detail.contract.MatchingDetailState.MatchingDetailPage
@@ -96,11 +100,11 @@ internal fun MatchingDetailScreen(
     onAcceptClick: () -> Unit,
 ) {
     var isShowDialog by remember { mutableStateOf(false) }
-    var dialogType by remember { mutableStateOf(DialogType.ACCEPT_MATCHING) }
+    var dialogType : DialogType by remember { mutableStateOf(AcceptMatching) }
 
     if (isShowDialog) {
         when (dialogType) {
-            DialogType.ACCEPT_MATCHING -> AcceptMatchingDialog(
+            AcceptMatching -> AcceptMatchingDialog(
                 nickname = state.profile?.nickname.orEmpty(),
                 onDismissRequest = { isShowDialog = false },
                 onAcceptClick = {
@@ -109,7 +113,7 @@ internal fun MatchingDetailScreen(
                 }
             )
 
-            DialogType.DECLINE_MATCHING -> DeclineMatchingDialog(
+            DeclineMatching  -> DeclineMatchingDialog(
                 nickname = state.profile?.nickname.orEmpty(),
                 onDismissRequest = { isShowDialog = false },
                 onDeclineClick = {
@@ -118,7 +122,7 @@ internal fun MatchingDetailScreen(
                 }
             )
 
-            DialogType.PROFILE_IMAGE_DETAIL -> ProfileImageDialog(
+            ProfileImageDetail-> ProfileImageDialog(
                 imageUri = state.profile?.imageUrl.orEmpty(),
                 matchStatus = state.matchStatus,
                 entryRoute = when (state.currentPage) {
@@ -127,8 +131,12 @@ internal fun MatchingDetailScreen(
                     MatchingDetailPage.ValueTalkPage -> "value_talk"
                 },
                 onDismissRequest = { isShowDialog = false },
-                onApproveClick = { dialogType = DialogType.ACCEPT_MATCHING }
+                onApproveClick = { dialogType = AcceptMatching }
             )
+
+            PurchaseDialogType.InsufficientPuzzle -> {}
+            PurchaseDialogType.PurchaseNewMatch -> {}
+            is PurchaseDialogType.PurchaseContact -> {}
         }
     }
 
@@ -155,7 +163,7 @@ internal fun MatchingDetailScreen(
             state = state,
             onMoreClick = onMoreClick,
             onDeclineClick = {
-                dialogType = DialogType.DECLINE_MATCHING
+                dialogType = DeclineMatching
                 isShowDialog = true
             },
             modifier = Modifier
@@ -163,11 +171,12 @@ internal fun MatchingDetailScreen(
                 .padding(top = topBarHeight, bottom = bottomBarHeight),
         )
 
-        PieceSubCloseTopBar(
+        PieceTimerWithCloseTopBar(
             title = state.currentPage.title,
-            contentColor = PieceTheme.colors.black,
+            remainTime = state.displayRemainTime,
             onCloseClick = onCloseClick,
-            closeButtonEnabled = !(isShowDialog && dialogType == DialogType.PROFILE_IMAGE_DETAIL),
+            closeButtonEnabled = !(isShowDialog && dialogType == ProfileImageDetail),
+            contentColor = PieceTheme.colors.black,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(topBarHeight)
@@ -182,18 +191,18 @@ internal fun MatchingDetailScreen(
                 .padding(horizontal = 20.dp),
         )
 
-        if (!isShowDialog || dialogType != DialogType.PROFILE_IMAGE_DETAIL) {
+        if (!isShowDialog || dialogType != ProfileImageDetail) {
             MatchingDetailBottomBar(
                 currentPage = state.currentPage,
                 matchStatus = state.matchStatus,
                 onNextPageClick = onNextPageClick,
                 onPreviousPageClick = onPreviousPageClick,
                 onShowPicturesClick = {
-                    dialogType = DialogType.PROFILE_IMAGE_DETAIL
+                    dialogType = ProfileImageDetail
                     isShowDialog = true
                 },
                 onAcceptClick = {
-                    dialogType = DialogType.ACCEPT_MATCHING
+                    dialogType = AcceptMatching
                     isShowDialog = true
                 },
                 modifier = Modifier

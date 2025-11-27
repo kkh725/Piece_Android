@@ -2,10 +2,8 @@ package com.puzzle.matching.graph.main
 
 import com.puzzle.common.event.EventHelper
 import com.puzzle.domain.model.error.ErrorHelper
-import com.puzzle.domain.model.error.HttpResponseException
-import com.puzzle.domain.model.error.HttpResponseStatus
-import com.puzzle.domain.model.error.PieceErrorCode
 import com.puzzle.domain.model.match.MatchStatus
+import com.puzzle.domain.model.match.MatchType
 import com.puzzle.domain.model.user.ProfileStatus
 import com.puzzle.domain.model.user.UserRole
 import com.puzzle.navigation.NavigationHelper
@@ -20,6 +18,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
@@ -53,48 +52,54 @@ class MatchingViewModelTest {
         )
     }
 
-// Android 기능 Block으로 인해 테스트 일시 주석 처리
-//    @ParameterizedTest
-//    @CsvSource(
-//        "BANNED,APPROVED",
-//        "USER,REJECTED"
-//    )
-//    fun `UserRole이 BANNED이거나 ProfileStatus가 REJECTED인 경우 타이머는 실행되지 않는다`(
-//        roleString: String,
-//        profileStatusString: String
-//    ) = runTest(testDispatcher) {
-//        // given
-//        val userInfo = MockUserInfo.default(
-//            userRole = UserRole.valueOf(roleString),
-//            profileStatus = ProfileStatus.valueOf(profileStatusString)
-//        )
-//        userRepository.setUserInfo(userInfo)
-//        matchingRepository.setMatchInfoResult(MockMatchInfo.default(MatchStatus.REFUSED))
-//
-//        // when
-//        viewModel.initMatchInfo()
-//
-//        // then
-//        assertEquals(0, timer.startTimerCallCount)
-//    }
-//
-//    @ParameterizedTest
-//    @EnumSource(value = MatchStatus::class)
-//    fun `ProfileStatus가 APPROVED일 경우 타이머가 실행된다`(matchStatus: MatchStatus) =
-//        runTest(testDispatcher) {
-//            // given
-//            val userInfo = MockUserInfo.default()
-//            userRepository.setUserInfo(userInfo)
-//            matchingRepository.setMatchInfoResult(MockMatchInfo.default(matchStatus))
-//
-//            // when
-//            viewModel.initMatchInfo()
-//
-//            // then
-//            advanceUntilIdle()
-//            assertEquals(1, timer.startTimerCallCount)
-//        }
-//
+    @ParameterizedTest
+    @CsvSource(
+        "BANNED,APPROVED",
+        "USER,REJECTED"
+    )
+    fun `UserRole이 BANNED이거나 ProfileStatus가 REJECTED인 경우 타이머는 실행되지 않는다`(
+        roleString: String,
+        profileStatusString: String
+    ) = runTest(testDispatcher) {
+        // given
+        val userInfo = MockUserInfo.default(
+            userRole = UserRole.valueOf(roleString),
+            profileStatus = ProfileStatus.valueOf(profileStatusString)
+        )
+        userRepository.setUserInfo(userInfo)
+        matchingRepository.setMatchInfoResult(MockMatchInfo.default(MatchStatus.REFUSED))
+
+        // when
+        viewModel.initMatchInfo()
+
+        // then
+        assertEquals(0, timer.startTimerCallCount)
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = MatchStatus::class)
+    fun `ProfileStatus가 APPROVED일 경우 여러개의 매칭에 대한 타이머가 각각 실행된다`(matchStatus: MatchStatus) =
+        runTest(testDispatcher) {
+            // given
+            val userInfo = MockUserInfo.default()
+            userRepository.setUserInfo(userInfo)
+            matchingRepository.setMatchInfoListResult(
+                listOf(
+                    MockMatchInfo.default(matchId = 1,matchStatus = matchStatus, matchType = MatchType.BASIC),
+                    MockMatchInfo.default(matchId = 2,matchStatus = matchStatus, matchType = MatchType.TO_ME ),
+                    MockMatchInfo.default(matchId = 3,matchStatus = matchStatus, matchType = MatchType.FROM_ME )
+                )
+            )
+
+            // when
+            viewModel.initMatchInfo()
+
+            // then
+            advanceUntilIdle()
+
+            assertTrue(timer.startTimerCallCount == 3)
+        }
+
 //    @Test
 //    fun `매칭 정보를 조회했을 때, 상대방이 회원탈퇴를 했거나 첫 가입이후 10시 이전이면 타이머가 실행된다`() =
 //        runTest(testDispatcher) {

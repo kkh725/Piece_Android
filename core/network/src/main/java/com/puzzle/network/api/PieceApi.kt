@@ -8,6 +8,7 @@ import com.puzzle.network.model.auth.VerifyAuthCodeRequest
 import com.puzzle.network.model.auth.VerifyAuthCodeResponse
 import com.puzzle.network.model.auth.WithdrawRequest
 import com.puzzle.network.model.matching.BlockContactsRequest
+import com.puzzle.network.model.matching.GetCanFreeMatchResponse
 import com.puzzle.network.model.matching.GetContactsResponse
 import com.puzzle.network.model.matching.GetMatchInfoResponse
 import com.puzzle.network.model.matching.GetOpponentProfileBasicResponse
@@ -161,6 +162,18 @@ interface PieceApi {
 
     @POST("/api/matches/accept")
     suspend fun acceptMatching(): ApiResponse<Unit>
+
+    @GET("/api/matches/instants/free/today")
+    suspend fun getCanFreeMatch(): ApiResponse<GetCanFreeMatchResponse>
+
+    @GET("/api/matches/instants/to-me")
+    suspend fun getToMeMatchInfoList(): ApiResponse<List<GetMatchInfoResponse>>
+
+    @GET("/api/matches/instants/from-me")
+    suspend fun getFromMeMatchInfoList(): ApiResponse<List<GetMatchInfoResponse>>
+
+    @POST("/api/matches/instants/new")
+    suspend fun getNewInstantMatch(): ApiResponse<Unit>
 
     @GET("/api/settings/infos")
     suspend fun getSettingInfos(): ApiResponse<GetSettingInfoResponse>

@@ -6,13 +6,11 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -35,15 +33,26 @@ import com.puzzle.designsystem.component.PieceMainTopBar
 import com.puzzle.designsystem.component.PiecePuzzleTopBar
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.match.MatchInfo
-import com.puzzle.domain.model.match.MatchStatus.WAITING
-import com.puzzle.matching.graph.detail.dialog.AcceptMatchingDialog
+import com.puzzle.domain.model.match.MatchStatus.BEFORE_OPEN
+import com.puzzle.domain.model.match.MatchStatus.GREEN_LIGHT
+import com.puzzle.domain.model.match.MatchStatus.MATCHED
+import com.puzzle.matching.graph.detail.common.constant.PurchaseDialogType
+import com.puzzle.matching.graph.detail.common.constant.PurchaseDialogType.InsufficientPuzzle
+import com.puzzle.matching.graph.detail.common.constant.PurchaseDialogType.PurchaseNewMatch
+import com.puzzle.matching.graph.detail.common.constant.PurchaseDialogType.PurchaseContact
+import com.puzzle.matching.graph.detail.dialog.InsufficientPuzzleDialog
+import com.puzzle.matching.graph.detail.dialog.PurchaseContactDialog
+import com.puzzle.matching.graph.detail.dialog.PurchaseNewMatchDialog
+import com.puzzle.matching.graph.main.component.card.sampleMatchInfo
 import com.puzzle.matching.graph.main.contract.MatchingIntent
 import com.puzzle.matching.graph.main.contract.MatchingState
 import com.puzzle.matching.graph.main.contract.MatchingState.MatchingStatus
-import com.puzzle.matching.graph.main.page.MatchingLoadingScreen
+import com.puzzle.matching.graph.main.page.MatchingCardsLoadingScreen
 import com.puzzle.matching.graph.main.page.MatchingPendingScreen
 import com.puzzle.matching.graph.main.page.MatchingUserScreen
 import com.puzzle.matching.graph.main.page.MatchingWaitingScreen
+import kotlinx.collections.immutable.persistentHashMapOf
+import kotlinx.collections.immutable.persistentListOf
 
 @Composable
 internal fun MatchingRoute(
@@ -55,8 +64,9 @@ internal fun MatchingRoute(
 
     LifecycleStartEffect(viewModel) {
         viewModel.initMatchInfo()
+        viewModel.initFreeMatch()
 
-        onStopOrDispose { viewModel.stopTimer() }
+        onStopOrDispose { viewModel.stopTimerList() }
     }
 
     BackHandler {
@@ -74,9 +84,11 @@ internal fun MatchingRoute(
 
     MatchingScreen(
         state = state,
-        onButtonClick = { viewModel.onIntent(MatchingIntent.OnButtonClick) },
+        onMatchingCardClick = { viewModel.onIntent(MatchingIntent.OnMatchingCardClick(it))},
+        onNewMatchingCardClick = { viewModel.onIntent(MatchingIntent.OnNewMatchingCardClick) },
+        onAcceptClick = { viewModel.onIntent(MatchingIntent.OnAcceptClick(it)) },
+        onDisMissClick = { viewModel.onIntent(MatchingIntent.OnDisMissClick) },
         onStoreClick = { viewModel.onIntent(MatchingIntent.OnStoreClick) },
-        onMatchingDetailClick = { viewModel.onIntent(MatchingIntent.OnMatchingDetailClick) },
         onCheckMyProfileClick = { viewModel.onIntent(MatchingIntent.OnCheckMyProfileClick) },
         onEditProfileClick = { viewModel.onIntent(MatchingIntent.OnEditProfileClick) },
         onNotificationClick = { viewModel.onIntent(MatchingIntent.OnNotificationClick) },
@@ -86,31 +98,36 @@ internal fun MatchingRoute(
 @Composable
 internal fun MatchingScreen(
     state: MatchingState,
-    onButtonClick: () -> Unit,
+    onMatchingCardClick: (MatchInfo) -> Unit,
+    onNewMatchingCardClick: () -> Unit,
+    onAcceptClick: (PurchaseDialogType) -> Unit,
+    onDisMissClick : () -> Unit,
     onStoreClick: () -> Unit,
-    onMatchingDetailClick: () -> Unit,
     onCheckMyProfileClick: () -> Unit,
     onEditProfileClick: () -> Unit,
     onNotificationClick: () -> Unit,
 ) {
-    var isShowDialog by remember { mutableStateOf(false) }
 
-    if (isShowDialog) {
-        AcceptMatchingDialog(
-            nickname = state.matchInfo?.nickname,
-            onDismissRequest = { isShowDialog = false },
-            onAcceptClick = {
-                isShowDialog = false
-                onButtonClick()
-            },
-        )
+    if (state.isShowDialog) {
+        when(state.dialogType){
+            InsufficientPuzzle ->
+                InsufficientPuzzleDialog(onDismissRequest = onDisMissClick, onAcceptClick = onAcceptClick)
+            PurchaseNewMatch->
+                PurchaseNewMatchDialog(onDismissRequest = onDisMissClick, onAcceptClick = onAcceptClick)
+            is PurchaseContact ->
+                PurchaseContactDialog(
+                    nickname = state.dialogType.nickName,
+                    onDismissRequest = onDisMissClick,
+                    onAcceptClick = onAcceptClick
+                )
+        }
     }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(PieceTheme.colors.black)
-            .blur(isBlur = isShowDialog)
+            .blur(isBlur = state.isShowDialog)
             .padding(horizontal = 20.dp)
     ) {
         // TopBar
@@ -136,7 +153,7 @@ internal fun MatchingScreen(
 
             MatchingStatus.USER, MatchingStatus.WAITING -> {
                 PiecePuzzleTopBar(
-                    count = 22,
+                    count = state.puzzleCount,
                     chipColor = PieceTheme.colors.white.copy(alpha = 0.1f),
                     contentColor = PieceTheme.colors.white,
                     rightComponent = {
@@ -149,7 +166,7 @@ internal fun MatchingScreen(
                                 .clickable { onNotificationClick() },
                         )
                     },
-                    onStoreClick = { onStoreClick() },
+                    onStoreClick = onStoreClick,
                     modifier = Modifier.padding(bottom = 16.dp),
                 )
             }
@@ -157,7 +174,7 @@ internal fun MatchingScreen(
 
         // Body
         when (state.matchingStatus) {
-            MatchingStatus.LOADING -> MatchingLoadingScreen()
+            MatchingStatus.LOADING -> MatchingCardsLoadingScreen()
             MatchingStatus.PENDING -> MatchingPendingScreen(
                 isImageRejected = state.rejectReason.reasonImage,
                 isDescriptionRejected = state.rejectReason.reasonValues,
@@ -167,15 +184,16 @@ internal fun MatchingScreen(
 
             MatchingStatus.WAITING -> MatchingWaitingScreen(
                 onCheckMyProfileClick = onCheckMyProfileClick,
-                remainTime = state.formattedRemainWaitingTime,
+                onNewMatchingCardClick = onNewMatchingCardClick,
+                canFreeMatch = state.canFreeMatch
             )
 
             MatchingStatus.USER -> MatchingUserScreen(
-                matchInfo = state.matchInfo!!,
-                remainTime = state.formattedRemainWaitingTime,
-                onButtonClick = onButtonClick,
-                onMatchingDetailClick = onMatchingDetailClick,
-                showDialog = { isShowDialog = true },
+                matchInfoList = state.matchInfoList,
+                remainTimeHashMap = state.formattedRemainingTimeMap,
+                canFreeMatch = state.canFreeMatch,
+                onMatchingCardClick = onMatchingCardClick,
+                onNewMatchingCardClick = onNewMatchingCardClick,
             )
         }
     }
@@ -210,15 +228,16 @@ private fun PreviewMatchingWaitingScreen() {
     PieceTheme {
         MatchingWaitingScreen(
             onCheckMyProfileClick = {},
-            remainTime = " 00:00:00 ",
+            onNewMatchingCardClick = {},
+            canFreeMatch = false
         )
     }
 }
 
 @Preview
 @Composable
-private fun PreviewMatchingLoadingScreen() {
-    PieceTheme { MatchingLoadingScreen() }
+private fun PreviewMatchingWaitingLoadingScreen() {
+    PieceTheme { MatchingCardsLoadingScreen() }
 }
 
 @Preview
@@ -226,27 +245,15 @@ private fun PreviewMatchingLoadingScreen() {
 private fun PreviewMatchingUserScreen() {
     PieceTheme {
         MatchingUserScreen(
-            matchInfo = MatchInfo(
-                matchId = 1,
-                matchedUserId = 1,
-                matchStatus = WAITING,
-                description = "음악과 요리를 좋아하는",
-                nickname = "수줍은 수달",
-                birthYear = "02",
-                location = "광주광역시",
-                job = "학생",
-                blocked = false,
-                matchedValueCount = 7,
-                matchedValueList = listOf(
-                    "바깥 데이트 스킨십도 가능",
-                    "함께 술을 즐기고 싶어요",
-                    "커밍아웃은 가까운 친구에게만 했어요",
-                ),
+            matchInfoList = persistentListOf(
+                sampleMatchInfo(0,MATCHED, isExpanded = true),
+                sampleMatchInfo(1, BEFORE_OPEN, isExpanded = false),
+                sampleMatchInfo(2, GREEN_LIGHT, isExpanded = false),
             ),
-            onButtonClick = {},
-            onMatchingDetailClick = {},
-            showDialog = {},
-            remainTime = " 00:00:00 ",
+            remainTimeHashMap = persistentHashMapOf(3 to "00:00:01", 1 to "00:10:02"),
+            onMatchingCardClick = {},
+            onNewMatchingCardClick = {},
+            canFreeMatch = false,
         )
     }
 }

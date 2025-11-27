@@ -1,17 +1,19 @@
 package com.puzzle.data.repository
 
+import com.puzzle.common.suspendRunCatching
 import com.puzzle.datastore.datasource.matching.LocalMatchingDataSource
+import com.puzzle.domain.model.error.HttpResponseException
+import com.puzzle.domain.model.error.HttpResponseStatus
 import com.puzzle.domain.model.match.MatchInfo
+import com.puzzle.domain.model.match.MatchType
 import com.puzzle.domain.model.profile.Contact
 import com.puzzle.domain.model.profile.OpponentProfile
-import com.puzzle.domain.model.profile.OpponentProfileBasic
-import com.puzzle.domain.model.profile.OpponentValuePick
-import com.puzzle.domain.model.profile.OpponentValueTalk
 import com.puzzle.domain.repository.MatchingRepository
 import com.puzzle.network.model.profile.ContactResponse
 import com.puzzle.network.source.matching.MatchingDataSource
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.supervisorScope
 import javax.inject.Inject
 
 class MatchingRepositoryImpl @Inject constructor(
@@ -33,14 +35,37 @@ class MatchingRepositoryImpl @Inject constructor(
         return response.contacts.map(ContactResponse::toDomain)
     }
 
-    override suspend fun getMatchInfo(): MatchInfo = matchingDataSource.getMatchInfo()
-        .toDomain()
+    override suspend fun getCanFreeMatch(): Boolean =
+        matchingDataSource.getCanFreeMatch().canFreeMatch
+
+    override suspend fun getNewInstantMatch(): Unit =
+        matchingDataSource.getNewInstantMatch()
+
+    override suspend fun getBasicMatchInfo() = matchingDataSource.getMatchInfo()
+        .toDomain(matchType = MatchType.BASIC)
+
+    override suspend fun getMatchInfoList(): List<MatchInfo> = coroutineScope {
+        val basicMatchDeferred = async {
+            suspendRunCatching {
+                listOf(matchingDataSource.getMatchInfo().toDomain(MatchType.BASIC))
+            }.getOrElse { throwable ->
+                if (throwable is HttpResponseException && throwable.status == HttpResponseStatus.NotFound) {
+                    emptyList()
+                } else throw throwable
+            }
+        }
+
+        val toMeMatchListDeferred = async { matchingDataSource.getToMeMatchInfoList().map { it.toDomain(MatchType.TO_ME) } }
+        val fromMeMatchListDeferred = async { matchingDataSource.getFromMeMatchInfoList().map { it.toDomain(MatchType.FROM_ME) } }
+
+        basicMatchDeferred.await() + toMeMatchListDeferred.await() + fromMeMatchListDeferred.await()
+    }
 
     override suspend fun getOpponentProfile(): OpponentProfile = coroutineScope {
-        val valueTalksDeferred = async { getOpponentValueTalks() }
-        val valuePicksDeferred = async { getOpponentValuePicks() }
-        val profileBasicDeferred = async { getOpponentProfileBasic() }
-        val profileImageDeferred = async { getOpponentProfileImage() }
+        val valueTalksDeferred = async { matchingDataSource.getOpponentValueTalks().toDomain() }
+        val valuePicksDeferred = async { matchingDataSource.getOpponentValuePicks().toDomain() }
+        val profileBasicDeferred = async { matchingDataSource.getOpponentProfileBasic().toDomain() }
+        val profileImageDeferred = async { matchingDataSource.getOpponentProfileImage().toDomain() }
 
         val valuePicks = valuePicksDeferred.await()
         val valueTalks = valueTalksDeferred.await()
@@ -63,18 +88,6 @@ class MatchingRepositoryImpl @Inject constructor(
             imageUrl = imageUrl,
         )
     }
-
-    private suspend fun getOpponentValueTalks(): List<OpponentValueTalk> =
-        matchingDataSource.getOpponentValueTalks().toDomain()
-
-    private suspend fun getOpponentValuePicks(): List<OpponentValuePick> =
-        matchingDataSource.getOpponentValuePicks().toDomain()
-
-    private suspend fun getOpponentProfileBasic(): OpponentProfileBasic =
-        matchingDataSource.getOpponentProfileBasic().toDomain()
-
-    private suspend fun getOpponentProfileImage(): String =
-        matchingDataSource.getOpponentProfileImage().toDomain()
 
     override suspend fun checkMatchingPiece() = matchingDataSource.checkMatchingPiece()
 

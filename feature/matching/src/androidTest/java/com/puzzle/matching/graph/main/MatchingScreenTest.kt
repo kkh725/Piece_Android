@@ -9,9 +9,11 @@ import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.match.MatchInfo
 import com.puzzle.domain.model.match.MatchStatus
 import com.puzzle.domain.model.match.MatchStatus.WAITING
+import com.puzzle.domain.model.match.MatchType
 import com.puzzle.domain.model.user.RejectReason
 import com.puzzle.domain.model.user.UserRole
 import com.puzzle.matching.graph.main.contract.MatchingState
+import kotlinx.collections.immutable.persistentListOf
 import org.junit.Rule
 import org.junit.Test
 
@@ -25,11 +27,14 @@ class MatchingScreenTest {
             PieceTheme {
                 MatchingScreen(
                     state = state,
-                    onButtonClick = {},
-                    onMatchingDetailClick = {},
+                    onMatchingCardClick = {},
+                    onStoreClick = {},
+                    onAcceptClick = {},
+                    onDisMissClick = {},
+                    onNewMatchingCardClick = {},
                     onCheckMyProfileClick = {},
                     onEditProfileClick = {},
-                    onNotificationClick = {}
+                    onNotificationClick = {},
                 )
             }
         }
@@ -44,10 +49,10 @@ class MatchingScreenTest {
         birthYear: String = "2000",
         location: String = "Seoul",
         job: String = "Developer",
-        blocked: Boolean = false,
+        isBlocked: Boolean = false,
         matchedValueCount: Int = 0,
+        matchedDateTime : String = "2025-11-09T13:50:53.633789",
         matchedValueList: List<String> = emptyList(),
-        remainMatchingUpdateTimeInSec: Long = 0L
     ) = MatchInfo(
         matchId = matchId,
         matchedUserId = matchedUserId,
@@ -57,10 +62,12 @@ class MatchingScreenTest {
         birthYear = birthYear,
         location = location,
         job = job,
-        blocked = blocked,
+        isBlocked = isBlocked,
         matchedValueCount = matchedValueCount,
         matchedValueList = matchedValueList,
-        remainMatchingUpdateTimeInSec = remainMatchingUpdateTimeInSec
+        matchedDateTime = matchedDateTime,
+        matchType = MatchType.BASIC,
+        isExpanded = false
     )
 
     @Test
@@ -72,7 +79,7 @@ class MatchingScreenTest {
         setMatchingScreenContent(state)
 
         // then
-        composeTestRule.onNodeWithContentDescription("LoadingScreen")
+        composeTestRule.onNodeWithContentDescription("MatchingCardsLoadingScreen")
             .assertIsDisplayed()
     }
 
@@ -93,12 +100,12 @@ class MatchingScreenTest {
     }
 
     @Test
-    fun 프로필심사를_마쳤지만_매칭이_되지_않았을_경우_대기화면이_표시된다() {
+    fun 프로필심사를_마쳤지만_매칭이_없는경우_대기화면이_표시된다() {
         // given
         val state = MatchingState(
             isLoading = false,
             userRole = UserRole.USER,
-            matchInfo = null
+            matchInfoList = persistentListOf()
         )
 
         // when
@@ -112,11 +119,11 @@ class MatchingScreenTest {
     @Test
     fun 상대방을_차단하였을_경우_대기화면이_표시된다() {
         // given
-        val matchInfo = mockMatchInfo(blocked = true)
+        val matchInfo = mockMatchInfo(isBlocked = true)
         val state = MatchingState(
             isLoading = false,
             userRole = UserRole.USER,
-            matchInfo = matchInfo
+            matchInfoList = persistentListOf(matchInfo)
         )
 
         // when
@@ -131,22 +138,21 @@ class MatchingScreenTest {
     fun 매칭정보가_있을_경우_매칭화면이_표시된다() {
         // given
         val matchInfo = mockMatchInfo(
-            blocked = false,
+            isBlocked = false,
             matchedValueCount = 3,
             matchedValueList = listOf("Value1", "Value2", "Value3"),
-            remainMatchingUpdateTimeInSec = 3600L
         )
         val state = MatchingState(
             isLoading = false,
             userRole = UserRole.USER,
-            matchInfo = matchInfo
+            matchInfoList = persistentListOf(matchInfo)
         )
 
         // when
         setMatchingScreenContent(state)
 
         // then
-        composeTestRule.onNodeWithContentDescription("UserScreen")
+        composeTestRule.onNodeWithContentDescription("MatchingUserScreen")
             .assertIsDisplayed()
     }
 
@@ -163,7 +169,7 @@ class MatchingScreenTest {
         setMatchingScreenContent(state)
 
         // then
-        composeTestRule.onNodeWithText("얼굴이 잘나온 사진으로 변경해주세요")
+        composeTestRule.onNodeWithText("얼굴이 잘 보이는 사진으로 변경해주세요")
             .assertIsDisplayed()
     }
 
@@ -200,7 +206,7 @@ class MatchingScreenTest {
         composeTestRule.onNodeWithText("가치관 talk을 좀 더 정성스럽게 써주세요")
             .assertIsDisplayed()
 
-        composeTestRule.onNodeWithText("얼굴이 잘나온 사진으로 변경해주세요")
+        composeTestRule.onNodeWithText("얼굴이 잘 보이는 사진으로 변경해주세요")
             .assertIsDisplayed()
     }
 }

@@ -67,6 +67,33 @@ fun getRemainingTimeInSec(): Long {
     return Duration.between(now, targetTime).seconds
 }
 
+/**
+ * 주어진 과거 시각("yyyy.MM.dd.HH.mm.ss")으로부터
+ * 24시간이 지날 때까지 남은 초를 계산합니다.
+ */
+fun getRemainingTimeUntil24Hours(pastDateTimeString: String): Long {
+    val zoneId = ZoneId.of(SEOUL_TIME_ZONE)
+    val formatter = DateTimeFormatter.ofPattern("yyyy.MM.dd.HH.mm.ss")
+
+    val pastDateTime = LocalDateTime.parse(pastDateTimeString, formatter)
+    val targetTime = pastDateTime.plusHours(24)
+    val now = LocalDateTime.now(zoneId)
+
+    val remainingSeconds = Duration.between(now, targetTime).seconds
+    return if (remainingSeconds > 0) remainingSeconds else 0L // 0 이하일 경우 0으로 처리
+}
+
+/**
+ * 입력 형식: 항상 "2025-11-09T13:50:53.633789"
+ * 출력 형식: "yyyy.MM.dd.HH.mm.ss" 로 변환
+ */
+fun formatIsoToDate(isoString: String): String {
+    val inputFormatter = DateTimeFormatter.ISO_LOCAL_DATE_TIME
+    val outputFormatter = DateTimeFormatter.ofPattern("yyyy.MM.dd.HH.mm.ss")
+    val dateTime = LocalDateTime.parse(isoString, inputFormatter)
+    return dateTime.format(outputFormatter)
+}
+
 fun formatTimeToHourMinuteSecond(totalSeconds: Long): String {
     val hours = totalSeconds / HOUR_IN_SECOND
     val minutes = (totalSeconds % HOUR_IN_SECOND) / MINUTE_IN_SECOND

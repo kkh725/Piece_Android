@@ -2,6 +2,7 @@ package com.puzzle.network.source.matching
 
 import com.puzzle.network.api.PieceApi
 import com.puzzle.network.model.matching.BlockContactsRequest
+import com.puzzle.network.model.matching.GetCanFreeMatchResponse
 import com.puzzle.network.model.matching.GetContactsResponse
 import com.puzzle.network.model.matching.GetMatchInfoResponse
 import com.puzzle.network.model.matching.GetOpponentProfileBasicResponse
@@ -28,8 +29,19 @@ class MatchingDataSourceImpl @Inject constructor(
     override suspend fun blockContacts(phoneNumbers: List<String>) =
         pieceApi.blockContacts(BlockContactsRequest(phoneNumbers)).unwrapData()
 
+    override suspend fun getCanFreeMatch(): GetCanFreeMatchResponse =
+        pieceApi.getCanFreeMatch().unwrapData()
+
     override suspend fun getMatchInfo(): GetMatchInfoResponse =
         pieceApi.getMatchInfo().unwrapData()
+
+    override suspend fun getToMeMatchInfoList(): List<GetMatchInfoResponse> =
+        pieceApi.getToMeMatchInfoList().unwrapData()
+
+    override suspend fun getFromMeMatchInfoList(): List<GetMatchInfoResponse> =
+        pieceApi.getFromMeMatchInfoList().unwrapData()
+
+    override suspend fun getNewInstantMatch() : Unit = pieceApi.getNewInstantMatch().unwrapData()
 
     override suspend fun getContacts(): GetContactsResponse =
         pieceApi.getMatchesContacts().unwrapData()

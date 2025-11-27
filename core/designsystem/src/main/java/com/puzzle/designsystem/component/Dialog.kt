@@ -85,6 +85,58 @@ fun PieceDialogDefaultTop(
 
 @Composable
 fun PieceDialogDefaultTop(
+    title: AnnotatedString,
+    subText: AnnotatedString,
+) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.padding(top = 40.dp, bottom = 12.dp),
+    ) {
+        Text(
+            text = title,
+            color = PieceTheme.colors.black,
+            textAlign = TextAlign.Center,
+            style = PieceTheme.typography.headingMSB,
+        )
+
+        Text(
+            text = subText,
+            color = PieceTheme.colors.dark2,
+            textAlign = TextAlign.Center,
+            style = PieceTheme.typography.bodySM,
+        )
+    }
+}
+
+@Composable
+fun PieceDialogDefaultTop(
+    title: String,
+    subText: AnnotatedString,
+) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.padding(top = 40.dp, bottom = 12.dp),
+    ) {
+        Text(
+            text = title,
+            color = PieceTheme.colors.black,
+            textAlign = TextAlign.Center,
+            style = PieceTheme.typography.headingMSB,
+        )
+
+        Text(
+            text = subText,
+            color = PieceTheme.colors.dark2,
+            textAlign = TextAlign.Center,
+            style = PieceTheme.typography.bodySM,
+        )
+    }
+}
+
+@Composable
+fun PieceDialogDefaultTop(
     title: String,
     subText: String,
 ) {
@@ -182,6 +234,35 @@ fun PieceDialogBottom(
 
         PieceSolidButton(
             label = rightButtonText,
+            onClick = onRightButtonClick,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+fun PiecePurchaseDialogBottom(
+    imageId: Int,
+    leftButtonText: String,
+    rightButtonText: String,
+    onLeftButtonClick: () -> Unit,
+    onRightButtonClick: () -> Unit,
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp, bottom = 20.dp),
+    ) {
+        PieceOutlinedButton(
+            label = leftButtonText,
+            onClick = onLeftButtonClick,
+            modifier = Modifier.weight(1f),
+        )
+
+        PieceIconButton(
+            label = rightButtonText,
+            imageId = imageId,
             onClick = onRightButtonClick,
             modifier = Modifier.weight(1f),
         )
@@ -309,4 +390,16 @@ private fun PreviewPieceImageDialog() {
             onApproveClick = {},
         )
     }
+}
+
+@Preview
+@Composable
+fun PiecePurchaseDialogBottomPreview() {
+    PiecePurchaseDialogBottom(
+        imageId = R.drawable.ic_puzzle_white,
+        leftButtonText = "뒤로",
+        rightButtonText = "3",
+        onLeftButtonClick = {},
+        onRightButtonClick = {},
+    )
 }

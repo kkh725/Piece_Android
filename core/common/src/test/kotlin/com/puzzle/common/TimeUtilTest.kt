@@ -6,7 +6,11 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
+import java.time.Clock
 import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
 
 class TimeUtilTest {
 
@@ -88,5 +92,69 @@ class TimeUtilTest {
     )
     fun `잘못된 형식의 생일 날짜는 false를 반환한다`(input: String) {
         assertFalse(input.isValidBirthDateFormat())
+    }
+
+    /**
+     * 입력 형식: "2025-11-09T13:50:53.633789"
+     * 출력 형식: "yyyy.MM.dd.HH.mm.ss" (ISO 형식)
+     */
+    @Test
+    fun `올바른 ISO 형식을 변환할 수 있다`() {
+        // given
+        val input = "2025-11-09T13:50:53.633789"
+
+        // when
+        val result = formatIsoToDate(input)
+
+        // then
+        assertEquals("2025.11.09.13.50.53", result)
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = [
+            "2025-11-09 13:50:53",  // 공백
+            "2025/11/09T13:50:53",  // 슬래시
+            "abcd",                 // 문자열
+            "2025-13-40T99:99:99",  // 알맞지 않은 날짜
+            "",                     // 빈 문자열
+            "   ",                  // 공백만
+            "-1999-13-40T99:99:99", // 음수
+        ]
+    )
+    fun `잘못된 형식을 변환하려고 하면 DateTimeParseException이 발생한다`(input: String) {
+        assertThrows<DateTimeParseException> {
+            formatIsoToDate(input)
+        }
+    }
+
+    @Test
+    fun `이미 24시간이 지난 경우 0을 반환한다`() {
+        val fixedNow = LocalDateTime.of(2025, 1, 1, 12, 0, 0)
+
+        val past = fixedNow.minusHours(30) // 30시간 전
+        val pastString = past.format(DateTimeFormatter.ofPattern("yyyy.MM.dd.HH.mm.ss"))
+
+        val result = getRemainingTimeUntil24Hours(pastString)
+
+        assertEquals(0L, result)
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = [
+            "2025-11-09 13:50:53",  // 공백
+            "2025/11/09T13:50:53",  // 슬래시
+            "abcd",                 // 문자열
+            "2025-13-40T99:99:99",  // 알맞지 않은 날짜
+            "",                     // 빈 문자열
+            "   ",                  // 공백만
+            "-1999-13-40T99:99:99", // 음수
+        ]
+    )
+    fun `잘못된 형식을 넣으면 DateTimeParseException을 발생시킨다`(input: String) {
+        assertThrows<DateTimeParseException> {
+            getRemainingTimeUntil24Hours(input)
+        }
     }
 }

@@ -4,6 +4,9 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -56,6 +59,21 @@ fun <S> PiecePageTransitionAnimation(
                 BOTTOM_BAR_ANIMATION_DURATION
             )
         )
+    },
+    content = content,
+    modifier = modifier,
+)
+
+@Composable
+fun <S> PieceCardTransitionAnimation(
+    targetState: S,
+    modifier: Modifier = Modifier,
+    content: @Composable AnimatedContentScope.(targetState: S) -> Unit
+) = AnimatedContent(
+    targetState = targetState,
+    transitionSpec = {
+        (EnterTransition.None togetherWith ExitTransition.None)
+            .using(SizeTransform(clip = false))
     },
     content = content,
     modifier = modifier,

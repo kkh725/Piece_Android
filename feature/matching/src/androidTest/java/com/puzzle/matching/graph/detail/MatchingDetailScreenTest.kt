@@ -39,7 +39,7 @@ class MatchingDetailScreenTest {
     }
 
     @Test
-    fun 이미_매칭을_수락한_상태라면_매칭_거절하기가_보이지_않는다() {
+    fun 이미_매칭을_수락한_상태라면_인연_거절하기가_보이지_않는다() {
         // given
         val state = MatchingDetailState(
             matchStatus = RESPONDED,
@@ -50,12 +50,12 @@ class MatchingDetailScreenTest {
         setMatchingDetailScreenContent(state)
 
         // then
-        composeTestRule.onNodeWithText("매칭 거절하기")
+        composeTestRule.onNodeWithText("인연 거절하기")
             .assertIsNotDisplayed()
     }
 
     @Test
-    fun 이미_매칭을_수락한_상태라면_매칭_수락하기_버튼이_활성화_되지_않는다() {
+    fun 이미_매칭을_수락한_상태라면_인연_수락하기_버튼이_활성화_되지_않는다() {
         // given
         val state = MatchingDetailState(
             matchStatus = RESPONDED,
@@ -66,12 +66,12 @@ class MatchingDetailScreenTest {
         setMatchingDetailScreenContent(state)
 
         // then
-        composeTestRule.onNodeWithText("매칭 수락하기")
+        composeTestRule.onNodeWithText("인연 수락하기")
             .assertIsNotEnabled()
     }
 
     @Test
-    fun 이미_매칭이_성사된_상태라면_매칭_거절하기가_보이지_않는다() {
+    fun 이미_매칭이_성사된_상태라면_인연_거절하기가_보이지_않는다() {
         // given
         val state = MatchingDetailState(
             matchStatus = MATCHED,
@@ -85,12 +85,12 @@ class MatchingDetailScreenTest {
         composeTestRule.onNodeWithContentDescription("매칭 상대 프로필 이미지 확인하기")
             .performClick()
 
-        composeTestRule.onAllNodesWithText("매칭 수락하기")
+        composeTestRule.onAllNodesWithText("인연 수락하기")
             .assertAll(isNotEnabled())
     }
 
     @Test
-    fun 이미_매칭이_성사된_상태라면_매칭_수락하기_버튼이_활성화_되지_않는다() {
+    fun 이미_매칭이_성사된_상태라면_인연_수락하기_버튼이_활성화_되지_않는다() {
         // given
         val state = MatchingDetailState(
             matchStatus = MATCHED,
@@ -104,7 +104,7 @@ class MatchingDetailScreenTest {
         composeTestRule.onNodeWithContentDescription("매칭 상대 프로필 이미지 확인하기")
             .performClick()
 
-        composeTestRule.onAllNodesWithText("매칭 수락하기")
+        composeTestRule.onAllNodesWithText("인연 수락하기")
             .assertAll(isNotEnabled())
     }
 }

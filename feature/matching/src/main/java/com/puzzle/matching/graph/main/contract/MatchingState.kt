@@ -1,33 +1,44 @@
 package com.puzzle.matching.graph.main.contract
 
+import androidx.compose.runtime.Immutable
 import com.puzzle.common.base.UiState
 import com.puzzle.common.formatTimeToHourMinuteSecond
 import com.puzzle.domain.model.match.MatchInfo
-import com.puzzle.domain.model.match.MatchStatus
 import com.puzzle.domain.model.user.RejectReason
 import com.puzzle.domain.model.user.UserRole
+import com.puzzle.matching.graph.detail.common.constant.PurchaseDialogType
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableMap
+import kotlinx.collections.immutable.PersistentMap
+import kotlinx.collections.immutable.persistentHashMapOf
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableMap
 
+@Immutable
 data class MatchingState(
     val isLoading: Boolean = true,
+    val canFreeMatch: Boolean = false,
+    val puzzleCount : Int = 0,
     val userRole: UserRole? = null,
-    val matchInfo: MatchInfo? = null,
+    val matchInfoList : ImmutableList<MatchInfo> = persistentListOf(),
     val rejectReason: RejectReason = RejectReason(reasonImage = false, reasonValues = false),
-    val remainWaitingTimeInSec: Long = 0L,
+    val remainWaitingTimeInSecMap: PersistentMap<Int, Long> = persistentHashMapOf(),//<matchId, remainingTime>
+    val isShowDialog : Boolean = false,
+    val dialogType: PurchaseDialogType = PurchaseDialogType.InsufficientPuzzle
 ) : UiState {
-    val formattedRemainWaitingTime: String = formatTimeToHourMinuteSecond(remainWaitingTimeInSec)
+    val formattedRemainingTimeMap =
+        remainWaitingTimeInSecMap
+            .mapValues { formatTimeToHourMinuteSecond(it.value) }
+            .toImmutableMap()
 
     val matchingStatus: MatchingStatus = when {
         isLoading -> MatchingStatus.LOADING
         userRole == UserRole.PENDING -> MatchingStatus.PENDING
         userRole == UserRole.USER -> {
-            if (matchInfo == null || matchInfo.blocked) {
+            if (matchInfoList.isEmpty() || matchInfoList.all { it.isBlocked }){
                 MatchingStatus.WAITING
-            } else {
-                when (matchInfo.matchStatus) {
-                    MatchStatus.REFUSED -> MatchingStatus.WAITING
-                    MatchStatus.UNKNOWN -> MatchingStatus.LOADING
-                    else -> MatchingStatus.USER
-                }
+            }else{
+                MatchingStatus.USER
             }
         }
 

@@ -9,6 +9,7 @@ import com.puzzle.testing.domain.model.match.MockMatchInfo
 class SpyMatchingRepository : MatchingRepository {
     private var matchInfoErrorFlag: Boolean = false
     private var matchInfoResult: MatchInfo = MockMatchInfo.default()
+    private var matchInfoListResult: List<MatchInfo> = listOf(matchInfoResult)
     private var opponentProfile: OpponentProfile? = null
     private var isFirstMatchingValue: Boolean = false
     private var isNewMatchingValue: Boolean = true
@@ -16,6 +17,10 @@ class SpyMatchingRepository : MatchingRepository {
 
     fun setMatchInfoResult(result: MatchInfo) {
         matchInfoResult = result
+    }
+
+    fun setMatchInfoListResult(result : List<MatchInfo>){
+        matchInfoListResult = result
     }
 
     fun setMatchInfoErrorFlag(flag: Boolean) {
@@ -34,11 +39,6 @@ class SpyMatchingRepository : MatchingRepository {
         this.isNewMatchingValue = value
     }
 
-    override suspend fun getMatchInfo(): MatchInfo {
-        if (matchInfoErrorFlag) throw IllegalStateException("MatchInfo throw Error")
-        return matchInfoResult
-    }
-
     override suspend fun getOpponentProfile(): OpponentProfile {
         return opponentProfile ?: throw IllegalStateException("OpponentProfile not set")
     }
@@ -51,6 +51,10 @@ class SpyMatchingRepository : MatchingRepository {
         blockedNumbers.addAll(phoneNumbers)
     }
 
+    override suspend fun getMatchInfoList(): List<MatchInfo> = matchInfoListResult
+    override suspend fun getBasicMatchInfo(): MatchInfo = matchInfoResult
+    override suspend fun getCanFreeMatch(): Boolean = false
+    override suspend fun getNewInstantMatch() {}
     override suspend fun refuseMatch() {}
     override suspend fun reportUser(userId: Int, reason: String) {}
     override suspend fun getOpponentContacts(): List<Contact> = emptyList()

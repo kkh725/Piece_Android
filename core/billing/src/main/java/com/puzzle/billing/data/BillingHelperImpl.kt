@@ -177,5 +177,4 @@ class BillingHelperImpl @Inject constructor(
             Log.d("BillingClient", "BillingClient release called, but it wasn't ready")
         }
     }
-
 }

@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.puzzle.designsystem.R
@@ -123,6 +124,7 @@ fun PieceSubButton(
     ) {
         Text(
             text = label,
+            textAlign = TextAlign.Center,
             style = PieceTheme.typography.bodyMSB,
         )
     }

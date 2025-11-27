@@ -76,9 +76,9 @@ internal fun MatchingPendingScreen(
             Text(
                 text = buildAnnotatedString {
                     withStyle(SpanStyle(color = PieceTheme.colors.primaryDefault)) {
-                        append("진중한 만남")
+                        append(stringResource(R.string.match_pending_title))
                     }
-                    append("을 이어가기 위해\n프로필을 살펴보고 있어요.")
+                    append(stringResource(R.string.match_pending_subtitle))
                 },
                 style = PieceTheme.typography.headingMSB,
                 color = PieceTheme.colors.black,

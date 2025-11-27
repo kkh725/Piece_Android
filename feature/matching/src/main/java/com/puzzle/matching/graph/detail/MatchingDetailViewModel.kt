@@ -5,19 +5,28 @@ import androidx.lifecycle.viewModelScope
 import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
+import com.puzzle.common.getRemainingTimeInSec
+import com.puzzle.common.getRemainingTimeUntil24Hours
 import com.puzzle.common.suspendRunCatching
 import com.puzzle.common.ui.BottomSheetContent
 import com.puzzle.common.ui.SnackBarState
 import com.puzzle.domain.model.error.ErrorHelper
+import com.puzzle.domain.model.match.MatchInfo
+import com.puzzle.domain.model.match.MatchType
+import com.puzzle.domain.model.timer.Timer
 import com.puzzle.domain.repository.MatchingRepository
 import com.puzzle.matching.graph.detail.contract.MatchingDetailIntent
 import com.puzzle.matching.graph.detail.contract.MatchingDetailState
 import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.NavigationEvent
 import com.puzzle.navigation.NavigationHelper
+import com.puzzle.navigation.Route
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.toPersistentMap
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.collections.set
 
 @HiltViewModel
 class MatchingDetailViewModel @Inject constructor(
@@ -25,7 +34,10 @@ class MatchingDetailViewModel @Inject constructor(
     private val navigationHelper: NavigationHelper,
     private val eventHelper: EventHelper,
     private val errorHelper: ErrorHelper,
+    private val timer: Timer,
 ) : BaseViewModel<MatchingDetailState, MatchingDetailIntent>(MatchingDetailState()) {
+
+    private var timerJob : Job? = null
 
     init {
         initMatchDetailInfo()
@@ -46,8 +58,9 @@ class MatchingDetailViewModel @Inject constructor(
 
         val matchInfoJob = launch {
             suspendRunCatching {
-                matchingRepository.getMatchInfo()
+                matchingRepository.getBasicMatchInfo()
             }.onSuccess { response ->
+                startTimer(response)
                 setState {
                     copy(
                         matchId = response.matchId,
@@ -147,6 +160,27 @@ class MatchingDetailViewModel @Inject constructor(
                 )
             )
         }.onFailure { errorHelper.sendError(it) }
+    }
+
+    private fun startTimer(matchInfo: MatchInfo) {
+        timerJob?.cancel()
+
+        val remainTime = when (matchInfo.matchType) {
+            MatchType.BASIC -> getRemainingTimeInSec()
+            else -> getRemainingTimeUntil24Hours(matchInfo.matchedDateTime)
+        }
+
+        timerJob = viewModelScope.launch {
+            timer.startTimer(remainTime)
+                .collect { remainTimeInSec ->
+                    setState { copy(remainWaitingTimeInSec = remainTimeInSec) }
+
+                    if (remainTimeInSec == 0L) {
+                        timerJob?.cancel()
+                        navigationHelper.navigate(NavigationEvent.TopLevelTo(MatchingGraph.MatchingRoute))
+                    }
+                }
+        }
     }
 
     private fun showBottomSheet(content: @Composable () -> Unit) {
