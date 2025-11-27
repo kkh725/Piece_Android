@@ -4,13 +4,18 @@
     <string name="profile_block_descriptioin">아직 프로필을 심사하고 있어요</string>
 
     <!-- Onboarding -->
-    <string name="skip">건너뛰기</string>
-    <string name="start">시작하기</string>
-    <string name="one_day_one_matching_title">하루 한 번,\n1:1로 만나는 특별한 인연</string>
-    <string name="one_day_one_matching_description">매일 밤 10시, 새로운 매칭 조각이 도착해요.\n천천히 프로필을 살펴보고, 맞춰볼지 결정해보세요.</string>
-    <string name="camera_block_title">안심하고\n소중한 만남을 즐기세요</string>
-    <string name="camera_block_description">스크린샷은 제한되어 있어요.\n오직 이 공간에서만, 편안하게 인연을 찾아보세요.</string>
-
+    <string name="onboarding_basic_title">매일 밤 10시,\n가치관이 맞는 인연을\n이어줘요</string>
+    <string name="onboarding_basic_button">인연을 더 만나려면?</string>
+    <string name="onboarding_premium_title">원한다면, 퍼즐로\n더 많은 인연을\n이어갈 수 있어요</string>
+    <string name="onboarding_premium_button">만남은 어떻게 이루어지나요?</string>
+    <string name="onboarding_greenlight_title">상대가 먼저 다가오면\n‘그린라이트’,\n서로 통하면 만남이 시작돼요</string>
+    <string name="onboarding_greenlight_button">나와 맞는 인연을 만나려면?</string>
+    <string name="onboarding_talk_title">정성이 담긴 프로필은\n꼭 맞는 인연을 만날\n가능성이 높아요</string>
+    <string name="onboarding_talk_button">안전하게 만나고 싶어요</string>
+    <string name="onboarding_camera_block_title">스크린샷은 제한되어 있으니,\n안심하고 인연을 찾아보세요</string>
+    <string name="onboarding_camera_block_button1">다시 볼래요</string>
+    <string name="onboarding_camera_block_button2">시작할래요!</string>
+    
     <!-- Pause -->
     <string name="pause_title">📢 잠시 쉬어가는 안내 드려요</string>
     <string name="pause_description">피스를 이용해주시고, 함께해주셔서 정말 고맙습니다.\n피스의 iOS 버전 출시가 예상보다 지연되면서,\n안드로이드 서비스도 잠시 일시중지하기로 결정했습니다.</string>

@@ -42,6 +42,7 @@ object AppUiPolicy {
     )
 
     val lightStatusBarRoutes = setOf(
+        OnboardingRoute::class,
         StoreRoute::class,
     )
 

@@ -5,3 +5,7 @@ plugins {
 android {
     namespace = "com.puzzle.onboarding"
 }
+
+dependencies {
+    implementation(libs.lottie.compose)
+}
