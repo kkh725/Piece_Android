@@ -2,11 +2,13 @@ package com.puzzle.profile.graph.register
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
@@ -15,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -191,26 +194,23 @@ private fun RegisterProfileScreen(
             .blur(isBlur = showDialog)
             .imePadding(),
     ) {
-        PieceSubBackTopBar(
-            title = "",
-            onBackClick = onBackClick,
-            isShowBackButton = state.currentPage !in setOf(
-                RegisterProfileState.Page.COMPLETE,
-                RegisterProfileState.Page.AI_LOADING,
-                RegisterProfileState.Page.BASIC_PROFILE
-            ),
-            modifier = Modifier.padding(horizontal = 20.dp),
-        )
+        Box(modifier = Modifier.height(60.dp)) {
+            PieceSubBackTopBar(
+                title = "",
+                onBackClick = onBackClick,
+                isShowBackButton = state.shouldShowBackButton,
+                modifier = Modifier.padding(horizontal = 20.dp),
+            )
 
-        if (state.currentPage !in setOf(
-                RegisterProfileState.Page.COMPLETE,
-                RegisterProfileState.Page.AI_LOADING,
-            )
-        ) {
-            PiecePageIndicator(
-                currentStep = state.currentPage.ordinal + 1,
-                totalSteps = RegisterProfileState.Page.entries.size - 1,
-            )
+            if (state.shouldShowIndicator) {
+                PiecePageIndicator(
+                    currentStep = state.currentPage.ordinal + 1,
+                    totalSteps = RegisterProfileState.Page.entries.size - 1,
+                    modifier = Modifier
+                        .padding(horizontal = 77.5.dp)
+                        .align(Alignment.Center)
+                )
+            }
         }
 
         PiecePageTransitionAnimation(

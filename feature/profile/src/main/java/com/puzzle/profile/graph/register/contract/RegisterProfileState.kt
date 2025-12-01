@@ -56,8 +56,20 @@ data class RegisterProfileState(
             contactsInputState
         ).any { it == InputState.WARNING } || !nickNameGuide.isValidForSave(nickname)
 
-
     val nickNameStateInSavingProfile: NickNameGuide get() = nickNameGuide.resolveFinalState(nickname)
+
+    val shouldShowBackButton: Boolean
+        get() = currentPage !in setOf(
+            Page.COMPLETE,
+            Page.AI_LOADING,
+            Page.BASIC_PROFILE
+        )
+
+    val shouldShowIndicator: Boolean
+        get() = currentPage !in setOf(
+            Page.COMPLETE,
+            Page.AI_LOADING
+        )
 
     enum class Page(val title: String) {
         BASIC_PROFILE(title = ""),

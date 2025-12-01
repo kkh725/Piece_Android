@@ -158,7 +158,7 @@ private fun BasicInfoCard(
                 }
             },
             modifier = Modifier.size(
-                width = 144.dp,
+                width = 140.dp,
                 height = 80.dp,
             ),
         )
@@ -214,7 +214,7 @@ private fun BasicInfoCard(
             title = stringResource(R.string.basicinfocard_location),
             content = location,
             modifier = Modifier.size(
-                width = 144.dp,
+                width = 140.dp,
                 height = 80.dp,
             ),
         )

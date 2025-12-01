@@ -328,7 +328,7 @@ private fun BasicInfoCard(
             },
             backgroundColor = PieceTheme.colors.light3,
             modifier = Modifier.size(
-                width = 144.dp,
+                width = 140.dp,
                 height = 80.dp,
             ),
         )
@@ -387,7 +387,7 @@ private fun BasicInfoCard(
             content = location,
             backgroundColor = PieceTheme.colors.light3,
             modifier = Modifier.size(
-                width = 144.dp,
+                width = 140.dp,
                 height = 80.dp,
             ),
         )

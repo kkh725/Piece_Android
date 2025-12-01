@@ -4,11 +4,13 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ProgressIndicatorDefaults.ProgressAnimationSpec
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.puzzle.designsystem.foundation.PieceTheme
@@ -27,13 +29,14 @@ fun PiecePageIndicator(
     LinearProgressIndicator(
         progress = { progress },
         color = PieceTheme.colors.primaryDefault,
-        trackColor = PieceTheme.colors.white,
+        trackColor = PieceTheme.colors.light2,
         gapSize = 0.dp,
         drawStopIndicator = {},
         modifier = modifier
             .height(4.dp)
             .fillMaxWidth()
-            .background(PieceTheme.colors.white),
+            .clip(RoundedCornerShape(100.dp))
+            .background(PieceTheme.colors.light2),
     )
 }
 
