@@ -11,7 +11,6 @@ import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceDialog
 import com.puzzle.designsystem.component.PieceDialogBottom
 import com.puzzle.designsystem.component.PieceDialogDefaultTop
-import com.puzzle.designsystem.component.PiecePurchaseDialogBottom
 import com.puzzle.designsystem.foundation.PieceTheme
 
 @Composable
@@ -27,7 +26,7 @@ internal fun AcceptMatchingDialog(
                     withStyle(style = SpanStyle(color = PieceTheme.colors.primaryDefault)) {
                         append(nickname)
                     }
-                    append(stringResource(R.string.purchase_contact_title))
+                    append(stringResource(R.string.purchase_accept_title))
                 },
                 subText = stringResource(R.string.matching_accept_subtext),
             )
@@ -51,7 +50,7 @@ internal fun AcceptMatchingDialog(
 
 @Preview(showBackground = true)
 @Composable
-private fun PreviewAcceptMatchingDialog() {
+private fun PreviewBasicContactDialog() {
     PieceTheme {
         AcceptMatchingDialog(
             nickname = "감성적인 여우",

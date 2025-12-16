@@ -40,7 +40,7 @@ sealed interface MatchingGraph : Route {
     data object MatchingRoute : MatchingGraph
 
     @Serializable
-    data object MatchingDetailRoute : MatchingGraph
+    data class MatchingDetailRoute(val matchId : Int) : MatchingGraph
 
     @Serializable
     data class ReportRoute(val userId: Int, val userName: String) : MatchingGraph
@@ -49,7 +49,7 @@ sealed interface MatchingGraph : Route {
     data class BlockRoute(val matchId: Int, val userName: String) : MatchingGraph
 
     @Serializable
-    data object ContactRoute : MatchingGraph
+    data class ContactRoute(val matchId: Int) : MatchingGraph
 
     @Serializable
     data object ProfilePreviewRoute : MatchingGraph

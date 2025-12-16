@@ -129,7 +129,6 @@ internal fun MatchingUserCard(
                 ) {
                     // 상단 매칭 상태 row (공통)
                     MatchStatusRow(
-                        matchStatus = matchInfo.matchStatus,
                         matchInfo = matchInfo,
                         remainTime = remainTime
                     )
@@ -250,11 +249,10 @@ private fun CollapsedContent(
 
 @Composable
 private fun MatchStatusRow(
-    matchStatus: MatchStatus,
     matchInfo: MatchInfo,
     remainTime: String
 ) {
-    val (imageRes, tag) = when (matchStatus) {
+    val (imageRes, tag) = when (matchInfo.matchStatus) {
         BEFORE_OPEN -> R.drawable.ic_matching_loading to stringResource(R.string.before_open)
         WAITING -> R.drawable.ic_matching_loading to stringResource(R.string.waiting_for_response)
         RESPONDED -> R.drawable.ic_matching_check to stringResource(R.string.responded)
@@ -262,11 +260,16 @@ private fun MatchStatusRow(
         MATCHED -> R.drawable.ic_check_matched to stringResource(R.string.matched)
         else -> R.drawable.ic_matching_loading to stringResource(R.string.before_open)
     }
+    
+    val titleTextColor = when(matchInfo.matchStatus){
+        MATCHED -> PieceTheme.colors.white
+        RESPONDED, GREEN_LIGHT ->
+            if (matchInfo.isExpanded) PieceTheme.colors.primaryDefault else PieceTheme.colors.black
+        BEFORE_OPEN, WAITING -> if (matchInfo.isExpanded) PieceTheme.colors.dark2 else PieceTheme.colors.black
+        else -> PieceTheme.colors.black
+    }
 
-    val isMatched = matchInfo.matchStatus == MATCHED
-
-    val titleTextColor = if (isMatched) PieceTheme.colors.white else PieceTheme.colors.black
-    val timerColor = if (isMatched) PieceTheme.colors.white60 else PieceTheme.colors.subDefault
+    val timerColor = if (matchInfo.matchStatus == MATCHED) PieceTheme.colors.white60 else PieceTheme.colors.subDefault
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -366,10 +369,10 @@ private fun MatchingCardBackground(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val isMatched = matchStatus == MATCHED
-    val isGreenLightTome = matchStatus == GREEN_LIGHT && matchType == MatchType.TO_ME
+    val isGreenLightToMe = matchStatus == GREEN_LIGHT && matchType == MatchType.AUTO
 
     val backgroundColor =
-        if (isGreenLightTome) PieceTheme.colors.primaryLight else PieceTheme.colors.white
+        if (isGreenLightToMe) PieceTheme.colors.primaryLight else PieceTheme.colors.white
 
     val imageContentScale = if (isExpanded) ContentScale.FillHeight else ContentScale.FillWidth
     val minHeight = if (isExpanded) 292.dp else 86.dp
@@ -433,7 +436,7 @@ internal fun sampleMatchInfo(
     matchId: Int = 0,
     matchStatus: MatchStatus,
     isExpanded: Boolean = false,
-    matchType: MatchType = MatchType.FROM_ME
+    matchType: MatchType = MatchType.BASIC
 ) = MatchInfo(
     matchId = matchId,
     matchedUserId = 1,
@@ -452,5 +455,7 @@ internal fun sampleMatchInfo(
     ),
     matchType = matchType,
     matchedDateTime = "",
-    isExpanded = isExpanded
+    isExpanded = isExpanded,
+    contactViewed = false,
+    imageViewed = false
 )

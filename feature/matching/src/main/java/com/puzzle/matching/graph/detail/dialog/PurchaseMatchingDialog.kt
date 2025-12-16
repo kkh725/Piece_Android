@@ -13,32 +13,46 @@ import com.puzzle.designsystem.component.PieceDialogBottom
 import com.puzzle.designsystem.component.PieceDialogDefaultTop
 import com.puzzle.designsystem.component.PiecePurchaseDialogBottom
 import com.puzzle.designsystem.foundation.PieceTheme
-import com.puzzle.matching.graph.detail.common.constant.PurchaseDialogType
+import com.puzzle.matching.graph.detail.common.constant.PurchaseType
 
 @Composable
-internal fun PurchaseContactDialog(
-    nickname: String?,
-    puzzleCount : Int = 3,
+internal fun PurchaseDialog(
+    nickname: String? = null,
+    purchaseType: PurchaseType,
     onDismissRequest: () -> Unit,
-    onAcceptClick: (PurchaseDialogType) -> Unit,
-){
+    onAcceptClick: () -> Unit,
+) {
+    val puzzleCount = purchaseType.puzzleCount
+
+    val (title, subText) = when (purchaseType) {
+        PurchaseType.PURCHASE_CONTACT -> R.string.purchase_contact_title to R.string.purchase_contact_subtext
+        PurchaseType.PURCHASE_ACCEPT_MATCHING -> R.string.purchase_accept_title to R.string.purchase_accept_subtext
+        PurchaseType.PURCHASE_CHECK_PICTURE -> R.string.purchase_check_picture_title to R.string.purchase_check_picture_subtext
+        PurchaseType.PURCHASE_NEW_MATCH -> R.string.purchase_find_new_match_title to R.string.purchase_find_new_match_subtext
+    }
+
+    val screenName = when(purchaseType){
+        PurchaseType.PURCHASE_CONTACT -> "match_main_contact_dialog"
+        PurchaseType.PURCHASE_ACCEPT_MATCHING -> "match_main_accept_dialog"
+        PurchaseType.PURCHASE_CHECK_PICTURE -> "match_main_check_picture_dialog"
+        PurchaseType.PURCHASE_NEW_MATCH -> "match_main_new_match_dialog"
+    }
+
     PieceDialog(
         dialogTop = {
             PieceDialogDefaultTop(
                 title = buildAnnotatedString {
                     withStyle(style = SpanStyle(color = PieceTheme.colors.primaryDefault)) {
-                        append(nickname)
+                        append(nickname.orEmpty())
                     }
-                    append(stringResource(R.string.purchase_contact_title))
+                    append(stringResource(title))
                 },
                 subText = buildAnnotatedString {
                     append("${stringResource(R.string.purchase_puzzle)} ")
-                    withStyle(
-                        style = SpanStyle(color = PieceTheme.colors.primaryDefault)
-                    ) {
+                    withStyle(style = SpanStyle(color = PieceTheme.colors.primaryDefault)) {
                         append(stringResource(R.string.purchase_puzzle_count, puzzleCount))
                     }
-                    append(stringResource(R.string.purchase_contact_subtext))
+                    append(stringResource(subText))
                 }
             )
         },
@@ -50,60 +64,20 @@ internal fun PurchaseContactDialog(
                 onLeftButtonClick = onDismissRequest,
                 onRightButtonClick = {
                     onDismissRequest()
-                    onAcceptClick(PurchaseDialogType.PurchaseContact(nickname ?: ""))
+                    onAcceptClick()
                 },
             )
         },
         onDismissRequest = onDismissRequest,
     )
 
-    TrackScreenViewEvent(screenName = "match_main_accept_popup")
-}
-
-
-@Composable
-internal fun PurchaseNewMatchDialog(
-    puzzleCount : Int = 2,
-    onDismissRequest: () -> Unit,
-    onAcceptClick: (PurchaseDialogType) -> Unit,
-){
-    PieceDialog(
-        dialogTop = {
-            PieceDialogDefaultTop(
-                title = stringResource(R.string.purchase_find_new_match_title),
-                subText = buildAnnotatedString {
-                    append("${stringResource(R.string.purchase_puzzle)} ")
-                    withStyle(
-                        style = SpanStyle(color = PieceTheme.colors.primaryDefault)
-                    ) {
-                        append(stringResource(R.string.purchase_puzzle_count, puzzleCount))
-                    }
-                    append(stringResource(R.string.purchase_find_new_match_subtext))
-                }
-            )
-        },
-        dialogBottom = {
-            PiecePurchaseDialogBottom(
-                imageId = R.drawable.ic_puzzle_white,
-                leftButtonText = stringResource(R.string.back),
-                rightButtonText = puzzleCount.toString(),
-                onLeftButtonClick = onDismissRequest,
-                onRightButtonClick = {
-                    onDismissRequest()
-                    onAcceptClick(PurchaseDialogType.PurchaseNewMatch)
-                },
-            )
-        },
-        onDismissRequest = onDismissRequest,
-    )
-
-    TrackScreenViewEvent(screenName = "match_main_accept_popup")
+    TrackScreenViewEvent(screenName = screenName)
 }
 
 @Composable
 internal fun InsufficientPuzzleDialog(
     onDismissRequest: () -> Unit,
-    onAcceptClick: (PurchaseDialogType) -> Unit,
+    onAcceptClick: () -> Unit,
 ){
     PieceDialog(
         dialogTop = {
@@ -119,7 +93,7 @@ internal fun InsufficientPuzzleDialog(
                 onLeftButtonClick = onDismissRequest,
                 onRightButtonClick = {
                     onDismissRequest()
-                    onAcceptClick(PurchaseDialogType.InsufficientPuzzle)
+                    onAcceptClick()
                 },
             )
         },
@@ -129,32 +103,59 @@ internal fun InsufficientPuzzleDialog(
     TrackScreenViewEvent(screenName = "match_main_accept_popup")
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, name = "Purchase Accept Matching")
+@Composable
+private fun PreviewPurchaseAcceptMatchingDialog() {
+    PieceTheme {
+        PurchaseDialog(
+            nickname = "홍길동",
+            purchaseType = PurchaseType.PURCHASE_ACCEPT_MATCHING,
+            onDismissRequest = {},
+            onAcceptClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Purchase Contact")
 @Composable
 private fun PreviewPurchaseContactDialog() {
     PieceTheme {
-        PurchaseContactDialog(
-            nickname = "수줍은 수달",
-            puzzleCount = 3,
+        PurchaseDialog(
+            nickname = "홍길동",
+            purchaseType = PurchaseType.PURCHASE_CONTACT,
             onDismissRequest = {},
-            onAcceptClick = {},
+            onAcceptClick = {}
         )
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, name = "Purchase Check Picture")
 @Composable
-private fun PreviewPurchaseNewMatchDialog() {
+private fun PreviewPurchaseCheckPictureDialog() {
     PieceTheme {
-        PurchaseNewMatchDialog(
-            puzzleCount = 2,
+        PurchaseDialog(
+            nickname = "홍길동",
+            purchaseType = PurchaseType.PURCHASE_CHECK_PICTURE,
             onDismissRequest = {},
-            onAcceptClick = {},
+            onAcceptClick = {}
         )
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, name = "New Matching")
+@Composable
+private fun PreviewNewMatchingDialog() {
+    PieceTheme {
+        PurchaseDialog(
+            nickname = null,
+            purchaseType = PurchaseType.PURCHASE_NEW_MATCH,
+            onDismissRequest = {},
+            onAcceptClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Insufficient Puzzle")
 @Composable
 private fun PreviewInsufficientPuzzleDialog() {
     PieceTheme {
@@ -164,4 +165,5 @@ private fun PreviewInsufficientPuzzleDialog() {
         )
     }
 }
+
 

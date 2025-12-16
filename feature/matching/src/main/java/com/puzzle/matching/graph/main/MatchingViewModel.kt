@@ -4,11 +4,13 @@ import androidx.lifecycle.viewModelScope
 import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
-import com.puzzle.common.getRemainingTimeInSec
 import com.puzzle.common.getRemainingTimeUntil24Hours
 import com.puzzle.common.suspendRunCatching
 import com.puzzle.common.ui.MainDispatcher
 import com.puzzle.domain.model.error.ErrorHelper
+import com.puzzle.domain.model.error.HttpResponseException
+import com.puzzle.domain.model.error.HttpResponseStatus
+import com.puzzle.domain.model.error.PieceErrorCode
 import com.puzzle.domain.model.match.MatchInfo
 import com.puzzle.domain.model.match.MatchStatus
 import com.puzzle.domain.model.match.MatchType
@@ -18,14 +20,14 @@ import com.puzzle.domain.model.user.ProfileStatus
 import com.puzzle.domain.model.user.UserRole
 import com.puzzle.domain.repository.MatchingRepository
 import com.puzzle.domain.repository.UserRepository
-import com.puzzle.matching.graph.detail.common.constant.PurchaseDialogType
-import com.puzzle.matching.graph.detail.common.constant.PurchaseDialogType.InsufficientPuzzle
-import com.puzzle.matching.graph.detail.common.constant.PurchaseDialogType.PurchaseNewMatch
-import com.puzzle.matching.graph.detail.common.constant.PurchaseDialogType.PurchaseContact
+import com.puzzle.matching.graph.detail.common.constant.PUZZLE_COUNT_ACCEPT_MATCHING
+import com.puzzle.matching.graph.detail.common.constant.PUZZLE_COUNT_NEW_MATCH
+import com.puzzle.matching.graph.main.constant.MatchingDialogType
 import com.puzzle.matching.graph.main.contract.MatchingIntent
 import com.puzzle.matching.graph.main.contract.MatchingState
-import com.puzzle.navigation.MatchingGraph
+import com.puzzle.navigation.MatchingGraph.ContactRoute
 import com.puzzle.navigation.MatchingGraph.MatchingDetailRoute
+import com.puzzle.navigation.MatchingGraph.ProfilePreviewRoute
 import com.puzzle.navigation.NavigationEvent.To
 import com.puzzle.navigation.NavigationHelper
 import com.puzzle.navigation.NotificationRoute
@@ -33,13 +35,11 @@ import com.puzzle.navigation.ProfileGraph
 import com.puzzle.navigation.StoreRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.collections.immutable.toPersistentMap
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
-
 
 @HiltViewModel
 class MatchingViewModel @Inject constructor(
@@ -49,29 +49,37 @@ class MatchingViewModel @Inject constructor(
     private val errorHelper: ErrorHelper,
     internal val eventHelper: EventHelper,
     internal val navigationHelper: NavigationHelper,
-    @MainDispatcher private val dispatcher: CoroutineDispatcher,
+    @param:MainDispatcher private val dispatcher: CoroutineDispatcher,
 ) : BaseViewModel<MatchingState, MatchingIntent>(MatchingState()) {
 
     private var timerJobMap: ConcurrentHashMap<Int, Job> = ConcurrentHashMap() // matchId, timerJob
-    private var getMatchInfoJob : Job? = null
-    private var openMatchingId: Int? = null
+    private var getMatchInfoJob: Job? = null
+    private var openedMatchId: Int? = null
 
     override suspend fun processIntent(intent: MatchingIntent) {
         when (intent) {
             is MatchingIntent.OnMatchingCardClick -> processMatchCardOpen(intent.match)
             is MatchingIntent.OnNewMatchingCardClick -> processNewMatchingCardOpen()
-            is MatchingIntent.OnAcceptClick -> processAcceptDialog(intent.dialogType)
+            is MatchingIntent.OnConfirmDialogClick -> processConfirmDialog(intent.dialogType)
             is MatchingIntent.OnDisMissClick -> setState { copy(isShowDialog = false) }
             MatchingIntent.OnEditProfileClick ->
                 navigationHelper.navigate(To(ProfileGraph.RegisterProfileRoute))
 
             MatchingIntent.OnCheckMyProfileClick -> navigationHelper.navigate(
-                To(MatchingGraph.ProfilePreviewRoute)
+                To(ProfilePreviewRoute)
             )
 
             MatchingIntent.OnNotificationClick -> navigationHelper.navigate(To(NotificationRoute))
             MatchingIntent.OnStoreClick -> navigationHelper.navigate(To(StoreRoute))
         }
+    }
+
+    internal fun initPuzzleCount() = viewModelScope.launch(dispatcher) {
+        suspendRunCatching {
+            userRepository.getUserPuzzle()
+        }.onSuccess {
+            setState { copy(puzzleCount = it.count) }
+        }.onFailure { errorHelper.sendError(it) }
     }
 
     internal fun initFreeMatch() = viewModelScope.launch(dispatcher) {
@@ -117,12 +125,15 @@ class MatchingViewModel @Inject constructor(
             suspendRunCatching {
                 matchingRepository.getMatchInfoList()
             }.onSuccess { matchList ->
-                val openedMatchExists = matchList.any { it.matchId == openMatchingId }
+                val openedMatchExists = matchList.any { it.matchId == openedMatchId }
+
+                val initialExpandedIndex = matchList.indexOfFirst { it.matchType != MatchType.AUTO }
+                val expandedIndex = if (initialExpandedIndex != -1) initialExpandedIndex else 0
 
                 val updatedList = matchList.mapIndexed { index, matchInfo ->
                     matchInfo.copy(
-                        isExpanded = if (openedMatchExists) matchInfo.matchId == openMatchingId
-                        else index == 0
+                        isExpanded = if (openedMatchExists) matchInfo.matchId == openedMatchId
+                        else index == expandedIndex
                     )
                 }
 
@@ -152,100 +163,76 @@ class MatchingViewModel @Inject constructor(
             matchInfo.copy(isExpanded = matchInfo.matchId == expandedMatchId)
         }.toImmutableList()
 
-        openMatchingId = expandedMatchId
+        openedMatchId = expandedMatchId
 
         setState { copy(matchInfoList = updatedList) }
     }
 
     private fun processMatchInfo(matchInfo: MatchInfo) {
         when (matchInfo.matchStatus) {
+            MatchStatus.BEFORE_OPEN -> checkMatchingPiece(matchInfo.matchId)
+
             MatchStatus.MATCHED -> {
                 when (matchInfo.matchType) {
                     MatchType.BASIC ->
-                        navigationHelper.navigate(To(MatchingGraph.ContactRoute))
+                        navigationHelper.navigate(To(ContactRoute(matchInfo.matchId)))
 
-                    MatchType.TO_ME, MatchType.FROM_ME ->
-                        showPurchaseDialog(PurchaseContact(nickName = matchInfo.nickname))
+                    MatchType.TRIAL, MatchType.PREMIUM, MatchType.AUTO -> {
+                        if (matchInfo.contactViewed)
+                            navigationHelper.navigate(To(ContactRoute(matchInfo.matchId)))
+                        else
+                            showPurchaseDialog(MatchingDialogType.Contact(match = matchInfo))
+                    }
+
+                    else -> {}
                 }
             }
 
-            else -> navigationHelper.navigate(To(MatchingDetailRoute)) // todo id 담아서 보낼것.
+            else ->
+                navigationHelper.navigate(To(MatchingDetailRoute(matchInfo.matchId)))
         }
-
-        // 다중매칭에 관한 id 조회 api가 추가될때 open
-//        when (matchInfo.matchStatus) {
-//            MatchStatus.BEFORE_OPEN -> checkMatchingPiece()
-//            MatchStatus.WAITING -> acceptMatchingInWaiting()
-//            MatchStatus.GREEN_LIGHT -> acceptMatchingInGreenLight()
-//            MatchStatus.MATCHED -> navigateToContactScreen()
-//            else -> Unit
-//        }
     }
 
     //private suspend fun isNewMatching() = matchingRepository.isNewMatching()
 
     private suspend fun processNewMatchingCardOpen() {
-        if (currentState.canFreeMatch) getFreeInstantMatch()
-        else showPurchaseNewMatchDialog()
+        if (currentState.canFreeMatch) getInstantNewMatch()
+        else showPurchaseDialog(MatchingDialogType.NewMatching)
     }
 
-    private suspend fun getFreeInstantMatch() = suspendRunCatching {
+    private suspend fun getInstantNewMatch() = suspendRunCatching {
         matchingRepository.getNewInstantMatch()
-    }.onSuccess {
-        navigationHelper.navigate(To(MatchingDetailRoute)) //todo id를 담아서 보내야할것.
-    }.onFailure { errorHelper.sendError(it) }
+    }.onSuccess { matchId ->
+        navigationHelper.navigate(To(MatchingDetailRoute(matchId)))
+    }.onFailure { handlePurchaseError(it) }
 
-    private fun showPurchaseNewMatchDialog() {
-        if (currentState.puzzleCount < 2) showPurchaseDialog(InsufficientPuzzle)
-        else showPurchaseDialog(PurchaseNewMatch)
-    }
-
-    private fun processAcceptDialog(purchaseDialogType: PurchaseDialogType) =
-        when (purchaseDialogType) {
-            InsufficientPuzzle -> navigationHelper.navigate(To(StoreRoute))
-            PurchaseNewMatch -> {}
-            is PurchaseContact -> {}
+    private suspend fun processConfirmDialog(dialogType: MatchingDialogType) =
+        when (dialogType) {
+            MatchingDialogType.InSufficient -> navigationHelper.navigate(To(StoreRoute))
+            is MatchingDialogType.NewMatching -> getInstantNewMatch()
+            is MatchingDialogType.Contact -> postOpponentContact(dialogType.match.matchId)
         }
 
-//    private fun checkMatchingPiece() {
-//        viewModelScope.launch(dispatcher) {
-//            suspendRunCatching {
-//                matchingRepository.checkMatchingPiece()
-//            }.onSuccess {
-//                setState { copy(matchInfo = matchInfo?.copy(matchStatus = MatchStatus.WAITING)) }
-//            }.onFailure { errorHelper.sendError(it) }
-//
-//            navigationHelper.navigate(To(MatchingDetailRoute))
-//        }
-//    }
-//
-//    private fun acceptMatchingInWaiting() = viewModelScope.launch {
-//        suspendRunCatching {
-//            matchingRepository.acceptMatching()
-//        }.onSuccess {
-//            setState { copy(matchInfo = matchInfo?.copy(matchStatus = MatchStatus.RESPONDED)) } // todo 상태는 계속 User로 지속해야함.
-//
-//            eventHelper.sendEvent(
-//                PieceEvent.ShowSnackBar(SnackBarState.Matching("인연을 수락했어요"))
-//            )
-//        }.onFailure { errorHelper.sendError(it) }
-//    }
-//
-//    private fun acceptMatchingInGreenLight() = viewModelScope.launch {
-//        suspendRunCatching {
-//            matchingRepository.acceptMatching()
-//        }.onSuccess {
-//            setState { copy(matchInfo = matchInfo?.copy(matchStatus = MatchStatus.MATCHED)) }
-//        }.onFailure { errorHelper.sendError(it) }
-//    }
+    private suspend fun postOpponentContact(matchId: Int) = suspendRunCatching {
+        matchingRepository.postOpponentContacts(matchId)
+    }.onSuccess {
+        navigationHelper.navigate(To(ContactRoute(matchId)))
+    }.onFailure { handlePurchaseError(it) }
+
+    private fun checkMatchingPiece(matchId: Int) = viewModelScope.launch(dispatcher) {
+        suspendRunCatching {
+            matchingRepository.checkMatchingPiece(matchId)
+        }.onSuccess {
+            navigationHelper.navigate(To(MatchingDetailRoute(matchId)))
+        }.onFailure {
+            errorHelper.sendError(it)
+        }
+    }
 
     private fun startTimer(matchInfo: MatchInfo) {
         timerJobMap[matchInfo.matchId]?.cancel()
 
-        val remainTime = when (matchInfo.matchType) {
-            MatchType.BASIC -> getRemainingTimeInSec()
-            else -> getRemainingTimeUntil24Hours(matchInfo.matchedDateTime)
-        }
+        val remainTime = getRemainingTimeUntil24Hours(matchInfo.matchedDateTime)
 
         timerJobMap[matchInfo.matchId] = viewModelScope.launch(dispatcher) {
             timer.startTimer(remainTime)
@@ -263,10 +250,21 @@ class MatchingViewModel @Inject constructor(
         }
     }
 
+    private suspend fun handlePurchaseError(t: Throwable) {
+        if (t is HttpResponseException && t.errorCode == PieceErrorCode.NOT_ENOUGH_PUZZLE) {
+            showPurchaseDialog(MatchingDialogType.InSufficient)
+
+            return
+        }
+
+        errorHelper.sendError(t)
+        setState { copy(isShowDialog = false) }
+    }
+
     internal fun stopTimerList() = timerJobMap.values.forEach(Job::cancel)
 
-    private fun showPurchaseDialog(purchaseDialogType: PurchaseDialogType) =
-        setState { copy(isShowDialog = true, dialogType = purchaseDialogType) }
+    private fun showPurchaseDialog(dialogType: MatchingDialogType) =
+        setState { copy(isShowDialog = true, dialogType = dialogType) }
 
     override fun onCleared() {
         super.onCleared()

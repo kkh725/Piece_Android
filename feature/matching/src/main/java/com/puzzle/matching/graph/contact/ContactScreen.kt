@@ -59,6 +59,7 @@ import com.puzzle.matching.graph.contact.contract.getContactIconId
 import com.puzzle.matching.graph.contact.contract.getContactNameId
 import com.puzzle.matching.graph.contact.contract.getSelectedContactIconId
 import com.puzzle.matching.graph.contact.contract.getUnSelectedContactIconId
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.delay
 
 @Composable
@@ -327,7 +328,7 @@ private fun ContactScreenPreview() {
         ContactScreen(
             state = ContactState(
                 nickName = "수줍은 수달",
-                contacts = listOf(
+                contacts = persistentListOf(
                     Contact(
                         type = ContactType.KAKAO_TALK_ID,
                         content = "Puzzle1234"

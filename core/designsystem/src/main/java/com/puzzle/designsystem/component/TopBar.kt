@@ -199,9 +199,10 @@ fun PieceTimerWithCloseTopBar(
             .fillMaxWidth()
             .height(60.dp),
     ) {
-        if (!remainTime.isNotEmpty()) {
+        if (remainTime.isNotEmpty()) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(3.5.dp),
                 modifier = Modifier.align(Alignment.CenterStart)
             ) {
                 Image(

@@ -37,6 +37,7 @@ enum class HttpResponseStatus(val code: Int, val msg: String) {
     EntityTooLarge(413, "Entity Too Large"),
     ReqTooLong(414, "Req Too Long"),
     UnsupportedType(415, "Unsupported Type"),
+    UnProcessableEntity(422, "Unprocessable Entity"),
     ReqTooMany(429, "Req Too Many"),
     InternalError(500, "Internal Error"),
     NotImplemented(501, "Not Implemented"),
@@ -80,14 +81,15 @@ enum class PieceErrorCode(val msg: String) {
     INTERNAL_SERVER_ERROR("Internal server error"),
 
     // MatchErrorCode
-    NOTFOUND_MATCH("Match not found"),
-    MATCH_NOT_ACCEPTED("Match not accepted"),
+    NOTFOUND_MATCH("찾을 수 없는 매칭입니다."),
+    MATCH_NOT_ACCEPTED("매칭이 수락되지 않았습니다."),
     INVALID_MATCH_ACCESS("잘못된 매칭 접근입니다."),
 
     // NotificationErrorCode
     FCM_SEND_ERROR("FCM 전송에 실패했습니다."),
     FCM_INIT_ERROR("FCM 초기화에 실패했습니다"),
     FCM_TOKEN_NOT_FOUND("FCM 토큰이 존재하지 않습니다"),
+
     NOTIFICATION_CLIENT_NOT_FOUND("알림 클라이언트를 찾을 수 없습니다."),
     NOTIFICATION_NOT_FOUND("존재하지 않는 알림 ID입니다."),
     NOT_OWNED_NOTIFICATION("자신의 알림이 아닙니다."),
@@ -96,6 +98,17 @@ enum class PieceErrorCode(val msg: String) {
     INACTIVE_PROFILE("비활성화 프로필입니다."),
     NOTFOUND_PROFILE("존재하지 않는 프로필입니다."),
     INVALID_PROFILE_IMAGE_TYPE("지원되지 않는 파일 형식입니다. (허용된 타입: JPEG, PNG, WEBP)"),
+
+    // PurchaseErrorCode
+    NOT_ENOUGH_USER_FOR_INSTANT_MATCH("즉시매칭에 필요한 유저가 부족합니다"),
+    NO_FREE_MATCH_TODAY("오늘의 무료 즉시 매칭을 사용했습니다."),
+    NOT_ENOUGH_PUZZLE("퍼즐이 부족합니다."),
+    ALREADY_PURCHASED_IMAGE("이미 구매한 이미지입니다."),
+    ALREADY_PURCHASED_CONTACT("이미 구매한 연락처입니다."),
+    ALREADY_VIEWED_MATCH_INFO("이미 구매한 정보입니다."),
+    ALREADY_ACCEPTED_MATCH_INFO("이미 수락한 매치입니다."),
+    IMAGE_NOT_PURCHASED("이미지 조회 권한이 없습니다."),
+    CONTACT_NOT_PURCHASED("연락처 조회 권한이 없습니다."),
 
     // ProfileValueTalkErrorCode
     NOTFOUND_PROFILE_VALUE_TALK("존재하지 않는 프로필 가치관 톡입니다."),
@@ -107,6 +120,7 @@ enum class PieceErrorCode(val msg: String) {
     MISSING_REFRESH_TOKEN("Refresh token is missing."),
     INVALID_REFRESH_TOKEN("Invalid refresh token."),
     EXPIRED_REFRESH_TOKEN("Refresh token has expired."),
+
     INVALID_AUTHORIZATION_HEADER("Authorization header is invalid."),
     UNSUPPORTED_TOKEN("Unsupported token format."),
     INVALID_JWT_SIGNATURE("Invalid JWT signature."),

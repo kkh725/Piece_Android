@@ -2,10 +2,10 @@ package com.puzzle.matching.graph.main.contract
 
 import com.puzzle.common.base.UiIntent
 import com.puzzle.domain.model.match.MatchInfo
-import com.puzzle.matching.graph.detail.common.constant.PurchaseDialogType
+import com.puzzle.matching.graph.main.constant.MatchingDialogType
 
 sealed class MatchingIntent : UiIntent {
-    data class OnAcceptClick(val dialogType: PurchaseDialogType) : MatchingIntent()
+    data class OnConfirmDialogClick(val dialogType: MatchingDialogType) : MatchingIntent()
     data object OnDisMissClick : MatchingIntent()
     data object OnStoreClick : MatchingIntent()
     data object OnCheckMyProfileClick : MatchingIntent()

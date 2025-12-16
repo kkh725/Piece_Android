@@ -241,6 +241,25 @@ fun PieceDialogBottom(
 }
 
 @Composable
+fun PieceDialogOneButtonBottom(
+    buttonText: String,
+    onButtonClick: () -> Unit,
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp, bottom = 20.dp),
+    ) {
+        PieceSolidButton(
+            label = buttonText,
+            onClick = onButtonClick,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
 fun PiecePurchaseDialogBottom(
     imageId: Int,
     leftButtonText: String,
@@ -297,7 +316,7 @@ fun PieceImageDialog(
                 model = imageUri,
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(100.dp))
                     .size(180.dp)
                     .then (
                         if (imageUri != null) Modifier.background(PieceTheme.colors.black)

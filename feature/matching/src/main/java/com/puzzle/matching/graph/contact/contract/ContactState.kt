@@ -1,15 +1,19 @@
 package com.puzzle.matching.graph.contact.contract
 
+import androidx.compose.runtime.Immutable
 import com.puzzle.common.base.UiState
 import com.puzzle.designsystem.R
 import com.puzzle.domain.model.profile.Contact
 import com.puzzle.domain.model.profile.ContactType
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 
+@Immutable
 data class ContactState(
     val isFirstMatching: Boolean = true,
     val nickName: String = "",
     val imageUrl: String = "",
-    val contacts: List<Contact> = emptyList(),
+    val contacts: ImmutableList<Contact> = persistentListOf(),
     val selectedContact: Contact? = null,
 ) : UiState
 

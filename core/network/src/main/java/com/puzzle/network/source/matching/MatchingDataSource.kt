@@ -9,20 +9,20 @@ import com.puzzle.network.model.matching.GetOpponentValuePicksResponse
 import com.puzzle.network.model.matching.GetOpponentValueTalksResponse
 
 interface MatchingDataSource {
-    suspend fun refuseMatch()
+    suspend fun refuseMatch(matchId: Int)
     suspend fun reportUser(userId: Int, reason: String)
     suspend fun blockUser(matchId: Int)
     suspend fun blockContacts(phoneNumbers: List<String>)
     suspend fun getCanFreeMatch() : GetCanFreeMatchResponse
-    suspend fun getMatchInfo(): GetMatchInfoResponse
-    suspend fun getToMeMatchInfoList() : List<GetMatchInfoResponse>
-    suspend fun getFromMeMatchInfoList() : List<GetMatchInfoResponse>
-    suspend fun getNewInstantMatch() : Unit
-    suspend fun getContacts(): GetContactsResponse
-    suspend fun getOpponentValueTalks(): GetOpponentValueTalksResponse
-    suspend fun getOpponentValuePicks(): GetOpponentValuePicksResponse
-    suspend fun getOpponentProfileBasic(): GetOpponentProfileBasicResponse
-    suspend fun getOpponentProfileImage(): GetOpponentProfileImageResponse
-    suspend fun checkMatchingPiece()
-    suspend fun acceptMatching()
+    suspend fun getMatchInfoList(): List<GetMatchInfoResponse>
+    suspend fun getNewInstantMatch() : Int
+    suspend fun getContacts(matchId: Int): GetContactsResponse
+    suspend fun postContacts(matchId: Int)
+    suspend fun getOpponentValueTalks(matchId: Int): GetOpponentValueTalksResponse
+    suspend fun getOpponentValuePicks(matchId: Int): GetOpponentValuePicksResponse
+    suspend fun getOpponentProfileBasic(matchId: Int): GetOpponentProfileBasicResponse
+    suspend fun getOpponentProfileImage(matchId: Int): GetOpponentProfileImageResponse
+    suspend fun postOpponentProfileImage(matchId: Int)
+    suspend fun checkMatchingPiece(matchId : Int)
+    suspend fun acceptMatching(matchId: Int)
 }

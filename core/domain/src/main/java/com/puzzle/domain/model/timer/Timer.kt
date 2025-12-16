@@ -7,7 +7,7 @@ interface Timer {
 
     companion object {
         const val DEFAULT_DURATION_IN_SEC = 300L
-        const val TIMEOUT_FLAG = -1L
+        const val TIMEOUT_FLAG = 0L
         const val TICK_INTERVAL = 1000L
     }
 }

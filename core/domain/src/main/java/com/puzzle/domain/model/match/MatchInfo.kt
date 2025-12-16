@@ -1,8 +1,5 @@
 package com.puzzle.domain.model.match
 
-import com.puzzle.common.SECOND_IN_MILLIS
-import javax.annotation.concurrent.Immutable
-
 data class MatchInfo(
     val matchId: Int, // 식별자로 사용
     val matchedUserId: Int,
@@ -17,6 +14,8 @@ data class MatchInfo(
     val matchedValueList: List<String>,
     val isBlocked: Boolean,
     val matchedDateTime: String,
+    val imageViewed : Boolean,
+    val contactViewed : Boolean,
     val isExpanded : Boolean
 )
 
@@ -24,11 +23,26 @@ enum class MatchType {
     /** 기본 10시마다 들어오는 매치 */
     BASIC,
 
-    /** 나에 의해 생성된 매치 */
-    TO_ME,
+    /** 나에 의해 생성된 매치(무료) */
+    TRIAL,
+
+    /** 나에 의해 생성된 매치(유료) */
+    PREMIUM,
 
     /** 상대에 의해 생성된 매치 */
-    FROM_ME
+    AUTO,
+
+    /** 오류 */
+    UNKNOWN;
+
+    companion object {
+        fun create(value: String?): MatchType {
+            if (value.isNullOrBlank()) return UNKNOWN
+
+            return entries.find { it.name.equals(value, ignoreCase = true) }
+                ?: UNKNOWN
+        }
+    }
 }
 
 enum class MatchStatus {

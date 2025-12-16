@@ -18,7 +18,7 @@ import javax.inject.Singleton
 class MatchingDataSourceImpl @Inject constructor(
     private val pieceApi: PieceApi
 ) : MatchingDataSource {
-    override suspend fun refuseMatch() = pieceApi.refuseMatch().unwrapData()
+    override suspend fun refuseMatch(matchId: Int) = pieceApi.refuseMatch(matchId).unwrapData()
 
     override suspend fun reportUser(userId: Int, reason: String) =
         pieceApi.reportUser(ReportUserRequest(userId = userId, reason = reason)).unwrapData()
@@ -32,32 +32,32 @@ class MatchingDataSourceImpl @Inject constructor(
     override suspend fun getCanFreeMatch(): GetCanFreeMatchResponse =
         pieceApi.getCanFreeMatch().unwrapData()
 
-    override suspend fun getMatchInfo(): GetMatchInfoResponse =
+    override suspend fun getMatchInfoList(): List<GetMatchInfoResponse> =
         pieceApi.getMatchInfo().unwrapData()
 
-    override suspend fun getToMeMatchInfoList(): List<GetMatchInfoResponse> =
-        pieceApi.getToMeMatchInfoList().unwrapData()
+    override suspend fun getNewInstantMatch() : Int = pieceApi.getNewInstantMatch().unwrapData().matchId
 
-    override suspend fun getFromMeMatchInfoList(): List<GetMatchInfoResponse> =
-        pieceApi.getFromMeMatchInfoList().unwrapData()
+    override suspend fun getContacts(matchId: Int): GetContactsResponse =
+        pieceApi.getMatchesContacts(matchId).unwrapData()
 
-    override suspend fun getNewInstantMatch() : Unit = pieceApi.getNewInstantMatch().unwrapData()
+    override suspend fun postContacts(matchId: Int) =
+        pieceApi.postMatchesContacts(matchId).unwrapData()
 
-    override suspend fun getContacts(): GetContactsResponse =
-        pieceApi.getMatchesContacts().unwrapData()
+    override suspend fun getOpponentValueTalks(matchId: Int): GetOpponentValueTalksResponse =
+        pieceApi.getOpponentValueTalks(matchId).unwrapData()
 
-    override suspend fun getOpponentValueTalks(): GetOpponentValueTalksResponse =
-        pieceApi.getOpponentValueTalks().unwrapData()
+    override suspend fun getOpponentValuePicks(matchId: Int): GetOpponentValuePicksResponse =
+        pieceApi.getOpponentValuePicks(matchId).unwrapData()
 
-    override suspend fun getOpponentValuePicks(): GetOpponentValuePicksResponse =
-        pieceApi.getOpponentValuePicks().unwrapData()
+    override suspend fun getOpponentProfileBasic(matchId: Int): GetOpponentProfileBasicResponse =
+        pieceApi.getOpponentProfileBasic(matchId).unwrapData()
 
-    override suspend fun getOpponentProfileBasic(): GetOpponentProfileBasicResponse =
-        pieceApi.getOpponentProfileBasic().unwrapData()
+    override suspend fun getOpponentProfileImage(matchId: Int): GetOpponentProfileImageResponse =
+        pieceApi.getOpponentProfileImage(matchId).unwrapData()
 
-    override suspend fun getOpponentProfileImage(): GetOpponentProfileImageResponse =
-        pieceApi.getOpponentProfileImage().unwrapData()
+    override suspend fun postOpponentProfileImage(matchId: Int) =
+        pieceApi.postOpponentProfileImage(matchId).unwrapData()
 
-    override suspend fun checkMatchingPiece() = pieceApi.checkMatchingPiece().unwrapData()
-    override suspend fun acceptMatching() = pieceApi.acceptMatching().unwrapData()
+    override suspend fun checkMatchingPiece(matchId : Int) = pieceApi.checkMatchingPiece(matchId).unwrapData()
+    override suspend fun acceptMatching(matchId: Int) = pieceApi.acceptMatching(matchId).unwrapData()
 }

@@ -27,6 +27,8 @@ object MockMatchInfo {
         matchedValueList = listOf("책 좋아함", "운동 좋아함", "MBTI: INFP"),
         matchedDateTime = get23HoursAgoFormattedTime(),
         isExpanded = false,
+        imageViewed = false,
+        contactViewed = false,
         isBlocked = false,
     )
 

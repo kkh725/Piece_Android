@@ -10,6 +10,6 @@ class SpyTimer : Timer {
 
     override fun startTimer(durationInSec: Long): Flow<Long> {
         startTimerCallCount++
-        return flow { emit(0L) }
+        return flow { emit(-1L) }
     }
 }

@@ -3,6 +3,7 @@ package com.puzzle.data.source.matching
 import com.puzzle.network.model.matching.GetCanFreeMatchResponse
 import com.puzzle.network.model.matching.GetContactsResponse
 import com.puzzle.network.model.matching.GetMatchInfoResponse
+import com.puzzle.network.model.matching.GetNewInstantMatchResponse
 import com.puzzle.network.model.matching.GetOpponentProfileBasicResponse
 import com.puzzle.network.model.matching.GetOpponentProfileImageResponse
 import com.puzzle.network.model.matching.GetOpponentValuePicksResponse
@@ -16,41 +17,9 @@ class FakeMatchingDataSource : MatchingDataSource {
     private var opponentProfileImageData: GetOpponentProfileImageResponse? = null
 
     override suspend fun getCanFreeMatch(): GetCanFreeMatchResponse = GetCanFreeMatchResponse(false)
-    override suspend fun getToMeMatchInfoList(): List<GetMatchInfoResponse> =
-        listOf(
-            GetMatchInfoResponse(
-                matchId = 1234,
-                matchStatus = "WAITING",
-                description = "안녕하세요, 저는 음악과 여행을 좋아하는 사람입니다.",
-                nickname = "여행하는음악가",
-                birthYear = "1995",
-                location = "서울특별시",
-                job = "음악 프로듀서",
-                matchedUserId = 1,
-                isBlocked = false,
-                matchedValueCount = 3,
-                matchedValueList = listOf("음악", "여행", "독서")
-            )
-        )
+    override suspend fun getMatchInfoList(): List<GetMatchInfoResponse> = emptyList()
 
-    override suspend fun getFromMeMatchInfoList(): List<GetMatchInfoResponse> =
-        listOf(
-            GetMatchInfoResponse(
-                matchId = 1234,
-                matchStatus = "WAITING",
-                description = "안녕하세요, 저는 음악과 여행을 좋아하는 사람입니다.",
-                nickname = "여행하는음악가",
-                birthYear = "1995",
-                location = "서울특별시",
-                job = "음악 프로듀서",
-                matchedUserId = 1,
-                isBlocked = false,
-                matchedValueCount = 3,
-                matchedValueList = listOf("음악", "여행", "독서")
-            )
-        )
-
-    override suspend fun getNewInstantMatch() {}
+    override suspend fun getNewInstantMatch() = -1
 
     fun setOpponentProfileData(
         basicData: GetOpponentProfileBasicResponse,
@@ -64,7 +33,7 @@ class FakeMatchingDataSource : MatchingDataSource {
         opponentProfileImageData = profileImageData
     }
 
-    override suspend fun getOpponentProfileBasic(): GetOpponentProfileBasicResponse =
+    override suspend fun getOpponentProfileBasic(matchId: Int): GetOpponentProfileBasicResponse =
         opponentProfileBasicData ?: GetOpponentProfileBasicResponse(
             null,
             null,
@@ -75,10 +44,14 @@ class FakeMatchingDataSource : MatchingDataSource {
             null,
             null,
             null,
+            null,
+            null,
+            null,
+            null,
             null
         )
 
-    override suspend fun getOpponentValuePicks(): GetOpponentValuePicksResponse =
+    override suspend fun getOpponentValuePicks(matchId: Int): GetOpponentValuePicksResponse =
         opponentValuePicksData ?: GetOpponentValuePicksResponse(
             null,
             null,
@@ -86,7 +59,7 @@ class FakeMatchingDataSource : MatchingDataSource {
             null
         )
 
-    override suspend fun getOpponentValueTalks(): GetOpponentValueTalksResponse =
+    override suspend fun getOpponentValueTalks(matchId: Int): GetOpponentValueTalksResponse =
         opponentValueTalksData ?: GetOpponentValueTalksResponse(
             null,
             null,
@@ -94,29 +67,22 @@ class FakeMatchingDataSource : MatchingDataSource {
             null
         )
 
-    override suspend fun getOpponentProfileImage(): GetOpponentProfileImageResponse =
+
+
+    override suspend fun getOpponentProfileImage(matchId: Int): GetOpponentProfileImageResponse =
         opponentProfileImageData ?: GetOpponentProfileImageResponse(null)
 
-    override suspend fun getMatchInfo(): GetMatchInfoResponse = GetMatchInfoResponse(
-        matchId = 1234,
-        matchStatus = "WAITING",
-        description = "안녕하세요, 저는 음악과 여행을 좋아하는 사람입니다.",
-        nickname = "여행하는음악가",
-        birthYear = "1995",
-        location = "서울특별시",
-        job = "음악 프로듀서",
-        matchedUserId = 1,
-        isBlocked = false,
-        matchedValueCount = 3,
-        matchedValueList = listOf("음악", "여행", "독서")
+
+    override suspend fun getContacts(matchId: Int): GetContactsResponse = GetContactsResponse(imageUrl = null,
+        nickname = "",
+        contacts = emptyList()
     )
-
-    override suspend fun getContacts(): GetContactsResponse = GetContactsResponse()
-
-    override suspend fun refuseMatch() {}
+    override suspend fun postContacts(matchId: Int) {}
+    override suspend fun postOpponentProfileImage(matchId: Int) {}
+    override suspend fun refuseMatch(matchId: Int) {}
     override suspend fun reportUser(userId: Int, reason: String) {}
     override suspend fun blockUser(matchId: Int) {}
     override suspend fun blockContacts(phoneNumbers: List<String>) {}
-    override suspend fun checkMatchingPiece() {}
-    override suspend fun acceptMatching(){}
+    override suspend fun checkMatchingPiece(matchId: Int) {}
+    override suspend fun acceptMatching(matchId: Int){}
 }

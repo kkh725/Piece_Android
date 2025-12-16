@@ -14,20 +14,21 @@ import com.puzzle.designsystem.component.PieceDialogDefaultTop
 import com.puzzle.designsystem.foundation.PieceTheme
 
 @Composable
-internal fun DeclineMatchingDialog(
+internal fun RefuseMatchingDialog(
     nickname: String?,
     onDismissRequest: () -> Unit,
-    onDeclineClick: () -> Unit,
+    onRefuseClick: () -> Unit,
 ) {
     PieceDialog(
         dialogTop = {
             PieceDialogDefaultTop(
                 title = buildAnnotatedString {
-                    append("${nickname}님과의\n인연을 ")
+                    append(stringResource(R.string.matching_refuse_title_prefix,nickname ?: ""))
+                    append(" ")
                     withStyle(style = SpanStyle(color = PieceTheme.colors.error)) {
-                        append("거절")
+                        append(stringResource(R.string.matching_refuse_keyword))
                     }
-                    append("할까요?")
+                    append(stringResource(R.string.matching_refuse_title_suffix))
                 },
                 subText = stringResource(R.string.matching_refuse_subtext),
             )
@@ -35,26 +36,27 @@ internal fun DeclineMatchingDialog(
         dialogBottom = {
             PieceDialogBottom(
                 leftButtonText = stringResource(R.string.back),
-                rightButtonText = stringResource(R.string.refuse_matching),
+                rightButtonText = stringResource(R.string.matching_refuse_button_label),
                 onLeftButtonClick = onDismissRequest,
                 onRightButtonClick = {
                     onDismissRequest()
-                    onDeclineClick()
+                    onRefuseClick()
                 },
             )
         },
         onDismissRequest = onDismissRequest,
     )
 
-    TrackScreenViewEvent(screenName = "match_detail_reject_popup")
+    TrackScreenViewEvent(screenName = "match_detail_refuse_popup")
 }
+
 
 @Preview
 @Composable
-fun DeclineMatchingDialogPreview() {
-    DeclineMatchingDialog(
+fun RefuseMatchingDialogPreview() {
+    RefuseMatchingDialog(
         nickname = "닉네임",
         onDismissRequest = {},
-        onDeclineClick = {},
+        onRefuseClick = {},
     )
 }

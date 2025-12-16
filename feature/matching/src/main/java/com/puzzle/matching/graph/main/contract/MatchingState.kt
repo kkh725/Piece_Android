@@ -6,7 +6,7 @@ import com.puzzle.common.formatTimeToHourMinuteSecond
 import com.puzzle.domain.model.match.MatchInfo
 import com.puzzle.domain.model.user.RejectReason
 import com.puzzle.domain.model.user.UserRole
-import com.puzzle.matching.graph.detail.common.constant.PurchaseDialogType
+import com.puzzle.matching.graph.main.constant.MatchingDialogType
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.PersistentMap
@@ -24,7 +24,7 @@ data class MatchingState(
     val rejectReason: RejectReason = RejectReason(reasonImage = false, reasonValues = false),
     val remainWaitingTimeInSecMap: PersistentMap<Int, Long> = persistentHashMapOf(),//<matchId, remainingTime>
     val isShowDialog : Boolean = false,
-    val dialogType: PurchaseDialogType = PurchaseDialogType.InsufficientPuzzle
+    val dialogType: MatchingDialogType = MatchingDialogType.InSufficient
 ) : UiState {
     val formattedRemainingTimeMap =
         remainWaitingTimeInSecMap

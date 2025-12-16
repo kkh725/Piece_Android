@@ -86,8 +86,9 @@ class MatchingViewModelTest {
             matchingRepository.setMatchInfoListResult(
                 listOf(
                     MockMatchInfo.default(matchId = 1,matchStatus = matchStatus, matchType = MatchType.BASIC),
-                    MockMatchInfo.default(matchId = 2,matchStatus = matchStatus, matchType = MatchType.TO_ME ),
-                    MockMatchInfo.default(matchId = 3,matchStatus = matchStatus, matchType = MatchType.FROM_ME )
+                    MockMatchInfo.default(matchId = 2,matchStatus = matchStatus, matchType = MatchType.AUTO),
+                    MockMatchInfo.default(matchId = 3,matchStatus = matchStatus, matchType = MatchType.TRIAL),
+                    MockMatchInfo.default(matchId = 4,matchStatus = matchStatus, matchType = MatchType.PREMIUM)
                 )
             )
 
@@ -97,7 +98,7 @@ class MatchingViewModelTest {
             // then
             advanceUntilIdle()
 
-            assertTrue(timer.startTimerCallCount == 3)
+            assertTrue(timer.startTimerCallCount == 4)
         }
 
 //    @Test

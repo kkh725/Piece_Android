@@ -36,14 +36,14 @@ import com.puzzle.domain.model.match.MatchInfo
 import com.puzzle.domain.model.match.MatchStatus.BEFORE_OPEN
 import com.puzzle.domain.model.match.MatchStatus.GREEN_LIGHT
 import com.puzzle.domain.model.match.MatchStatus.MATCHED
-import com.puzzle.matching.graph.detail.common.constant.PurchaseDialogType
-import com.puzzle.matching.graph.detail.common.constant.PurchaseDialogType.InsufficientPuzzle
-import com.puzzle.matching.graph.detail.common.constant.PurchaseDialogType.PurchaseNewMatch
-import com.puzzle.matching.graph.detail.common.constant.PurchaseDialogType.PurchaseContact
+import com.puzzle.matching.graph.detail.common.constant.PurchaseType
 import com.puzzle.matching.graph.detail.dialog.InsufficientPuzzleDialog
-import com.puzzle.matching.graph.detail.dialog.PurchaseContactDialog
-import com.puzzle.matching.graph.detail.dialog.PurchaseNewMatchDialog
+import com.puzzle.matching.graph.detail.dialog.PurchaseDialog
 import com.puzzle.matching.graph.main.component.card.sampleMatchInfo
+import com.puzzle.matching.graph.main.constant.MatchingDialogType
+import com.puzzle.matching.graph.main.constant.MatchingDialogType.Contact
+import com.puzzle.matching.graph.main.constant.MatchingDialogType.InSufficient
+import com.puzzle.matching.graph.main.constant.MatchingDialogType.NewMatching
 import com.puzzle.matching.graph.main.contract.MatchingIntent
 import com.puzzle.matching.graph.main.contract.MatchingState
 import com.puzzle.matching.graph.main.contract.MatchingState.MatchingStatus
@@ -65,6 +65,7 @@ internal fun MatchingRoute(
     LifecycleStartEffect(viewModel) {
         viewModel.initMatchInfo()
         viewModel.initFreeMatch()
+        viewModel.initPuzzleCount()
 
         onStopOrDispose { viewModel.stopTimerList() }
     }
@@ -84,9 +85,9 @@ internal fun MatchingRoute(
 
     MatchingScreen(
         state = state,
-        onMatchingCardClick = { viewModel.onIntent(MatchingIntent.OnMatchingCardClick(it))},
+        onMatchingCardClick = { viewModel.onIntent(MatchingIntent.OnMatchingCardClick(it)) },
         onNewMatchingCardClick = { viewModel.onIntent(MatchingIntent.OnNewMatchingCardClick) },
-        onAcceptClick = { viewModel.onIntent(MatchingIntent.OnAcceptClick(it)) },
+        onAcceptClick = { viewModel.onIntent(MatchingIntent.OnConfirmDialogClick(it)) },
         onDisMissClick = { viewModel.onIntent(MatchingIntent.OnDisMissClick) },
         onStoreClick = { viewModel.onIntent(MatchingIntent.OnStoreClick) },
         onCheckMyProfileClick = { viewModel.onIntent(MatchingIntent.OnCheckMyProfileClick) },
@@ -100,7 +101,7 @@ internal fun MatchingScreen(
     state: MatchingState,
     onMatchingCardClick: (MatchInfo) -> Unit,
     onNewMatchingCardClick: () -> Unit,
-    onAcceptClick: (PurchaseDialogType) -> Unit,
+    onAcceptClick: (MatchingDialogType) -> Unit,
     onDisMissClick : () -> Unit,
     onStoreClick: () -> Unit,
     onCheckMyProfileClick: () -> Unit,
@@ -109,17 +110,24 @@ internal fun MatchingScreen(
 ) {
 
     if (state.isShowDialog) {
-        when(state.dialogType){
-            InsufficientPuzzle ->
-                InsufficientPuzzleDialog(onDismissRequest = onDisMissClick, onAcceptClick = onAcceptClick)
-            PurchaseNewMatch->
-                PurchaseNewMatchDialog(onDismissRequest = onDisMissClick, onAcceptClick = onAcceptClick)
-            is PurchaseContact ->
-                PurchaseContactDialog(
-                    nickname = state.dialogType.nickName,
+        when (state.dialogType) {
+            is NewMatching -> PurchaseDialog(
+                    purchaseType = PurchaseType.PURCHASE_NEW_MATCH,
                     onDismissRequest = onDisMissClick,
-                    onAcceptClick = onAcceptClick
+                    onAcceptClick = { onAcceptClick(NewMatching)}
                 )
+
+            is Contact -> PurchaseDialog(
+                nickname = state.dialogType.match.nickname,
+                purchaseType = PurchaseType.PURCHASE_CONTACT,
+                onDismissRequest = onDisMissClick,
+                onAcceptClick = { onAcceptClick(Contact(state.dialogType.match))}
+            )
+
+            InSufficient -> InsufficientPuzzleDialog(
+                onDismissRequest = onDisMissClick,
+                onAcceptClick = { onAcceptClick(InSufficient) }
+            )
         }
     }
 
@@ -246,7 +254,7 @@ private fun PreviewMatchingUserScreen() {
     PieceTheme {
         MatchingUserScreen(
             matchInfoList = persistentListOf(
-                sampleMatchInfo(0,MATCHED, isExpanded = true),
+                sampleMatchInfo(0, MATCHED, isExpanded = true),
                 sampleMatchInfo(1, BEFORE_OPEN, isExpanded = false),
                 sampleMatchInfo(2, GREEN_LIGHT, isExpanded = false),
             ),

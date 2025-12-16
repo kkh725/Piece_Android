@@ -14,26 +14,29 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.puzzle.analytics.LocalAnalyticsHelper
 import com.puzzle.analytics.TrackScreenViewEvent
+import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.ui.LocalSystemBarState
 import com.puzzle.common.ui.PiecePageTransitionAnimation
+import com.puzzle.common.ui.SnackBarState
 import com.puzzle.common.ui.blur
 import com.puzzle.common.ui.clickable
+import com.puzzle.common.ui.repeatOnStarted
 import com.puzzle.common.ui.windowInsetsPadding
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceLoading
@@ -42,26 +45,61 @@ import com.puzzle.designsystem.component.PieceRoundingSolidButton
 import com.puzzle.designsystem.component.PieceTimerWithCloseTopBar
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.match.MatchStatus
+import com.puzzle.domain.model.match.MatchType
 import com.puzzle.domain.model.profile.OpponentProfile
 import com.puzzle.matching.graph.detail.bottomsheet.MatchingDetailMoreBottomSheet
-import com.puzzle.matching.graph.detail.common.constant.BasicDialogType.AcceptMatching
-import com.puzzle.matching.graph.detail.common.constant.BasicDialogType.DeclineMatching
-import com.puzzle.matching.graph.detail.common.constant.BasicDialogType.ProfileImageDetail
-import com.puzzle.matching.graph.detail.common.constant.DialogType
-import com.puzzle.matching.graph.detail.common.constant.PurchaseDialogType
+import com.puzzle.matching.graph.detail.common.constant.MatchingDetailDialogType
+import com.puzzle.matching.graph.detail.common.constant.MatchingDetailDialogType.ACCEPT_MATCHING
+import com.puzzle.matching.graph.detail.common.constant.MatchingDetailDialogType.INSUFFICIENT_PUZZLE
+import com.puzzle.matching.graph.detail.common.constant.MatchingDetailDialogType.PROFILE_IMAGE_DETAIL
+import com.puzzle.matching.graph.detail.common.constant.MatchingDetailDialogType.PROFILE_TIMER_COMPLETE
+import com.puzzle.matching.graph.detail.common.constant.MatchingDetailDialogType.PURCHASE_ACCEPT_MATCHING
+import com.puzzle.matching.graph.detail.common.constant.MatchingDetailDialogType.PURCHASE_CHECK_PICTURE
+import com.puzzle.matching.graph.detail.common.constant.MatchingDetailDialogType.REFUSE_MATCHING
+import com.puzzle.matching.graph.detail.common.constant.PurchaseType
 import com.puzzle.matching.graph.detail.contract.MatchingDetailIntent
+import com.puzzle.matching.graph.detail.contract.MatchingDetailSideEffect
 import com.puzzle.matching.graph.detail.contract.MatchingDetailState
 import com.puzzle.matching.graph.detail.contract.MatchingDetailState.MatchingDetailPage
 import com.puzzle.matching.graph.detail.dialog.AcceptMatchingDialog
-import com.puzzle.matching.graph.detail.dialog.DeclineMatchingDialog
+import com.puzzle.matching.graph.detail.dialog.InsufficientPuzzleDialog
 import com.puzzle.matching.graph.detail.dialog.ProfileImageDialog
+import com.puzzle.matching.graph.detail.dialog.PurchaseDialog
+import com.puzzle.matching.graph.detail.dialog.RefuseMatchingDialog
+import com.puzzle.matching.graph.detail.dialog.TimerCompleteDialog
 import com.puzzle.matching.graph.detail.page.BasicInfoPage
 import com.puzzle.matching.graph.detail.page.ValuePickPage
 import com.puzzle.matching.graph.detail.page.ValueTalkPage
 
 @Composable
-internal fun MatchingDetailRoute(viewModel: MatchingDetailViewModel = hiltViewModel()) {
+internal fun MatchingDetailRoute(
+    viewModel: MatchingDetailViewModel = hiltViewModel()
+) {
+    val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    LaunchedEffect(viewModel) {
+        lifecycleOwner.repeatOnStarted {
+            viewModel.sideEffects.collect { sideEffect ->
+                when (sideEffect) {
+                    is MatchingDetailSideEffect.ShowMatchingSnackBar -> {
+                        val message = sideEffect.count?.let { count ->
+                            context.getString(sideEffect.resId, count)
+                        } ?: run {
+                            context.getString(sideEffect.resId)
+                        }
+
+                        viewModel.eventHelper.sendEvent(
+                            PieceEvent.ShowSnackBar(
+                                SnackBarState.Matching(message)
+                            )
+                        )
+                    }
+                }
+            }
+        }
+    }
 
     MatchingDetailScreen(
         state = state,
@@ -70,22 +108,24 @@ internal fun MatchingDetailRoute(viewModel: MatchingDetailViewModel = hiltViewMo
         onNextPageClick = { viewModel.onIntent(MatchingDetailIntent.OnNextPageClick) },
         onMoreClick = {
             viewModel.onIntent(
-                MatchingDetailIntent.OnMoreClick(
-                    {
-                        MatchingDetailMoreBottomSheet(
-                            onReportClicked = {
-                                viewModel.onIntent(MatchingDetailIntent.OnReportClick)
-                            },
-                            onBlockClicked = {
-                                viewModel.onIntent(MatchingDetailIntent.OnBlockClick)
-                            },
-                        )
-                    }
+                MatchingDetailIntent.OnMoreClick({
+                    MatchingDetailMoreBottomSheet(
+                        onReportClicked = {
+                            viewModel.onIntent(MatchingDetailIntent.OnReportClick)
+                        },
+                        onBlockClicked = {
+                            viewModel.onIntent(MatchingDetailIntent.OnBlockClick)
+                        },
+                    )
+                }
                 )
             )
         },
-        onDeclineClick = { viewModel.onIntent(MatchingDetailIntent.OnDeclineClick) },
-        onAcceptClick = { viewModel.onIntent(MatchingDetailIntent.OnAcceptClick) },
+        onConfirmDialogClick = { viewModel.onIntent(MatchingDetailIntent.OnConfirmDialogClick(it)) },
+        onDismissDialogClick = { viewModel.onIntent(MatchingDetailIntent.OnDismissDialogClick) },
+        onShowDialog = { viewModel.onIntent(MatchingDetailIntent.OnShowDialog(it)) },
+        onShowOpponentImageClick = { viewModel.onIntent(MatchingDetailIntent.OnShowOpponentImageClick) },
+        onAcceptMatchingClick = { viewModel.onIntent(MatchingDetailIntent.OnAcceptMatchingClick) }
     )
 }
 
@@ -96,47 +136,102 @@ internal fun MatchingDetailScreen(
     onPreviousPageClick: () -> Unit,
     onNextPageClick: () -> Unit,
     onMoreClick: () -> Unit,
-    onDeclineClick: () -> Unit,
-    onAcceptClick: () -> Unit,
+    onShowOpponentImageClick: () -> Unit,
+    onConfirmDialogClick: (MatchingDetailDialogType) -> Unit,
+    onDismissDialogClick: () -> Unit,
+    onShowDialog: (MatchingDetailDialogType) -> Unit,
+    onAcceptMatchingClick: () -> Unit
 ) {
-    var isShowDialog by remember { mutableStateOf(false) }
-    var dialogType : DialogType by remember { mutableStateOf(AcceptMatching) }
 
-    if (isShowDialog) {
-        when (dialogType) {
-            AcceptMatching -> AcceptMatchingDialog(
+    val analyticsHelper = LocalAnalyticsHelper.current
+
+    if (state.isShowDialog) {
+        when (state.dialogType) {
+            ACCEPT_MATCHING -> AcceptMatchingDialog(
                 nickname = state.profile?.nickname.orEmpty(),
-                onDismissRequest = { isShowDialog = false },
+                onDismissRequest = onDismissDialogClick,
                 onAcceptClick = {
-                    isShowDialog = false
-                    onAcceptClick()
+                    onConfirmDialogClick(ACCEPT_MATCHING)
+                    analyticsHelper.trackClickEvent(
+                        screenName = "accept_matching_dialog",
+                        buttonName = "accept_matching",
+                    )
                 }
             )
 
-            DeclineMatching  -> DeclineMatchingDialog(
+            REFUSE_MATCHING -> RefuseMatchingDialog(
                 nickname = state.profile?.nickname.orEmpty(),
-                onDismissRequest = { isShowDialog = false },
-                onDeclineClick = {
-                    isShowDialog = false
-                    onDeclineClick()
+                onDismissRequest = onDismissDialogClick,
+                onRefuseClick = {
+                    onConfirmDialogClick(REFUSE_MATCHING)
+                    analyticsHelper.trackClickEvent(
+                        screenName = "refuse_matching_dialog",
+                        buttonName = "refuse_matching",
+                    )
                 }
             )
 
-            ProfileImageDetail-> ProfileImageDialog(
-                imageUri = state.profile?.imageUrl.orEmpty(),
-                matchStatus = state.matchStatus,
+            PROFILE_IMAGE_DETAIL -> ProfileImageDialog(
+                imageUri = state.imageUrl,
+                matchStatus = state.profile?.matchStatus,
                 entryRoute = when (state.currentPage) {
                     MatchingDetailPage.BasicInfoPage -> "basic_profile"
                     MatchingDetailPage.ValuePickPage -> "value_pick"
                     MatchingDetailPage.ValueTalkPage -> "value_talk"
                 },
-                onDismissRequest = { isShowDialog = false },
-                onApproveClick = { dialogType = AcceptMatching }
+                onDismissRequest = onDismissDialogClick,
+                onApproveClick = {
+                    onConfirmDialogClick(PROFILE_IMAGE_DETAIL)
+                    analyticsHelper.trackClickEvent(
+                        screenName = "profile_image_dialog",
+                        buttonName = "accept_matching",
+                    )
+                }
             )
 
-            PurchaseDialogType.InsufficientPuzzle -> {}
-            PurchaseDialogType.PurchaseNewMatch -> {}
-            is PurchaseDialogType.PurchaseContact -> {}
+            PURCHASE_ACCEPT_MATCHING -> PurchaseDialog(
+                nickname = state.profile?.nickname.orEmpty(),
+                purchaseType = PurchaseType.PURCHASE_ACCEPT_MATCHING,
+                onDismissRequest = onDismissDialogClick,
+                onAcceptClick = {
+                    onConfirmDialogClick(PURCHASE_ACCEPT_MATCHING)
+                    analyticsHelper.trackClickEvent(
+                        screenName = "purchase_dialog",
+                        buttonName = "accept_matching",
+                    )
+                }
+            )
+
+            PURCHASE_CHECK_PICTURE -> PurchaseDialog(
+                nickname = state.profile?.nickname.orEmpty(),
+                purchaseType = PurchaseType.PURCHASE_CHECK_PICTURE,
+                onDismissRequest = onDismissDialogClick,
+                onAcceptClick = {
+                    onConfirmDialogClick(PURCHASE_CHECK_PICTURE)
+                    analyticsHelper.trackClickEvent(
+                        screenName = "purchase_dialog",
+                        buttonName = "check_picture",
+                    )
+                }
+            )
+
+            INSUFFICIENT_PUZZLE -> InsufficientPuzzleDialog(
+                onDismissRequest = onDismissDialogClick,
+                onAcceptClick = {
+                    onConfirmDialogClick(INSUFFICIENT_PUZZLE)
+                    analyticsHelper.trackClickEvent(
+                        screenName = "insufficient_puzzle_dialog",
+                        buttonName = "purchase_puzzle",
+                    )
+                }
+            )
+
+            PROFILE_TIMER_COMPLETE -> TimerCompleteDialog(
+                onHomeClick = {
+                    onDismissDialogClick()
+                    onConfirmDialogClick(PROFILE_TIMER_COMPLETE)
+                }
+            )
         }
     }
 
@@ -154,7 +249,7 @@ internal fun MatchingDetailScreen(
                     Modifier
                 }
             )
-            .blur(isBlur = isShowDialog),
+            .blur(isBlur = state.isShowDialog),
     ) {
         val topBarHeight = 60.dp
         val bottomBarHeight = 74.dp
@@ -162,10 +257,7 @@ internal fun MatchingDetailScreen(
         MatchingDetailContent(
             state = state,
             onMoreClick = onMoreClick,
-            onDeclineClick = {
-                dialogType = DeclineMatching
-                isShowDialog = true
-            },
+            onRefuseClick = { onShowDialog(REFUSE_MATCHING) },
             modifier = Modifier
                 .fillMaxSize()
                 .padding(top = topBarHeight, bottom = bottomBarHeight),
@@ -175,7 +267,7 @@ internal fun MatchingDetailScreen(
             title = state.currentPage.title,
             remainTime = state.displayRemainTime,
             onCloseClick = onCloseClick,
-            closeButtonEnabled = !(isShowDialog && dialogType == ProfileImageDetail),
+            closeButtonEnabled = !(state.isShowDialog && state.dialogType == PROFILE_IMAGE_DETAIL),
             contentColor = PieceTheme.colors.black,
             modifier = Modifier
                 .fillMaxWidth()
@@ -191,20 +283,14 @@ internal fun MatchingDetailScreen(
                 .padding(horizontal = 20.dp),
         )
 
-        if (!isShowDialog || dialogType != ProfileImageDetail) {
+        if (!state.isShowDialog || state.dialogType != PROFILE_IMAGE_DETAIL) {
             MatchingDetailBottomBar(
                 currentPage = state.currentPage,
-                matchStatus = state.matchStatus,
+                matchStatus = state.profile?.matchStatus,
                 onNextPageClick = onNextPageClick,
                 onPreviousPageClick = onPreviousPageClick,
-                onShowPicturesClick = {
-                    dialogType = ProfileImageDetail
-                    isShowDialog = true
-                },
-                onAcceptClick = {
-                    dialogType = AcceptMatching
-                    isShowDialog = true
-                },
+                onShowPicturesClick = onShowOpponentImageClick,
+                onAcceptClick = onAcceptMatchingClick,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(bottomBarHeight)
@@ -248,7 +334,7 @@ private fun SetStatusBarColor(page: MatchingDetailPage) {
 private fun MatchingDetailContent(
     state: MatchingDetailState,
     onMoreClick: () -> Unit,
-    onDeclineClick: () -> Unit,
+    onRefuseClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.fillMaxSize()) {
@@ -282,8 +368,8 @@ private fun MatchingDetailContent(
                         nickName = profile.nickname,
                         selfDescription = profile.description,
                         talkCards = profile.valueTalks,
-                        matchStatus = state.matchStatus,
-                        onDeclineClick = onDeclineClick,
+                        matchStatus = profile.matchStatus,
+                        onRefuseClick = onRefuseClick,
                         onMoreClick = onMoreClick,
                     )
                 }
@@ -386,11 +472,12 @@ private fun MatchingDetailScreenPreview() {
     PieceTheme {
         MatchingDetailScreen(
             MatchingDetailState(
-                matchId = 1,
-                userId = 1,
-                matchStatus = MatchStatus.WAITING,
                 profile = OpponentProfile(
                     matchId = 1,
+                    matchedUserId = 1,
+                    matchStatus = MatchStatus.WAITING,
+                    matchType = MatchType.BASIC,
+                    matchedDateTime = "",
                     description = "음악과 요리를 좋아하는",
                     nickname = "수줍은 수달",
                     birthYear = "00",
@@ -402,7 +489,7 @@ private fun MatchingDetailScreenPreview() {
                     smokingStatus = "비흡연",
                     valueTalks = emptyList(),
                     valuePicks = emptyList(),
-                    imageUrl = "",
+                    isImageViewed = true
                 )
             ),
             {},
@@ -411,6 +498,9 @@ private fun MatchingDetailScreenPreview() {
             {},
             {},
             {},
+            {},
+            {},
+            {}
         )
     }
 }

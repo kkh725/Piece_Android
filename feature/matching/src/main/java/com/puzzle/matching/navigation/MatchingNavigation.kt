@@ -3,6 +3,7 @@ package com.puzzle.matching.navigation
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
+import androidx.navigation.toRoute
 import com.puzzle.matching.graph.block.BlockRoute
 import com.puzzle.matching.graph.contact.ContactRoute
 import com.puzzle.matching.graph.detail.MatchingDetailRoute

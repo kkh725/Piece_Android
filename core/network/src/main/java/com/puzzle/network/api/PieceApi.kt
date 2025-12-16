@@ -11,6 +11,7 @@ import com.puzzle.network.model.matching.BlockContactsRequest
 import com.puzzle.network.model.matching.GetCanFreeMatchResponse
 import com.puzzle.network.model.matching.GetContactsResponse
 import com.puzzle.network.model.matching.GetMatchInfoResponse
+import com.puzzle.network.model.matching.GetNewInstantMatchResponse
 import com.puzzle.network.model.matching.GetOpponentProfileBasicResponse
 import com.puzzle.network.model.matching.GetOpponentProfileImageResponse
 import com.puzzle.network.model.matching.GetOpponentValuePicksResponse
@@ -109,8 +110,11 @@ interface PieceApi {
     @POST("/api/matches/{matchId}/blocks")
     suspend fun blockUser(@Path("matchId") userId: Int): ApiResponse<Unit>
 
-    @GET("/api/matches/contacts")
-    suspend fun getMatchesContacts(): ApiResponse<GetContactsResponse>
+    @GET("/api/matches/{matchId}/contacts")
+    suspend fun getMatchesContacts(@Path("matchId") matchId: Int): ApiResponse<GetContactsResponse>
+
+    @POST("/api/matches/{matchId}/contacts")
+    suspend fun postMatchesContacts(@Path("matchId") matchId: Int): ApiResponse<Unit>
 
     @POST("/api/blockContacts")
     suspend fun blockContacts(@Body blockContactsRequest: BlockContactsRequest): ApiResponse<Unit>
@@ -130,8 +134,8 @@ interface PieceApi {
     @PUT("/api/profiles/valuePicks")
     suspend fun updateMyValuePicks(@Body updateMyValuePickRequests: UpdateMyValuePickRequests): ApiResponse<GetMyValuePicksResponse>
 
-    @PUT("/api/matches/refuse")
-    suspend fun refuseMatch(): ApiResponse<Unit>
+    @PUT("/api/matches/{matchId}/refuse")
+    suspend fun refuseMatch(@Path("matchId") userId: Int): ApiResponse<Unit>
 
     @PUT("/api/profiles/basic")
     suspend fun updateMyProfileBasic(@Body updateMyProfileBasicRequest: UpdateMyProfileBasicRequest): ApiResponse<GetMyProfileBasicResponse>
@@ -143,37 +147,35 @@ interface PieceApi {
     ): ApiResponse<Unit>
 
     @GET("/api/matches/infos")
-    suspend fun getMatchInfo(): ApiResponse<GetMatchInfoResponse>
+    suspend fun getMatchInfo(): ApiResponse<List<GetMatchInfoResponse>>
 
-    @GET("/api/matches/values/talks")
-    suspend fun getOpponentValueTalks(): ApiResponse<GetOpponentValueTalksResponse>
+    @GET("/api/matches/{matchId}/values/talks")
+    suspend fun getOpponentValueTalks(@Path("matchId") matchId: Int): ApiResponse<GetOpponentValueTalksResponse>
 
-    @GET("/api/matches/values/picks")
-    suspend fun getOpponentValuePicks(): ApiResponse<GetOpponentValuePicksResponse>
+    @GET("/api/matches/{matchId}/values/picks")
+    suspend fun getOpponentValuePicks(@Path("matchId") matchId: Int): ApiResponse<GetOpponentValuePicksResponse>
 
-    @GET("/api/matches/profiles/basic")
-    suspend fun getOpponentProfileBasic(): ApiResponse<GetOpponentProfileBasicResponse>
+    @GET("/api/matches/{matchId}/profiles")
+    suspend fun getOpponentProfileBasic(@Path("matchId") matchId: Int): ApiResponse<GetOpponentProfileBasicResponse>
 
-    @GET("/api/matches/images")
-    suspend fun getOpponentProfileImage(): ApiResponse<GetOpponentProfileImageResponse>
+    @GET("/api/matches/{matchId}/images")
+    suspend fun getOpponentProfileImage(@Path("matchId") matchId: Int): ApiResponse<GetOpponentProfileImageResponse>
 
-    @PATCH("/api/matches/pieces/check")
-    suspend fun checkMatchingPiece(): ApiResponse<Unit>
+    @POST("/api/matches/{matchId}/images")
+    suspend fun postOpponentProfileImage(@Path("matchId") matchId: Int): ApiResponse<Unit>
 
-    @POST("/api/matches/accept")
-    suspend fun acceptMatching(): ApiResponse<Unit>
+
+    @PATCH("/api/matches/{matchId}/pieces/check")
+    suspend fun checkMatchingPiece(@Path("matchId") matchId: Int): ApiResponse<Unit>
+
+    @POST("/api/matches/{matchId}/accept")
+    suspend fun acceptMatching(@Path("matchId") matchId: Int): ApiResponse<Unit>
 
     @GET("/api/matches/instants/free/today")
     suspend fun getCanFreeMatch(): ApiResponse<GetCanFreeMatchResponse>
 
-    @GET("/api/matches/instants/to-me")
-    suspend fun getToMeMatchInfoList(): ApiResponse<List<GetMatchInfoResponse>>
-
-    @GET("/api/matches/instants/from-me")
-    suspend fun getFromMeMatchInfoList(): ApiResponse<List<GetMatchInfoResponse>>
-
     @POST("/api/matches/instants/new")
-    suspend fun getNewInstantMatch(): ApiResponse<Unit>
+    suspend fun getNewInstantMatch(): ApiResponse<GetNewInstantMatchResponse>
 
     @GET("/api/settings/infos")
     suspend fun getSettingInfos(): ApiResponse<GetSettingInfoResponse>

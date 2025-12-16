@@ -1,5 +1,7 @@
 package com.puzzle.testing.domain.model.profile
 
+import com.puzzle.domain.model.match.MatchStatus
+import com.puzzle.domain.model.match.MatchType
 import com.puzzle.domain.model.profile.AnswerOption
 import com.puzzle.domain.model.profile.OpponentProfile
 import com.puzzle.domain.model.profile.OpponentProfileBasic
@@ -10,6 +12,8 @@ object MockOpponentProfile {
 
     fun default(matchId: Int = 1): OpponentProfile = OpponentProfile(
         matchId = matchId,
+        matchedUserId = 2,
+        matchStatus = MatchStatus.WAITING,
         description = "안녕하세요. 운동과 독서를 좋아합니다.",
         nickname = "상대닉네임",
         age = 29,
@@ -38,11 +42,15 @@ object MockOpponentProfile {
                 answer = "주말마다 부모님과 함께 시간을 보내는 것이 소중하다고 생각해요."
             )
         ),
-        imageUrl = "https://example.com/image.jpg"
+        matchType = MatchType.BASIC,
+        matchedDateTime = "",
+        isImageViewed = false
     )
 
     fun basic(matchId: Int = 1): OpponentProfileBasic = OpponentProfileBasic(
         matchId = matchId,
+        matchedUserId = 4,
+        matchStatus = MatchStatus.WAITING,
         description = "기본 프로필입니다.",
         nickname = "기본닉",
         age = 30,
@@ -51,6 +59,9 @@ object MockOpponentProfile {
         weight = 70,
         location = "부산",
         job = "PM",
-        smokingStatus = "흡연"
+        smokingStatus = "흡연",
+        matchType = MatchType.BASIC,
+        matchedDateTime = "",
+        isImageViewed = false
     )
 }

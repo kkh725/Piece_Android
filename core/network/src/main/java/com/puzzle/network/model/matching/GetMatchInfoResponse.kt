@@ -10,33 +10,38 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class GetMatchInfoResponse(
-    val matchId: Int?,
-    val matchedUserId: Int?,
-    val matchStatus: String?,
-    val description: String?,
-    val nickname: String?,
-    val birthYear: String?,
-    val location: String?,
-    val job: String?,
-    val isBlocked : Boolean? = null,
-    val matchedValueCount: Int?,
-    val matchedValueList: List<String>?,
-    val matchedDateTime: String? = null
+    val matchId: Int? = null,
+    val matchType: String? = null,
+    val createdAt: String? = null,
+    val matchedUserId: Int? = null,
+    val matchStatus: String? = null,
+    val description: String? = null,
+    val nickname: String? = null,
+    val birthYear: String? = null,
+    val location: String? = null,
+    val job: String? = null,
+    val matchedValueCount: Int? = null,
+    val matchedValueList: List<String>? = null,
+    val isImageViewed: Boolean? = null,
+    val isContactViewed: Boolean? = null,
+    val isBlocked: Boolean? = null
 ) {
-    fun toDomain(matchType: MatchType) = MatchInfo(
+    fun toDomain() = MatchInfo(
         matchId = matchId ?: UNKNOWN_INT,
         matchedUserId = matchedUserId ?: UNKNOWN_INT,
-        matchType = matchType,
+        matchType = MatchType.create(matchType),
         matchStatus = MatchStatus.create(matchStatus),
         description = description ?: "",
         nickname = nickname ?: UNKNOWN_STRING,
-        birthYear = birthYear ?: UNKNOWN_STRING,
+        birthYear = birthYear?.takeLast(2) ?: UNKNOWN_STRING,
         location = location ?: UNKNOWN_STRING,
         job = job ?: UNKNOWN_STRING,
-        isBlocked = isBlocked ?: false,
+        isBlocked = isBlocked ?: false,  // 수정
         matchedValueCount = matchedValueCount ?: UNKNOWN_INT,
         matchedValueList = matchedValueList ?: emptyList(),
-        matchedDateTime = formatIsoToDate(matchedDateTime ?: UNKNOWN_STRING),
+        matchedDateTime = formatIsoToDate(createdAt ?: UNKNOWN_STRING), // createdAt 사용
+        imageViewed = isImageViewed ?: false,
+        contactViewed = isContactViewed ?: false,
         isExpanded = false
     )
 }

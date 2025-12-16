@@ -45,7 +45,7 @@ internal fun ValueTalkPage(
     selfDescription: String,
     talkCards: List<OpponentValueTalk>,
     matchStatus: MatchStatus?,
-    onDeclineClick: () -> Unit,
+    onRefuseClick: () -> Unit,
     onMoreClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -89,7 +89,7 @@ internal fun ValueTalkPage(
             ValueTalkCards(
                 talkCards = talkCards,
                 matchStatus = matchStatus,
-                onDeclineClick = onDeclineClick,
+                onRefuseClick = onRefuseClick,
             )
         }
 
@@ -120,7 +120,7 @@ internal fun ValueTalkPage(
 private fun ValueTalkCards(
     talkCards: List<OpponentValueTalk>,
     matchStatus: MatchStatus?,
-    onDeclineClick: () -> Unit,
+    onRefuseClick: () -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier
@@ -147,7 +147,7 @@ private fun ValueTalkCards(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 60.dp)
-                        .clickable { onDeclineClick() },
+                        .clickable { onRefuseClick() },
                 )
             } else {
                 Spacer(modifier = Modifier.height(60.dp))
@@ -223,7 +223,7 @@ private fun ProfileValueTalkPagePreview() {
             nickName = "수줍은 수달",
             selfDescription = "음악과 요리를 좋아하는",
             onMoreClick = {},
-            onDeclineClick = {},
+            onRefuseClick = {},
             matchStatus = MatchStatus.WAITING,
             talkCards = listOf(
                 OpponentValueTalk(

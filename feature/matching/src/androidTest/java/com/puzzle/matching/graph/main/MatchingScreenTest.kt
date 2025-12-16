@@ -67,6 +67,8 @@ class MatchingScreenTest {
         matchedValueList = matchedValueList,
         matchedDateTime = matchedDateTime,
         matchType = MatchType.BASIC,
+        contactViewed = false,
+        imageViewed = false,
         isExpanded = false
     )
 

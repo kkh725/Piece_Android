@@ -3,6 +3,11 @@
     <string name="back_description">뒤로 가기를 한 번 더 누르면 앱이 종료돼요</string>
     <string name="profile_block_descriptioin">아직 프로필을 심사하고 있어요</string>
 
+    <!-- SnackBar -->
+    <string name="match_accept">인연을 수락했어요</string>
+    <string name="match_refuse">인연을 거절했어요</string>
+    <string name="puzzle_used">퍼즐을 %1$d개 사용했어요</string>
+
     <!-- Onboarding -->
     <string name="onboarding_basic_title">매일 밤 10시,\n가치관이 맞는 인연을\n이어줘요</string>
     <string name="onboarding_basic_button">인연을 더 만나려면?</string>
@@ -47,12 +52,10 @@
     <string name="matching_title">Matching</string>
     <string name="matching_pending_description">심사가 완료되면 소중한 인연이 공개됩니다.</string>
     <string name="matching_pending_subtext">작성 후 24시간 이내에 심사가 진행돼요.\n푸쉬 알림을 켜면 결과를 빠르게 확인할 수 있어요.</string>
-    <string name="matching_refuse_subtext">매칭을 거절하면 이후에 되돌릴 수 없으니\n신중히 선택해 주세요.</string>
     <string name="matching_accept_subtext">서로 수락하면, 연락처가 공개돼요.</string>
     <string name="check_the_matching_pieces">인연을 확인해주세요!</string>
     <string name="same_value_as_me">나와 같은 가치관</string>
     <string name="accept_matching">인연 수락하기</string>
-    <string name="refuse_matching">인연 거절하기</string>
     <string name="check_matching_pieces">인연 확인하기</string>
     <string name="check_my_profile">내 프로필 확인하기</string>
     <string name="responded">응답 완료</string>
@@ -83,18 +86,32 @@
     <string name="new_match_middle">새로운 인연</string>
     <string name="new_match_suffix">이 곧 도착할 거예요!</string>
     <string name="new_match_body">내 운명의 상대를 찾을지도 몰라요.\n놓치지 않도록 푸쉬 알림을 켜주세요!</string>
+    <string name="match_timer_complete_dialog_title">인연의 제한 시간이 종료되었어요</string>\
+    <string name="match_timer_complete_dialog_subtitle">만료된 프로필은 삭제되며, 홈으로 이동합니다.</string>
+    <string name="match_timer_complete_dialog_button_label">홈으로</string>
 
     <!-- match_pending -->
     <string name="match_pending_title">진중한 만남</string>
     <string name="match_pending_subtitle">을 이어가기 위해\n프로필을 살펴보고 있어요.</string>
 
+    <!-- RefuseDialog -->
+    <string name="matching_refuse_title_prefix">%1$s님과의\n인연을</string>
+    <string name="matching_refuse_keyword">거절</string>
+    <string name="matching_refuse_title_suffix">할까요?</string>
+    <string name="matching_refuse_subtext">매칭을 거절하면 이후에 되돌릴 수 없으니\n신중히 선택해 주세요.</string>
+    <string name="matching_refuse_button_label">인연 거절하기</string>
+
     <!-- PurchaseDialog -->
-    <string name="purchase_contact_title">님과의\n인연을 이어갈까요?</string>
+    <string name="purchase_accept_title">님과의\n인연을 이어갈까요?</string>
+    <string name="purchase_accept_subtext">를 사용해 인연을 수락할 수 있어요.\n상대도 수락하면, 서로의 연락처가 공개돼요."</string>
     <string name="purchase_puzzle">퍼즐 </string>
     <string name="purchase_puzzle_count">%1$d개</string>
+    <string name="purchase_contact_title">님의\n연락처를 확인할까요?</string>
     <string name="purchase_contact_subtext">를 사용하면,\n지금 바로 연락처를 확인할 수 있어요.</string>
     <string name="purchase_find_new_match_title">새로운 인연을 만나볼까요?</string>
     <string name="purchase_find_new_match_subtext">로 나와 맞는 인연을 찾아보세요</string>
+    <string name="purchase_check_picture_title">님의\n사진을 확인할까요?</string>
+    <string name="purchase_check_picture_subtext">를 사용하면,\n지금 바로 사진을 확인할 수 있어요.</string>
 
     <!--login-->
     <string name="login_description">서로의 빈 곳을 채우며 맞물리는 퍼즐처럼.\n서로의 가치관과 마음이 연결되는 순간을 만들어갑니다.</string>

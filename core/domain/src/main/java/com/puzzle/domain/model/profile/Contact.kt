@@ -1,5 +1,11 @@
 package com.puzzle.domain.model.profile
 
+data class ContactInfo(
+    val nickname: String,
+    val imageUrl: String,
+    val contacts: List<Contact>,
+)
+
 data class Contact(
     val type: ContactType,
     val content: String,

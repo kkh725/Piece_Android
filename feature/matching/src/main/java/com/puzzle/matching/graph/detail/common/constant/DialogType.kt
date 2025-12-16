@@ -1,15 +1,22 @@
 package com.puzzle.matching.graph.detail.common.constant
 
-sealed interface DialogType
+const val PUZZLE_COUNT_CHECK_PICTURE = 1
+const val PUZZLE_COUNT_NEW_MATCH = 2
+const val PUZZLE_COUNT_ACCEPT_MATCHING = 3
 
-sealed interface BasicDialogType : DialogType {
-    data object AcceptMatching : BasicDialogType
-    data object DeclineMatching : BasicDialogType
-    data object ProfileImageDetail : BasicDialogType
+enum class MatchingDetailDialogType{
+    PURCHASE_CHECK_PICTURE,
+    PURCHASE_ACCEPT_MATCHING,
+    ACCEPT_MATCHING,
+    REFUSE_MATCHING,
+    PROFILE_TIMER_COMPLETE,
+    PROFILE_IMAGE_DETAIL,
+    INSUFFICIENT_PUZZLE
 }
 
-sealed interface PurchaseDialogType : DialogType{
-    data class PurchaseContact(val nickName: String) : PurchaseDialogType
-    data object PurchaseNewMatch : PurchaseDialogType
-    data object InsufficientPuzzle : PurchaseDialogType
+enum class PurchaseType(val puzzleCount : Int) {
+    PURCHASE_CHECK_PICTURE(PUZZLE_COUNT_CHECK_PICTURE),
+    PURCHASE_ACCEPT_MATCHING(PUZZLE_COUNT_ACCEPT_MATCHING),
+    PURCHASE_NEW_MATCH(PUZZLE_COUNT_NEW_MATCH),
+    PURCHASE_CONTACT(PUZZLE_COUNT_ACCEPT_MATCHING)
 }
