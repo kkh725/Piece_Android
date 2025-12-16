@@ -30,7 +30,7 @@ class MainProfileViewModel @Inject constructor(
                     selfDescription = it.description,
                     nickName = it.nickname,
                     age = it.age,
-                    birthYear = it.birthdate.substring(2, 4),
+                    birthYear = it.birthdate,
                     height = it.height,
                     weight = it.weight,
                     location = it.location,

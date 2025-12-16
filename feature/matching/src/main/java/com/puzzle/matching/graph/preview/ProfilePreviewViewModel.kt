@@ -31,7 +31,7 @@ class ProfilePreviewViewModel @Inject constructor(
                 profileRepository.loadMyProfileBasic()
             }.onSuccess {
                 setState {
-                    copy(myProfileBasic = it.copy(birthdate = it.birthdate.substring(2, 4)))
+                    copy(myProfileBasic = it.copy(birthdate = it.birthdate))
                 }
             }.onFailure { errorHelper.sendError(it) }
         }
