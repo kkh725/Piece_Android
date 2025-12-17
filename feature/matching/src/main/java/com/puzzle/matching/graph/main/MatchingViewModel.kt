@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
+import com.puzzle.common.getRemainingTimeInSec
 import com.puzzle.common.getRemainingTimeUntil24Hours
 import com.puzzle.common.suspendRunCatching
 import com.puzzle.common.ui.MainDispatcher
@@ -232,7 +233,10 @@ class MatchingViewModel @Inject constructor(
     private fun startTimer(matchInfo: MatchInfo) {
         timerJobMap[matchInfo.matchId]?.cancel()
 
-        val remainTime = getRemainingTimeUntil24Hours(matchInfo.matchedDateTime)
+        val remainTime = when (matchInfo.matchType) {
+            MatchType.BASIC -> getRemainingTimeInSec()
+            else -> getRemainingTimeUntil24Hours(matchInfo.matchedDateTime)
+        }
 
         timerJobMap[matchInfo.matchId] = viewModelScope.launch(dispatcher) {
             timer.startTimer(remainTime)
