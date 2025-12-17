@@ -29,10 +29,7 @@ class ProfilePreviewViewModel @Inject constructor(
         val profileBasicJob = launch {
             suspendRunCatching {
                 profileRepository.loadMyProfileBasic()
-            }.onSuccess {
-                setState {
-                    copy(myProfileBasic = it.copy(birthdate = it.birthdate))
-                }
+            }.onSuccess { setState { copy(myProfileBasic = it) }
             }.onFailure { errorHelper.sendError(it) }
         }
         val valueTalksJob = launch {
