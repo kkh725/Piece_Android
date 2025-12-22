@@ -1,6 +1,8 @@
 package com.puzzle.matching.graph.main
 
 import androidx.lifecycle.viewModelScope
+import com.puzzle.billing.domain.BillingHelper
+import com.puzzle.billing.model.PurchaseResult
 import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
@@ -8,9 +10,9 @@ import com.puzzle.common.getRemainingTimeInSec
 import com.puzzle.common.getRemainingTimeUntil24Hours
 import com.puzzle.common.suspendRunCatching
 import com.puzzle.common.ui.MainDispatcher
+import com.puzzle.common.ui.SnackBarState
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.error.HttpResponseException
-import com.puzzle.domain.model.error.HttpResponseStatus
 import com.puzzle.domain.model.error.PieceErrorCode
 import com.puzzle.domain.model.match.MatchInfo
 import com.puzzle.domain.model.match.MatchStatus
@@ -21,8 +23,6 @@ import com.puzzle.domain.model.user.ProfileStatus
 import com.puzzle.domain.model.user.UserRole
 import com.puzzle.domain.repository.MatchingRepository
 import com.puzzle.domain.repository.UserRepository
-import com.puzzle.matching.graph.detail.common.constant.PUZZLE_COUNT_ACCEPT_MATCHING
-import com.puzzle.matching.graph.detail.common.constant.PUZZLE_COUNT_NEW_MATCH
 import com.puzzle.matching.graph.main.constant.MatchingDialogType
 import com.puzzle.matching.graph.main.contract.MatchingIntent
 import com.puzzle.matching.graph.main.contract.MatchingState
@@ -38,6 +38,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
@@ -48,6 +49,7 @@ class MatchingViewModel @Inject constructor(
     private val userRepository: UserRepository,
     private val timer: Timer,
     private val errorHelper: ErrorHelper,
+    private val billingHelper: BillingHelper,
     internal val eventHelper: EventHelper,
     internal val navigationHelper: NavigationHelper,
     @param:MainDispatcher private val dispatcher: CoroutineDispatcher,
@@ -75,7 +77,7 @@ class MatchingViewModel @Inject constructor(
         }
     }
 
-    internal fun initPuzzleCount() = viewModelScope.launch(dispatcher) {
+    internal fun fetchPuzzleCount() = viewModelScope.launch(dispatcher) {
         suspendRunCatching {
             userRepository.getUserPuzzle()
         }.onSuccess {
@@ -83,7 +85,7 @@ class MatchingViewModel @Inject constructor(
         }.onFailure { errorHelper.sendError(it) }
     }
 
-    internal fun initFreeMatch() = viewModelScope.launch(dispatcher) {
+    internal fun fetchFreeMatch() = viewModelScope.launch(dispatcher) {
         suspendRunCatching {
             matchingRepository.getCanFreeMatch()
         }.onSuccess {
@@ -91,7 +93,7 @@ class MatchingViewModel @Inject constructor(
         }.onFailure { errorHelper.sendError(it) }
     }
 
-    internal fun initMatchInfo() = viewModelScope.launch(dispatcher) {
+    internal fun fetchMatchInfo() = viewModelScope.launch(dispatcher) {
         suspendRunCatching {
             userRepository.getUserInfo()
         }.onSuccess { userInfo ->
@@ -106,6 +108,14 @@ class MatchingViewModel @Inject constructor(
                 }
 
                 else -> Unit
+            }
+
+            launch {
+                try {
+                    billingHelper.checkUnprocessedPurchases()
+                } catch (e: Exception) {
+                    errorHelper.sendError(e)
+                }
             }
 
         }.onFailure { errorHelper.sendError(it) }
@@ -252,6 +262,21 @@ class MatchingViewModel @Inject constructor(
                     }
                 }
         }
+    }
+
+    internal suspend fun collectPurchaseResult() {
+        billingHelper.purchaseResult
+            .filterIsInstance<PurchaseResult.Success>()
+            .collect {
+
+                eventHelper.sendEvent(
+                    PieceEvent.ShowSnackBar(
+                        SnackBarState.Info("퍼즐이 추가로 지급되었습니다.")
+                    )
+                )
+
+                fetchPuzzleCount()
+            }
     }
 
     private suspend fun handlePurchaseError(t: Throwable) {

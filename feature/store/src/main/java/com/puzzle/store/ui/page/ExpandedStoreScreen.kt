@@ -28,41 +28,45 @@ internal fun ExpandedStoreScreen(
     onPurchaseClick: (PieceProduct) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(PieceTheme.colors.light3)
-            .padding(horizontal = 20.dp)
-    ) {
-        StoreTopBar(
-            count = state.puzzleCount,
-            onBackClick = onBackClick,
-            modifier = modifier.padding(bottom = 20.dp)
-        )
-
-        Row(modifier = Modifier.fillMaxSize()) {
-            PromotionProductList(
-                promotionProductList = state.promotionProductList,
-                onPurchaseClick = onPurchaseClick,
-                modifier = Modifier
+    if (state.isLoading) {
+        ExpandedStoreLoadingScreen(onBackClick = onBackClick)
+    } else {
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .background(PieceTheme.colors.light3)
+                .padding(horizontal = 20.dp)
+        ) {
+            StoreTopBar(
+                count = state.puzzleCount,
+                onBackClick = onBackClick,
+                modifier = Modifier.padding(bottom = 20.dp)
             )
 
-            Spacer(modifier = Modifier.width(40.dp))
-
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-            ) {
-                NormalProductList(
-                    normalProductList = state.normalProductList,
+            Row(modifier = Modifier.fillMaxSize()) {
+                PromotionProductList(
+                    promotionProductList = state.promotionProductList,
                     onPurchaseClick = onPurchaseClick,
+                    modifier = Modifier
                 )
 
-                StoreDescription(
-                    onInquiryClick = onInquiryClick,
-                    modifier = Modifier.padding(top = 32.dp, bottom = 60.dp)
-                )
+                Spacer(modifier = Modifier.width(40.dp))
+
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                ) {
+                    NormalProductList(
+                        normalProductList = state.normalProductList,
+                        onPurchaseClick = onPurchaseClick,
+                    )
+
+                    StoreDescription(
+                        onInquiryClick = onInquiryClick,
+                        modifier = Modifier.padding(top = 32.dp, bottom = 60.dp)
+                    )
+                }
             }
         }
     }

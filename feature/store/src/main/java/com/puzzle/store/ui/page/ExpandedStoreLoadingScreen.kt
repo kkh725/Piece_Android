@@ -86,7 +86,7 @@ private fun rememberBigCardPulse(): Float {
         initialValue = 0.2f,
         targetValue = 1.0f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1800, easing = LinearEasing),
+            animation = tween(durationMillis = 1000, easing = LinearEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "bigCardAlpha"
@@ -101,14 +101,15 @@ private fun rememberRightListSkeletonProgress(): ImmutableList<Float> {
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2400, easing = LinearEasing),
+            animation = tween(durationMillis = 1200, easing = LinearEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "listProgress"
     )
 
     val itemCount = 4
-    val delayStep = 1f / itemCount
+    val delayStep = 0.15f
+
     return List(itemCount) { index ->
         ((baseProgress - index * delayStep).coerceIn(0f, 1f))
     }.toImmutableList()

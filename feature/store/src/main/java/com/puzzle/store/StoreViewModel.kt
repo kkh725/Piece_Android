@@ -4,8 +4,12 @@ import androidx.lifecycle.viewModelScope
 import com.puzzle.billing.domain.BillingHelper
 import com.puzzle.billing.model.NormalProduct
 import com.puzzle.billing.model.PromotionProduct
+import com.puzzle.billing.model.PurchaseResult
 import com.puzzle.common.base.BaseViewModel
+import com.puzzle.common.event.EventHelper
+import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.suspendRunCatching
+import com.puzzle.common.ui.SnackBarState
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.UserRepository
 import com.puzzle.navigation.NavigationEvent
@@ -19,7 +23,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.Channel.Factory.BUFFERED
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
@@ -29,6 +32,7 @@ import javax.inject.Inject
 class StoreViewModel @Inject constructor(
     private val userRepository: UserRepository,
     private val navigationHelper: NavigationHelper,
+    internal val eventHelper: EventHelper,
     private val errorHelper: ErrorHelper,
     internal val billingHelper: BillingHelper,
 ) : BaseViewModel<StoreState, StoreIntent>(StoreState()) {
@@ -38,15 +42,16 @@ class StoreViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            val job1 = launch { getUserPuzzle() }
-            val job2 = launch { getAvailableProducts() }
+            val getUserPuzzleJob = launch { fetchUserPuzzle() }
+            val getAvailableProductsJob = launch { getAvailableProducts() }
+            val getUserInfoJob = launch { getUserInfo() }
 
-            joinAll(job1, job2)
+            joinAll(getUserPuzzleJob, getAvailableProductsJob, getUserInfoJob)
             setState { copy(isLoading = false) }
         }
 
         viewModelScope.launch {
-            collectPurchaseProducts()
+            collectPurchaseResult()
         }
     }
 
@@ -62,24 +67,45 @@ class StoreViewModel @Inject constructor(
                 )
             )
 
-            is StoreIntent.OnPurchaseClick ->
-                _sideEffects.send(StoreSideEffect.PurchaseProduct(intent.purchaseProduct))
+            is StoreIntent.OnPurchaseClick -> {
 
+                setState { copy(isPurchase = true) }
+
+                _sideEffects.send(
+                    StoreSideEffect.PurchaseProduct(
+                        intent.purchaseProduct,
+                        currentState.userId.toString()
+                    )
+                )
+            }
             StoreIntent.DismissPurchaseDialog -> setState { copy(purchasedPuzzleCount = 0) }
         }
     }
 
-    private suspend fun collectPurchaseProducts() {
-        billingHelper.purchaseProduct.collectLatest { product ->
-            if (product != null) {
-                suspendRunCatching {
-                    billingHelper.verifyPurchaseProduct(product)
-                }.onSuccess { verifyPurchaseProduct ->
-                    getUserPuzzle()
-                    setState { copy(purchasedPuzzleCount = verifyPurchaseProduct.rewardPuzzleCount) }
-                }.onFailure {
-                    errorHelper.sendError(it)
+    private suspend fun collectPurchaseResult() {
+        billingHelper.purchaseResult.collect { result ->
+            setState { copy(isPurchase = false) }
+            when (result) {
+                is PurchaseResult.Success -> {
+                    fetchUserPuzzle()
+                    setState {
+                        copy(purchasedPuzzleCount = result.rewardPuzzle)
+                    }
                 }
+                is PurchaseResult.Failure -> {
+                    errorHelper.sendError(result.throwable)
+                }
+
+                PurchaseResult.Pending -> {
+                    eventHelper.sendEvent(
+                        PieceEvent.ShowSnackBar(
+                            SnackBarState.Info("결제가 진행 중입니다.\n완료 시 퍼즐이 자동으로 지급됩니다.")
+                        )
+                    )
+                }
+
+                PurchaseResult.Cancelled -> {}
+
             }
         }
     }
@@ -104,7 +130,7 @@ class StoreViewModel @Inject constructor(
         }
     }
 
-    private suspend fun getUserPuzzle() {
+    private suspend fun fetchUserPuzzle() {
         suspendRunCatching {
             userRepository.getUserPuzzle()
         }.onSuccess { userPuzzle ->
@@ -112,9 +138,14 @@ class StoreViewModel @Inject constructor(
         }.onFailure { errorHelper.sendError(it) }
     }
 
-    override fun onCleared() {
-        super.onCleared()
-        billingHelper.release()
+    private suspend fun getUserInfo() {
+        suspendRunCatching {
+            userRepository.getUserInfo()
+        }.onSuccess { userInfo ->
+            setState { copy(userId = userInfo.userId) }
+        }.onFailure {
+            errorHelper.sendError(it)
+        }
     }
-}
 
+}

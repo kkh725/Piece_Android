@@ -1,5 +1,6 @@
 package com.puzzle.matching.graph.main
 
+import com.puzzle.billing.testing.FakeBillingHelper
 import com.puzzle.common.event.EventHelper
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.match.MatchStatus
@@ -11,8 +12,8 @@ import com.puzzle.testing.domain.model.match.MockMatchInfo
 import com.puzzle.testing.domain.model.timer.SpyTimer
 import com.puzzle.testing.domain.model.user.MockUserInfo
 import com.puzzle.testing.domain.repository.FakeErrorRepository
-import com.puzzle.testing.domain.repository.SpyMatchingRepository
 import com.puzzle.testing.domain.repository.FakeUserRepository
+import com.puzzle.testing.domain.repository.SpyMatchingRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -20,7 +21,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.EnumSource
@@ -49,6 +49,7 @@ class MatchingViewModelTest {
             eventHelper = EventHelper(),
             navigationHelper = NavigationHelper(),
             dispatcher = testDispatcher,
+            billingHelper = FakeBillingHelper(),
         )
     }
 
@@ -70,7 +71,7 @@ class MatchingViewModelTest {
         matchingRepository.setMatchInfoResult(MockMatchInfo.default(MatchStatus.REFUSED))
 
         // when
-        viewModel.initMatchInfo()
+        viewModel.fetchMatchInfo()
 
         // then
         assertEquals(0, timer.startTimerCallCount)
@@ -93,7 +94,7 @@ class MatchingViewModelTest {
             )
 
             // when
-            viewModel.initMatchInfo()
+            viewModel.fetchMatchInfo()
 
             // then
             advanceUntilIdle()

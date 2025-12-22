@@ -24,33 +24,37 @@ internal fun CompactStoreScreen(
     onPurchaseClick: (PieceProduct) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(PieceTheme.colors.light3)
-            .padding(horizontal = 20.dp)
-    ) {
-        StoreTopBar(
-            count = state.puzzleCount,
-            onBackClick = onBackClick,
-            modifier = modifier.padding(bottom = 20.dp)
-        )
+    if (state.isLoading) {
+        CompactStoreLoadingScreen(onBackClick = onBackClick)
+    } else {
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .background(PieceTheme.colors.light3)
+                .padding(horizontal = 20.dp)
+        ) {
+            StoreTopBar(
+                count = state.puzzleCount,
+                onBackClick = onBackClick,
+                modifier = Modifier.padding(bottom = 20.dp)
+            )
 
-        PromotionProductList(
-            promotionProductList = state.promotionProductList,
-            onPurchaseClick = onPurchaseClick,
-            modifier = Modifier.padding(bottom = 12.dp)
-        )
+            PromotionProductList(
+                promotionProductList = state.promotionProductList,
+                onPurchaseClick = onPurchaseClick,
+                modifier = Modifier.padding(bottom = 12.dp)
+            )
 
-        NormalProductList(
-            normalProductList = state.normalProductList,
-            onPurchaseClick = onPurchaseClick
-        )
+            NormalProductList(
+                normalProductList = state.normalProductList,
+                onPurchaseClick = onPurchaseClick
+            )
 
-        StoreDescription(
-            onInquiryClick = onInquiryClick,
-            modifier = Modifier.padding(top = 32.dp, bottom = 60.dp)
-        )
+            StoreDescription(
+                onInquiryClick = onInquiryClick,
+                modifier = Modifier.padding(top = 32.dp, bottom = 60.dp)
+            )
+        }
     }
 }
 

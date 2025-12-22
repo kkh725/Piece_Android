@@ -24,6 +24,7 @@ android {
 
 dependencies {
     implementation(projects.core.common)
+    implementation(projects.core.billing)
     testImplementation(projects.core.testing)
 
     implementation(libs.lottie.compose)

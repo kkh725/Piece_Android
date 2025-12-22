@@ -29,7 +29,7 @@ androidxComposeFoundation = "1.7.8"
 # https://developer.android.com/jetpack/androidx/releases/exifinterface
 androidxExifinterface = "1.4.0"
 # https://developer.android.com/google/play/billing/integrate
-androidBilling = "8.0.0"
+androidBilling = "8.2.1"
 
 ## Material
 material = "1.12.0"

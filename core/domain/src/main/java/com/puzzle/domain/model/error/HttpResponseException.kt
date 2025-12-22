@@ -143,6 +143,14 @@ enum class PieceErrorCode(val msg: String) {
     NOTFOUND_USER("User not found"),
     INVALID_OAUTH_PROVIDER("유저의 OauthProvider가 올바르지 않습니다"),
 
+    // InAppPayment
+    VERIFICATION_FAILED("영수증 검증에 실패했습니다."),
+    RECEIPT_ALREADY_USED("이미 사용된 영수증입니다."),
+
+    DUPLICATE_PAYMENT("이미 처리된 결제입니다."),
+    PAYMENT_ALREADY_COMPLETED("이미 완료된 결제입니다."),
+
+
     // Unknown
     UNKNOWN("알 수 없는 오류입니다.");
 

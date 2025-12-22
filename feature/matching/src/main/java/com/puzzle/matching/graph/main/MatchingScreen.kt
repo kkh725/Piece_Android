@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
@@ -21,8 +22,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.ui.SnackBarState
@@ -61,13 +65,20 @@ internal fun MatchingRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     var backPressedTime by remember { mutableLongStateOf(0L) }
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
 
     LifecycleStartEffect(viewModel) {
-        viewModel.initMatchInfo()
-        viewModel.initFreeMatch()
-        viewModel.initPuzzleCount()
+        viewModel.fetchMatchInfo()
+        viewModel.fetchFreeMatch()
+        viewModel.fetchPuzzleCount()
 
         onStopOrDispose { viewModel.stopTimerList() }
+    }
+
+    LaunchedEffect(viewModel) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            viewModel.collectPurchaseResult()
+        }
     }
 
     BackHandler {
