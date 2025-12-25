@@ -2,9 +2,17 @@ name: Android CD
 
 on:
   push:
-    branches: ["release"]
-  pull_request:
-    branches: ["release"]
+    branches: ["qa", "release"]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "배포 대상 환경 (qa 또는 release)"
+        required: true
+        default: "qa"
+        type: choice
+        options:
+          - qa
+          - release
 
 jobs:
   build:
@@ -53,15 +61,10 @@ jobs:
           echo "KEY_ALIAS_RELEASE=${{ secrets.KEY_ALIAS_RELEASE }}" >> keystore.properties
           echo "KEY_PASSWORD_RELEASE=${{ secrets.KEY_PASSWORD_RELEASE }}" >> keystore.properties
           echo "KEY_ALIAS_DEBUG=${{ secrets.KEY_ALIAS_DEBUG }}" >> keystore.properties
-          echo "KEY_PASSWORD_DEBUG=${{ secrets.KEY_PASSWORD_DEBUG }}" >> keystore.properties     
+          echo "KEY_PASSWORD_DEBUG=${{ secrets.KEY_PASSWORD_DEBUG }}" >> keystore.properties
 
       - name: Create google-services.json
         run: echo '${{ secrets.GOOGLE_SERVICES_JSON }}' > ./app/google-services.json
-
-      - name: Build with Gradle
-        run: |
-          ./gradlew assembleqa --stacktrace
-          ./gradlew bundleRelease --stacktrace
 
       - name: KtlintCheck
         run: ./gradlew ktlintcheck
@@ -69,20 +72,31 @@ jobs:
       - name: Test
         run: ./gradlew test --stacktrace
 
-      - name: Upload Release AAB
-        uses: actions/upload-artifact@v4
-        with:
-          name: app-release.aab
-          path: app/build/outputs/bundle/release/app-release.aab
-          
+      - name: Build QA APK
+        if: github.ref == 'refs/heads/qa' || inputs.target == 'qa'
+        run: ./gradlew assembleqa --stacktrace
+
       - name: Install Firebase CLI
+        if: github.ref == 'refs/heads/qa' || inputs.target == 'qa'
         run: curl -sL firebase.tools | bash
 
       - name: Upload QA APK to Firebase App Distribution
+        if: github.ref == 'refs/heads/qa' || inputs.target == 'qa'
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
         run: |
           firebase appdistribution:distribute app/build/outputs/apk/qa/app-qa.apk \
           --app ${{ secrets.FIREBASE_APP_ID }} \
-          --release-notes "QA 버전 배포" \
+          --release-notes "QA 버전 배포 (Build: ${{ github.run_number }})" \
           --groups "puzzly-내부-qa"
+
+      - name: Build Release Bundle (AAB)
+        if: github.ref == 'refs/heads/release' || inputs.target == 'release'
+        run: ./gradlew bundleRelease --stacktrace
+
+      - name: Upload Release AAB to Artifact
+        if: github.ref == 'refs/heads/release' || inputs.target == 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-bundle-${{ github.run_number }}
+          path: app/build/outputs/bundle/release/app-release.aab
