@@ -70,10 +70,24 @@ private fun isShowForceUpdateDialog(
     return checkShouldUpdate(currentVersion!!, info.minVersion)
 }
 
+/**
+ * 버전 형식: Major.Minor.Patch (ex: 1.1.0)
+ * 반드시 3자리 숫자로 구성된 문자열이어야 함.
+ */
 private fun checkShouldUpdate(currentVersion: String, minVersion: String): Boolean {
     val current = normalizeVersion(currentVersion)
     val min = normalizeVersion(minVersion)
-    return (0..2).any { current[it] < min[it] }
+
+    for (i in 0..2) {
+        val c = current.getOrElse(i) { 0 }
+        val m = min.getOrElse(i) { 0 }
+
+        when {
+            c < m -> return true
+            c > m -> return false
+        }
+    }
+    return false
 }
 
 private fun normalizeVersion(version: String): List<Int> = version.split('.')
