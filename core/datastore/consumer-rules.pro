@@ -1,11 +1,12 @@
-# Gson 사용시 필요한 기본 설정
--keep class com.google.gson.stream.** { *; }
--keep class com.google.gson.reflect.** { *; }
+# DataStore Proto - generated message 유지
+-keep class ** extends com.google.protobuf.GeneratedMessageLite { *; }
+-keepclassmembers class ** extends com.google.protobuf.GeneratedMessageLite {
+    <fields>;
+    <methods>;
+}
 
-# Gson이 사용하는 TypeToken 보존
--keep class com.google.gson.internal.** { *; }
--keep class com.google.gson.TypeAdapterFactory
--keep class * extends com.google.gson.TypeAdapter
+# Proto enum 유지
+-keep class ** extends com.google.protobuf.Internal$EnumLite { *; }
 
-# Generic TypeToken 클래스 보존
--keep class * extends com.google.gson.reflect.TypeToken
+# Protobuf runtime 유지
+-keep class com.google.protobuf.** { *; }
