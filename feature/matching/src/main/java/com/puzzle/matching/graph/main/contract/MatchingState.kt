@@ -17,6 +17,7 @@ import kotlinx.collections.immutable.toImmutableMap
 @Immutable
 data class MatchingState(
     val isLoading: Boolean = true,
+    val isRefreshing: Boolean = false,
     val canFreeMatch: Boolean = false,
     val puzzleCount : Int = 0,
     val userRole: UserRole? = null,

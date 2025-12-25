@@ -1,5 +1,8 @@
 package com.puzzle.matching.graph.main.component.card
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -10,9 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
@@ -36,7 +37,6 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.puzzle.analytics.LocalAnalyticsHelper
-import com.puzzle.common.ui.PieceCardTransitionAnimation
 import com.puzzle.common.ui.clickable
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.foundation.PieceTheme
@@ -99,72 +99,67 @@ internal fun MatchingUserCard(
 
     val matchedColor =
         if (isMatched) PieceTheme.colors.white60 else PieceTheme.colors.dark2
-    val matchValueCountTextColor =
+    val nicknameTextColor =
         if (isMatched) PieceTheme.colors.white else PieceTheme.colors.black
     val dividerColor =
         if (isMatched) PieceTheme.colors.white60 else PieceTheme.colors.light1
 
-    PieceCardTransitionAnimation(
-        targetState = matchInfo.isExpanded,
-    ) { isExpanded ->
-        Column(
-            modifier = Modifier
-                .semantics {
-                    contentDescription =
-                        if (isExpanded) "ExpandedMatchingUserCard" else "CollapsedMatchingUserCard"
-                }
+    Column(
+        modifier = Modifier
+            .semantics {
+                contentDescription =
+                    if (matchInfo.isExpanded) "ExpandedMatchingUserCard" else "CollapsedMatchingUserCard"
+            }
+    ) {
+        MatchingCardBackground(
+            matchStatus = matchInfo.matchStatus,
+            matchType = matchInfo.matchType
         ) {
-            MatchingCardBackground(
-                matchStatus = matchInfo.matchStatus,
-                matchType = matchInfo.matchType,
-                isExpanded = isExpanded
+            Column(
+                modifier = Modifier.padding(
+                    top = 20.dp,
+                    start = 20.dp,
+                    end = 20.dp,
+                    bottom = if (matchInfo.isExpanded) 20.dp else 12.dp
+                )
             ) {
-                Column(
-                    modifier = Modifier.padding(
-                        top = 20.dp,
-                        start = 20.dp,
-                        end = 20.dp,
-                        bottom = if (isExpanded) 20.dp else 12.dp
-                    )
-                ) {
-                    // 상단 매칭 상태 row (공통)
-                    MatchStatusRow(
+                // 상단 매칭 상태 row (공통)
+                MatchStatusRow(
+                    matchInfo = matchInfo,
+                    remainTime = remainTime
+                )
+
+                if (matchInfo.isExpanded) {
+                    Spacer(Modifier.height(40.dp))
+
+                    ExpandedContent(
                         matchInfo = matchInfo,
-                        remainTime = remainTime
+                        matchedColor = matchedColor,
+                        nicknameTextColor = nicknameTextColor,
+                        dividerColor = dividerColor,
+                        onClick = {
+                            onCardClick()
+                            analyticsHelper.trackClickEvent(
+                                screenName = "match_main_home",
+                                buttonName = "expand_match_button",
+                            )
+                        }
                     )
 
-                    if (isExpanded) {
-                        Spacer(Modifier.height(40.dp))
-
-                        ExpandedContent(
-                            matchInfo = matchInfo,
-                            matchedColor = matchedColor,
-                            matchValueCountTextColor = matchValueCountTextColor,
-                            dividerColor = dividerColor,
-                            onClick = {
-                                onCardClick()
-                                analyticsHelper.trackClickEvent(
-                                    screenName = "match_main_home",
-                                    buttonName = "expand_match_button",
-                                )
-                            }
-                        )
-
-                        Spacer(Modifier.height(60.dp))
-                    } else {
-                        CollapsedContent(
-                            matchInfo = matchInfo,
-                            matchedColor = matchedColor,
-                            dividerColor = dividerColor,
-                            onClick = {
-                                onCardClick()
-                                analyticsHelper.trackClickEvent(
-                                    screenName = "match_main_home",
-                                    buttonName = "collapsed_match_button",
-                                )
-                            }
-                        )
-                    }
+                    Spacer(Modifier.height(60.dp))
+                } else {
+                    CollapsedContent(
+                        matchInfo = matchInfo,
+                        matchedColor = matchedColor,
+                        dividerColor = dividerColor,
+                        onClick = {
+                            onCardClick()
+                            analyticsHelper.trackClickEvent(
+                                screenName = "match_main_home",
+                                buttonName = "collapsed_match_button",
+                            )
+                        }
+                    )
                 }
             }
         }
@@ -175,7 +170,7 @@ internal fun MatchingUserCard(
 private fun ExpandedContent(
     matchInfo: MatchInfo,
     matchedColor: Color,
-    matchValueCountTextColor: Color,
+    nicknameTextColor: Color,
     dividerColor: Color,
     onClick: () -> Unit
 ) {
@@ -197,13 +192,13 @@ private fun ExpandedContent(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             style = PieceTheme.typography.headingLSB,
-            color = matchedColor,
+            color = nicknameTextColor,
         )
 
         Text(
             text = buildAnnotatedString {
                 append("${stringResource(R.string.match_prefix)} ")
-                withStyle(SpanStyle(color = matchValueCountTextColor)) {
+                withStyle(SpanStyle(color = nicknameTextColor)) {
                     append(stringResource(R.string.match_middle, matchInfo.matchedValueCount))
                 }
                 append(" ${stringResource(R.string.match_suffix)}")
@@ -260,16 +255,18 @@ private fun MatchStatusRow(
         MATCHED -> R.drawable.ic_check_matched to stringResource(R.string.matched)
         else -> R.drawable.ic_matching_loading to stringResource(R.string.before_open)
     }
-    
-    val titleTextColor = when(matchInfo.matchStatus){
+
+    val titleTextColor = when (matchInfo.matchStatus) {
         MATCHED -> PieceTheme.colors.white
         RESPONDED, GREEN_LIGHT ->
             if (matchInfo.isExpanded) PieceTheme.colors.primaryDefault else PieceTheme.colors.black
+
         BEFORE_OPEN, WAITING -> if (matchInfo.isExpanded) PieceTheme.colors.dark2 else PieceTheme.colors.black
         else -> PieceTheme.colors.black
     }
 
-    val timerColor = if (matchInfo.matchStatus == MATCHED) PieceTheme.colors.white60 else PieceTheme.colors.subDefault
+    val timerColor =
+        if (matchInfo.matchStatus == MATCHED) PieceTheme.colors.white60 else PieceTheme.colors.subDefault
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -365,29 +362,26 @@ private fun UserInfoRow(
 private fun MatchingCardBackground(
     matchStatus: MatchStatus,
     matchType: MatchType,
-    isExpanded: Boolean,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val isMatched = matchStatus == MATCHED
     val isGreenLightToMe = matchStatus == GREEN_LIGHT && matchType == MatchType.AUTO
 
     val backgroundColor =
-        if (isGreenLightToMe) PieceTheme.colors.primaryLight else PieceTheme.colors.white
-
-    val imageContentScale = if (isExpanded) ContentScale.FillHeight else ContentScale.FillWidth
-    val minHeight = if (isExpanded) 292.dp else 86.dp
+        if (isGreenLightToMe) PieceTheme.colors.primaryLight
+        else PieceTheme.colors.white
 
     Box(
         modifier = Modifier
-            .heightIn(min = minHeight)
+            .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(backgroundColor)
     ) {
         if (isMatched) {
             Image(
                 painter = painterResource(R.drawable.bg_matched_card),
-                contentDescription = "bg_matched_card",
-                contentScale = imageContentScale,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
                 modifier = Modifier.matchParentSize()
             )
         }
@@ -395,7 +389,12 @@ private fun MatchingCardBackground(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .wrapContentHeight()
+                .animateContentSize(
+                    animationSpec = tween(
+                        durationMillis = 300,
+                        easing = FastOutSlowInEasing
+                    )
+                )
         ) {
             content()
         }

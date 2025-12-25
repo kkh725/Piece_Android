@@ -40,6 +40,7 @@ internal fun BlockRoute(viewModel: BlockViewModel = hiltViewModel()) {
         onBackClick = { viewModel.onIntent(BlockIntent.OnBackClick) },
         onBlockButtonClick = { viewModel.onIntent(BlockIntent.OnBlockButtonClick) },
         onBlockDoneClick = { viewModel.onIntent(BlockIntent.OnBlockDoneClick) },
+        onDismissClick = { viewModel.onIntent(BlockIntent.OnDismissClick) }
     )
 }
 
@@ -50,6 +51,7 @@ internal fun BlockScreen(
     onBackClick: () -> Unit,
     onBlockButtonClick: () -> Unit,
     onBlockDoneClick: () -> Unit,
+    onDismissClick: () -> Unit
 ) {
     var isBlockDialogShow by remember { mutableStateOf(false) }
 
@@ -68,6 +70,7 @@ internal fun BlockScreen(
         BlockDoneDialog(
             userName = userName,
             onBlockDoneClick = onBlockDoneClick,
+            onDismissRequest = onDismissClick
         )
     }
 
@@ -175,6 +178,7 @@ private fun PreviewBlockScreen() {
             onBackClick = {},
             onBlockButtonClick = {},
             onBlockDoneClick = {},
+            onDismissClick = {}
         )
     }
 }

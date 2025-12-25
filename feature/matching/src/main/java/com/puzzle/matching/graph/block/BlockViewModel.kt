@@ -29,6 +29,7 @@ class BlockViewModel @Inject constructor(
         when (intent) {
             BlockIntent.OnBackClick -> navigationHelper.navigate(NavigationEvent.Up)
             is BlockIntent.OnBlockButtonClick -> blockUser()
+            BlockIntent.OnDismissClick -> setState { copy(isBlockDone = false) }
             BlockIntent.OnBlockDoneClick -> navigationHelper.navigate(
                 NavigationEvent.To(
                     route = MatchingGraph.MatchingRoute,

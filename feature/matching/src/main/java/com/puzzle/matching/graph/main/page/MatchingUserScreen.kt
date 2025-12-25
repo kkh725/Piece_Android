@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.puzzle.designsystem.component.PiecePullRefreshBox
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.match.MatchInfo
 import com.puzzle.domain.model.match.MatchStatus.BEFORE_OPEN
@@ -29,32 +30,40 @@ import kotlinx.collections.immutable.persistentListOf
 
 @Composable
 internal fun MatchingUserScreen(
+    isRefreshing: Boolean,
+    canFreeMatch: Boolean,
     matchInfoList: ImmutableList<MatchInfo>,
     remainTimeHashMap: ImmutableMap<Int, String>,
     onMatchingCardClick: (MatchInfo) -> Unit,
     onNewMatchingCardClick: () -> Unit,
-    canFreeMatch: Boolean,
+    onRefresh: () -> Unit
 ) {
-    LazyColumn(
-        modifier = Modifier.semantics { contentDescription = "MatchingUserScreen" },
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+    PiecePullRefreshBox(
+        isRefreshing = isRefreshing,
+        onRefresh = onRefresh,
+        modifier = Modifier.semantics { contentDescription = "MatchingUserScreen" }
     ) {
-        items(
-            items = matchInfoList,
-            key = { it.matchId }
-        ) { matchInfo ->
-            MatchingUserCard(
-                matchInfo = matchInfo,
-                remainTime = remainTimeHashMap[matchInfo.matchId] ?: "00:00:00",
-                onCardClick = { onMatchingCardClick(matchInfo) }
-            )
-        }
-        item {
-            NewMatchingCard(
-                modifier = Modifier.padding(bottom = 18.dp),
-                isFreeMatching = canFreeMatch,
-                onNewMatchingCardClick = onNewMatchingCardClick
-            )
+        LazyColumn(
+            modifier = Modifier.semantics { contentDescription = "MatchingUserScreen" },
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            items(
+                items = matchInfoList,
+                key = { it.matchId }
+            ) { matchInfo ->
+                MatchingUserCard(
+                    matchInfo = matchInfo,
+                    remainTime = remainTimeHashMap[matchInfo.matchId] ?: "00:00:00",
+                    onCardClick = { onMatchingCardClick(matchInfo) }
+                )
+            }
+            item {
+                NewMatchingCard(
+                    modifier = Modifier.padding(bottom = 18.dp),
+                    isFreeMatching = canFreeMatch,
+                    onNewMatchingCardClick = onNewMatchingCardClick
+                )
+            }
         }
     }
 }
@@ -75,6 +84,8 @@ private fun PreviewMatchingUserScreen() {
             onMatchingCardClick = { isExpanded = !isExpanded },
             onNewMatchingCardClick = {},
             canFreeMatch = true,
+            isRefreshing = true,
+            onRefresh = {}
         )
     }
 }

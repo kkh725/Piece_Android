@@ -36,10 +36,7 @@ internal fun AcceptMatchingDialog(
                 leftButtonText = stringResource(R.string.back),
                 rightButtonText = stringResource(R.string.accept_matching),
                 onLeftButtonClick = onDismissRequest,
-                onRightButtonClick = {
-                    onDismissRequest()
-                    onAcceptClick()
-                },
+                onRightButtonClick = onAcceptClick
             )
         },
         onDismissRequest = onDismissRequest,

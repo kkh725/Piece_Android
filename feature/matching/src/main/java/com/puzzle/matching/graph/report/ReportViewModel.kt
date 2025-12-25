@@ -37,6 +37,7 @@ class ReportViewModel @Inject constructor(
                     popUpTo = true,
                 )
             )
+            ReportIntent.OnDismissClick -> setState { copy(isReportDone = false) }
 
             is ReportIntent.SelectReportReason -> setState {
                 copy(selectedReason = if (selectedReason != intent.reason) intent.reason else null)

@@ -44,6 +44,7 @@ class MatchingDetailScreenTest {
                     onConfirmDialogClick = {},
                     onDismissDialogClick = {},
                     onShowDialog = {},
+                    onAcceptMatchingClick = {},
                     onShowOpponentImageClick = {},
                 )
             }
@@ -67,7 +68,6 @@ class MatchingDetailScreenTest {
         smokingStatus: String = "Test SmokingStatue",
         valuePicks: List<OpponentValuePick> = emptyList(),
         valueTalks: List<OpponentValueTalk> = emptyList(),
-        imageUrl: String = "Test ImageUrl",
         isImageViewed: Boolean = false
     ) = OpponentProfile(
         matchId = matchId,
@@ -86,10 +86,8 @@ class MatchingDetailScreenTest {
         smokingStatus = smokingStatus,
         valuePicks = valuePicks,
         valueTalks = valueTalks,
-        imageUrl = imageUrl,
         isImageViewed = isImageViewed
     )
-
 
     @Test
     fun 이미_매칭을_수락한_상태라면_인연_거절하기가_보이지_않는다() {

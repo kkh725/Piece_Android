@@ -50,6 +50,7 @@ internal fun ReportRoute(viewModel: ReportViewModel = hiltViewModel()) {
         onReasonClick = { reason -> viewModel.onIntent(ReportIntent.SelectReportReason(reason)) },
         onReportClick = { reason -> viewModel.onIntent(ReportIntent.OnReportButtonClick(reason)) },
         onReportDoneClick = { viewModel.onIntent(ReportIntent.OnReportDoneClick) },
+        onDismissClick = { viewModel.onIntent(ReportIntent.OnDismissClick) }
     )
 }
 
@@ -61,6 +62,7 @@ internal fun ReportScreen(
     onReasonClick: (ReportState.ReportReason) -> Unit,
     onReportClick: (String) -> Unit,
     onReportDoneClick: () -> Unit,
+    onDismissClick: () -> Unit
 ) {
     val coroutineScope = rememberCoroutineScope()
     var textInput by remember { mutableStateOf("") }
@@ -86,6 +88,7 @@ internal fun ReportScreen(
         ReportDoneDialog(
             userName = userName,
             onReportDoneClick = onReportDoneClick,
+            onDismissRequest = onDismissClick
         )
     }
 
@@ -205,7 +208,8 @@ private fun ReportScreenPreview() {
             onBackClick = {},
             onReasonClick = {},
             onReportClick = {},
-            onReportDoneClick = {}
+            onReportDoneClick = {},
+            onDismissClick = {}
         )
     }
 }
@@ -222,7 +226,8 @@ private fun ReportScreenOtherReasonPreview() {
             onBackClick = {},
             onReasonClick = {},
             onReportClick = {},
-            onReportDoneClick = {}
+            onReportDoneClick = {},
+            onDismissClick = {}
         )
     }
 }
@@ -239,7 +244,8 @@ private fun ReportDoneDialogPreview() {
             onBackClick = {},
             onReasonClick = {},
             onReportClick = {},
-            onReportDoneClick = {}
+            onReportDoneClick = {},
+            onDismissClick = {}
         )
     }
 }

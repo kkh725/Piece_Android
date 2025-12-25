@@ -6,4 +6,5 @@ sealed class BlockIntent : UiIntent {
     data object OnBackClick : BlockIntent()
     data object OnBlockButtonClick : BlockIntent()
     data object OnBlockDoneClick : BlockIntent()
+    data object OnDismissClick : BlockIntent()
 }

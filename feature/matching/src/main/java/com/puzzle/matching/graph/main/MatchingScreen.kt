@@ -26,12 +26,14 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.puzzle.analytics.LocalAnalyticsHelper
 import androidx.lifecycle.repeatOnLifecycle
 import com.puzzle.analytics.TrackScreenViewEvent
-import com.puzzle.common.event.PieceEvent
+import com.puzzle.common.event.PieceEvent.ShowSnackBar
 import com.puzzle.common.ui.SnackBarState
 import com.puzzle.common.ui.blur
 import com.puzzle.common.ui.clickable
+import com.puzzle.common.ui.repeatOnStarted
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceMainTopBar
 import com.puzzle.designsystem.component.PiecePuzzleTopBar
@@ -41,6 +43,8 @@ import com.puzzle.domain.model.match.MatchStatus.BEFORE_OPEN
 import com.puzzle.domain.model.match.MatchStatus.GREEN_LIGHT
 import com.puzzle.domain.model.match.MatchStatus.MATCHED
 import com.puzzle.matching.graph.detail.common.constant.PurchaseType
+import com.puzzle.matching.graph.detail.common.contract.effect.getMessage
+import com.puzzle.matching.graph.detail.common.contract.effect.handle
 import com.puzzle.matching.graph.detail.dialog.InsufficientPuzzleDialog
 import com.puzzle.matching.graph.detail.dialog.PurchaseDialog
 import com.puzzle.matching.graph.main.component.card.sampleMatchInfo
@@ -57,6 +61,7 @@ import com.puzzle.matching.graph.main.page.MatchingUserScreen
 import com.puzzle.matching.graph.main.page.MatchingWaitingScreen
 import kotlinx.collections.immutable.persistentHashMapOf
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun MatchingRoute(
@@ -76,8 +81,19 @@ internal fun MatchingRoute(
     }
 
     LaunchedEffect(viewModel) {
-        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            viewModel.collectPurchaseResult()
+        lifecycleOwner.repeatOnStarted {
+            launch {
+                viewModel.sideEffect.collect { effect ->
+                    effect.handle { _, _ ->
+                        val message = effect.getMessage(context)
+
+                        viewModel.eventHelper.sendEvent(ShowSnackBar(SnackBarState.Matching(message)))
+                    }
+                }
+            }
+            launch {
+                lifecycleOwner.repeatOnStarted { viewModel.collectPurchaseResult() }
+            }
         }
     }
 
@@ -86,7 +102,7 @@ internal fun MatchingRoute(
             (context as Activity).finish()
         } else {
             viewModel.eventHelper.sendEvent(
-                PieceEvent.ShowSnackBar(
+                ShowSnackBar(
                     SnackBarState.TextOnly(context.getString(R.string.back_description))
                 )
             )
@@ -104,6 +120,7 @@ internal fun MatchingRoute(
         onCheckMyProfileClick = { viewModel.onIntent(MatchingIntent.OnCheckMyProfileClick) },
         onEditProfileClick = { viewModel.onIntent(MatchingIntent.OnEditProfileClick) },
         onNotificationClick = { viewModel.onIntent(MatchingIntent.OnNotificationClick) },
+        onRefresh = { viewModel.onIntent(MatchingIntent.OnRefresh) },
     )
 }
 
@@ -113,31 +130,51 @@ internal fun MatchingScreen(
     onMatchingCardClick: (MatchInfo) -> Unit,
     onNewMatchingCardClick: () -> Unit,
     onAcceptClick: (MatchingDialogType) -> Unit,
-    onDisMissClick : () -> Unit,
+    onDisMissClick: () -> Unit,
     onStoreClick: () -> Unit,
     onCheckMyProfileClick: () -> Unit,
     onEditProfileClick: () -> Unit,
     onNotificationClick: () -> Unit,
+    onRefresh: () -> Unit,
 ) {
+    val analyticsHelper = LocalAnalyticsHelper.current
 
     if (state.isShowDialog) {
         when (state.dialogType) {
             is NewMatching -> PurchaseDialog(
-                    purchaseType = PurchaseType.PURCHASE_NEW_MATCH,
-                    onDismissRequest = onDisMissClick,
-                    onAcceptClick = { onAcceptClick(NewMatching)}
-                )
+                purchaseType = PurchaseType.PURCHASE_NEW_MATCH,
+                onDismissRequest = onDisMissClick,
+                onAcceptClick = {
+                    onAcceptClick(NewMatching)
+                    analyticsHelper.trackClickEvent(
+                        screenName = "new_matching_dialog",
+                        buttonName = "new_matching",
+                    )
+                }
+            )
 
             is Contact -> PurchaseDialog(
                 nickname = state.dialogType.match.nickname,
                 purchaseType = PurchaseType.PURCHASE_CONTACT,
                 onDismissRequest = onDisMissClick,
-                onAcceptClick = { onAcceptClick(Contact(state.dialogType.match))}
+                onAcceptClick = {
+                    onAcceptClick(Contact(state.dialogType.match))
+                    analyticsHelper.trackClickEvent(
+                        screenName = "contact_matching_dialog",
+                        buttonName = "contact_matching",
+                    )
+                }
             )
 
             InSufficient -> InsufficientPuzzleDialog(
                 onDismissRequest = onDisMissClick,
-                onAcceptClick = { onAcceptClick(InSufficient) }
+                onAcceptClick = {
+                    onAcceptClick(InSufficient)
+                    analyticsHelper.trackClickEvent(
+                        screenName = "insufficient_puzzle_dialog",
+                        buttonName = "purchase_puzzle",
+                    )
+                }
             )
         }
     }
@@ -208,11 +245,13 @@ internal fun MatchingScreen(
             )
 
             MatchingStatus.USER -> MatchingUserScreen(
+                isRefreshing = state.isRefreshing,
+                canFreeMatch = state.canFreeMatch,
                 matchInfoList = state.matchInfoList,
                 remainTimeHashMap = state.formattedRemainingTimeMap,
-                canFreeMatch = state.canFreeMatch,
                 onMatchingCardClick = onMatchingCardClick,
                 onNewMatchingCardClick = onNewMatchingCardClick,
+                onRefresh = onRefresh
             )
         }
     }
@@ -273,6 +312,8 @@ private fun PreviewMatchingUserScreen() {
             onMatchingCardClick = {},
             onNewMatchingCardClick = {},
             canFreeMatch = false,
+            isRefreshing = false,
+            onRefresh = {}
         )
     }
 }

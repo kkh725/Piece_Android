@@ -16,6 +16,7 @@ import com.puzzle.designsystem.component.PieceSolidButton
 internal fun ReportDoneDialog(
     userName: String,
     onReportDoneClick: () -> Unit,
+    onDismissRequest: () -> Unit,
 ) {
     PieceDialog(
         onDismissRequest = {},
@@ -28,7 +29,10 @@ internal fun ReportDoneDialog(
         dialogBottom = {
             PieceSolidButton(
                 label = stringResource(R.string.report_home),
-                onClick = { onReportDoneClick() },
+                onClick = {
+                    onDismissRequest()
+                    onReportDoneClick()
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 20.dp, top = 12.dp),

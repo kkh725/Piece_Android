@@ -38,10 +38,7 @@ internal fun RefuseMatchingDialog(
                 leftButtonText = stringResource(R.string.back),
                 rightButtonText = stringResource(R.string.matching_refuse_button_label),
                 onLeftButtonClick = onDismissRequest,
-                onRightButtonClick = {
-                    onDismissRequest()
-                    onRefuseClick()
-                },
+                onRightButtonClick = onRefuseClick,
             )
         },
         onDismissRequest = onDismissRequest,

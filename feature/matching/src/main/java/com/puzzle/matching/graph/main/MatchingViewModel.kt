@@ -10,6 +10,7 @@ import com.puzzle.common.getRemainingTimeInSec
 import com.puzzle.common.getRemainingTimeUntil24Hours
 import com.puzzle.common.suspendRunCatching
 import com.puzzle.common.ui.MainDispatcher
+import com.puzzle.designsystem.R
 import com.puzzle.common.ui.SnackBarState
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.error.HttpResponseException
@@ -23,6 +24,9 @@ import com.puzzle.domain.model.user.ProfileStatus
 import com.puzzle.domain.model.user.UserRole
 import com.puzzle.domain.repository.MatchingRepository
 import com.puzzle.domain.repository.UserRepository
+import com.puzzle.matching.graph.detail.common.constant.PUZZLE_COUNT_ACCEPT_MATCHING
+import com.puzzle.matching.graph.detail.common.constant.PUZZLE_COUNT_NEW_MATCH
+import com.puzzle.matching.graph.detail.common.contract.effect.SnackBarSideEffect
 import com.puzzle.matching.graph.main.constant.MatchingDialogType
 import com.puzzle.matching.graph.main.contract.MatchingIntent
 import com.puzzle.matching.graph.main.contract.MatchingState
@@ -38,6 +42,10 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.Channel.Factory.BUFFERED
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
@@ -54,10 +62,12 @@ class MatchingViewModel @Inject constructor(
     internal val navigationHelper: NavigationHelper,
     @param:MainDispatcher private val dispatcher: CoroutineDispatcher,
 ) : BaseViewModel<MatchingState, MatchingIntent>(MatchingState()) {
-
     private var timerJobMap: ConcurrentHashMap<Int, Job> = ConcurrentHashMap() // matchId, timerJob
     private var getMatchInfoJob: Job? = null
     private var openedMatchId: Int? = null
+
+    private val _sideEffect = Channel<SnackBarSideEffect>(BUFFERED)
+    val sideEffect = _sideEffect.receiveAsFlow()
 
     override suspend fun processIntent(intent: MatchingIntent) {
         when (intent) {
@@ -74,6 +84,7 @@ class MatchingViewModel @Inject constructor(
 
             MatchingIntent.OnNotificationClick -> navigationHelper.navigate(To(NotificationRoute))
             MatchingIntent.OnStoreClick -> navigationHelper.navigate(To(StoreRoute))
+            MatchingIntent.OnRefresh -> refreshMatchingList()
         }
     }
 
@@ -121,13 +132,11 @@ class MatchingViewModel @Inject constructor(
         }.onFailure { errorHelper.sendError(it) }
     }
 
-    private suspend fun getRejectReason() {
-        suspendRunCatching {
-            userRepository.getRejectReason()
-        }.onSuccess {
-            setState { copy(rejectReason = it, isLoading = false) }
-        }.onFailure { errorHelper.sendError(it) }
-    }
+    private suspend fun getRejectReason() = suspendRunCatching {
+        userRepository.getRejectReason()
+    }.onSuccess {
+        setState { copy(rejectReason = it, isLoading = false) }
+    }.onFailure { errorHelper.sendError(it) }
 
     private fun getMatchInfoList() {
         getMatchInfoJob?.cancel()
@@ -154,6 +163,18 @@ class MatchingViewModel @Inject constructor(
             }.onFailure {
                 errorHelper.sendError(it)
             }
+        }
+    }
+
+    private suspend fun refreshMatchingList() {
+        if (currentState.isRefreshing) return
+
+        setState { copy(isRefreshing = true) }
+
+        try {
+            joinAll(fetchMatchInfo(), fetchFreeMatch(), fetchPuzzleCount())
+        } finally {
+            setState { copy(isRefreshing = false) }
         }
     }
 
@@ -214,6 +235,14 @@ class MatchingViewModel @Inject constructor(
     private suspend fun getInstantNewMatch() = suspendRunCatching {
         matchingRepository.getNewInstantMatch()
     }.onSuccess { matchId ->
+        if (!currentState.canFreeMatch)
+            _sideEffect.send(
+                SnackBarSideEffect.Matching(
+                    R.string.puzzle_used,
+                    PUZZLE_COUNT_NEW_MATCH
+                )
+            )
+
         navigationHelper.navigate(To(MatchingDetailRoute(matchId)))
     }.onFailure { handlePurchaseError(it) }
 
@@ -227,6 +256,13 @@ class MatchingViewModel @Inject constructor(
     private suspend fun postOpponentContact(matchId: Int) = suspendRunCatching {
         matchingRepository.postOpponentContacts(matchId)
     }.onSuccess {
+        _sideEffect.send(
+            SnackBarSideEffect.Matching(
+                R.string.puzzle_used,
+                PUZZLE_COUNT_ACCEPT_MATCHING
+            )
+        )
+
         navigationHelper.navigate(To(ContactRoute(matchId)))
     }.onFailure { handlePurchaseError(it) }
 
@@ -251,7 +287,10 @@ class MatchingViewModel @Inject constructor(
         timerJobMap[matchInfo.matchId] = viewModelScope.launch(dispatcher) {
             timer.startTimer(remainTime)
                 .collect { remainTimeInSec ->
-                    val updateMap = currentState.remainWaitingTimeInSecMap.put(matchInfo.matchId,remainTimeInSec)
+                    val updateMap = currentState.remainWaitingTimeInSecMap.put(
+                        matchInfo.matchId,
+                        remainTimeInSec
+                    )
 
                     setState { copy(remainWaitingTimeInSecMap = updateMap) }
 

@@ -46,7 +46,7 @@ import com.puzzle.presentation.update.ForceUpdateDialog
 import kotlinx.coroutines.launch
 
 @Composable
-fun PieceApp(
+internal fun PieceApp(
     appState: PieceAppState,
     forceUpdate: ForceUpdate?,
     snackBarHostState: SnackbarHostState,
@@ -57,12 +57,6 @@ fun PieceApp(
     DebugDrawer(navController = appState.navController) {
         PieceModalBottomSheet(bottomSheetState = appState.bottomSheetState) {
             Scaffold(
-                snackbarHost = {
-                    PieceSnackBarHost(
-                        hostState = snackBarHostState,
-                        snackbar = { snackBarData -> PieceSnackBar(snackBarData) },
-                    )
-                },
                 containerColor = PieceTheme.colors.white,
                 bottomBar = {
                     PieceBottomBarAnimation(
@@ -111,6 +105,11 @@ fun PieceApp(
                 }
             }
 
+            PieceSnackBarHost(
+                hostState = snackBarHostState,
+                snackbar = { snackBarData -> PieceSnackBar(snackBarData) },
+            )
+
             NetworkScreen(appState.networkState)
             ForceUpdateDialog(forceUpdate)
             SetSystemBarColor(appState)
@@ -119,7 +118,7 @@ fun PieceApp(
 }
 
 @Composable
-fun EdgeToEdgeContent(content: @Composable () -> Unit) {
+private fun EdgeToEdgeContent(content: @Composable () -> Unit) {
     val systemBarState = LocalSystemBarState.current
     val statusBarColor by systemBarState.statusBarColor.collectAsStateWithLifecycle()
     val navigationBarColor by systemBarState.navigationBarColor.collectAsStateWithLifecycle()

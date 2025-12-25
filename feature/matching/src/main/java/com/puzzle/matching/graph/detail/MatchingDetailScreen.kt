@@ -30,7 +30,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.puzzle.analytics.LocalAnalyticsHelper
 import com.puzzle.analytics.TrackScreenViewEvent
-import com.puzzle.common.event.PieceEvent
+import com.puzzle.common.event.PieceEvent.ShowSnackBar
 import com.puzzle.common.ui.LocalSystemBarState
 import com.puzzle.common.ui.PiecePageTransitionAnimation
 import com.puzzle.common.ui.SnackBarState
@@ -57,8 +57,9 @@ import com.puzzle.matching.graph.detail.common.constant.MatchingDetailDialogType
 import com.puzzle.matching.graph.detail.common.constant.MatchingDetailDialogType.PURCHASE_CHECK_PICTURE
 import com.puzzle.matching.graph.detail.common.constant.MatchingDetailDialogType.REFUSE_MATCHING
 import com.puzzle.matching.graph.detail.common.constant.PurchaseType
+import com.puzzle.matching.graph.detail.common.contract.effect.getMessage
+import com.puzzle.matching.graph.detail.common.contract.effect.handle
 import com.puzzle.matching.graph.detail.contract.MatchingDetailIntent
-import com.puzzle.matching.graph.detail.contract.MatchingDetailSideEffect
 import com.puzzle.matching.graph.detail.contract.MatchingDetailState
 import com.puzzle.matching.graph.detail.contract.MatchingDetailState.MatchingDetailPage
 import com.puzzle.matching.graph.detail.dialog.AcceptMatchingDialog
@@ -81,21 +82,11 @@ internal fun MatchingDetailRoute(
 
     LaunchedEffect(viewModel) {
         lifecycleOwner.repeatOnStarted {
-            viewModel.sideEffects.collect { sideEffect ->
-                when (sideEffect) {
-                    is MatchingDetailSideEffect.ShowMatchingSnackBar -> {
-                        val message = sideEffect.count?.let { count ->
-                            context.getString(sideEffect.resId, count)
-                        } ?: run {
-                            context.getString(sideEffect.resId)
-                        }
+            viewModel.sideEffect.collect { effect ->
+                effect.handle { _, _ ->
+                    val message = effect.getMessage(context)
 
-                        viewModel.eventHelper.sendEvent(
-                            PieceEvent.ShowSnackBar(
-                                SnackBarState.Matching(message)
-                            )
-                        )
-                    }
+                    viewModel.eventHelper.sendEvent(ShowSnackBar(SnackBarState.Matching(message)))
                 }
             }
         }

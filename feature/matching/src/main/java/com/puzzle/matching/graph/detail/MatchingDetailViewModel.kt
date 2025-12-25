@@ -3,7 +3,6 @@ package com.puzzle.matching.graph.detail
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.toRoute
 import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
@@ -30,9 +29,9 @@ import com.puzzle.matching.graph.detail.common.constant.MatchingDetailDialogType
 import com.puzzle.matching.graph.detail.common.constant.MatchingDetailDialogType.PURCHASE_ACCEPT_MATCHING
 import com.puzzle.matching.graph.detail.common.constant.MatchingDetailDialogType.PURCHASE_CHECK_PICTURE
 import com.puzzle.matching.graph.detail.common.constant.MatchingDetailDialogType.REFUSE_MATCHING
-import com.puzzle.matching.graph.detail.common.constant.PUZZLE_COUNT_ACCEPT_MATCHING
+import com.puzzle.matching.graph.detail.common.constant.PUZZLE_COUNT_CHECK_PICTURE
+import com.puzzle.matching.graph.detail.common.contract.effect.SnackBarSideEffect
 import com.puzzle.matching.graph.detail.contract.MatchingDetailIntent
-import com.puzzle.matching.graph.detail.contract.MatchingDetailSideEffect
 import com.puzzle.matching.graph.detail.contract.MatchingDetailState
 import com.puzzle.navigation.MatchingGraph
 import com.puzzle.navigation.NavigationEvent
@@ -56,14 +55,11 @@ class MatchingDetailViewModel @Inject constructor(
     private val timer: Timer,
     savedStateHandle: SavedStateHandle
 ) : BaseViewModel<MatchingDetailState, MatchingDetailIntent>(MatchingDetailState()) {
-
-    private val _sideEffects = Channel<MatchingDetailSideEffect>(BUFFERED)
-    val sideEffects = _sideEffects.receiveAsFlow()
-
-    private val matchId: Int =
-        savedStateHandle["matchId"]
-            ?: -1
+    private val matchId: Int = savedStateHandle["matchId"] ?: -1
     private var timerJob: Job? = null
+
+    private val _sideEffect = Channel<SnackBarSideEffect>(BUFFERED)
+    val sideEffect = _sideEffect.receiveAsFlow()
 
     init {
         initMatchDetailInfo()
@@ -106,24 +102,9 @@ class MatchingDetailViewModel @Inject constructor(
         suspendRunCatching {
             matchingRepository.refuseMatch(matchId = matchId)
         }.onSuccess {
-
-            setState {
-                copy(
-                    profile = profile?.copy(
-                        matchStatus = MatchStatus.RESPONDED
-                    )
-                )
-            }
-
-            _sideEffects.send(
-                MatchingDetailSideEffect.ShowMatchingSnackBar(
-                    R.string.match_refuse,
-                )
-            )
-
-            navigationHelper.navigate(
-                To(route = MatchingGraph.MatchingRoute, popUpTo = true)
-            )
+            setState { copy(profile = profile?.copy(matchStatus = MatchStatus.RESPONDED), isShowDialog = false) }
+            _sideEffect.send(SnackBarSideEffect.Matching(R.string.match_refuse))
+            navigationHelper.navigate(To(route = MatchingGraph.MatchingRoute, popUpTo = true))
         }.onFailure {
             handleMatchingDetailError(it)
         }
@@ -181,17 +162,14 @@ class MatchingDetailViewModel @Inject constructor(
 
             setState {
                 copy(
+                    isShowDialog = false,
                     profile = profile?.copy(
                         matchStatus = MatchStatus.RESPONDED
                     )
                 )
             }
 
-            _sideEffects.send(
-                MatchingDetailSideEffect.ShowMatchingSnackBar(
-                    R.string.match_accept,
-                )
-            )
+            _sideEffect.send(SnackBarSideEffect.Matching(R.string.match_accept))
 
             navigationHelper.navigate(
                 To(
@@ -243,13 +221,7 @@ class MatchingDetailViewModel @Inject constructor(
         suspendRunCatching {
             matchingRepository.postOpponentProfile(matchId = matchId)
         }.onSuccess {
-
-            _sideEffects.send(
-                MatchingDetailSideEffect.ShowMatchingSnackBar(
-                    R.string.puzzle_used,
-                    PUZZLE_COUNT_ACCEPT_MATCHING
-                )
-            )
+            _sideEffect.send(SnackBarSideEffect.Matching(R.string.puzzle_used, PUZZLE_COUNT_CHECK_PICTURE))
 
             setState {
                 copy(
