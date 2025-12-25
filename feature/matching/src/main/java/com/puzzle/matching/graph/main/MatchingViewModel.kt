@@ -93,7 +93,7 @@ class MatchingViewModel @Inject constructor(
             userRepository.getUserPuzzle()
         }.onSuccess {
             setState { copy(puzzleCount = it.count) }
-        }.onFailure { errorHelper.sendError(it) }
+        }.onFailure { handleMatchingError(it) }
     }
 
     internal fun fetchFreeMatch() = viewModelScope.launch(dispatcher) {
@@ -101,7 +101,7 @@ class MatchingViewModel @Inject constructor(
             matchingRepository.getCanFreeMatch()
         }.onSuccess {
             setState { copy(canFreeMatch = it) }
-        }.onFailure { errorHelper.sendError(it) }
+        }.onFailure { handleMatchingError(it) }
     }
 
     internal fun fetchMatchInfo() = viewModelScope.launch(dispatcher) {
@@ -129,14 +129,14 @@ class MatchingViewModel @Inject constructor(
                 }
             }
 
-        }.onFailure { errorHelper.sendError(it) }
+        }.onFailure { handleMatchingError(it) }
     }
 
     private suspend fun getRejectReason() = suspendRunCatching {
         userRepository.getRejectReason()
     }.onSuccess {
         setState { copy(rejectReason = it, isLoading = false) }
-    }.onFailure { errorHelper.sendError(it) }
+    }.onFailure { handleMatchingError(it) }
 
     private fun getMatchInfoList() {
         getMatchInfoJob?.cancel()
@@ -161,7 +161,7 @@ class MatchingViewModel @Inject constructor(
 
                 updatedList.forEach { matchInfo -> startTimer(matchInfo) }
             }.onFailure {
-                errorHelper.sendError(it)
+                handleMatchingError(it)
             }
         }
     }
@@ -244,7 +244,9 @@ class MatchingViewModel @Inject constructor(
             )
 
         navigationHelper.navigate(To(MatchingDetailRoute(matchId)))
-    }.onFailure { handlePurchaseError(it) }
+    }.onFailure { handleMatchingError(it) }.also {
+        setState { copy(isShowDialog = false) }
+    }
 
     private suspend fun processConfirmDialog(dialogType: MatchingDialogType) =
         when (dialogType) {
@@ -264,7 +266,9 @@ class MatchingViewModel @Inject constructor(
         )
 
         navigationHelper.navigate(To(ContactRoute(matchId)))
-    }.onFailure { handlePurchaseError(it) }
+    }.onFailure { handleMatchingError(it) }.also {
+        setState { copy(isShowDialog = false) }
+    }
 
     private fun checkMatchingPiece(matchId: Int) = viewModelScope.launch(dispatcher) {
         suspendRunCatching {
@@ -272,7 +276,7 @@ class MatchingViewModel @Inject constructor(
         }.onSuccess {
             navigationHelper.navigate(To(MatchingDetailRoute(matchId)))
         }.onFailure {
-            errorHelper.sendError(it)
+            handleMatchingError(it)
         }
     }
 
@@ -318,15 +322,26 @@ class MatchingViewModel @Inject constructor(
             }
     }
 
-    private suspend fun handlePurchaseError(t: Throwable) {
-        if (t is HttpResponseException && t.errorCode == PieceErrorCode.NOT_ENOUGH_PUZZLE) {
-            showPurchaseDialog(MatchingDialogType.InSufficient)
+    private suspend fun handleMatchingError(throwable: Throwable) {
 
+        (throwable as? HttpResponseException)?.let {
+            when(it.errorCode) {
+                PieceErrorCode.NOT_ENOUGH_PUZZLE -> {
+                    showPurchaseDialog(MatchingDialogType.InSufficient)
+                }
+
+                PieceErrorCode.NOT_ENOUGH_USER_FOR_INSTANT_MATCH -> {
+                    eventHelper.sendEvent(
+                        PieceEvent.ShowSnackBar(SnackBarState.Info(PieceErrorCode.NOT_ENOUGH_USER_FOR_INSTANT_MATCH.msg))
+                    )
+                }
+
+                else -> errorHelper.sendError(throwable)
+            }
             return
         }
 
-        errorHelper.sendError(t)
-        setState { copy(isShowDialog = false) }
+        errorHelper.sendError(throwable)
     }
 
     internal fun stopTimerList() = timerJobMap.values.forEach(Job::cancel)
