@@ -244,9 +244,7 @@ class MatchingViewModel @Inject constructor(
             )
 
         navigationHelper.navigate(To(MatchingDetailRoute(matchId)))
-    }.onFailure { handleMatchingError(it) }.also {
-        setState { copy(isShowDialog = false) }
-    }
+    }.onFailure { handleMatchingError(it) }
 
     private suspend fun processConfirmDialog(dialogType: MatchingDialogType) =
         when (dialogType) {
@@ -266,10 +264,7 @@ class MatchingViewModel @Inject constructor(
         )
 
         navigationHelper.navigate(To(ContactRoute(matchId)))
-    }.onFailure { handleMatchingError(it) }.also {
-        setState { copy(isShowDialog = false) }
-    }
-
+    }.onFailure { handleMatchingError(it) }
     private fun checkMatchingPiece(matchId: Int) = viewModelScope.launch(dispatcher) {
         suspendRunCatching {
             matchingRepository.checkMatchingPiece(matchId)
