@@ -94,7 +94,8 @@ private fun OnboardingScreen(onStartButtonClick: () -> Unit) {
         HorizontalPager(
             state = pagerState,
             userScrollEnabled = false,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
+            beyondViewportPageCount = 1
         ) { pageIndex ->
 
             val isCurrentPage = pageIndex == currentPage

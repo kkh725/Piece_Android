@@ -1,16 +1,14 @@
 package com.puzzle.onboarding.ui.components
 
 import androidx.annotation.RawRes
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieClipSpec
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
@@ -27,37 +25,24 @@ internal fun StopAtProgressLottie(
 ) {
     val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(lottieRes))
 
-    val animProgressState by animateLottieCompositionAsState(
+    val progress by animateLottieCompositionAsState(
         composition = composition,
         iterations = 1,
         isPlaying = shouldPlay,
-        restartOnPlay = true
+        restartOnPlay = false,
+        clipSpec = LottieClipSpec.Progress(0f, STOP_PROGRESS)
     )
 
-    var isStopped by remember { mutableStateOf(false) }
-
-    val hasReachedTarget by remember {
-        derivedStateOf { animProgressState >= STOP_PROGRESS }
-    }
-
-    LaunchedEffect(shouldPlay, hasReachedTarget) {
-        if (shouldPlay) {
-            isStopped = false
-        }
-
-        if (hasReachedTarget && !isStopped) {
-            isStopped = true
+    Box(modifier = modifier) {
+        if (composition != null) {
+            LottieAnimation(
+                composition = composition,
+                progress = { progress },
+                contentScale = ContentScale.FillWidth,
+                modifier = Modifier.fillMaxSize()
+            )
         }
     }
-
-    val finalProgress = if (isStopped) STOP_PROGRESS else animProgressState
-
-    LottieAnimation(
-        composition = composition,
-        progress = { finalProgress },
-        contentScale = ContentScale.FillWidth,
-        modifier = modifier
-    )
 }
 
 private const val STOP_PROGRESS = 0.99f
