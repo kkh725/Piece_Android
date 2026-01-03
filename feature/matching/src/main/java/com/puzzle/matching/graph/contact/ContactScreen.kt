@@ -45,6 +45,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.rememberLottieComposition
+import com.puzzle.analytics.LocalAnalyticsHelper
 import com.puzzle.common.ui.clickable
 import com.puzzle.common.ui.windowInsetsPadding
 import com.puzzle.designsystem.R
@@ -82,6 +83,7 @@ private fun ContactScreen(
     onContactClick: (Contact) -> Unit,
 ) {
     var isMatchingAnimationEnd by remember { mutableStateOf(false) }
+    val analyticsHelper = LocalAnalyticsHelper.current
 
     LaunchedEffect(state.isFirstMatching) {
         if (state.isFirstMatching) {
@@ -132,6 +134,12 @@ private fun ContactScreen(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
                         .size(220.dp)
+                        .clickable {
+                            analyticsHelper.trackClickEvent(
+                                screenName = "match_contact",
+                                buttonName = "image",
+                            )
+                        }
                         .then (
                             if (state.imageUrl.isNotEmpty()) Modifier.background(PieceTheme.colors.black)
                             else Modifier

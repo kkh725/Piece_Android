@@ -6,6 +6,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
+import com.puzzle.analytics.LocalAnalyticsHelper
 import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceDialog
@@ -19,11 +20,13 @@ internal fun RefuseMatchingDialog(
     onDismissRequest: () -> Unit,
     onRefuseClick: () -> Unit,
 ) {
+    val analyticsHelper = LocalAnalyticsHelper.current
+
     PieceDialog(
         dialogTop = {
             PieceDialogDefaultTop(
                 title = buildAnnotatedString {
-                    append(stringResource(R.string.matching_refuse_title_prefix,nickname ?: ""))
+                    append(stringResource(R.string.matching_refuse_title_prefix, nickname ?: ""))
                     append(" ")
                     withStyle(style = SpanStyle(color = PieceTheme.colors.error)) {
                         append(stringResource(R.string.matching_refuse_keyword))
@@ -38,8 +41,14 @@ internal fun RefuseMatchingDialog(
                 leftButtonText = stringResource(R.string.back),
                 rightButtonText = stringResource(R.string.matching_refuse_button_label),
                 onLeftButtonClick = onDismissRequest,
-                onRightButtonClick = onRefuseClick,
-            )
+                onRightButtonClick = {
+                    onRefuseClick()
+
+                    analyticsHelper.trackClickEvent(
+                        screenName = "match_dialog",
+                        buttonName = "refuse_matching",
+                    )
+                })
         },
         onDismissRequest = onDismissRequest,
     )

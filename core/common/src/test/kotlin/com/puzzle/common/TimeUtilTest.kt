@@ -157,4 +157,36 @@ class TimeUtilTest {
             getRemainingTimeUntil24Hours(input)
         }
     }
+
+    @Test
+    fun `리셋 시간 이전이면 전날 날짜를 반환한다`() {
+        // given
+        val fixedDateTime = LocalDateTime.of(2025, 12, 30, DAILY_RESET_HOUR - 1, 0)
+        val clock = Clock.fixed(
+            fixedDateTime.atZone(ZoneId.of(SEOUL_TIME_ZONE)).toInstant(),
+            ZoneId.of(SEOUL_TIME_ZONE)
+        )
+
+        // when
+        val result = getResetDateString(clock)
+
+        // then
+        assertEquals("2025-12-29", result)
+    }
+
+    @Test
+    fun `리셋 시간 이후면 오늘 날짜를 반환한다`() {
+        // given
+        val fixedDateTime = LocalDateTime.of(2025, 12, 30, DAILY_RESET_HOUR, 0)
+        val clock = Clock.fixed(
+            fixedDateTime.atZone(ZoneId.of(SEOUL_TIME_ZONE)).toInstant(),
+            ZoneId.of(SEOUL_TIME_ZONE)
+        )
+
+        // when
+        val result = getResetDateString(clock)
+
+        // then
+        assertEquals("2025-12-30", result)
+    }
 }

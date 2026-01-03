@@ -11,7 +11,7 @@ sealed class MatchingIntent : UiIntent {
     data object OnCheckMyProfileClick : MatchingIntent()
     data object OnEditProfileClick : MatchingIntent()
     data object OnNotificationClick : MatchingIntent()
-    data object OnRefresh : MatchingIntent()
+    data object OnPullToRefresh : MatchingIntent()
     data object OnNewMatchingCardClick: MatchingIntent()
     data class OnMatchingCardClick(val match : MatchInfo) : MatchingIntent()
 }

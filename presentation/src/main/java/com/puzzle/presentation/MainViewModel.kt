@@ -79,9 +79,15 @@ class MainViewModel @Inject constructor(
 
     private fun handleHttpError(exception: HttpResponseException) {
         when (exception.errorCode) {
-            PieceErrorCode.EXPIRED_REFRESH_TOKEN -> navigationHelper.navigate(
-                TopLevelTo(AuthGraphBaseRoute)
-            )
+            PieceErrorCode.EXPIRED_REFRESH_TOKEN -> {
+                viewModelScope.launch {
+                    userRepository.clearLastMatchingPoolEmptyDialogShownDate()
+
+                    navigationHelper.navigate(
+                        TopLevelTo(AuthGraphBaseRoute)
+                    )
+                }
+            }
 
             PieceErrorCode.PERMANENTLY_BANNED -> eventHelper.sendEvent(PieceEvent.ShowBannedDialog)
 
@@ -138,6 +144,7 @@ class MainViewModel @Inject constructor(
                 (exception is IllegalArgumentException ||
                         (exception is HttpResponseException && exception.status == HttpResponseStatus.Unauthorized)
                         ) -> {
+                    userRepository.clearLastMatchingPoolEmptyDialogShownDate()
                     navigationHelper.navigate(TopLevelTo(route = OnboardingRoute))
                     return
                 }

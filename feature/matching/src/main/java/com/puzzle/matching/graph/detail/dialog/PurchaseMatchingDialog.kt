@@ -6,6 +6,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
+import com.puzzle.analytics.LocalAnalyticsHelper
 import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceDialog
@@ -22,6 +23,7 @@ internal fun PurchaseDialog(
     onDismissRequest: () -> Unit,
     onAcceptClick: () -> Unit,
 ) {
+    val analyticsHelper = LocalAnalyticsHelper.current
     val puzzleCount = purchaseType.puzzleCount
 
     val (title, subText) = when (purchaseType) {
@@ -31,11 +33,11 @@ internal fun PurchaseDialog(
         PurchaseType.PURCHASE_NEW_MATCH -> R.string.purchase_find_new_match_title to R.string.purchase_find_new_match_subtext
     }
 
-    val screenName = when(purchaseType){
-        PurchaseType.PURCHASE_CONTACT -> "match_main_contact_dialog"
-        PurchaseType.PURCHASE_ACCEPT_MATCHING -> "match_main_accept_dialog"
-        PurchaseType.PURCHASE_CHECK_PICTURE -> "match_main_check_picture_dialog"
-        PurchaseType.PURCHASE_NEW_MATCH -> "match_main_new_match_dialog"
+    val buttonName = when(purchaseType){
+        PurchaseType.PURCHASE_CONTACT -> "contact_matching_purchase"
+        PurchaseType.PURCHASE_ACCEPT_MATCHING -> "accept_matching_purchase"
+        PurchaseType.PURCHASE_CHECK_PICTURE -> "check_picture_matching_purchase"
+        PurchaseType.PURCHASE_NEW_MATCH -> "new_matching_purchase"
     }
 
     PieceDialog(
@@ -65,20 +67,28 @@ internal fun PurchaseDialog(
                 onRightButtonClick = {
                     onDismissRequest()
                     onAcceptClick()
+
+                    analyticsHelper.trackClickEvent(
+                        screenName = "match_dialog",
+                        buttonName = buttonName,
+                    )
                 },
             )
         },
         onDismissRequest = onDismissRequest,
     )
 
-    TrackScreenViewEvent(screenName = screenName)
+
 }
 
 @Composable
 internal fun InsufficientPuzzleDialog(
+    entryRouteForLog: String,
     onDismissRequest: () -> Unit,
     onAcceptClick: () -> Unit,
 ){
+    val analyticsHelper = LocalAnalyticsHelper.current
+
     PieceDialog(
         dialogTop = {
             PieceDialogDefaultTop(
@@ -94,6 +104,11 @@ internal fun InsufficientPuzzleDialog(
                 onRightButtonClick = {
                     onDismissRequest()
                     onAcceptClick()
+
+                    analyticsHelper.trackClickEvent(
+                        screenName = entryRouteForLog,
+                        buttonName = "insufficient_puzzle_purchase",
+                    )
                 },
             )
         },
@@ -160,10 +175,9 @@ private fun PreviewNewMatchingDialog() {
 private fun PreviewInsufficientPuzzleDialog() {
     PieceTheme {
         InsufficientPuzzleDialog(
+            entryRouteForLog = "",
             onDismissRequest = {},
             onAcceptClick = {},
         )
     }
 }
-
-

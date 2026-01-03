@@ -133,33 +133,29 @@ internal fun MatchingDetailScreen(
     onShowDialog: (MatchingDetailDialogType) -> Unit,
     onAcceptMatchingClick: () -> Unit
 ) {
+    val screenName = when (state.currentPage) {
+        MatchingDetailPage.BasicInfoPage -> "match_detail_basic_profile"
+        MatchingDetailPage.ValuePickPage -> "match_detail_value_pick"
+        MatchingDetailPage.ValueTalkPage -> "match_detail_value_talk"
+    }
 
-    val analyticsHelper = LocalAnalyticsHelper.current
+    TrackScreenViewEvent(
+        key = state.currentPage,
+        screenName = screenName
+    )
 
     if (state.isShowDialog) {
         when (state.dialogType) {
             ACCEPT_MATCHING -> AcceptMatchingDialog(
                 nickname = state.profile?.nickname.orEmpty(),
                 onDismissRequest = onDismissDialogClick,
-                onAcceptClick = {
-                    onConfirmDialogClick(ACCEPT_MATCHING)
-                    analyticsHelper.trackClickEvent(
-                        screenName = "accept_matching_dialog",
-                        buttonName = "accept_matching",
-                    )
-                }
+                onAcceptClick = { onConfirmDialogClick(ACCEPT_MATCHING) }
             )
 
             REFUSE_MATCHING -> RefuseMatchingDialog(
                 nickname = state.profile?.nickname.orEmpty(),
                 onDismissRequest = onDismissDialogClick,
-                onRefuseClick = {
-                    onConfirmDialogClick(REFUSE_MATCHING)
-                    analyticsHelper.trackClickEvent(
-                        screenName = "refuse_matching_dialog",
-                        buttonName = "refuse_matching",
-                    )
-                }
+                onRefuseClick = { onConfirmDialogClick(REFUSE_MATCHING) }
             )
 
             PROFILE_IMAGE_DETAIL -> ProfileImageDialog(
@@ -171,50 +167,27 @@ internal fun MatchingDetailScreen(
                     MatchingDetailPage.ValueTalkPage -> "value_talk"
                 },
                 onDismissRequest = onDismissDialogClick,
-                onApproveClick = {
-                    onConfirmDialogClick(PROFILE_IMAGE_DETAIL)
-                    analyticsHelper.trackClickEvent(
-                        screenName = "profile_image_dialog",
-                        buttonName = "accept_matching",
-                    )
-                }
+                onApproveClick = { onConfirmDialogClick(PROFILE_IMAGE_DETAIL) }
             )
 
             PURCHASE_ACCEPT_MATCHING -> PurchaseDialog(
                 nickname = state.profile?.nickname.orEmpty(),
                 purchaseType = PurchaseType.PURCHASE_ACCEPT_MATCHING,
                 onDismissRequest = onDismissDialogClick,
-                onAcceptClick = {
-                    onConfirmDialogClick(PURCHASE_ACCEPT_MATCHING)
-                    analyticsHelper.trackClickEvent(
-                        screenName = "purchase_dialog",
-                        buttonName = "accept_matching",
-                    )
-                }
+                onAcceptClick = { onConfirmDialogClick(PURCHASE_ACCEPT_MATCHING) }
             )
 
             PURCHASE_CHECK_PICTURE -> PurchaseDialog(
                 nickname = state.profile?.nickname.orEmpty(),
                 purchaseType = PurchaseType.PURCHASE_CHECK_PICTURE,
                 onDismissRequest = onDismissDialogClick,
-                onAcceptClick = {
-                    onConfirmDialogClick(PURCHASE_CHECK_PICTURE)
-                    analyticsHelper.trackClickEvent(
-                        screenName = "purchase_dialog",
-                        buttonName = "check_picture",
-                    )
-                }
+                onAcceptClick = { onConfirmDialogClick(PURCHASE_CHECK_PICTURE) }
             )
 
             INSUFFICIENT_PUZZLE -> InsufficientPuzzleDialog(
+                entryRouteForLog = screenName,
                 onDismissRequest = onDismissDialogClick,
-                onAcceptClick = {
-                    onConfirmDialogClick(INSUFFICIENT_PUZZLE)
-                    analyticsHelper.trackClickEvent(
-                        screenName = "insufficient_puzzle_dialog",
-                        buttonName = "purchase_puzzle",
-                    )
-                }
+                onAcceptClick = { onConfirmDialogClick(INSUFFICIENT_PUZZLE) }
             )
 
             PROFILE_TIMER_COMPLETE -> TimerCompleteDialog(
@@ -291,15 +264,6 @@ internal fun MatchingDetailScreen(
             )
         }
     }
-
-    TrackScreenViewEvent(
-        key = state.currentPage,
-        screenName = when (state.currentPage) {
-            MatchingDetailPage.BasicInfoPage -> "match_detail_basic_profile"
-            MatchingDetailPage.ValuePickPage -> "match_detail_value_pick"
-            MatchingDetailPage.ValueTalkPage -> "match_detail_value_talk"
-        }
-    )
 }
 
 @Composable

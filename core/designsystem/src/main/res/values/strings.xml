@@ -86,9 +86,14 @@
     <string name="new_match_middle">새로운 인연</string>
     <string name="new_match_suffix">이 곧 도착할 거예요!</string>
     <string name="new_match_body">내 운명의 상대를 찾을지도 몰라요.\n놓치지 않도록 푸쉬 알림을 켜주세요!</string>
-    <string name="match_timer_complete_dialog_title">인연의 제한 시간이 종료되었어요</string>\
+    <string name="match_timer_complete_dialog_title">인연의 제한 시간이 종료되었어요</string>
     <string name="match_timer_complete_dialog_subtitle">만료된 프로필은 삭제되며, 홈으로 이동합니다.</string>
     <string name="match_timer_complete_dialog_button_label">홈으로</string>
+    <string name="matching_pool_empty_dialog_title">오늘은 꼭 맞는 인연이 없어요</string>
+    <string name="basic_matching_pool_empty_dialog_subtext">피스가 더 잘 맞는 인연을 찾고 있어요.</string>
+    <string name="new_matching_pool_empty_dialog_subtext">피스가 더 잘 맞는 인연을 찾고 있어요.\n사용하신 퍼즐은 돌려드렸어요.</string>
+    <string name="basic_matching_pool_empty_dialog_button_label">확인했어요</string>
+    <string name="new_matching_pool_empty_dialog_button_label">다음에 다시 시도할게요</string>
 
     <!-- match_pending -->
     <string name="match_pending_title">진중한 만남</string>

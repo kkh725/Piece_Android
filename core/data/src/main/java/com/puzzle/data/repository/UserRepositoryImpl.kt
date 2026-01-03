@@ -31,6 +31,17 @@ class UserRepositoryImpl @Inject constructor(
     override suspend fun getUserSettingInfo(): UserSetting =
         userDataSource.getSettingsInfo().toDomain()
 
+    override fun getLastMatchingPoolEmptyDialogShownDate(): Flow<String> =
+        localUserDataSource.lastMatchingPoolEmptyDialogShownDate
+
+    override suspend fun setLastMatchingPoolEmptyDialogShownDate(dateString: String) {
+        localUserDataSource.setLastMatchingPoolEmptyDialogShownDate(dateString)
+    }
+
+    override suspend fun clearLastMatchingPoolEmptyDialogShownDate() {
+        localUserDataSource.clearLastMatchingPoolEmptyDialogShownDate()
+    }
+
     override suspend fun getBlockSyncTime(): LocalDateTime =
         userDataSource.getBlockSyncTime().toDomain()
 

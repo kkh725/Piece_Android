@@ -12,6 +12,7 @@ import java.time.LocalDateTime
 
 class FakeUserRepository : UserRepository {
     private var userRole: UserRole = UserRole.PENDING
+    private var lastMatchingPoolEmptyDialogShownDate: String = ""
     private var userInfo: UserInfo? = null
 
     private var userPuzzle: UserPuzzle? = null
@@ -67,4 +68,13 @@ class FakeUserRepository : UserRepository {
 
     override suspend fun updatePushNotification(toggle: Boolean) {}
     override suspend fun updateBlockAcquaintances(toggle: Boolean) {}
+    override fun getLastMatchingPoolEmptyDialogShownDate(): Flow<String> = flowOf(lastMatchingPoolEmptyDialogShownDate)
+
+    override suspend fun setLastMatchingPoolEmptyDialogShownDate(dateString: String) {
+        this.lastMatchingPoolEmptyDialogShownDate = dateString
+    }
+
+    override suspend fun clearLastMatchingPoolEmptyDialogShownDate() {
+        this.lastMatchingPoolEmptyDialogShownDate = ""
+    }
 }

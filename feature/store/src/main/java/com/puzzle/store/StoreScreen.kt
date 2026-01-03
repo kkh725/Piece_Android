@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.common.ui.blur
 import com.puzzle.common.ui.repeatOnStarted
 import com.puzzle.store.contract.StoreIntent
@@ -97,6 +98,11 @@ private fun StoreScreen(
                 modifier = Modifier.blur(state.isShowPurchaseDialog)
             )
         }
+    )
+
+    TrackScreenViewEvent(
+        key = Unit,
+        screenName = "store_main"
     )
 }
 

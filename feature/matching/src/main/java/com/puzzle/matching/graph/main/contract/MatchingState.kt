@@ -4,11 +4,11 @@ import androidx.compose.runtime.Immutable
 import com.puzzle.common.base.UiState
 import com.puzzle.common.formatTimeToHourMinuteSecond
 import com.puzzle.domain.model.match.MatchInfo
+import com.puzzle.domain.model.match.MatchType
 import com.puzzle.domain.model.user.RejectReason
 import com.puzzle.domain.model.user.UserRole
 import com.puzzle.matching.graph.main.constant.MatchingDialogType
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.PersistentMap
 import kotlinx.collections.immutable.persistentHashMapOf
 import kotlinx.collections.immutable.persistentListOf
@@ -25,6 +25,7 @@ data class MatchingState(
     val rejectReason: RejectReason = RejectReason(reasonImage = false, reasonValues = false),
     val remainWaitingTimeInSecMap: PersistentMap<Int, Long> = persistentHashMapOf(),//<matchId, remainingTime>
     val isShowDialog : Boolean = false,
+    val isBasicMatchingPoolEmptyDialogShownToday: Boolean = true,
     val dialogType: MatchingDialogType = MatchingDialogType.InSufficient
 ) : UiState {
     val formattedRemainingTimeMap =
@@ -45,6 +46,11 @@ data class MatchingState(
 
         else -> MatchingStatus.LOADING
     }
+
+    val shouldShowSpecialModal: Boolean =
+        userRole == UserRole.USER &&
+                (matchInfoList.isEmpty() || matchInfoList.none { it.matchType == MatchType.BASIC }) &&
+                !isBasicMatchingPoolEmptyDialogShownToday
 
     enum class MatchingStatus {
         LOADING,

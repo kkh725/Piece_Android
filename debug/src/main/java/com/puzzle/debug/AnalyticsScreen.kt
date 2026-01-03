@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import com.puzzle.analytics.AnalyticsEvent
 import com.puzzle.analytics.DebugAnalyticsHelper
 import com.puzzle.analytics.LocalAnalyticsHelper
 import com.puzzle.common.ui.verticalScrollbar
@@ -82,20 +83,31 @@ private fun AnalyticsScreen(analyticsHelper: DebugAnalyticsHelper) {
                         color = PieceTheme.colors.dark3,
                     )
 
-                    Text(
-                        text = "eventType : ${event.type}",
-                        style = PieceTheme.typography.bodySSB,
-                        color = PieceTheme.colors.dark2,
-                    )
-
-                    event.properties?.let {
-                        it.forEach { property ->
+                    when (event) {
+                        is AnalyticsEvent.Track -> {
                             Text(
-                                text = "${property.key} : ${property.value}",
+                                text = "eventType : ${event.type}",
                                 style = PieceTheme.typography.bodySSB,
                                 color = PieceTheme.colors.dark2,
                             )
+
+                            event.properties?.let {
+                                it.forEach { property ->
+                                    Text(
+                                        text = "${property.key} : ${property.value}",
+                                        style = PieceTheme.typography.bodySSB,
+                                        color = PieceTheme.colors.dark2,
+                                    )
+                                }
+                            }
                         }
+
+                        is AnalyticsEvent.Revenue ->
+                            Text(
+                                text = "${event.productId} : ${event.price}",
+                                style = PieceTheme.typography.bodySSB,
+                                color = PieceTheme.colors.dark2,
+                            )
                     }
                 }
             }

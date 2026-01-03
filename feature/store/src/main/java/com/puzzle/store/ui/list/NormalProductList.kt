@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.puzzle.analytics.LocalAnalyticsHelper
 import com.puzzle.billing.model.NormalProduct
 import com.puzzle.billing.model.PieceProduct
 import com.puzzle.common.ui.clickable
@@ -19,6 +20,7 @@ internal fun NormalProductList(
     onPurchaseClick: (PieceProduct) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val analyticsHelper = LocalAnalyticsHelper.current
     val listState = rememberLazyListState()
 
     LazyColumn(
@@ -33,7 +35,14 @@ internal fun NormalProductList(
                 isOnSale = product.isOnSale,
                 originPrice = product.originPrice,
                 salePercent = product.salePercent,
-                modifier = Modifier.clickable { onPurchaseClick(product) }
+                modifier = Modifier.clickable {
+                    onPurchaseClick(product)
+
+                    analyticsHelper.trackClickEvent(
+                        screenName = "store_main",
+                        buttonName = "store_main_banner_${product.name}_${product.price}",
+                    )
+                }
             )
         }
     }

@@ -10,7 +10,7 @@ import com.puzzle.designsystem.component.PieceDialogOneButtonBottom
 import com.puzzle.designsystem.foundation.PieceTheme
 
 @Composable
-fun TimerCompleteDialog(
+internal fun TimerCompleteDialog(
     onHomeClick: () -> Unit
 ) {
     PieceDialog(
@@ -35,7 +35,7 @@ fun TimerCompleteDialog(
 
 @Preview
 @Composable
-fun PreviewTimerCompleteDialog() {
+private fun PreviewTimerCompleteDialog() {
     PieceTheme {
         TimerCompleteDialog({})
     }

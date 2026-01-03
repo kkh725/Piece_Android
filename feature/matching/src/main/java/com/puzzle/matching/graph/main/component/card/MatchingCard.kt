@@ -137,11 +137,19 @@ internal fun MatchingUserCard(
                         matchedColor = matchedColor,
                         nicknameTextColor = nicknameTextColor,
                         dividerColor = dividerColor,
-                        onClick = {
+                        onClick = onClickExpandedContent@{
                             onCardClick()
+
+                            val buttonName = when {
+                                matchInfo.matchStatus == MATCHED -> "match_matched"
+                                matchInfo.matchType == MatchType.AUTO -> "match_auto"
+                                matchInfo.matchType == MatchType.BASIC -> "match_basic"
+                                else -> return@onClickExpandedContent
+                            }
+
                             analyticsHelper.trackClickEvent(
                                 screenName = "match_main_home",
-                                buttonName = "expand_match_button",
+                                buttonName = buttonName,
                             )
                         }
                     )
@@ -152,13 +160,13 @@ internal fun MatchingUserCard(
                         matchInfo = matchInfo,
                         matchedColor = matchedColor,
                         dividerColor = dividerColor,
-                        onClick = {
-                            onCardClick()
-                            analyticsHelper.trackClickEvent(
-                                screenName = "match_main_home",
-                                buttonName = "collapsed_match_button",
-                            )
-                        }
+                        onClick = onCardClick
+
+
+
+
+
+
                     )
                 }
             }

@@ -3,7 +3,6 @@ package com.puzzle.matching.graph.main
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.match.MatchInfo
@@ -12,6 +11,8 @@ import com.puzzle.domain.model.match.MatchStatus.WAITING
 import com.puzzle.domain.model.match.MatchType
 import com.puzzle.domain.model.user.RejectReason
 import com.puzzle.domain.model.user.UserRole
+import com.puzzle.matching.graph.main.constant.MatchingDialogType
+import com.puzzle.matching.graph.main.constant.MatchingPoolEmptyType
 import com.puzzle.matching.graph.main.contract.MatchingState
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.Rule
@@ -35,6 +36,7 @@ class MatchingScreenTest {
                     onCheckMyProfileClick = {},
                     onEditProfileClick = {},
                     onNotificationClick = {},
+                    onPullToRefresh = {},
                 )
             }
         }
@@ -210,5 +212,53 @@ class MatchingScreenTest {
 
         composeTestRule.onNodeWithText("얼굴이 잘 보이는 사진으로 변경해주세요")
             .assertIsDisplayed()
+    }
+
+    @Test
+    fun 기본매칭_풀_소진_시_다이얼로그_표시된다() {
+        // given
+        val state = MatchingState(
+            isLoading = false,
+            userRole = UserRole.USER,
+            matchInfoList = persistentListOf(),
+            isShowDialog = true,
+            dialogType = MatchingDialogType.MatchingPoolEmpty(MatchingPoolEmptyType.Basic),
+            isBasicMatchingPoolEmptyDialogShownToday = false
+        )
+
+        // when
+        setMatchingScreenContent(state)
+
+        // then
+        composeTestRule.onNodeWithText("피스가 더 잘 맞는 인연을 찾고 있어요.")
+            .assertIsDisplayed()
+
+        composeTestRule.onNodeWithText("확인했어요")
+            .assertIsDisplayed()
+
+
+    }
+
+    @Test
+    fun 즉시매칭_유저_부족_시_다이얼로그_표시된다() {
+        // given
+        val state = MatchingState(
+            isLoading = false,
+            userRole = UserRole.USER,
+            matchInfoList = persistentListOf(),
+            isShowDialog = true,
+            dialogType = MatchingDialogType.MatchingPoolEmpty(MatchingPoolEmptyType.New),
+        )
+
+        // when
+        setMatchingScreenContent(state)
+
+        // then
+        composeTestRule.onNodeWithText("피스가 더 잘 맞는 인연을 찾고 있어요.\n사용하신 퍼즐은 돌려드렸어요.")
+            .assertIsDisplayed()
+
+        composeTestRule.onNodeWithText("다음에 다시 시도할게요")
+            .assertIsDisplayed()
+
     }
 }

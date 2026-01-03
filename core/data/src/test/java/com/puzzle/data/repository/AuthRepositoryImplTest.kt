@@ -67,6 +67,7 @@ class AuthRepositoryImplTest {
         assertTrue(localTokenDataSource.accessToken.first().isEmpty())
         assertTrue(localTokenDataSource.refreshToken.first().isEmpty())
         assertTrue(localUserDataSource.userRole.first().isEmpty())
+        assertTrue(localUserDataSource.lastMatchingPoolEmptyDialogShownDate.first().isEmpty())
     }
 
     @Test
@@ -81,5 +82,6 @@ class AuthRepositoryImplTest {
         assertTrue(localTokenDataSource.accessToken.first().isEmpty())
         assertTrue(localTokenDataSource.refreshToken.first().isEmpty())
         assertTrue(localUserDataSource.userRole.first().isEmpty())
+        assertTrue(localUserDataSource.lastMatchingPoolEmptyDialogShownDate.first().isEmpty())
     }
 }

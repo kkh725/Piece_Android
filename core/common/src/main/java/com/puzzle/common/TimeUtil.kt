@@ -1,5 +1,6 @@
 package com.puzzle.common
 
+import java.time.Clock
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -107,7 +108,22 @@ fun formatTimeToMinuteSecond(totalSeconds: Long): String {
     return String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds)
 }
 
+// 한국 시간 기준 22시 전이면 어제, 후면 오늘
+fun getResetDateString(
+    clock: Clock = Clock.system(ZoneId.of(SEOUL_TIME_ZONE))
+): String {
+    val now = LocalDateTime.now(clock)
+
+    val standardDate =
+        if (now.hour < DAILY_RESET_HOUR) now.minusDays(1) else now
+
+    return standardDate.format(DateTimeFormatter.ISO_LOCAL_DATE)
+}
+
+const val DAILY_RESET_HOUR = 22
+
 const val SECOND_IN_MILLIS: Long = 1000L
+
 const val HOUR_IN_SECOND = 3600
 const val MINUTE_IN_SECOND = 60
 const val SEOUL_TIME_ZONE = "Asia/Seoul"

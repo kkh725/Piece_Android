@@ -68,7 +68,9 @@ class MatchingViewModelTest {
             profileStatus = ProfileStatus.valueOf(profileStatusString)
         )
         userRepository.setUserInfo(userInfo)
-        matchingRepository.setMatchInfoResult(MockMatchInfo.default(MatchStatus.REFUSED))
+
+        // MatchInfo가 있어도 위 조건(BANNED/REJECTED)이면 getMatchInfoList까지 도달 못함
+        matchingRepository.setMatchInfoListResult(listOf(MockMatchInfo.default()))
 
         // when
         viewModel.fetchMatchInfo()
@@ -79,27 +81,52 @@ class MatchingViewModelTest {
 
     @ParameterizedTest
     @EnumSource(value = MatchStatus::class)
-    fun `ProfileStatus가 APPROVED일 경우 여러개의 매칭에 대한 타이머가 각각 실행된다`(matchStatus: MatchStatus) =
+    fun `ProfileStatus가 APPROVED일 경우 상태에 따라 타이머 실행 여부가 결정된다`(matchStatus: MatchStatus) =
         runTest(testDispatcher) {
             // given
-            val userInfo = MockUserInfo.default()
+            val userInfo = MockUserInfo.default(
+                profileStatus = ProfileStatus.APPROVED,
+                userRole = UserRole.USER
+            )
             userRepository.setUserInfo(userInfo)
-            matchingRepository.setMatchInfoListResult(
-                listOf(
-                    MockMatchInfo.default(matchId = 1,matchStatus = matchStatus, matchType = MatchType.BASIC),
-                    MockMatchInfo.default(matchId = 2,matchStatus = matchStatus, matchType = MatchType.AUTO),
-                    MockMatchInfo.default(matchId = 3,matchStatus = matchStatus, matchType = MatchType.TRIAL),
-                    MockMatchInfo.default(matchId = 4,matchStatus = matchStatus, matchType = MatchType.PREMIUM)
+
+            // 4개의 매칭 데이터를 넣음
+            val matchData = listOf(
+                MockMatchInfo.default(
+                    matchId = 1,
+                    matchStatus = matchStatus,
+                    matchType = MatchType.BASIC
+                ),
+                MockMatchInfo.default(
+                    matchId = 2,
+                    matchStatus = matchStatus,
+                    matchType = MatchType.AUTO
+                ),
+                MockMatchInfo.default(
+                    matchId = 3,
+                    matchStatus = matchStatus,
+                    matchType = MatchType.TRIAL
+                ),
+                MockMatchInfo.default(
+                    matchId = 4,
+                    matchStatus = matchStatus,
+                    matchType = MatchType.PREMIUM
                 )
             )
+            matchingRepository.setMatchInfoListResult(matchData)
 
             // when
             viewModel.fetchMatchInfo()
-
-            // then
             advanceUntilIdle()
 
-            assertTrue(timer.startTimerCallCount == 4)
+            // then
+            val expectedCount = if (matchStatus == MatchStatus.REFUSED) 0 else 4
+
+            assertEquals(
+                expectedCount,
+                timer.startTimerCallCount,
+                "MatchStatus가 ${matchStatus}일 때는 타이머가 ${expectedCount}번 실행되어야 합니다."
+            )
         }
 
 //    @Test

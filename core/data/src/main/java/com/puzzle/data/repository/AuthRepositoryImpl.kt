@@ -47,9 +47,11 @@ class AuthRepositoryImpl @Inject constructor(
     override suspend fun logout() {
         coroutineScope {
             val clearUserRoleJob = launch { localUserDataSource.clearUserRole() }
+            val clearLastMatchingPoolEmptyDialogShownDateJob = launch { localUserDataSource.clearLastMatchingPoolEmptyDialogShownDate() }
             val clearTokenJob = launch { localTokenDataSource.clearToken() }
 
             clearTokenJob.join()
+            clearLastMatchingPoolEmptyDialogShownDateJob.join()
             clearUserRoleJob.join()
         }
     }
@@ -59,9 +61,11 @@ class AuthRepositoryImpl @Inject constructor(
 
         coroutineScope {
             val clearUserRoleJob = launch { localUserDataSource.clearUserRole() }
+            val clearLastMatchingPoolEmptyDialogShownDateJob = launch { localUserDataSource.clearLastMatchingPoolEmptyDialogShownDate() }
             val clearTokenJob = launch { localTokenDataSource.clearToken() }
 
             clearTokenJob.join()
+            clearLastMatchingPoolEmptyDialogShownDateJob.join()
             clearUserRoleJob.join()
         }
     }

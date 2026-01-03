@@ -6,12 +6,12 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
-import com.puzzle.analytics.AnalyticsEvent.PropertiesKeys.ACTION_NAME
-import com.puzzle.analytics.AnalyticsEvent.PropertiesKeys.BUTTON_NAME
-import com.puzzle.analytics.AnalyticsEvent.PropertiesKeys.SCREEN_NAME
-import com.puzzle.analytics.AnalyticsEvent.Types.ACTION
-import com.puzzle.analytics.AnalyticsEvent.Types.BUTTON_CLICK
-import com.puzzle.analytics.AnalyticsEvent.Types.SCREEN_VIEW
+import com.puzzle.analytics.AnalyticsEvent.Track.PropertiesKeys.ACTION_NAME
+import com.puzzle.analytics.AnalyticsEvent.Track.PropertiesKeys.BUTTON_NAME
+import com.puzzle.analytics.AnalyticsEvent.Track.PropertiesKeys.SCREEN_NAME
+import com.puzzle.analytics.AnalyticsEvent.Track.Types.ACTION
+import com.puzzle.analytics.AnalyticsEvent.Track.Types.BUTTON_CLICK
+import com.puzzle.analytics.AnalyticsEvent.Track.Types.SCREEN_VIEW
 
 abstract class AnalyticsHelper {
     abstract fun logEvent(event: AnalyticsEvent)
@@ -30,7 +30,7 @@ abstract class AnalyticsHelper {
         properties?.let { eventProperties.putAll(it) }
 
         logEvent(
-            AnalyticsEvent(
+            AnalyticsEvent.Track(
                 type = BUTTON_CLICK,
                 properties = eventProperties
             )
@@ -50,11 +50,25 @@ abstract class AnalyticsHelper {
         properties?.let { eventProperties.putAll(it) }
 
         logEvent(
-            AnalyticsEvent(
+            AnalyticsEvent.Track(
                 type = ACTION,
                 properties = eventProperties
             )
         )
+    }
+
+    fun trackRevenueEvent(
+        productId: String,
+        price: Double,
+        quantity: Int = 1,
+    ) {
+        val revenueEvent = AnalyticsEvent.Revenue(
+            productId = productId,
+            price = price,
+            quantity = quantity,
+        )
+
+        logEvent(revenueEvent)
     }
 
     fun clearUserId() = setUserId(null)
@@ -86,7 +100,7 @@ fun TrackScreenViewEvent(
         }
 
         analyticsHelper.logEvent(
-            AnalyticsEvent(
+            AnalyticsEvent.Track(
                 type = SCREEN_VIEW,
                 properties = properties,
             ),
@@ -103,7 +117,7 @@ fun TrackNavigationDestination(navController: NavHostController) {
             val screenName = destination.getRouteName()
             if (screenName != null) {
                 analyticsHelper.logEvent(
-                    AnalyticsEvent(
+                    AnalyticsEvent.Track(
                         type = SCREEN_VIEW,
                         properties = mutableMapOf(SCREEN_NAME to screenName)
                     )

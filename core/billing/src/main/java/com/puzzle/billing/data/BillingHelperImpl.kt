@@ -13,6 +13,7 @@ import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
 import com.android.billingclient.api.queryProductDetails
+import com.puzzle.analytics.AnalyticsHelper
 import com.puzzle.billing.domain.BillingHelper
 import com.puzzle.billing.domain.PaymentRepository
 import com.puzzle.billing.model.NormalProduct
@@ -43,6 +44,7 @@ import kotlin.coroutines.resumeWithException
 
 class BillingHelperImpl @Inject constructor(
     private val paymentRepository: PaymentRepository,
+    private val analyticsHelper: AnalyticsHelper,
     @ApplicationContext context: Context,
 ) : BillingHelper {
     private val _purchaseResult = Channel<PurchaseResult>(Channel.BUFFERED)
@@ -110,6 +112,14 @@ class BillingHelperImpl @Inject constructor(
                 )
             )
         }
+
+        if (verifyResult.rewardPuzzleCount > 0){
+            analyticsHelper.trackRevenueEvent(
+                productId = productId,
+                price = verifyResult.rewardPuzzleCount.toDouble(),
+            )
+        }
+
         return verifyResult.rewardPuzzleCount
     }
 

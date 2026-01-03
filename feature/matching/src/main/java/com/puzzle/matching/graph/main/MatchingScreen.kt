@@ -22,12 +22,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.puzzle.analytics.LocalAnalyticsHelper
-import androidx.lifecycle.repeatOnLifecycle
 import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.common.event.PieceEvent.ShowSnackBar
 import com.puzzle.common.ui.SnackBarState
@@ -49,12 +47,11 @@ import com.puzzle.matching.graph.detail.dialog.InsufficientPuzzleDialog
 import com.puzzle.matching.graph.detail.dialog.PurchaseDialog
 import com.puzzle.matching.graph.main.component.card.sampleMatchInfo
 import com.puzzle.matching.graph.main.constant.MatchingDialogType
-import com.puzzle.matching.graph.main.constant.MatchingDialogType.Contact
-import com.puzzle.matching.graph.main.constant.MatchingDialogType.InSufficient
-import com.puzzle.matching.graph.main.constant.MatchingDialogType.NewMatching
+import com.puzzle.matching.graph.main.constant.MatchingDialogType.*
 import com.puzzle.matching.graph.main.contract.MatchingIntent
 import com.puzzle.matching.graph.main.contract.MatchingState
 import com.puzzle.matching.graph.main.contract.MatchingState.MatchingStatus
+import com.puzzle.matching.graph.main.dialog.MatchingPoolEmptyDialog
 import com.puzzle.matching.graph.main.page.MatchingCardsLoadingScreen
 import com.puzzle.matching.graph.main.page.MatchingPendingScreen
 import com.puzzle.matching.graph.main.page.MatchingUserScreen
@@ -120,7 +117,7 @@ internal fun MatchingRoute(
         onCheckMyProfileClick = { viewModel.onIntent(MatchingIntent.OnCheckMyProfileClick) },
         onEditProfileClick = { viewModel.onIntent(MatchingIntent.OnEditProfileClick) },
         onNotificationClick = { viewModel.onIntent(MatchingIntent.OnNotificationClick) },
-        onRefresh = { viewModel.onIntent(MatchingIntent.OnRefresh) },
+        onPullToRefresh = { viewModel.onIntent(MatchingIntent.OnPullToRefresh) },
     )
 }
 
@@ -135,44 +132,56 @@ internal fun MatchingScreen(
     onCheckMyProfileClick: () -> Unit,
     onEditProfileClick: () -> Unit,
     onNotificationClick: () -> Unit,
-    onRefresh: () -> Unit,
+    onPullToRefresh: () -> Unit,
 ) {
     val analyticsHelper = LocalAnalyticsHelper.current
+
+    val screenName = when (state.matchingStatus) {
+        MatchingStatus.LOADING -> "match_main_loading"
+        MatchingStatus.PENDING -> "match_main_no_match"
+        MatchingStatus.WAITING -> "match_main_reviewing"
+        MatchingStatus.USER -> "match_main_home"
+    }
+
+    val onNewMatchingCardClick = {
+        onNewMatchingCardClick()
+
+        val buttonName = if (state.canFreeMatch) "new_matching_free" else "new_matching_purchase"
+
+        analyticsHelper.trackClickEvent(
+            screenName = screenName,
+            buttonName = buttonName,
+        )
+    }
 
     if (state.isShowDialog) {
         when (state.dialogType) {
             is NewMatching -> PurchaseDialog(
                 purchaseType = PurchaseType.PURCHASE_NEW_MATCH,
                 onDismissRequest = onDisMissClick,
-                onAcceptClick = {
-                    onAcceptClick(NewMatching)
-                    analyticsHelper.trackClickEvent(
-                        screenName = "new_matching_dialog",
-                        buttonName = "new_matching",
-                    )
-                }
+                onAcceptClick = { onAcceptClick(NewMatching) }
             )
 
             is Contact -> PurchaseDialog(
                 nickname = state.dialogType.match.nickname,
                 purchaseType = PurchaseType.PURCHASE_CONTACT,
                 onDismissRequest = onDisMissClick,
-                onAcceptClick = {
-                    onAcceptClick(Contact(state.dialogType.match))
-                    analyticsHelper.trackClickEvent(
-                        screenName = "contact_matching_dialog",
-                        buttonName = "contact_matching",
-                    )
-                }
+                onAcceptClick = { onAcceptClick(Contact(state.dialogType.match)) }
             )
 
             InSufficient -> InsufficientPuzzleDialog(
+                entryRouteForLog = screenName,
                 onDismissRequest = onDisMissClick,
-                onAcceptClick = {
-                    onAcceptClick(InSufficient)
+                onAcceptClick = { onAcceptClick(InSufficient) }
+            )
+
+            is MatchingPoolEmpty -> MatchingPoolEmptyDialog(
+                matchingPoolEmptyType = state.dialogType.matchingPoolEmptyType,
+                onNextTryClick = {
+                    onAcceptClick(state.dialogType)
                     analyticsHelper.trackClickEvent(
-                        screenName = "insufficient_puzzle_dialog",
-                        buttonName = "purchase_puzzle",
+                        screenName = "matching_pool_empty_dialog",
+                        buttonName = "next_try",
                     )
                 }
             )
@@ -251,19 +260,14 @@ internal fun MatchingScreen(
                 remainTimeHashMap = state.formattedRemainingTimeMap,
                 onMatchingCardClick = onMatchingCardClick,
                 onNewMatchingCardClick = onNewMatchingCardClick,
-                onRefresh = onRefresh
+                onPullToRefresh = onPullToRefresh
             )
         }
     }
 
     TrackScreenViewEvent(
         key = state.matchingStatus,
-        screenName = when (state.matchingStatus) {
-            MatchingStatus.LOADING -> "match_main_loading"
-            MatchingStatus.PENDING -> "match_main_no_match"
-            MatchingStatus.WAITING -> "match_main_reviewing"
-            MatchingStatus.USER -> "match_main_home"
-        }
+        screenName = screenName
     )
 }
 
@@ -313,7 +317,7 @@ private fun PreviewMatchingUserScreen() {
             onNewMatchingCardClick = {},
             canFreeMatch = false,
             isRefreshing = false,
-            onRefresh = {}
+            onPullToRefresh = {}
         )
     }
 }

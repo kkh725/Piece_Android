@@ -8,6 +8,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.designsystem.R
+import com.puzzle.analytics.LocalAnalyticsHelper
 import com.puzzle.designsystem.component.PieceDialog
 import com.puzzle.designsystem.component.PieceDialogBottom
 import com.puzzle.designsystem.component.PieceDialogDefaultTop
@@ -19,6 +20,8 @@ internal fun AcceptMatchingDialog(
     onDismissRequest: () -> Unit,
     onAcceptClick: () -> Unit,
 ){
+    val analyticsHelper = LocalAnalyticsHelper.current
+
     PieceDialog(
         dialogTop = {
             PieceDialogDefaultTop(
@@ -36,7 +39,14 @@ internal fun AcceptMatchingDialog(
                 leftButtonText = stringResource(R.string.back),
                 rightButtonText = stringResource(R.string.accept_matching),
                 onLeftButtonClick = onDismissRequest,
-                onRightButtonClick = onAcceptClick
+                onRightButtonClick = {
+                    onAcceptClick()
+
+                    analyticsHelper.trackClickEvent(
+                        screenName = "match_dialog",
+                        buttonName = "accept_matching",
+                    )
+                }
             )
         },
         onDismissRequest = onDismissRequest,

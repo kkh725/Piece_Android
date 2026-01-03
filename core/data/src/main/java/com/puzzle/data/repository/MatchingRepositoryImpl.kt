@@ -38,7 +38,6 @@ class MatchingRepositoryImpl @Inject constructor(
 
     override suspend fun getMatchInfoList(): List<MatchInfo> =
         matchingDataSource.getMatchInfoList().map { it.toDomain() }
-            .filterNot { it.matchStatus == MatchStatus.REFUSED || it.isBlocked}
 
     override suspend fun getOpponentProfile(matchId: Int): OpponentProfile = coroutineScope {
         val valueTalksDeferred = async { matchingDataSource.getOpponentValueTalks(matchId).toDomain() }

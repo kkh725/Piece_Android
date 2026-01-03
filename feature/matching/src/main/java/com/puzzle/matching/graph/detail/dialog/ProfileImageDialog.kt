@@ -2,6 +2,7 @@ package com.puzzle.matching.graph.detail.dialog
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import com.puzzle.analytics.LocalAnalyticsHelper
 import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceImageDialog
@@ -15,11 +16,20 @@ internal fun ProfileImageDialog(
     onDismissRequest: () -> Unit,
     onApproveClick: () -> Unit,
 ) {
+    val analyticsHelper = LocalAnalyticsHelper.current
+
     PieceImageDialog(
         imageUri = imageUri,
         buttonLabel = stringResource(R.string.accept_matching),
         buttonEnabled = matchStatus != MatchStatus.RESPONDED && matchStatus != MatchStatus.MATCHED,
-        onApproveClick = onApproveClick,
+        onApproveClick = {
+            onApproveClick()
+
+            analyticsHelper.trackClickEvent(
+                screenName = "match_dialog",
+                buttonName = "profile_image",
+            )
+        },
         onDismissRequest = onDismissRequest,
     )
 

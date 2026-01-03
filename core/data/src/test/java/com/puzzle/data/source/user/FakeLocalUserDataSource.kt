@@ -9,11 +9,22 @@ class FakeLocalUserDataSource : LocalUserDataSource {
 
     override val userRole: Flow<String> get() = flowOf(currentUserRole)
 
+    private var currentLastModalShownDate = ""
+    override val lastMatchingPoolEmptyDialogShownDate: Flow<String> get() = flowOf(currentLastModalShownDate)
+
     override suspend fun setUserRole(userRole: String) {
         currentUserRole = userRole
     }
 
     override suspend fun clearUserRole() {
         currentUserRole = ""
+    }
+
+    override suspend fun setLastMatchingPoolEmptyDialogShownDate(dateString: String) {
+        currentLastModalShownDate = dateString
+    }
+
+    override suspend fun clearLastMatchingPoolEmptyDialogShownDate() {
+        currentLastModalShownDate = ""
     }
 }

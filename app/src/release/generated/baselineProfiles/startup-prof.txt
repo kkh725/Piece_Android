@@ -14763,7 +14763,7 @@ Lcom/amplitude/core/events/GroupIdentifyEvent;
 Lcom/amplitude/core/events/IdentifyEvent;
 Lcom/amplitude/core/events/IngestionMetadata;
 Lcom/amplitude/core/events/Plan;
-Lcom/amplitude/core/events/RevenueEvent;
+Lcom/amplitude/core/events/Revenue;
 Lcom/amplitude/core/platform/DestinationPlugin;
 HSPLcom/amplitude/core/platform/DestinationPlugin;-><init>()V
 HSPLcom/amplitude/core/platform/DestinationPlugin;->add(Lcom/amplitude/core/platform/Plugin;)V

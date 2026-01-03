@@ -6,4 +6,10 @@ sealed interface MatchingDialogType {
     data object NewMatching : MatchingDialogType
     data class Contact(val match : MatchInfo) : MatchingDialogType
     data object InSufficient : MatchingDialogType
+    data class MatchingPoolEmpty(val matchingPoolEmptyType: MatchingPoolEmptyType) : MatchingDialogType
+}
+
+sealed class MatchingPoolEmptyType {
+    object Basic : MatchingPoolEmptyType()
+    object New : MatchingPoolEmptyType()
 }

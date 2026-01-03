@@ -36,11 +36,11 @@ internal fun MatchingUserScreen(
     remainTimeHashMap: ImmutableMap<Int, String>,
     onMatchingCardClick: (MatchInfo) -> Unit,
     onNewMatchingCardClick: () -> Unit,
-    onRefresh: () -> Unit
+    onPullToRefresh: () -> Unit
 ) {
     PiecePullRefreshBox(
         isRefreshing = isRefreshing,
-        onRefresh = onRefresh,
+        onRefresh = onPullToRefresh,
         modifier = Modifier.semantics { contentDescription = "MatchingUserScreen" }
     ) {
         LazyColumn(
@@ -85,7 +85,7 @@ private fun PreviewMatchingUserScreen() {
             onNewMatchingCardClick = {},
             canFreeMatch = true,
             isRefreshing = true,
-            onRefresh = {}
+            onPullToRefresh = {}
         )
     }
 }
