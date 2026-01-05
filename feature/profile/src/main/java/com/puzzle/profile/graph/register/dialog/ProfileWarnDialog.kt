@@ -2,6 +2,7 @@ package com.puzzle.profile.graph.register.dialog
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceDialog
@@ -11,10 +12,10 @@ import com.puzzle.designsystem.component.PieceDialogIconTop
 @Composable
 internal fun ProfileWarningDialog(
     onBackClick: () -> Unit,
-    onDismiss: () -> Unit,
+    onContinueClick: () -> Unit,
 ) {
     PieceDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = onBackClick,
         dialogTop = {
             PieceDialogIconTop(
                 iconId = R.drawable.ic_notice,
@@ -26,14 +27,17 @@ internal fun ProfileWarningDialog(
             PieceDialogBottom(
                 leftButtonText = stringResource(R.string.back),
                 rightButtonText = stringResource(R.string.profile_continue),
-                onLeftButtonClick = {
-                    onDismiss()
-                    onBackClick()
-                },
-                onRightButtonClick = onDismiss,
+                onLeftButtonClick = onBackClick,
+                onRightButtonClick = onContinueClick,
             )
         },
     )
 
     TrackScreenViewEvent(screenName = "basic_info_exit_popup")
+}
+
+@Preview
+@Composable
+private fun PreviewProfileWarningDialog() {
+    ProfileWarningDialog({}, {})
 }

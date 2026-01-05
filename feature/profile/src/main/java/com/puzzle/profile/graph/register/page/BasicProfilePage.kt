@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -99,6 +100,7 @@ internal fun BasicProfilePage(
             .padding(horizontal = 20.dp)
             .verticalScroll(scrollState)
             .addFocusCleaner(focusManager)
+            .imePadding()
     ) {
         Text(
             text = stringResource(R.string.basic_profile_page_header),
@@ -868,8 +870,8 @@ private fun PhotoContent(
                 painter = if (isSaveFailed) {
                     painterResource(R.drawable.ic_photo_error)
                 } else {
-                    if (profileImageUri != null) painterResource(R.drawable.ic_plus_circle)
-                    else painterResource(R.drawable.ic_edit)
+                    if (profileImageUri != null) painterResource(R.drawable.ic_edit)
+                    else painterResource(R.drawable.ic_plus_circle)
                 },
                 contentDescription = null,
                 modifier = Modifier.align(Alignment.BottomEnd)

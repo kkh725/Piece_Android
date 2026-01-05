@@ -12,6 +12,7 @@ data class VerificationState(
     val authCodeStatus: AuthCodeStatus = AuthCodeStatus.INIT,
     val remainingTimeInSec: Long = Timer.DEFAULT_DURATION_IN_SEC,
     val duplicateOAuthProvider: OAuthProvider? = null,
+    val authCodeTrigger: Long? = null
 ) : UiState {
     val formattedRemainingTimeInSec: String = formatTimeToMinuteSecond(remainingTimeInSec)
 

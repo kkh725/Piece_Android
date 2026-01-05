@@ -56,6 +56,7 @@ class VerificationViewModel @Inject constructor(
                         isValidPhoneNumber = true,
                         isAuthCodeRequested = true,
                         authCodeStatus = VerificationState.AuthCodeStatus.INIT,
+                        authCodeTrigger = System.currentTimeMillis()
                     )
                 }
 

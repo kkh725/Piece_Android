@@ -4,11 +4,15 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -79,7 +83,7 @@ internal fun ValueTalkPage(
             isContentEdited = updatedValueTalks != valueTalks
             onValueTalkContentChange(updatedValueTalks)
         },
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize()
     )
 }
 
@@ -91,9 +95,12 @@ private fun ValueTalkCards(
 ) {
     val listState = rememberLazyListState()
 
+    val imeBottom = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
+
     LazyColumn(
         state = listState,
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier,
+        contentPadding = PaddingValues(bottom = imeBottom)
     ) {
         item {
             Text(

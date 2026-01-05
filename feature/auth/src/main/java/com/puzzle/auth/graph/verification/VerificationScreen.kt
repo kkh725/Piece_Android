@@ -4,17 +4,22 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,6 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
@@ -98,15 +104,25 @@ private fun VerificationScreen(
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
+    val scrollState = rememberScrollState()
 
-    LaunchedEffect(state.isAuthCodeRequested) {
-        if (state.isAuthCodeRequested) {
+    val density = LocalDensity.current
+    val imeBottom = WindowInsets.ime.getBottom(density)
+
+    var phoneNumber by rememberSaveable { mutableStateOf("") }
+    var authCode by rememberSaveable { mutableStateOf("") }
+
+    LaunchedEffect(state.authCodeTrigger) {
+        if (state.authCodeTrigger != null) {
             focusManager.moveFocus(FocusDirection.Down)
         }
     }
 
-    var phoneNumber by rememberSaveable { mutableStateOf("") }
-    var authCode by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(imeBottom, state.isAuthCodeRequested) {
+        if (imeBottom > 0 && state.isAuthCodeRequested) {
+            scrollState.animateScrollTo(scrollState.maxValue)
+        }
+    }
 
     if (state.duplicateOAuthProvider != null) {
         AlreadyRegisteredPhoneDialog(
@@ -115,61 +131,69 @@ private fun VerificationScreen(
         )
     }
 
-    Column(
+    Box(
         modifier = modifier
             .fillMaxSize()
-            .addFocusCleaner(focusManager)
             .background(PieceTheme.colors.white)
-            .padding(horizontal = 20.dp),
+            .addFocusCleaner(focusManager)
     ) {
-        PieceSubCloseTopBar(
-            title = "",
-            contentColor = PieceTheme.colors.black,
-            onCloseClick = onBackClick,
-            closeButtonEnabled = false,
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        VerificationHeader(modifier = Modifier.padding(top = 20.dp))
-
-        PhoneNumberBody(
-            phoneNumber = phoneNumber,
-            isValidPhoneNumber = state.isValidPhoneNumber,
-            isAuthCodeRequested = state.isAuthCodeRequested,
-            isAuthCodeVerified = state.authCodeStatus == AuthCodeStatus.VERIFIED,
-            onPhoneNumberChanged = { phoneNumber = it },
-            onRequestAuthCodeClick = onRequestAuthCodeClick,
-            onClearClick = { phoneNumber = "" },
-            modifier = Modifier.padding(top = 68.dp)
-        )
-
-        if (state.isAuthCodeRequested) {
-            AuthCodeBody(
-                authCode = authCode,
-                remainingTimeInSec = state.formattedRemainingTimeInSec,
-                authCodeStatus = state.authCodeStatus,
-                isAuthCodeVerified = state.authCodeStatus == AuthCodeStatus.VERIFIED,
-                onAuthCodeChanged = { authCode = it },
-                onVerifyClick = {
-                    keyboardController?.hide()
-                    onVerifyClick(phoneNumber, authCode)
-                },
-                modifier = Modifier.padding(top = 32.dp)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(scrollState)
+                .padding(horizontal = 20.dp)
+                .imePadding()
+        ) {
+            PieceSubCloseTopBar(
+                title = "",
+                contentColor = PieceTheme.colors.black,
+                onCloseClick = onBackClick,
+                closeButtonEnabled = false,
+                modifier = Modifier.fillMaxWidth(),
             )
-        }
 
-        Spacer(modifier = Modifier.weight(1f))
+            VerificationHeader(modifier = Modifier.padding(top = 20.dp))
+
+            PhoneNumberBody(
+                phoneNumber = phoneNumber,
+                isValidPhoneNumber = state.isValidPhoneNumber,
+                isAuthCodeRequested = state.isAuthCodeRequested,
+                isAuthCodeVerified = state.authCodeStatus == AuthCodeStatus.VERIFIED,
+                onPhoneNumberChanged = { phoneNumber = it },
+                onRequestAuthCodeClick = onRequestAuthCodeClick,
+                onClearClick = { phoneNumber = "" },
+                modifier = Modifier.padding(top = 68.dp)
+            )
+
+            if (state.isAuthCodeRequested) {
+                AuthCodeBody(
+                    authCode = authCode,
+                    remainingTimeInSec = state.formattedRemainingTimeInSec,
+                    authCodeStatus = state.authCodeStatus,
+                    isAuthCodeVerified = state.authCodeStatus == AuthCodeStatus.VERIFIED,
+                    onAuthCodeChanged = { authCode = it },
+                    onVerifyClick = {
+                        keyboardController?.hide()
+                        onVerifyClick(phoneNumber, authCode)
+                    },
+                    modifier = Modifier.padding(top = 32.dp)
+                )
+            }
+        }
 
         PieceSolidButton(
             label = stringResource(R.string.next),
             onClick = onNextClick,
             enabled = state.authCodeStatus == AuthCodeStatus.VERIFIED,
             modifier = Modifier
+                .align(Alignment.BottomCenter)
                 .fillMaxWidth()
+                .padding(horizontal = 20.dp)
                 .padding(bottom = 10.dp),
         )
     }
 }
+
 
 @Composable
 private fun VerificationHeader(
@@ -279,6 +303,7 @@ private fun AuthCodeBody(
                 label = stringResource(R.string.confirm),
                 onClick = onVerifyClick,
                 enabled = isVerifyButtonEnabled,
+                contentPadding = PaddingValues(vertical = 14.dp, horizontal = 12.dp),
                 modifier = Modifier.padding(start = 8.dp)
             )
         }
@@ -351,6 +376,7 @@ private fun PhoneNumberBody(
                 label = requestButtonLabel,
                 onClick = { onRequestAuthCodeClick(phoneNumber) },
                 enabled = phoneNumber.length == 11 && !isAuthCodeVerified,
+                contentPadding = PaddingValues(vertical = 14.dp, horizontal = 12.dp),
                 modifier = Modifier.padding(start = 8.dp)
             )
         }
@@ -374,7 +400,7 @@ private fun PhoneNumberBody(
 
 @Preview
 @Composable
-fun PreviewVerificationScreen() {
+private fun PreviewVerificationScreen() {
     PieceTheme {
         VerificationScreen(
             state = VerificationState(

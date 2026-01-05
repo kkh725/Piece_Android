@@ -175,15 +175,17 @@ private fun RegisterProfileScreen(
 
     if (state.currentPage == RegisterProfileState.Page.BASIC_PROFILE) {
         BackHandler { showDialog = true }
+    } else {
+        BackHandler { onBackClick() }
     }
 
     if (showDialog) {
         ProfileWarningDialog(
-            onBackClick = { showDialog = false },
-            onDismiss = {
+            onBackClick = {
                 showDialog = false
                 onBackClick()
             },
+            onContinueClick = { showDialog = false },
         )
     }
 
@@ -192,7 +194,6 @@ private fun RegisterProfileScreen(
             .fillMaxSize()
             .addFocusCleaner(focusManager)
             .blur(isBlur = showDialog)
-            .imePadding(),
     ) {
         Box(modifier = Modifier.height(60.dp)) {
             PieceSubBackTopBar(

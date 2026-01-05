@@ -46,6 +46,7 @@ fun PieceSolidButton(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(vertical = 14.dp),
     enabled: Boolean = true,
 ) {
     Button(
@@ -58,7 +59,7 @@ fun PieceSolidButton(
             disabledContainerColor = PieceTheme.colors.light1,
             disabledContentColor = PieceTheme.colors.white,
         ),
-        contentPadding = PaddingValues(vertical = 14.dp),
+        contentPadding = contentPadding,
         modifier = modifier
             .height(52.dp)
             .widthIn(min = 100.dp),
@@ -75,6 +76,7 @@ fun PieceOutlinedButton(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(vertical = 14.dp),
     enabled: Boolean = true,
     shape: Shape = RoundedCornerShape(8.dp),
 ) {
@@ -89,7 +91,7 @@ fun PieceOutlinedButton(
             disabledContainerColor = PieceTheme.colors.light1,
             disabledContentColor = PieceTheme.colors.primaryDefault,
         ),
-        contentPadding = PaddingValues(vertical = 14.dp),
+        contentPadding = contentPadding,
         modifier = modifier
             .heightIn(min = 52.dp)
             .widthIn(min = 100.dp),
@@ -339,7 +341,7 @@ fun PieceTopShadowFab(
 
 @Preview
 @Composable
-fun PreviewPieceSolidButton() {
+private fun PreviewPieceSolidButton() {
     PieceTheme {
         PieceSolidButton(
             label = "Label",
@@ -353,7 +355,7 @@ fun PreviewPieceSolidButton() {
 
 @Preview
 @Composable
-fun PreviewPieceOutlinedButton() {
+private fun PreviewPieceOutlinedButton() {
     PieceTheme {
         PieceOutlinedButton(
             label = "Label",
@@ -367,7 +369,7 @@ fun PreviewPieceOutlinedButton() {
 
 @Preview
 @Composable
-fun PreviewPieceSubButton() {
+private fun PreviewPieceSubButton() {
     PieceTheme {
         PieceSubButton(
             label = "Label",
@@ -381,7 +383,7 @@ fun PreviewPieceSubButton() {
 
 @Preview
 @Composable
-fun PreviewPieceDisabledButton() {
+private fun PreviewPieceDisabledButton() {
     PieceTheme {
         PieceSolidButton(
             label = "Label",
@@ -396,7 +398,7 @@ fun PreviewPieceDisabledButton() {
 
 @Preview
 @Composable
-fun PreviewPieceIconButton() {
+private fun PreviewPieceIconButton() {
     PieceTheme {
         PieceIconButton(
             label = "Label",
@@ -411,7 +413,7 @@ fun PreviewPieceIconButton() {
 
 @Preview
 @Composable
-fun PreviewPieceRoundingSolidButton() {
+private fun PreviewPieceRoundingSolidButton() {
     PieceTheme {
         PieceRoundingSolidButton(
             label = "Label",
@@ -425,7 +427,7 @@ fun PreviewPieceRoundingSolidButton() {
 
 @Preview
 @Composable
-fun PreviewPieceRoundingOutlinedButton() {
+private fun PreviewPieceRoundingOutlinedButton() {
     PieceTheme {
         PieceRoundingOutlinedButton(
             label = "Label",
@@ -439,7 +441,7 @@ fun PreviewPieceRoundingOutlinedButton() {
 
 @Preview
 @Composable
-fun PreviewPieceLoginButton() {
+private fun PreviewPieceLoginButton() {
     PieceTheme {
         PieceLoginButton(
             label = "Label",

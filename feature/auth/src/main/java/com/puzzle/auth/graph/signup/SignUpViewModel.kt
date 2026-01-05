@@ -1,5 +1,6 @@
 package com.puzzle.auth.graph.signup
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.puzzle.auth.graph.signup.contract.SignUpIntent
 import com.puzzle.auth.graph.signup.contract.SignUpState
@@ -25,8 +26,17 @@ class SignUpViewModel @Inject constructor(
     private val blockPhoneNumbersUseCase: BlockPhoneNumbersUseCase,
     private val navigationHelper: NavigationHelper,
     private val errorHelper: ErrorHelper,
+    private val savedStateHandle: SavedStateHandle,
     internal val eventHelper: EventHelper,
-) : BaseViewModel<SignUpState, SignUpIntent>(SignUpState()) {
+) : BaseViewModel<SignUpState, SignUpIntent>(
+    SignUpState(
+        currentPage = savedStateHandle.get<SignUpState.SignUpPage>(KEY_CURRENT_PAGE)
+            ?: SignUpState.SignUpPage.TermPage
+    )
+) {
+    companion object {
+        private const val KEY_CURRENT_PAGE = "current_page"
+    }
 
     init {
         fetchTerms()
@@ -51,6 +61,11 @@ class SignUpViewModel @Inject constructor(
         }
     }
 
+    private fun updatePage(newPage: SignUpState.SignUpPage) {
+        savedStateHandle[KEY_CURRENT_PAGE] = newPage
+        setState { copy(currentPage = newPage) }
+    }
+
     private fun fetchTerms() = viewModelScope.launch {
         suspendRunCatching {
             termsRepository.getTerms()
@@ -67,15 +82,17 @@ class SignUpViewModel @Inject constructor(
         copy(termsCheckedInfo = updatedTermsCheckedInfo)
     }
 
-    private fun agreeTerm(termId: Int) = setState {
-        val updatedTermsCheckedInfo = termsCheckedInfo.toMutableMap()
-            .apply { this[termId] = true }
-            .toMap()
-
-        copy(
-            termsCheckedInfo = updatedTermsCheckedInfo,
-            currentPage = SignUpState.SignUpPage.TermPage,
-        )
+    private fun agreeTerm(termId: Int) {
+        savedStateHandle[KEY_CURRENT_PAGE] = SignUpState.SignUpPage.TermPage
+        setState {
+            val updatedTermsCheckedInfo = termsCheckedInfo.toMutableMap()
+                .apply { this[termId] = true }
+                .toMap()
+            copy(
+                termsCheckedInfo = updatedTermsCheckedInfo,
+                currentPage = SignUpState.SignUpPage.TermPage
+            )
+        }
     }
 
     private fun checkAllTerms() = setState {
@@ -88,8 +105,8 @@ class SignUpViewModel @Inject constructor(
         copy(termsCheckedInfo = updatedTermsCheckedInfo)
     }
 
-    private fun onTermDetailClick() = setState {
-        copy(currentPage = SignUpState.SignUpPage.TermDetailPage)
+    private fun onTermDetailClick() {
+        updatePage(SignUpState.SignUpPage.TermDetailPage)
     }
 
     private fun onBackClick() {
@@ -98,32 +115,28 @@ class SignUpViewModel @Inject constructor(
             return
         }
 
-        SignUpState.SignUpPage.getPreviousPage(currentState.currentPage)?.let {
-            setState { copy(currentPage = it) }
+        SignUpState.SignUpPage.getPreviousPage(currentState.currentPage)?.let { prevPage ->
+            updatePage(prevPage)
         }
     }
 
     private fun onNextClick() {
-        if (currentState.currentPage == SignUpState.SignUpPage.TermPage) {
-            viewModelScope.launch {
-                val agreeTermsIds = currentState.termsCheckedInfo.filter { it.value }
-                    .map { it.key }
-                    .toList()
+        val currentPage = currentState.currentPage
+        val nextPage = SignUpState.SignUpPage.getNextPage(currentPage)
 
+        if (currentPage == SignUpState.SignUpPage.TermPage) {
+            viewModelScope.launch {
+                val agreeTermsIds = currentState.termsCheckedInfo.filter { it.value }.map { it.key }
                 suspendRunCatching {
                     termsRepository.agreeTerms(agreeTermsIds)
                 }.onSuccess {
-                    SignUpState.SignUpPage.getNextPage(currentState.currentPage)?.let {
-                        setState { copy(currentPage = it) }
-                    }
+                    nextPage?.let { updatePage(it) }
                 }.onFailure {
                     errorHelper.sendError(it)
                 }
             }
         } else {
-            SignUpState.SignUpPage.getNextPage(currentState.currentPage)?.let {
-                setState { copy(currentPage = it) }
-            }
+            nextPage?.let { updatePage(it) }
         }
     }
 

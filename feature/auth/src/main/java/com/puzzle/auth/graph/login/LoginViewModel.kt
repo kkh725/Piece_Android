@@ -47,9 +47,16 @@ class LoginViewModel @Inject constructor(
             is LoginIntent.LoginOAuth -> {
                 setState { copy(isLoading = true) }
 
+                // Android 앱에선 KAKAO, GOOGLE만 지원
                 when (intent.oAuthProvider) {
                     OAuthProvider.KAKAO -> _sideEffects.send(LoginSideEffect.LoginKakao)
                     OAuthProvider.GOOGLE -> _sideEffects.send(LoginSideEffect.LoginGoogle)
+                    else -> {
+                        setState { copy(isLoading = false) }
+                        errorHelper.sendError(
+                            IllegalArgumentException("Unsupported OAuth provider: ${intent.oAuthProvider}")
+                        )
+                    }
                 }
             }
         }

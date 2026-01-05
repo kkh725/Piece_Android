@@ -139,6 +139,7 @@
     <string name="verification_invalid_phone_number">번호가 정확한 지 확인해 주세요.</string>
     <string name="already_registered_subtext">가입하신 수단으로 다시 로그인해 주세요.</string>
     <string name="already_registered_title">%s 계정으로 가입되어 있어요</string>
+    <string name="already_registered_unknown_title">이미 가입된 계정이 있어요</string>
 
     <!--Matching Detail-->
     <string name="basicinfo_title" />
