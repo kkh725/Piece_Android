@@ -138,8 +138,8 @@ internal fun MatchingScreen(
 
     val screenName = when (state.matchingStatus) {
         MatchingStatus.LOADING -> "match_main_loading"
-        MatchingStatus.PENDING -> "match_main_no_match"
-        MatchingStatus.WAITING -> "match_main_reviewing"
+        MatchingStatus.PENDING -> "match_main_reviewing"
+        MatchingStatus.WAITING -> "match_main_no_match"
         MatchingStatus.USER -> "match_main_home"
     }
 

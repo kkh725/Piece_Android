@@ -27,7 +27,7 @@ data class GetMyProfileBasicResponse(
         description = description ?: UNKNOWN_STRING,
         nickname = nickname ?: UNKNOWN_STRING,
         age = age ?: UNKNOWN_INT,
-        birthdate = birthdate?.takeLast(2) ?: UNKNOWN_STRING,
+        birthdate = birthdate ?: UNKNOWN_STRING,
         height = height ?: UNKNOWN_INT,
         weight = weight ?: UNKNOWN_INT,
         location = location ?: UNKNOWN_STRING,

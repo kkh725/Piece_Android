@@ -113,7 +113,7 @@ class BillingHelperImpl @Inject constructor(
             )
         }
 
-        if (verifyResult.rewardPuzzleCount > 0){
+        if (verifyResult.rewardPuzzleCount > 0) {
             analyticsHelper.trackRevenueEvent(
                 productId = productId,
                 price = verifyResult.rewardPuzzleCount.toDouble(),
@@ -144,7 +144,7 @@ class BillingHelperImpl @Inject constructor(
 
     override suspend fun getAvailableProducts(): CashProduct = paymentRepository.getAvailableProduct()
 
-    override suspend fun processAvailableProducts(cashProducts: CashProduct): ImmutableList<PieceProduct> {
+    override suspend fun processAvailableProducts(cashProducts: CashProduct): List<PieceProduct> {
         connectGooglePlayIfNeeded()
 
         val productList = cashProducts.products.map {
@@ -170,7 +170,7 @@ class BillingHelperImpl @Inject constructor(
                     serverProduct = it
                 )
             }
-        }.toImmutableList()
+        }
     }
 
     override suspend fun purchaseProduct(activity: Activity, purchaseProduct: PieceProduct, userId: String) {
@@ -262,6 +262,7 @@ class BillingHelperImpl @Inject constructor(
         return when (serverProduct) {
             is Product.BasicCashProduct -> {
                 NormalProduct(
+                    id = serverProduct.uuid,
                     detail = productDetail,
                     name = productDetail.name,
                     description = productDetail.description,
@@ -273,8 +274,10 @@ class BillingHelperImpl @Inject constructor(
                     salePercent = serverProduct.discountRate.toInt()
                 )
             }
+
             is Product.PromotionProduct -> {
                 PromotionProduct(
+                    id = serverProduct.uuid,
                     detail = productDetail,
                     price = offer.formattedPrice,
                     imageUrl = serverProduct.imageUrl

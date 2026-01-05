@@ -40,7 +40,7 @@ internal fun NormalProductList(
 
                     analyticsHelper.trackClickEvent(
                         screenName = "store_main",
-                        buttonName = "store_main_banner_${product.name}_${product.price}",
+                        buttonName = product.id,
                     )
                 }
             )

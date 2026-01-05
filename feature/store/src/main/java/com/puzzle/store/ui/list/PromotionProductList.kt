@@ -39,7 +39,7 @@ internal fun PromotionProductList(
 
                         analyticsHelper.trackClickEvent(
                             screenName = "store_main",
-                            buttonName = "store_main_banner",
+                            buttonName = product.id,
                         )
                     }
             )

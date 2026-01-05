@@ -127,7 +127,7 @@ class MatchingViewModel @Inject constructor(
                     return@launch
                 }
 
-                else -> Unit
+                else -> setState { copy(isLoading = false) }
             }
 
             launch {
@@ -225,8 +225,6 @@ class MatchingViewModel @Inject constructor(
 
     private fun processMatchInfo(matchInfo: MatchInfo) {
         when (matchInfo.matchStatus) {
-            MatchStatus.BEFORE_OPEN -> checkMatchingPiece(matchInfo.matchId)
-
             MatchStatus.MATCHED -> {
                 when (matchInfo.matchType) {
                     MatchType.BASIC ->
@@ -266,7 +264,8 @@ class MatchingViewModel @Inject constructor(
                 )
             )
         }
-        checkMatchingPiece(matchId)
+        navigationHelper.navigate(To(MatchingDetailRoute(matchId)))
+        openedMatchId = matchId
     }.onFailure { throwable ->
         if (throwable is HttpResponseException && throwable.errorCode == PieceErrorCode.NOT_ENOUGH_USER_FOR_INSTANT_MATCH) {
             val dialogType = if (isFree) {
@@ -301,15 +300,6 @@ class MatchingViewModel @Inject constructor(
 
         navigationHelper.navigate(To(ContactRoute(matchId)))
     }.onFailure { handleMatchingError(it, matchId) }
-
-    private fun checkMatchingPiece(matchId: Int) = viewModelScope.launch(dispatcher) {
-        suspendRunCatching {
-            matchingRepository.checkMatchingPiece(matchId)
-        }.onSuccess {
-            navigationHelper.navigate(To(MatchingDetailRoute(matchId)))
-            openedMatchId = matchId
-        }.onFailure { handleMatchingError(it) }
-    }
 
     private fun startTimer(matchInfo: MatchInfo) {
         timerJobMap[matchInfo.matchId]?.cancel()

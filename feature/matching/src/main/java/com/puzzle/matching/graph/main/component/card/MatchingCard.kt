@@ -113,7 +113,24 @@ internal fun MatchingUserCard(
     ) {
         MatchingCardBackground(
             matchStatus = matchInfo.matchStatus,
-            matchType = matchInfo.matchType
+            matchType = matchInfo.matchType,
+            onClick = onCardClick@{
+                onCardClick()
+
+                if (!matchInfo.isExpanded) return@onCardClick
+
+                val buttonName = when {
+                    matchInfo.matchStatus == MATCHED -> "match_matched"
+                    matchInfo.matchType == MatchType.AUTO -> "match_auto"
+                    matchInfo.matchType == MatchType.BASIC -> "match_basic"
+                    else -> return@onCardClick
+                }
+
+                analyticsHelper.trackClickEvent(
+                    screenName = "match_main_home",
+                    buttonName = buttonName,
+                )
+            }
         ) {
             Column(
                 modifier = Modifier.padding(
@@ -137,21 +154,6 @@ internal fun MatchingUserCard(
                         matchedColor = matchedColor,
                         nicknameTextColor = nicknameTextColor,
                         dividerColor = dividerColor,
-                        onClick = onClickExpandedContent@{
-                            onCardClick()
-
-                            val buttonName = when {
-                                matchInfo.matchStatus == MATCHED -> "match_matched"
-                                matchInfo.matchType == MatchType.AUTO -> "match_auto"
-                                matchInfo.matchType == MatchType.BASIC -> "match_basic"
-                                else -> return@onClickExpandedContent
-                            }
-
-                            analyticsHelper.trackClickEvent(
-                                screenName = "match_main_home",
-                                buttonName = buttonName,
-                            )
-                        }
                     )
 
                     Spacer(Modifier.height(60.dp))
@@ -160,13 +162,6 @@ internal fun MatchingUserCard(
                         matchInfo = matchInfo,
                         matchedColor = matchedColor,
                         dividerColor = dividerColor,
-                        onClick = onCardClick
-
-
-
-
-
-
                     )
                 }
             }
@@ -180,12 +175,10 @@ private fun ExpandedContent(
     matchedColor: Color,
     nicknameTextColor: Color,
     dividerColor: Color,
-    onClick: () -> Unit
 ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
     ) {
         Text(
             text = matchInfo.description,
@@ -232,12 +225,10 @@ private fun CollapsedContent(
     matchInfo: MatchInfo,
     matchedColor: Color,
     dividerColor: Color,
-    onClick: () -> Unit
 ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
     ) {
         UserInfoRow(
             birthYear = matchInfo.birthYear,
@@ -370,6 +361,7 @@ private fun UserInfoRow(
 private fun MatchingCardBackground(
     matchStatus: MatchStatus,
     matchType: MatchType,
+    onClick: () -> Unit,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val isMatched = matchStatus == MATCHED
@@ -384,6 +376,7 @@ private fun MatchingCardBackground(
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(backgroundColor)
+            .clickable(onClick = onClick)
     ) {
         if (isMatched) {
             Image(

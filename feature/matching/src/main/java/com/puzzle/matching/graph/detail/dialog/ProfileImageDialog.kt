@@ -27,7 +27,7 @@ internal fun ProfileImageDialog(
 
             analyticsHelper.trackClickEvent(
                 screenName = "match_dialog",
-                buttonName = "profile_image",
+                buttonName = "accept_matching",
             )
         },
         onDismissRequest = onDismissRequest,

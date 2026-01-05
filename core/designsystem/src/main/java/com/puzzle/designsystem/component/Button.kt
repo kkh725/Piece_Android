@@ -264,7 +264,7 @@ fun PieceRoundingOutlinedButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(46.dp),
         border = BorderStroke(width = 1.dp, color = PieceTheme.colors.primaryDefault),
         colors = ButtonDefaults.buttonColors(
             containerColor = PieceTheme.colors.white,

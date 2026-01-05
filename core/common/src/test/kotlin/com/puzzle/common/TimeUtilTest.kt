@@ -189,4 +189,16 @@ class TimeUtilTest {
         // then
         assertEquals("2025-12-30", result)
     }
+
+    @Test
+    fun `yyyy-mm-dd 형식이면 연도 두 자리를 반환한다`() {
+        // given
+        val birth = "1998-03-21"
+
+        // when
+        val result = birth.toBirthYear()
+
+        // then
+        assertEquals("98", result)
+    }
 }

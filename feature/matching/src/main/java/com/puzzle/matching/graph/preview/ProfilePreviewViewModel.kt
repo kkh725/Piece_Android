@@ -2,6 +2,7 @@ package com.puzzle.matching.graph.preview
 
 import androidx.lifecycle.viewModelScope
 import com.puzzle.common.base.BaseViewModel
+import com.puzzle.common.toBirthYear
 import com.puzzle.common.suspendRunCatching
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.ProfileRepository
@@ -29,7 +30,7 @@ class ProfilePreviewViewModel @Inject constructor(
         val profileBasicJob = launch {
             suspendRunCatching {
                 profileRepository.loadMyProfileBasic()
-            }.onSuccess { setState { copy(myProfileBasic = it) }
+            }.onSuccess { setState { copy(myProfileBasic = it.copy(birthdate = it.birthdate.toBirthYear())) }
             }.onFailure { errorHelper.sendError(it) }
         }
         val valueTalksJob = launch {

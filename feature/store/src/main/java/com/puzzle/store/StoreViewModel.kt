@@ -115,8 +115,7 @@ class StoreViewModel @Inject constructor(
             val availableProducts = billingHelper.getAvailableProducts()
             billingHelper.processAvailableProducts(availableProducts)
         }.onSuccess { products ->
-            val promotionProductList =
-                products.filterIsInstance<PromotionProduct>().toImmutableList()
+            val promotionProductList = products.filterIsInstance<PromotionProduct>().toImmutableList()
             val normalProductList = products.filterIsInstance<NormalProduct>().toImmutableList()
 
             setState {
@@ -147,5 +146,4 @@ class StoreViewModel @Inject constructor(
             errorHelper.sendError(it)
         }
     }
-
 }

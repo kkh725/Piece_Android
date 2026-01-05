@@ -32,6 +32,7 @@ fun String.toBirthDate(): String {
     )
 }
 
+/** yyyyMMdd 포맷인지 확인.*/
 fun String.isValidBirthDateFormat(): Boolean {
     return try {
         val formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
@@ -41,6 +42,12 @@ fun String.isValidBirthDateFormat(): Boolean {
         false
     }
 }
+
+/** yyyy-mm-dd -> yy 년생 ex) 1998 -> 98 */
+fun String.toBirthYear(): String =
+    takeIf { length >= 4 }
+        ?.take(4)
+        ?.takeLast(2) ?: "00"
 
 /**
  * LocalDateTime을 "YYYY년 MM월 DD일 HH:mm" 형식의 문자열로 변환합니다.

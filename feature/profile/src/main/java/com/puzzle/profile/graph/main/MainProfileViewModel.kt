@@ -2,6 +2,7 @@ package com.puzzle.profile.graph.main
 
 import androidx.lifecycle.viewModelScope
 import com.puzzle.common.base.BaseViewModel
+import com.puzzle.common.toBirthYear
 import com.puzzle.common.suspendRunCatching
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.repository.ProfileRepository
@@ -30,7 +31,7 @@ class MainProfileViewModel @Inject constructor(
                     selfDescription = it.description,
                     nickName = it.nickname,
                     age = it.age,
-                    birthYear = it.birthdate,
+                    birthYear = it.birthdate.toBirthYear(),
                     height = it.height,
                     weight = it.weight,
                     location = it.location,

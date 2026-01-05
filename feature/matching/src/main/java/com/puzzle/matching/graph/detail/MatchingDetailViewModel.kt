@@ -62,22 +62,26 @@ class MatchingDetailViewModel @Inject constructor(
     val sideEffect = _sideEffect.receiveAsFlow()
 
     init {
-        initMatchDetailInfo()
-    }
-
-    private fun initMatchDetailInfo() = viewModelScope.launch {
         setState { copy(isLoading = true) }
 
-        suspendRunCatching {
-            matchingRepository.getOpponentProfile(matchId = matchId)
-        }.onSuccess { response ->
-            setState { copy(profile = response) }
-            startTimer(response)
-        }.onFailure {
-            handleMatchingDetailError(it)
-        }.also {
+        viewModelScope.launch {
+            val initInfoJob = launch { initMatchDetailInfo() }
+            val checkMatchingPieceJob = launch { checkMatchingPiece(matchId) }
+
+            initInfoJob.join()
+            checkMatchingPieceJob.join()
+
             setState { copy(isLoading = false) }
         }
+    }
+
+    private suspend fun initMatchDetailInfo() = suspendRunCatching {
+        matchingRepository.getOpponentProfile(matchId = matchId)
+    }.onSuccess { response ->
+        setState { copy(profile = response) }
+        startTimer(response)
+    }.onFailure {
+        handleMatchingDetailError(it)
     }
 
     override suspend fun processIntent(intent: MatchingDetailIntent) {
@@ -102,7 +106,12 @@ class MatchingDetailViewModel @Inject constructor(
         suspendRunCatching {
             matchingRepository.refuseMatch(matchId = matchId)
         }.onSuccess {
-            setState { copy(profile = profile?.copy(matchStatus = MatchStatus.RESPONDED), isShowDialog = false) }
+            setState {
+                copy(
+                    profile = profile?.copy(matchStatus = MatchStatus.RESPONDED),
+                    isShowDialog = false
+                )
+            }
             _sideEffect.send(SnackBarSideEffect.Matching(R.string.match_refuse))
             navigationHelper.navigate(To(route = MatchingGraph.MatchingRoute, popUpTo = true))
         }.onFailure {
@@ -221,7 +230,12 @@ class MatchingDetailViewModel @Inject constructor(
         suspendRunCatching {
             matchingRepository.postOpponentProfile(matchId = matchId)
         }.onSuccess {
-            _sideEffect.send(SnackBarSideEffect.Matching(R.string.puzzle_used, PUZZLE_COUNT_CHECK_PICTURE))
+            _sideEffect.send(
+                SnackBarSideEffect.Matching(
+                    R.string.puzzle_used,
+                    PUZZLE_COUNT_CHECK_PICTURE
+                )
+            )
 
             setState {
                 copy(
@@ -235,6 +249,7 @@ class MatchingDetailViewModel @Inject constructor(
             handleMatchingDetailError(it)
         }
     }
+
     private fun loadProfileImage() = viewModelScope.launch {
 
         suspendRunCatching {
@@ -250,6 +265,10 @@ class MatchingDetailViewModel @Inject constructor(
             handleMatchingDetailError(it)
         }
     }
+
+    private suspend fun checkMatchingPiece(matchId: Int) = suspendRunCatching {
+        matchingRepository.checkMatchingPiece(matchId)
+    }.onFailure { handleMatchingDetailError(it) }
 
     private fun startTimer(opponentProfile: OpponentProfile) {
         timerJob?.cancel()
@@ -286,7 +305,7 @@ class MatchingDetailViewModel @Inject constructor(
     private suspend fun handleMatchingDetailError(throwable: Throwable) {
 
         (throwable as? HttpResponseException)?.let {
-            when(it.errorCode){
+            when (it.errorCode) {
                 PieceErrorCode.NOTFOUND_MATCH -> {
                     eventHelper.sendEvent(
                         PieceEvent.ShowSnackBar(SnackBarState.Info(PieceErrorCode.NOTFOUND_MATCH.msg))
