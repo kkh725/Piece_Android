@@ -11,5 +11,5 @@ data class VerifyAuthCodeResponse(
     val isPhoneNumberDuplicated: Boolean?,
     val oauthProvider: String?,
 ) {
-    fun toDomain(): OAuthProvider = OAuthProvider.create(oauthProvider)
+    fun toDomain(): OAuthProvider? = OAuthProvider.create(oauthProvider)
 }

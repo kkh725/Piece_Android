@@ -9,8 +9,10 @@ enum class OAuthProvider(val apiValue: String, val displayName: String) {
     companion object {
         private val map = entries.associateBy(OAuthProvider::apiValue)
 
-        fun create(code: String?): OAuthProvider {
-            return map[code?.lowercase()] ?: UNKNOWN
+        fun create(code: String?): OAuthProvider? {
+            return code
+                ?.lowercase()
+                ?.let { map[it] }
         }
     }
 }
