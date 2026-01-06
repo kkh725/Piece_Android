@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.firebase.crashlytics)
     alias(libs.plugins.google.services)
     alias(libs.plugins.baselineprofile)
+    alias(libs.plugins.oss.licenses)
 }
 
 android {
@@ -78,4 +79,5 @@ dependencies {
     implementation(libs.kakao.user)
     implementation(libs.firebase.messaging)
     implementation(libs.androidx.profileinstaller)
+    implementation(libs.google.oss.licenses)
 }

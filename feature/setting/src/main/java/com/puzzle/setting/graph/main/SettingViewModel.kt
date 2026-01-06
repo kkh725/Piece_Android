@@ -16,8 +16,12 @@ import com.puzzle.navigation.NavigationHelper
 import com.puzzle.navigation.SettingGraph
 import com.puzzle.setting.BuildConfig
 import com.puzzle.setting.graph.main.contract.SettingIntent
+import com.puzzle.setting.graph.main.contract.SettingSideEffect
 import com.puzzle.setting.graph.main.contract.SettingState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.Channel.Factory.BUFFERED
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -30,6 +34,9 @@ class SettingViewModel @Inject constructor(
     internal val navigationHelper: NavigationHelper,
     internal val errorBus: ErrorHelper,
 ) : BaseViewModel<SettingState, SettingIntent>(SettingState()) {
+
+    private val _sideEffects = Channel<SettingSideEffect>(BUFFERED)
+    val sideEffects = _sideEffects.receiveAsFlow()
 
     init {
         initSetting()
@@ -86,6 +93,7 @@ class SettingViewModel @Inject constructor(
             SettingIntent.UpdateBlockAcquaintances -> updateBlockAcquaintances()
             SettingIntent.UpdatePushNotification -> updatePushNotification()
             is SettingIntent.OnRefreshClick -> blockContacts(intent.phoneNumbers)
+            SettingIntent.OnOssClick -> _sideEffects.send(SettingSideEffect.OpenOssLicense)
         }
     }
 

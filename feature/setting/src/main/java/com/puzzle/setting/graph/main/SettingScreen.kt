@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
@@ -52,8 +53,10 @@ import com.google.accompanist.permissions.PermissionState
 import com.google.accompanist.permissions.PermissionStatus
 import com.google.accompanist.permissions.rememberPermissionState
 import com.google.accompanist.permissions.shouldShowRationale
+import com.google.android.gms.oss.licenses.OssLicensesMenuActivity
 import com.puzzle.common.ui.PieceVisibleAnimation
 import com.puzzle.common.ui.clickable
+import com.puzzle.common.ui.repeatOnStarted
 import com.puzzle.common.ui.throttledClickable
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceDialog
@@ -64,6 +67,7 @@ import com.puzzle.designsystem.component.PieceToggle
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.auth.OAuthProvider
 import com.puzzle.setting.graph.main.contract.SettingIntent
+import com.puzzle.setting.graph.main.contract.SettingSideEffect
 import com.puzzle.setting.graph.main.contract.SettingState
 import com.puzzle.setting.graph.main.dialog.LogoutDialog
 import kotlinx.coroutines.launch
@@ -75,6 +79,23 @@ internal fun SettingRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    LaunchedEffect(viewModel) {
+        lifecycleOwner.repeatOnStarted {
+            viewModel.sideEffects.collect { sideEffect ->
+                when (sideEffect) {
+                    is SettingSideEffect.OpenOssLicense -> {
+                        OssLicensesMenuActivity.setActivityTitle(context.getString(R.string.setting_oss))
+
+                        context.startActivity(
+                            Intent(context, OssLicensesMenuActivity::class.java)
+                        )
+                    }
+                }
+            }
+        }
+    }
 
     LaunchedEffect(viewModel) {
         val version = getVersionInfo(
@@ -98,6 +119,7 @@ internal fun SettingRoute(
             val phoneNumbers = readContactPhoneNumbers(context)
             viewModel.onIntent(SettingIntent.OnRefreshClick(phoneNumbers))
         },
+        onOssClick = { viewModel.onIntent(SettingIntent.OnOssClick) }
     )
 }
 
@@ -113,6 +135,7 @@ private fun SettingScreen(
     onUpdatePushNotification: () -> Unit,
     onUpdateBlockAcquaintances: () -> Unit,
     onRefreshClick: () -> Unit,
+    onOssClick: () -> Unit
 ) {
     var isLogoutDialogShow by remember { mutableStateOf(false) }
 
@@ -171,6 +194,7 @@ private fun SettingScreen(
                 onNoticeClick = onNoticeClick,
                 onPrivacyPolicy = onPrivacyAndPolicyClick,
                 onTermsClick = onTermsOfUseClick,
+                onOssClick = onOssClick
             )
 
             OthersBody(onLogoutClick = { isLogoutDialogShow = true })
@@ -431,6 +455,7 @@ private fun AnnouncementBody(
     onNoticeClick: () -> Unit,
     onPrivacyPolicy: () -> Unit,
     onTermsClick: () -> Unit,
+    onOssClick: () -> Unit
 ) {
     Text(
         text = stringResource(R.string.setting_guidance),
@@ -490,6 +515,27 @@ private fun AnnouncementBody(
     ) {
         Text(
             text = stringResource(R.string.setting_term),
+            style = PieceTheme.typography.headingSSB,
+            color = PieceTheme.colors.dark1,
+            modifier = Modifier.weight(1f),
+        )
+
+        Image(
+            painter = painterResource(R.drawable.ic_arrow_right),
+            contentDescription = "상세 내용",
+            modifier = Modifier.padding(start = 4.dp),
+        )
+    }
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 17.dp)
+            .clickable { onOssClick() },
+    ) {
+        Text(
+            text = stringResource(R.string.setting_oss),
             style = PieceTheme.typography.headingSSB,
             color = PieceTheme.colors.dark1,
             modifier = Modifier.weight(1f),
@@ -594,6 +640,7 @@ private fun PreviewSettingScreen() {
             onUpdatePushNotification = {},
             onUpdateBlockAcquaintances = {},
             onRefreshClick = {},
+            onOssClick = {}
         )
     }
 }

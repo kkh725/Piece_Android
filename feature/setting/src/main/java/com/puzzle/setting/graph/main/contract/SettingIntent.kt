@@ -12,4 +12,5 @@ sealed class SettingIntent : UiIntent {
     data object UpdatePushNotification : SettingIntent()
     data object UpdateBlockAcquaintances : SettingIntent()
     data class OnRefreshClick(val phoneNumbers: List<String>) : SettingIntent()
+    data object OnOssClick : SettingIntent()
 }

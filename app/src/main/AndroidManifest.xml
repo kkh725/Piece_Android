@@ -60,6 +60,17 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name="com.google.android.gms.oss.licenses.OssLicensesMenuActivity"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.PieceOss"/>
+
+        <activity
+            android:name="com.google.android.gms.oss.licenses.OssLicensesActivity"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.PieceOss"/>
+
+
         <service
             android:name=".notification.NotificationService"
             android:exported="false">

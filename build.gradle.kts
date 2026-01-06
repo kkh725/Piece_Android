@@ -12,6 +12,7 @@ plugins {
     alias(libs.plugins.firebase.crashlytics) apply false
     alias(libs.plugins.baselineprofile) apply false
     alias(libs.plugins.ktlint)
+    alias(libs.plugins.oss.licenses) apply false
 }
 
 apply(from = "gradle/dependencyGraph.gradle")

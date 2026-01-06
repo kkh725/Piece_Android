@@ -116,6 +116,10 @@ compose-material3-adaptive = "1.1.0"
 # https://github.com/Kotlin/kotlinx.collections.immutable
 immutable = "0.4.0"
 
+# oss
+oss-licenses = "0.10.10"
+oss-licenses-lib = "17.3.0"
+
 [libraries]
 android-gradlePlugin = { group = "com.android.tools.build", name = "gradle", version.ref = "androidGradlePlugin" }
 kotlin-gradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
@@ -215,6 +219,7 @@ kotlinx-collections-immutable = { module = "org.jetbrains.kotlinx:kotlinx-collec
 protobuf-kotlin-lite = { group = "com.google.protobuf", name = "protobuf-kotlin-lite", version.ref = "protobuf" }
 protobuf-protoc = { group = "com.google.protobuf", name = "protoc", version.ref = "protobuf" }
 
+google-oss-licenses = { group = "com.google.android.gms", name = "play-services-oss-licenses", version.ref = "oss-licenses-lib" }
 [bundles]
 
 [plugins]
@@ -233,3 +238,4 @@ firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "
 baselineprofile = { id = "androidx.baselineprofile", version.ref = "baselineprofile" }
 protobuf = { id = "com.google.protobuf", version.ref = "protobufPlugin" }
 benchmark = { id = "androidx.benchmark", version.ref = "benchmark" }
+oss-licenses = { id = "com.google.android.gms.oss-licenses-plugin", version.ref = "oss-licenses" }

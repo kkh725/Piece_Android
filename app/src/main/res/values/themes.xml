@@ -1,5 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
     <style name="Theme.Piece" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="Theme.PieceOss" parent="Theme.AppCompat.Light">
+        <item name="android:fitsSystemWindows">true</item>
+
+        <item name="android:windowBackground">#FFFFFF</item>
+        <item name="colorPrimary">#FFFFFF</item>
+        <item name="colorPrimaryDark">#FFFFFF</item>
+
+        <item name="android:windowContentOverlay">?android:attr/listDivider</item>
+
+        <item name="android:textColorPrimary">#484B4D</item>
+        <item name="colorControlNormal">#E8EBF0</item>
+        <item name="titleTextColor">#1B1A2A</item>
+
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
 </resources>

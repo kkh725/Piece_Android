@@ -42,4 +42,5 @@ dependencies {
 
     implementation(libs.lottie.compose)
     implementation(libs.accompanist.permission)
+    implementation(libs.google.oss.licenses)
 }
