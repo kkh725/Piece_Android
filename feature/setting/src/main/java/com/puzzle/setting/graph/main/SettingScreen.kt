@@ -26,6 +26,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,7 +41,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.app.NotificationManagerCompat
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.airbnb.lottie.compose.LottieAnimation
@@ -219,13 +223,40 @@ private fun NotificationBody(
     isPushNotificationEnabled: Boolean,
     onPushNotificationCheckedChange: () -> Unit,
 ) {
+
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+
     val notificationPermission =
         if (SDK_INT >= TIRAMISU) rememberPermissionState(POST_NOTIFICATIONS)
         else null
-    val isPermissionGranted = notificationPermission?.status == PermissionStatus.Granted
-            || notificationPermission == null
 
-    val context = LocalContext.current
+    var isPermissionGranted by remember {
+        mutableStateOf(NotificationManagerCompat.from(context).areNotificationsEnabled())
+    }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                isPermissionGranted =
+                    NotificationManagerCompat.from(context).areNotificationsEnabled()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    LaunchedEffect(notificationPermission?.status) {
+        isPermissionGranted = NotificationManagerCompat.from(context).areNotificationsEnabled()
+    }
+
+    LaunchedEffect(isPermissionGranted) {
+        if (isPermissionGranted && !isPushNotificationEnabled) {
+            onPushNotificationCheckedChange()
+        }
+    }
 
     Text(
         text = stringResource(R.string.setting_notification),
@@ -253,7 +284,11 @@ private fun NotificationBody(
                 if (isPermissionGranted) {
                     onPushNotificationCheckedChange()
                 } else {
-                    handlePermission(context, notificationPermission)
+                    if (SDK_INT >= TIRAMISU) {
+                        handlePermission(context, notificationPermission)
+                    } else {
+                        navigateToAppSettings(context)
+                    }
                 }
             }
         )
@@ -399,17 +434,22 @@ private fun SystemSettingBody(
 }
 
 @OptIn(ExperimentalPermissionsApi::class)
-internal fun handlePermission(context: Context, permission: PermissionState?) {
+private fun handlePermission(context: Context, permission: PermissionState?) {
     permission?.let {
         if (it.status == PermissionStatus.Granted || !it.status.shouldShowRationale) {
-            val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                data = Uri.fromParts("package", context.packageName, null)
-            }
-            context.startActivity(intent)
+            navigateToAppSettings(context)
         } else {
             it.launchPermissionRequest()
         }
     }
+}
+
+private fun navigateToAppSettings(context: Context) {
+    context.startActivity(
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+            data = Uri.fromParts("package", context.packageName, null)
+        }
+    )
 }
 
 @Composable

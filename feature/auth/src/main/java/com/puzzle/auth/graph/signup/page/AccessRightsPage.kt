@@ -28,7 +28,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -39,6 +44,10 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.app.NotificationManagerCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.PermissionState
 import com.google.accompanist.permissions.PermissionStatus
@@ -59,6 +68,8 @@ internal fun ColumnScope.AccessRightsPage(
     onDisEnabledButtonClick: () -> Unit,
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+
     val permissionList = rememberMultiplePermissionsState(
         listOfNotNull(
             when {
@@ -70,6 +81,7 @@ internal fun ColumnScope.AccessRightsPage(
             READ_CONTACTS
         )
     )
+
     val galleryPermission = permissionList.permissions
         .find {
             it.permission in when {
@@ -78,16 +90,43 @@ internal fun ColumnScope.AccessRightsPage(
                 else -> setOf(READ_MEDIA_IMAGES, READ_MEDIA_VISUAL_USER_SELECTED)
             }
         }
-    val notificationPermission = permissionList.permissions
-        .find { if (SDK_INT >= TIRAMISU) it.permission == POST_NOTIFICATIONS else true }
+
+    val notificationPermission = if (SDK_INT >= TIRAMISU) {
+        permissionList.permissions.find { it.permission == POST_NOTIFICATIONS }
+    } else null
+
     val contactsPermission = permissionList.permissions
         .find { it.permission == READ_CONTACTS }
 
-    BackHandler { onBackClick() }
-
-    LaunchedEffect(permissionList) {
-        permissionList.launchMultiplePermissionRequest()
+    var isNotificationGranted by remember {
+        mutableStateOf(NotificationManagerCompat.from(context).areNotificationsEnabled())
     }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                isNotificationGranted =
+                    NotificationManagerCompat.from(context).areNotificationsEnabled()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    LaunchedEffect(notificationPermission?.status) {
+        isNotificationGranted = NotificationManagerCompat.from(context).areNotificationsEnabled()
+    }
+
+    LaunchedEffect(Unit) {
+        val hasDenied = permissionList.permissions.any { it.status != PermissionStatus.Granted }
+        if (hasDenied) {
+            permissionList.launchMultiplePermissionRequest()
+        }
+    }
+
+    BackHandler { onBackClick() }
 
     PieceSubBackTopBar(
         title = "",
@@ -128,8 +167,14 @@ internal fun ColumnScope.AccessRightsPage(
             icon = R.drawable.ic_permission_alarm,
             label = stringResource(R.string.permission_notification),
             description = stringResource(R.string.permission_notification_description),
-            checked = notificationPermission?.status == PermissionStatus.Granted,
-            onCheckedChange = { handlePermission(context, notificationPermission) },
+            checked = isNotificationGranted,
+            onCheckedChange = {
+                if (SDK_INT >= TIRAMISU) {
+                    handlePermission(context, notificationPermission)
+                } else {
+                    navigateToAppSettings(context)
+                }
+            },
         )
 
         PiecePermissionRow(
@@ -222,14 +267,19 @@ private fun PiecePermissionRow(
 internal fun handlePermission(context: Context, permission: PermissionState?) {
     permission?.let {
         if (it.status == PermissionStatus.Granted || !it.status.shouldShowRationale) {
-            val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                data = Uri.fromParts("package", context.packageName, null)
-            }
-            context.startActivity(intent)
+            navigateToAppSettings(context)
         } else {
             it.launchPermissionRequest()
         }
     }
+}
+
+private fun navigateToAppSettings(context: Context) {
+    context.startActivity(
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+            data = Uri.fromParts("package", context.packageName, null)
+        }
+    )
 }
 
 @Preview
