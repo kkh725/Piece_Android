@@ -120,19 +120,19 @@ class MainViewModel @Inject constructor(
     private suspend fun loadTerms() {
         suspendRunCatching {
             termsRepository.loadTerms()
-        }.onFailure { errorHelper.sendError(it) }
+        }.onFailure { errorHelper.recordError(it) }
     }
 
     private suspend fun loadValuePicks() {
         suspendRunCatching {
             profileRepository.loadValuePickQuestions()
-        }.onFailure { errorHelper.sendError(it) }
+        }.onFailure { errorHelper.recordError(it) }
     }
 
     private suspend fun loadValueTalks() {
         suspendRunCatching {
             profileRepository.loadValueTalkQuestions()
-        }.onFailure { errorHelper.sendError(it) }
+        }.onFailure { errorHelper.recordError(it) }
     }
 
     internal suspend fun checkSessionRouting() {

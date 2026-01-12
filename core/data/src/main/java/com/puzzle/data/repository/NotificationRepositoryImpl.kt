@@ -13,12 +13,11 @@ class NotificationRepositoryImpl @Inject constructor(
     private val localTokenDataSource: LocalTokenDataSource,
 ) : NotificationRepository {
     override suspend fun updateDeviceToken(token: String) {
-        val accessToken = localTokenDataSource.accessToken
-        if (accessToken.firstOrNull()?.isEmpty() == true) {
-            return
-        }
+        val accessToken = localTokenDataSource.accessToken.firstOrNull()
 
-        return notificationDataSource.updateDeviceToken(token)
+        if (accessToken.isNullOrBlank()) return
+
+        notificationDataSource.updateDeviceToken(token)
     }
 
     override suspend fun readNotification(id: Int) = notificationDataSource.readNotification(id)

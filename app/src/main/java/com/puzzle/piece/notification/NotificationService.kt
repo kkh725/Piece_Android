@@ -45,7 +45,7 @@ class NotificationService : FirebaseMessagingService() {
             suspendRunCatching {
                 notificationRepository.updateDeviceToken(token)
             }.onFailure { error ->
-                errorHelper.sendError(error)
+                errorHelper.recordError(error)
             }
         }
     }

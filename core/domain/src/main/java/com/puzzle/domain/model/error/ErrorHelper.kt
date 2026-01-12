@@ -18,6 +18,10 @@ class ErrorHelper @Inject constructor(
         errorRepository.logError(error)
     }
 
+    suspend fun recordError(error: Throwable) {
+        errorRepository.logError(error)
+    }
+
     suspend fun setUserId(userId: String) = errorRepository.setUserId(userId)
     suspend fun clearUserId() = errorRepository.clearUserId()
 }

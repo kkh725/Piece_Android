@@ -98,6 +98,9 @@ class MatchingViewModel @Inject constructor(
     }
 
     internal fun fetchPuzzleCount() = viewModelScope.launch(dispatcher) {
+        
+        if (currentState.userRole != UserRole.USER) return@launch
+
         suspendRunCatching {
             userRepository.getUserPuzzle()
         }.onSuccess {
