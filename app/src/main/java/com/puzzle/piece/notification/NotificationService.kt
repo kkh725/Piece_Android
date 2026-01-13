@@ -72,13 +72,15 @@ class NotificationService : FirebaseMessagingService() {
             PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-        val builder = NotificationCompat.Builder(context, BACKGROUND_CHANNEL)
+        val builder = NotificationCompat.Builder(context, NOTICE_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(ContextCompat.getColor(context, R.color.primary))
             .setContentTitle(title)
             .setContentText(body)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
 
         val notificationManager: NotificationManager =
             context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
@@ -91,22 +93,26 @@ class NotificationService : FirebaseMessagingService() {
     }
 
     companion object {
+        // 기존 ID
         private const val BACKGROUND_CHANNEL = "백그라운드 알림"
-        private const val BACKGROUND_CHANNEL_DESCRIPTION = "백그라운드 알림을 관리하는 채널입니다."
+
+        // 중요 알림
+        private const val NOTICE_CHANNEL_ID = "piece_official_notice"
+        private const val NOTICE_CHANNEL_NAME = "공지 및 주요 알림"
 
         fun createNotificationChannel(context: Context) {
-            val channelId = BACKGROUND_CHANNEL
-            val channelName = BACKGROUND_CHANNEL
+            val notificationManager =
+                context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
             val channel = NotificationChannel(
-                channelId,
-                channelName,
-                NotificationManager.IMPORTANCE_DEFAULT
+                NOTICE_CHANNEL_ID,
+                NOTICE_CHANNEL_NAME,
+                NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = BACKGROUND_CHANNEL_DESCRIPTION
+                description = "서비스의 중요한 공지와 알림을 전달합니다."
+                setShowBadge(true)
             }
 
-            val notificationManager =
-                context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
             notificationManager.createNotificationChannel(channel)
         }
     }
