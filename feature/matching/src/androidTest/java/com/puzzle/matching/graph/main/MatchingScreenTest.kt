@@ -223,7 +223,6 @@ class MatchingScreenTest {
             matchInfoList = persistentListOf(),
             isShowDialog = true,
             dialogType = MatchingDialogType.MatchingPoolEmpty(MatchingPoolEmptyType.Basic),
-            isBasicMatchingPoolEmptyDialogShownToday = false
         )
 
         // when
@@ -235,7 +234,6 @@ class MatchingScreenTest {
 
         composeTestRule.onNodeWithText("확인했어요")
             .assertIsDisplayed()
-
 
     }
 

@@ -12,6 +12,7 @@ import com.puzzle.testing.domain.model.match.MockMatchInfo
 import com.puzzle.testing.domain.model.timer.SpyTimer
 import com.puzzle.testing.domain.model.user.MockUserInfo
 import com.puzzle.testing.domain.repository.FakeErrorRepository
+import com.puzzle.testing.domain.repository.FakeNotificationRepository
 import com.puzzle.testing.domain.repository.FakeUserRepository
 import com.puzzle.testing.domain.repository.SpyMatchingRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -31,6 +32,7 @@ class MatchingViewModelTest {
     private lateinit var viewModel: MatchingViewModel
     private lateinit var matchingRepository: SpyMatchingRepository
     private lateinit var userRepository: FakeUserRepository
+    private lateinit var notificationRepository: FakeNotificationRepository
     private lateinit var timer: SpyTimer
     private lateinit var errorHelper: ErrorHelper
     private val testDispatcher = UnconfinedTestDispatcher()
@@ -39,11 +41,13 @@ class MatchingViewModelTest {
     fun setUp() {
         matchingRepository = SpyMatchingRepository()
         userRepository = FakeUserRepository()
+        notificationRepository = FakeNotificationRepository()
         timer = SpyTimer()
         errorHelper = ErrorHelper(FakeErrorRepository())
         viewModel = MatchingViewModel(
             matchingRepository = matchingRepository,
             userRepository = userRepository,
+            notificationRepository = notificationRepository,
             timer = timer,
             errorHelper = errorHelper,
             eventHelper = EventHelper(),

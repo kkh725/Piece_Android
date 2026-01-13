@@ -204,6 +204,9 @@ interface PieceApi {
     @GET("/api/notifications")
     suspend fun getNotifications(@Query("cursor") cursor: Int?): ApiResponse<List<GetNotificationResponse>>
 
+    @GET("/api/notifications/count")
+    suspend fun getNotificationsCount(): ApiResponse<Int>
+
     @PUT("/api/notifications/{notificationId}/read")
     suspend fun readNotification(@Path("notificationId") id: Int): ApiResponse<Unit>
 

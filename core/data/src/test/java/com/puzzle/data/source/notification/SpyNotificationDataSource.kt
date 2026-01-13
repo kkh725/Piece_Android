@@ -9,6 +9,7 @@ class SpyNotificationDataSource : NotificationDataSource {
         updateDeviceTokenCallCount++
     }
 
+    override suspend fun getNotificationCount(): Int  = 0
     override suspend fun postDeviceToken() {}
     override suspend fun getNotifications(cursor: Int?): List<GetNotificationResponse> = emptyList()
     override suspend fun readNotification(id: Int) {}

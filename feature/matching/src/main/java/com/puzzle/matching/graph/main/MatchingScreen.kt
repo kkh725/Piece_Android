@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -15,6 +17,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -41,6 +44,7 @@ import com.puzzle.domain.model.match.MatchStatus.BEFORE_OPEN
 import com.puzzle.domain.model.match.MatchStatus.GREEN_LIGHT
 import com.puzzle.domain.model.match.MatchStatus.MATCHED
 import com.puzzle.matching.graph.detail.common.constant.PurchaseType
+import com.puzzle.matching.graph.detail.common.contract.effect.SnackBarSideEffect
 import com.puzzle.matching.graph.detail.common.contract.effect.getMessage
 import com.puzzle.matching.graph.detail.common.contract.effect.handle
 import com.puzzle.matching.graph.detail.dialog.InsufficientPuzzleDialog
@@ -73,6 +77,7 @@ internal fun MatchingRoute(
         viewModel.fetchMatchInfo()
         viewModel.fetchFreeMatch()
         viewModel.fetchPuzzleCount()
+        viewModel.fetchNotificationsCount()
 
         onStopOrDispose { viewModel.stopTimerList() }
     }
@@ -81,11 +86,13 @@ internal fun MatchingRoute(
         lifecycleOwner.repeatOnStarted {
             launch {
                 viewModel.sideEffect.collect { effect ->
-                    effect.handle { _, _ ->
-                        val message = effect.getMessage(context)
+                    val message = effect.getMessage(context)
 
-                        viewModel.eventHelper.sendEvent(ShowSnackBar(SnackBarState.Matching(message)))
-                    }
+                    effect.handle(
+                        onInfo = { viewModel.eventHelper.sendEvent(ShowSnackBar(SnackBarState.Info(message))) },
+                        onTextOnly = { viewModel.eventHelper.sendEvent(ShowSnackBar(SnackBarState.TextOnly(message))) },
+                        onMatching = { _, _ -> viewModel.eventHelper.sendEvent(ShowSnackBar(SnackBarState.Matching(message))) }
+                    )
                 }
             }
             launch {
@@ -154,6 +161,9 @@ internal fun MatchingScreen(
         )
     }
 
+    val alarmRes = if (state.hasUnreadNotifications) R.drawable.ic_alarm_unread
+    else R.drawable.ic_alarm
+
     if (state.isShowDialog) {
         when (state.dialogType) {
             is NewMatching -> PurchaseDialog(
@@ -204,9 +214,8 @@ internal fun MatchingScreen(
                     titleColor = PieceTheme.colors.white,
                     rightComponent = {
                         Image(
-                            painter = painterResource(R.drawable.ic_alarm_black),
+                            painter = painterResource(alarmRes),
                             contentDescription = "알람",
-                            colorFilter = ColorFilter.tint(PieceTheme.colors.white),
                             modifier = Modifier
                                 .size(32.dp)
                                 .clickable { onNotificationClick() },
@@ -223,9 +232,8 @@ internal fun MatchingScreen(
                     contentColor = PieceTheme.colors.white,
                     rightComponent = {
                         Image(
-                            painter = painterResource(R.drawable.ic_alarm_black),
+                            painter = painterResource(alarmRes),
                             contentDescription = "알람",
-                            colorFilter = ColorFilter.tint(PieceTheme.colors.white),
                             modifier = Modifier
                                 .size(32.dp)
                                 .clickable { onNotificationClick() },
@@ -240,17 +248,22 @@ internal fun MatchingScreen(
         // Body
         when (state.matchingStatus) {
             MatchingStatus.LOADING -> MatchingCardsLoadingScreen()
+
             MatchingStatus.PENDING -> MatchingPendingScreen(
+                isRefreshing = state.isRefreshing,
                 isImageRejected = state.rejectReason.reasonImage,
                 isDescriptionRejected = state.rejectReason.reasonValues,
                 onCheckMyProfileClick = onCheckMyProfileClick,
                 onEditProfileClick = onEditProfileClick,
+                onPullToRefresh = onPullToRefresh
             )
 
             MatchingStatus.WAITING -> MatchingWaitingScreen(
+                isRefreshing = state.isRefreshing,
                 onCheckMyProfileClick = onCheckMyProfileClick,
                 onNewMatchingCardClick = onNewMatchingCardClick,
-                canFreeMatch = state.canFreeMatch
+                canFreeMatch = state.canFreeMatch,
+                onPullToRefresh = onPullToRefresh
             )
 
             MatchingStatus.USER -> MatchingUserScreen(
@@ -276,10 +289,12 @@ internal fun MatchingScreen(
 private fun PreviewMatchingPendingScreen() {
     PieceTheme {
         MatchingPendingScreen(
+            isRefreshing = false,
             isImageRejected = false,
             isDescriptionRejected = false,
             onCheckMyProfileClick = {},
             onEditProfileClick = {},
+            onPullToRefresh = { }
         )
     }
 }
@@ -289,9 +304,11 @@ private fun PreviewMatchingPendingScreen() {
 private fun PreviewMatchingWaitingScreen() {
     PieceTheme {
         MatchingWaitingScreen(
+            canFreeMatch = false,
+            isRefreshing = false,
             onCheckMyProfileClick = {},
             onNewMatchingCardClick = {},
-            canFreeMatch = false
+            onPullToRefresh = { }
         )
     }
 }

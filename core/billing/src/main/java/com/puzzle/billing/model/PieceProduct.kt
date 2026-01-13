@@ -2,6 +2,7 @@ package com.puzzle.billing.model
 
 import com.android.billingclient.api.ProductDetails
 
+// for ui
 sealed interface PieceProduct {
     val id: String
     val detail: ProductDetails

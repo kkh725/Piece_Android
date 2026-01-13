@@ -24,4 +24,6 @@ class NotificationRepositoryImpl @Inject constructor(
 
     override suspend fun getNotifications(cursor: Int?): List<Notification> =
         notificationDataSource.getNotifications(cursor).map(GetNotificationResponse::toDomain)
+
+    override suspend fun hasUnreadNotifications(): Boolean = notificationDataSource.getNotificationCount() > 0
 }

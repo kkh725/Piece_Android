@@ -44,7 +44,6 @@ internal fun MatchingUserScreen(
         modifier = Modifier.semantics { contentDescription = "MatchingUserScreen" }
     ) {
         LazyColumn(
-            modifier = Modifier.semantics { contentDescription = "MatchingUserScreen" },
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(

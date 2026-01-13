@@ -1,10 +1,9 @@
 package com.puzzle.billing.domain
 
-import com.puzzle.domain.model.payment.CashProduct
-import com.puzzle.domain.model.payment.PurchaseProduct
-import com.puzzle.domain.model.payment.VerifyPurchaseProduct
+import com.puzzle.billing.model.CashProduct
+import com.puzzle.billing.model.PurchaseProduct
 
 interface PaymentRepository {
     suspend fun getAvailableProduct(): CashProduct
-    suspend fun verifyPurchaseProduct(purchaseProduct: PurchaseProduct): VerifyPurchaseProduct
+    suspend fun verifyPurchaseProduct(purchaseProduct: PurchaseProduct): Int
 }

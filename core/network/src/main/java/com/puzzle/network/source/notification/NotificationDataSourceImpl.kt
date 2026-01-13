@@ -39,6 +39,8 @@ class NotificationDataSourceImpl @Inject constructor(
     override suspend fun getNotifications(cursor: Int?): List<GetNotificationResponse> =
         pieceApi.getNotifications(cursor).unwrapData()
 
+    override suspend fun getNotificationCount(): Int = pieceApi.getNotificationsCount().unwrapData()
+
     override suspend fun readNotification(id: Int): Unit =
         pieceApi.readNotification(id).unwrapData()
 }

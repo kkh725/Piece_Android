@@ -1,7 +1,8 @@
-package com.puzzle.domain.model.payment
+package com.puzzle.billing.model
 
 import java.math.BigDecimal
 
+// api
 data class CashProduct(
     val products: List<Product>,
 )

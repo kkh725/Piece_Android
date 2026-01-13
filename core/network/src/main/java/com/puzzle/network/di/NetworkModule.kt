@@ -16,8 +16,6 @@ import com.puzzle.network.source.matching.MatchingDataSource
 import com.puzzle.network.source.matching.MatchingDataSourceImpl
 import com.puzzle.network.source.notification.NotificationDataSource
 import com.puzzle.network.source.notification.NotificationDataSourceImpl
-import com.puzzle.network.source.payment.PaymentDataSource
-import com.puzzle.network.source.payment.PaymentDataSourceImpl
 import com.puzzle.network.source.profile.ProfileDataSource
 import com.puzzle.network.source.profile.ProfileDataSourceImpl
 import com.puzzle.network.source.term.TermDataSource
@@ -71,12 +69,6 @@ abstract class NetworkBindsModule {
     abstract fun bindsUserDataSource(
         userDataSourceImpl: UserDataSourceImpl,
     ): UserDataSource
-
-    @Binds
-    @Singleton
-    abstract fun bindsPaymentDataSource(
-        paymentDataSourceImpl: PaymentDataSourceImpl,
-    ): PaymentDataSource
 }
 
 @Module

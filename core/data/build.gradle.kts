@@ -12,7 +12,6 @@ dependencies {
     implementation(projects.core.network)
     implementation(projects.core.datastore)
     implementation(projects.core.common)
-    implementation(projects.core.billing)
 
     implementation(libs.androidx.exifinterface)
 }

@@ -7,6 +7,7 @@
     <string name="match_accept">인연을 수락했어요</string>
     <string name="match_refuse">인연을 거절했어요</string>
     <string name="puzzle_used">퍼즐을 %1$d개 사용했어요</string>
+    <string name="unknown_error">알 수 없는 에러가 발생했습니다.</string>
 
     <!-- Onboarding -->
     <string name="onboarding_basic_title">매일 밤 10시,\n가치관이 맞는 인연을\n이어줘요</string>
@@ -83,7 +84,7 @@
     <string name="match_prefix">나와 </string>
     <string name="match_middle">%d가지 </string>
     <string name="match_suffix">생각이 닮았어요.</string>
-    <string name="new_match_middle">새로운 인연</string>
+    <string name="new_match_middle">오늘의 인연</string>
     <string name="new_match_suffix">이 곧 도착할 거예요!</string>
     <string name="new_match_body">내 운명의 상대를 찾을지도 몰라요.\n놓치지 않도록 푸쉬 알림을 켜주세요!</string>
     <string name="match_timer_complete_dialog_title">인연의 제한 시간이 종료되었어요</string>

@@ -57,16 +57,12 @@ fun LocalDateTime.toBlockSyncFormattedTime(): String {
     return this.format(formatter)
 }
 
-/**
- * YYYY-MM-DD형식의 문자열을 "YYYYMMDD" 형식의 문자열로 변환합니다.
- */
+/** YYYY-MM-DD형식의 문자열을 "YYYYMMDD" 형식의 문자열로 변환합니다 */
 fun String.toCompactDateString(): String {
     return this.replace("-", "")
 }
 
-/**
- * 가장 가까운 이후의 오후 10시까지 남은 초를 구합니다.
- */
+/** 가장 가까운 이후의 오후 10시까지 남은 초를 구합니다 */
 fun getRemainingTimeInSec(): Long {
     val zoneId = ZoneId.of(SEOUL_TIME_ZONE)
     val now = LocalDateTime.now(zoneId)
@@ -99,6 +95,7 @@ fun formatIsoToDate(isoString: String): String {
     val inputFormatter = DateTimeFormatter.ISO_LOCAL_DATE_TIME
     val outputFormatter = DateTimeFormatter.ofPattern("yyyy.MM.dd.HH.mm.ss")
     val dateTime = LocalDateTime.parse(isoString, inputFormatter)
+
     return dateTime.format(outputFormatter)
 }
 
@@ -106,12 +103,14 @@ fun formatTimeToHourMinuteSecond(totalSeconds: Long): String {
     val hours = totalSeconds / HOUR_IN_SECOND
     val minutes = (totalSeconds % HOUR_IN_SECOND) / MINUTE_IN_SECOND
     val seconds = totalSeconds % MINUTE_IN_SECOND
+
     return String.format(Locale.KOREA, " %02d:%02d:%02d ", hours, minutes, seconds)
 }
 
 fun formatTimeToMinuteSecond(totalSeconds: Long): String {
     val minutes = totalSeconds / MINUTE_IN_SECOND
     val seconds = totalSeconds % MINUTE_IN_SECOND
+
     return String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds)
 }
 
@@ -125,6 +124,20 @@ fun getResetDateString(
         if (now.hour < DAILY_RESET_HOUR) now.minusDays(1) else now
 
     return standardDate.format(DateTimeFormatter.ISO_LOCAL_DATE)
+}
+
+/** "yyyy.MM.dd.HH.mm.ss" 형식의 날짜 문자열로부터 24시간이 지났는지 확인 */
+fun String.isOver24Hours(): Boolean {
+    return runCatching {
+        val formatter = DateTimeFormatter.ofPattern("yyyy.MM.dd.HH.mm.ss")
+        val parsedDateTime = LocalDateTime.parse(this, formatter)
+        val now = LocalDateTime.now(ZoneId.of(SEOUL_TIME_ZONE))
+
+        val hoursSince = Duration.between(parsedDateTime, now).toHours()
+        hoursSince >= 24
+    }.getOrElse {
+        false // 파싱 실패, 타임존 문제, 포맷 불일치 등
+    }
 }
 
 const val DAILY_RESET_HOUR = 22

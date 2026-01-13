@@ -2,6 +2,7 @@ package com.puzzle.common
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.params.ParameterizedTest
@@ -200,5 +201,65 @@ class TimeUtilTest {
 
         // then
         assertEquals("98", result)
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = [
+            "invalid-date",
+            "2025-13-40 99:99:99",
+            "",
+            "   ",
+            "abcd",
+            "2025-01-01T12:00:00"
+        ]
+    )
+    fun `파싱 실패시 isOver24Hours는 false를 반환한다`(input: String) {
+        assertFalse(input.isOver24Hours())
+    }
+
+    @Test
+    fun `25시간 전이면 isOver24Hours는 true를 반환한다`() {
+        // given
+        val now = LocalDateTime.now(ZoneId.of(SEOUL_TIME_ZONE))
+        val past = now.minusHours(25)
+        val formatter = DateTimeFormatter.ofPattern("yyyy.MM.dd.HH.mm.ss")
+        val pastString = past.format(formatter)
+
+        // when
+        val result = pastString.isOver24Hours()
+
+        // then
+        assertTrue(result)
+    }
+
+    @Test
+    fun `23시간 전이면 isOver24Hours는 false를 반환한다`() {
+        // given
+        val now = LocalDateTime.now(ZoneId.of(SEOUL_TIME_ZONE))
+        val past = now.minusHours(23)
+        val formatter = DateTimeFormatter.ofPattern("yyyy.MM.dd.HH.mm.ss")
+        val pastString = past.format(formatter)
+
+        // when
+        val result = pastString.isOver24Hours()
+
+        // then
+        assertFalse(result)
+    }
+
+    @Test
+    fun `정확히 24시간이면 isOver24Hours는 true를 반환한다`() {
+        // given
+        val now = LocalDateTime.now(ZoneId.of(SEOUL_TIME_ZONE))
+        val past = now.minusHours(24)
+        val formatter = DateTimeFormatter.ofPattern("yyyy.MM.dd.HH.mm.ss")
+        val pastString = past.format(formatter)
+
+        // when
+        val result = pastString.isOver24Hours()
+
+        // then
+        assertTrue(result)
     }
 }

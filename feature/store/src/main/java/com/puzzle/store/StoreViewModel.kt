@@ -88,9 +88,10 @@ class StoreViewModel @Inject constructor(
             when (result) {
                 is PurchaseResult.Success -> {
                     fetchUserPuzzle()
-                    setState {
-                        copy(purchasedPuzzleCount = result.rewardPuzzle)
-                    }
+
+                    setState { copy(purchasedPuzzleCount = result.rewardPuzzle) }
+
+                    getAvailableProducts()
                 }
                 is PurchaseResult.Failure -> {
                     errorHelper.sendError(result.throwable)

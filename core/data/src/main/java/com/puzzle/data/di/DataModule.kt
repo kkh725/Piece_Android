@@ -1,9 +1,5 @@
 package com.puzzle.data.di
 
-import com.puzzle.billing.data.BillingHelperImpl
-import com.puzzle.billing.data.PaymentRepositoryImpl
-import com.puzzle.billing.domain.BillingHelper
-import com.puzzle.billing.domain.PaymentRepository
 import com.puzzle.data.image.ImageResizeProcessor
 import com.puzzle.data.image.ImageResizeProcessorImpl
 import com.puzzle.data.repository.AuthRepositoryImpl
@@ -84,12 +80,6 @@ abstract class DataModule {
 
     @Binds
     @Singleton
-    abstract fun bindPaymentRepository(
-        paymentRepositoryImpl: PaymentRepositoryImpl
-    ): PaymentRepository
-
-    @Binds
-    @Singleton
     abstract fun bindImageResizeProcessor(
         imageResizeProcessorImpl: ImageResizeProcessorImpl,
     ): ImageResizeProcessor
@@ -99,15 +89,4 @@ abstract class DataModule {
     abstract fun bindTokenManager(
         tokenManagerImpl: TokenManagerImpl,
     ): TokenManager
-}
-
-@Module
-@InstallIn(SingletonComponent::class)
-abstract class BillingModule {
-
-    @Binds
-    @Singleton
-    abstract fun bindBillingHelper(
-        billingHelperImpl: BillingHelperImpl
-    ): BillingHelper
 }

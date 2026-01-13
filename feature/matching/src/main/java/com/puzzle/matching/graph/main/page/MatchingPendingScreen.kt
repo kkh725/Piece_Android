@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -27,16 +28,19 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.puzzle.designsystem.R
+import com.puzzle.designsystem.component.PiecePullRefreshBox
 import com.puzzle.designsystem.component.PieceSolidButton
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.matching.graph.main.dialog.ProfileRejectDialog
 
 @Composable
 internal fun MatchingPendingScreen(
+    isRefreshing: Boolean,
     isImageRejected: Boolean,
     isDescriptionRejected: Boolean,
     onCheckMyProfileClick: () -> Unit,
     onEditProfileClick: () -> Unit,
+    onPullToRefresh: () -> Unit
 ) {
     if (isImageRejected || isDescriptionRejected) {
         ProfileRejectDialog(
@@ -48,71 +52,56 @@ internal fun MatchingPendingScreen(
         )
     }
 
-    Column(modifier = Modifier.semantics { contentDescription = "PendingScreen" }) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
-                .background(PieceTheme.colors.white.copy(alpha = 0.1f)),
-        ) {
-            Text(
-                text = stringResource(R.string.matching_pending_description),
-                style = PieceTheme.typography.bodySM,
-                color = PieceTheme.colors.light1,
-                modifier = Modifier.padding(vertical = 12.dp),
-            )
-        }
-
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier
-                .padding(top = 8.dp, bottom = 30.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(PieceTheme.colors.white)
-                .padding(20.dp)
-                .verticalScroll(rememberScrollState()),
-        ) {
-            Text(
-                text = buildAnnotatedString {
-                    withStyle(SpanStyle(color = PieceTheme.colors.primaryDefault)) {
-                        append(stringResource(R.string.match_pending_title))
-                    }
-                    append(stringResource(R.string.match_pending_subtitle))
-                },
-                style = PieceTheme.typography.headingMSB,
-                color = PieceTheme.colors.black,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 20.dp, bottom = 8.dp),
-            )
-
-            Text(
-                text = stringResource(R.string.matching_pending_subtext),
-                style = PieceTheme.typography.bodySM,
-                color = PieceTheme.colors.dark3,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(bottom = 34.dp),
-            )
-
-            Image(
-                painter = painterResource(R.drawable.ic_user_pending_home),
-                contentDescription = null,
+    PiecePullRefreshBox(
+        isRefreshing = isRefreshing,
+        onRefresh = onPullToRefresh,
+    ){
+        Box(modifier = Modifier.verticalScroll(rememberScrollState())){
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
-                    .size(260.dp)
-                    .padding(bottom = 14.dp),
-            )
+                    .padding(top = 8.dp, bottom = 30.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(PieceTheme.colors.white)
+                    .padding(20.dp)
+                    .semantics { contentDescription = "PendingScreen" }
+            ) {
+                Text(
+                    text = buildAnnotatedString {
+                        withStyle(SpanStyle(color = PieceTheme.colors.primaryDefault)) {
+                            append(stringResource(R.string.match_pending_title))
+                        }
+                        append(stringResource(R.string.match_pending_subtitle))
+                    },
+                    style = PieceTheme.typography.headingMSB,
+                    color = PieceTheme.colors.black,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 20.dp, bottom = 8.dp),
+                )
 
-            Spacer(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(bottom = 20.dp)
-            )
+                Text(
+                    text = stringResource(R.string.matching_pending_subtext),
+                    style = PieceTheme.typography.bodySM,
+                    color = PieceTheme.colors.dark3,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(bottom = 32.dp),
+                )
 
-            PieceSolidButton(
-                label = stringResource(R.string.check_my_profile),
-                onClick = onCheckMyProfileClick,
-                modifier = Modifier.fillMaxWidth(),
-            )
+                Image(
+                    painter = painterResource(R.drawable.ic_user_pending_home),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(260.dp)
+                )
+
+                Spacer(Modifier.height(32.dp))
+
+                PieceSolidButton(
+                    label = stringResource(R.string.check_my_profile),
+                    onClick = onCheckMyProfileClick,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
     }
 }
@@ -162,10 +151,12 @@ private fun EditValueTalkGuideText() {
 private fun PreviewMatchingPendingScreen() {
     PieceTheme {
         MatchingPendingScreen(
+            isRefreshing = false,
             isImageRejected = false,
             isDescriptionRejected = false,
             onCheckMyProfileClick = {},
             onEditProfileClick = {},
+            onPullToRefresh = {}
         )
     }
 }

@@ -1,9 +1,8 @@
-package com.puzzle.network.source.payment
+package com.puzzle.billing.network.source.payment
 
-import com.puzzle.domain.model.payment.PurchaseProduct
+import com.puzzle.billing.model.PurchaseProduct
 import com.puzzle.network.api.PieceApi
 import com.puzzle.network.model.payment.GetAvailableProductResponse
-import com.puzzle.network.model.payment.toDto
 import com.puzzle.network.model.unwrapData
 import javax.inject.Inject
 

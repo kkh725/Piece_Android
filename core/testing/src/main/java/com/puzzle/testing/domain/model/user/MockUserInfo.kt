@@ -15,6 +15,7 @@ object MockUserInfo {
             userId = userId,
             userRole = userRole,
             profileStatus = profileStatus,
+            isApprovalExpired = true,
         )
     }
 }

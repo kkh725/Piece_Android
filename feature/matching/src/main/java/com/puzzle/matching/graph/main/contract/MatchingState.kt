@@ -19,13 +19,13 @@ data class MatchingState(
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,
     val canFreeMatch: Boolean = false,
+    val hasUnreadNotifications: Boolean = false,
     val puzzleCount : Int = 0,
     val userRole: UserRole? = null,
     val matchInfoList : ImmutableList<MatchInfo> = persistentListOf(),
     val rejectReason: RejectReason = RejectReason(reasonImage = false, reasonValues = false),
     val remainWaitingTimeInSecMap: PersistentMap<Int, Long> = persistentHashMapOf(),//<matchId, remainingTime>
     val isShowDialog : Boolean = false,
-    val isBasicMatchingPoolEmptyDialogShownToday: Boolean = true,
     val dialogType: MatchingDialogType = MatchingDialogType.InSufficient
 ) : UiState {
     val formattedRemainingTimeMap =
@@ -46,12 +46,6 @@ data class MatchingState(
 
         else -> MatchingStatus.LOADING
     }
-
-    val shouldShowSpecialModal: Boolean =
-        userRole == UserRole.USER &&
-                (matchInfoList.isEmpty() || matchInfoList.none { it.matchType == MatchType.BASIC }) &&
-                !isBasicMatchingPoolEmptyDialogShownToday
-
     enum class MatchingStatus {
         LOADING,
         PENDING,

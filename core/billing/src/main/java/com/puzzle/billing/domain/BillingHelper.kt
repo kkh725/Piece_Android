@@ -3,7 +3,7 @@ package com.puzzle.billing.domain
 import android.app.Activity
 import com.puzzle.billing.model.PieceProduct
 import com.puzzle.billing.model.PurchaseResult
-import com.puzzle.domain.model.payment.CashProduct
+import com.puzzle.billing.model.CashProduct
 import kotlinx.coroutines.flow.Flow
 
 interface BillingHelper {

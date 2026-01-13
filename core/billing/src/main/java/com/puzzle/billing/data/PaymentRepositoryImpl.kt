@@ -1,9 +1,10 @@
 package com.puzzle.billing.data
 
 import com.puzzle.billing.domain.PaymentRepository
-import com.puzzle.domain.model.payment.CashProduct
-import com.puzzle.domain.model.payment.PurchaseProduct
-import com.puzzle.network.source.payment.PaymentDataSource
+import com.puzzle.billing.mapper.payment.toDomain
+import com.puzzle.billing.model.CashProduct
+import com.puzzle.billing.model.PurchaseProduct
+import com.puzzle.billing.network.source.payment.PaymentDataSource
 import javax.inject.Inject
 
 class PaymentRepositoryImpl @Inject constructor(

@@ -24,6 +24,7 @@ import com.puzzle.domain.model.timer.Timer.Companion.TIMEOUT_FLAG
 import com.puzzle.domain.model.user.ProfileStatus
 import com.puzzle.domain.model.user.UserRole
 import com.puzzle.domain.repository.MatchingRepository
+import com.puzzle.domain.repository.NotificationRepository
 import com.puzzle.domain.repository.UserRepository
 import com.puzzle.matching.graph.detail.common.constant.PUZZLE_COUNT_ACCEPT_MATCHING
 import com.puzzle.matching.graph.detail.common.constant.PUZZLE_COUNT_NEW_MATCH
@@ -58,6 +59,7 @@ import javax.inject.Inject
 class MatchingViewModel @Inject constructor(
     private val matchingRepository: MatchingRepository,
     private val userRepository: UserRepository,
+    private val notificationRepository: NotificationRepository,
     private val timer: Timer,
     private val errorHelper: ErrorHelper,
     private val billingHelper: BillingHelper,
@@ -68,15 +70,12 @@ class MatchingViewModel @Inject constructor(
     private var timerJobMap: ConcurrentHashMap<Int, Job> = ConcurrentHashMap() // matchId, timerJob
     private var getMatchInfoJob: Job? = null
     private var openedMatchId: Int? = null
-    private var isMatchingPoolEmptyDialogCheckPerformed = false
-    private var lastCheckedDate: String = ""
+    private var isApprovalExpired: Boolean = true // 심사 24시간 이후 여부
+    private var isBasicMatchingPoolEmptyDialogShownToday: Boolean = false // // 오늘 매칭 풀 부족 다이얼로그 표출 여부
+    private var lastCheckDate: String = "" // 매칭 풀 부족 체크시각
 
     private val _sideEffect = Channel<SnackBarSideEffect>(BUFFERED)
     val sideEffect = _sideEffect.receiveAsFlow()
-
-    init {
-        checkTodayMatchingPoolEmptyDialogStatus()
-    }
 
     override suspend fun processIntent(intent: MatchingIntent) {
         when (intent) {
@@ -108,6 +107,14 @@ class MatchingViewModel @Inject constructor(
         }.onFailure { handleMatchingError(it) }
     }
 
+    internal fun fetchNotificationsCount() = viewModelScope.launch(dispatcher) {
+        suspendRunCatching {
+            notificationRepository.hasUnreadNotifications()
+        }.onSuccess {
+            setState { copy(hasUnreadNotifications = it) }
+        }.onFailure { handleMatchingError(it) }
+    }
+
     internal fun fetchFreeMatch() = viewModelScope.launch(dispatcher) {
         suspendRunCatching {
             matchingRepository.getCanFreeMatch()
@@ -120,6 +127,7 @@ class MatchingViewModel @Inject constructor(
         suspendRunCatching {
             userRepository.getUserInfo()
         }.onSuccess { userInfo ->
+            isApprovalExpired = userInfo.isApprovalExpired
             setState { copy(userRole = userInfo.userRole) }
 
             when {
@@ -152,13 +160,11 @@ class MatchingViewModel @Inject constructor(
 
     private fun getMatchInfoList() {
         getMatchInfoJob?.cancel()
-        updateMatchingPoolEmptyDialogCheckStatus()
 
         getMatchInfoJob = viewModelScope.launch(dispatcher) {
             suspendRunCatching {
                 matchingRepository.getMatchInfoList()
             }.onSuccess { originalList ->
-
                 handleMatchingPoolEmptyDialog(originalList)
 
                 val filteredList = originalList.filterNot {
@@ -166,7 +172,8 @@ class MatchingViewModel @Inject constructor(
                 }
 
                 val openedMatchExists = filteredList.any { it.matchId == openedMatchId }
-                val initialExpandedIndex = filteredList.indexOfFirst { it.matchType != MatchType.AUTO }
+                val initialExpandedIndex =
+                    filteredList.indexOfFirst { it.matchType != MatchType.AUTO }
                 val expandedIndex = if (initialExpandedIndex != -1) initialExpandedIndex else 0
 
                 val updatedList = filteredList.mapIndexed { index, matchInfo ->
@@ -186,7 +193,6 @@ class MatchingViewModel @Inject constructor(
                 updatedList.forEach { matchInfo -> startTimer(matchInfo) }
 
             }.onFailure {
-                isMatchingPoolEmptyDialogCheckPerformed = false
                 handleMatchingError(it)
             }
         }
@@ -198,7 +204,7 @@ class MatchingViewModel @Inject constructor(
         setState { copy(isRefreshing = true) }
 
         try {
-            joinAll(fetchMatchInfo(), fetchFreeMatch(), fetchPuzzleCount())
+            joinAll(fetchMatchInfo(), fetchFreeMatch(), fetchPuzzleCount(), fetchNotificationsCount())
         } finally {
             setState { copy(isRefreshing = false) }
         }
@@ -270,18 +276,21 @@ class MatchingViewModel @Inject constructor(
         navigationHelper.navigate(To(MatchingDetailRoute(matchId)))
         openedMatchId = matchId
     }.onFailure { throwable ->
-        if (throwable is HttpResponseException && throwable.errorCode == PieceErrorCode.NOT_ENOUGH_USER_FOR_INSTANT_MATCH) {
-            val dialogType = if (isFree) {
-                MatchingDialogType.MatchingPoolEmpty(MatchingPoolEmptyType.Basic)
-            } else {
-                MatchingDialogType.MatchingPoolEmpty(MatchingPoolEmptyType.New)
+        if (throwable is HttpResponseException) {
+            when (throwable.errorCode) {
+                PieceErrorCode.NOT_ENOUGH_USER_FOR_INSTANT_MATCH -> {
+                    val type = if (isFree) MatchingPoolEmptyType.Basic else MatchingPoolEmptyType.New
+                    showDialog(MatchingDialogType.MatchingPoolEmpty(type))
+                }
+
+                PieceErrorCode.EXPIRED_TOKEN, PieceErrorCode.NOT_ENOUGH_PUZZLE -> errorHelper.sendError(throwable)
+
+                else -> _sideEffect.send(SnackBarSideEffect.TextOnly(R.string.unknown_error))
             }
-            showDialog(dialogType)
         } else {
-            errorHelper.sendError(throwable)
+            _sideEffect.send(SnackBarSideEffect.TextOnly(R.string.unknown_error))
         }
     }
-
 
     private suspend fun processConfirmDialog(dialogType: MatchingDialogType) =
         when (dialogType) {
@@ -349,14 +358,10 @@ class MatchingViewModel @Inject constructor(
     private suspend fun handleMatchingError(throwable: Throwable, matchId: Int? = null) {
 
         (throwable as? HttpResponseException)?.let {
-            when(it.errorCode) {
+            when (it.errorCode) {
                 PieceErrorCode.NOT_ENOUGH_PUZZLE -> {
                     fetchPuzzleCount()
                     showDialog(MatchingDialogType.InSufficient)
-                }
-
-                PieceErrorCode.NOT_ENOUGH_USER_FOR_INSTANT_MATCH -> {
-                    showDialog(MatchingDialogType.MatchingPoolEmpty(MatchingPoolEmptyType.New))
                 }
 
                 PieceErrorCode.ALREADY_PURCHASED_CONTACT -> {
@@ -373,39 +378,31 @@ class MatchingViewModel @Inject constructor(
         errorHelper.sendError(throwable)
     }
 
-    private fun updateMatchingPoolEmptyDialogCheckStatus() {
+    private suspend fun handleMatchingPoolEmptyDialog(sourceList: List<MatchInfo>) {
+        if (!isApprovalExpired) return
+
         val currentDate = getResetDateString()
 
-        if (lastCheckedDate != currentDate) {
-            isMatchingPoolEmptyDialogCheckPerformed = false
-            lastCheckedDate = currentDate
+        if (lastCheckDate != currentDate) {
+            lastCheckDate = currentDate
+            isBasicMatchingPoolEmptyDialogShownToday = false
         }
-    }
 
-    private fun checkTodayMatchingPoolEmptyDialogStatus() = viewModelScope.launch(dispatcher) {
-        suspendRunCatching {
-            userRepository.getLastMatchingPoolEmptyDialogShownDate().first()
-        }.onSuccess { lastDate ->
-            val currentDate = getResetDateString()
-            setState { copy(isBasicMatchingPoolEmptyDialogShownToday = lastDate == currentDate) }
-        }.onFailure {
-            setState { copy(isBasicMatchingPoolEmptyDialogShownToday = true) }
+        if (isBasicMatchingPoolEmptyDialogShownToday) return
+
+        val lastShownDate = userRepository.getLastMatchingPoolEmptyDialogShownDate().first()
+        if (lastShownDate == currentDate) {
+            isBasicMatchingPoolEmptyDialogShownToday = true
+            return
         }
-    }
 
-    private suspend fun handleMatchingPoolEmptyDialog(sourceList: List<MatchInfo>) {
-        if (isMatchingPoolEmptyDialogCheckPerformed) return
+        val hasNoBasic = sourceList.none { it.matchType == MatchType.BASIC }
 
-        val hasNoBasicInSource = sourceList.none { it.matchType == MatchType.BASIC }
-
-        if (!currentState.isBasicMatchingPoolEmptyDialogShownToday && hasNoBasicInSource) {
-            val currentDate = getResetDateString()
+        if (hasNoBasic) {
             userRepository.setLastMatchingPoolEmptyDialogShownDate(currentDate)
+            isBasicMatchingPoolEmptyDialogShownToday = true
             showDialog(MatchingDialogType.MatchingPoolEmpty(MatchingPoolEmptyType.Basic))
-            setState { copy(isBasicMatchingPoolEmptyDialogShownToday = true) }
         }
-
-        isMatchingPoolEmptyDialogCheckPerformed = true
     }
 
     internal fun stopTimerList() = timerJobMap.values.forEach(Job::cancel)

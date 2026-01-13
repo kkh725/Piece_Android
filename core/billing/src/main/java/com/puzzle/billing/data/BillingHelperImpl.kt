@@ -13,19 +13,16 @@ import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
 import com.android.billingclient.api.queryProductDetails
-import com.puzzle.analytics.AnalyticsHelper
 import com.puzzle.billing.domain.BillingHelper
 import com.puzzle.billing.domain.PaymentRepository
 import com.puzzle.billing.model.NormalProduct
 import com.puzzle.billing.model.PieceProduct
 import com.puzzle.billing.model.PromotionProduct
 import com.puzzle.billing.model.PurchaseResult
-import com.puzzle.domain.model.payment.CashProduct
-import com.puzzle.domain.model.payment.Product
-import com.puzzle.domain.model.payment.PurchaseProduct
+import com.puzzle.billing.model.CashProduct
+import com.puzzle.billing.model.Product
+import com.puzzle.billing.model.PurchaseProduct
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -44,7 +41,6 @@ import kotlin.coroutines.resumeWithException
 
 class BillingHelperImpl @Inject constructor(
     private val paymentRepository: PaymentRepository,
-    private val analyticsHelper: AnalyticsHelper,
     @ApplicationContext context: Context,
 ) : BillingHelper {
     private val _purchaseResult = Channel<PurchaseResult>(Channel.BUFFERED)
@@ -104,7 +100,7 @@ class BillingHelperImpl @Inject constructor(
     private suspend fun fetchPurchaseReward(purchase: Purchase): Int {
         val productId = purchase.products.firstOrNull() ?: throw Exception("상품 ID 없습니다.")
 
-        val verifyResult = withContext(Dispatchers.IO) {
+        val rewardPuzzleCount = withContext(Dispatchers.IO) {
             paymentRepository.verifyPurchaseProduct(
                 PurchaseProduct(
                     uuid = productId,
@@ -113,14 +109,7 @@ class BillingHelperImpl @Inject constructor(
             )
         }
 
-        if (verifyResult.rewardPuzzleCount > 0) {
-            analyticsHelper.trackRevenueEvent(
-                productId = productId,
-                price = verifyResult.rewardPuzzleCount.toDouble(),
-            )
-        }
-
-        return verifyResult.rewardPuzzleCount
+        return rewardPuzzleCount
     }
 
     private suspend fun handleSinglePurchase(purchase: Purchase) {
@@ -160,14 +149,15 @@ class BillingHelperImpl @Inject constructor(
 
         val result = withContext(Dispatchers.IO) { billingClient.queryProductDetails(params) }
         val products = result.productDetailsList ?: emptyList()
+        val playProductMap = products.associateBy { it.productId }
 
         // 3. 서버 상품과 Google Play 상품 매칭 후 변환
-        return products.mapNotNull { product ->
-            val serverProduct = cashProducts.products.find { it.uuid == product.productId }
-            serverProduct?.let {
+        return cashProducts.products.mapNotNull { serverProduct ->
+            val playProduct = playProductMap[serverProduct.uuid]
+            playProduct?.let {
                 convertToPieceProduct(
-                    productDetail = product,
-                    serverProduct = it
+                    productDetail = it,
+                    serverProduct = serverProduct
                 )
             }
         }

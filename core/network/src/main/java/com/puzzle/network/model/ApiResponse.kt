@@ -22,7 +22,7 @@ data class ErrorResponse(
     val message: String?,
 )
 
-internal fun <T> ApiResponse<T>.unwrapData(): T {
+fun <T> ApiResponse<T>.unwrapData(): T {
     return data ?: Unit as T
 }
 
