@@ -2,6 +2,7 @@ package com.puzzle.data.repository
 
 import com.puzzle.data.source.auth.FakeAuthDataSource
 import com.puzzle.data.source.notification.SpyNotificationDataSource
+import com.puzzle.data.source.profile.FakeLocalProfileDataSource
 import com.puzzle.data.source.token.FakeLocalTokenDataSource
 import com.puzzle.data.source.user.FakeLocalUserDataSource
 import com.puzzle.domain.model.auth.OAuthProvider
@@ -17,6 +18,8 @@ class AuthRepositoryImplTest {
     private lateinit var notificationDataSource: SpyNotificationDataSource
     private lateinit var localTokenDataSource: FakeLocalTokenDataSource
     private lateinit var localUserDataSource: FakeLocalUserDataSource
+    private lateinit var localProfileDataSource: FakeLocalProfileDataSource
+
     private lateinit var authRepository: AuthRepositoryImpl
 
     @BeforeEach
@@ -25,11 +28,13 @@ class AuthRepositoryImplTest {
         notificationDataSource = SpyNotificationDataSource()
         localTokenDataSource = FakeLocalTokenDataSource()
         localUserDataSource = FakeLocalUserDataSource()
+        localProfileDataSource = FakeLocalProfileDataSource()
         authRepository = AuthRepositoryImpl(
             authDataSource = authDataSource,
             notificationDataSource = notificationDataSource,
             localTokenDataSource = localTokenDataSource,
             localUserDataSource = localUserDataSource,
+            localProfileDataSource = localProfileDataSource
         )
     }
 
@@ -68,6 +73,7 @@ class AuthRepositoryImplTest {
         assertTrue(localTokenDataSource.refreshToken.first().isEmpty())
         assertTrue(localUserDataSource.userRole.first().isEmpty())
         assertTrue(localUserDataSource.lastMatchingPoolEmptyDialogShownDate.first().isEmpty())
+        assertTrue(localProfileDataSource.myValueTalks.first().isNullOrEmpty())
     }
 
     @Test
@@ -83,5 +89,6 @@ class AuthRepositoryImplTest {
         assertTrue(localTokenDataSource.refreshToken.first().isEmpty())
         assertTrue(localUserDataSource.userRole.first().isEmpty())
         assertTrue(localUserDataSource.lastMatchingPoolEmptyDialogShownDate.first().isEmpty())
+        assertTrue(localProfileDataSource.myValueTalks.first().isNullOrEmpty())
     }
 }

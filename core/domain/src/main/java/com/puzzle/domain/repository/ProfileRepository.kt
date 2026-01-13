@@ -72,6 +72,8 @@ interface ProfileRepository {
         valueTalks: List<ValueTalkAnswer>
     )
 
+    suspend fun clearMyProfile()
+
     suspend fun connectSSE()
     suspend fun disconnectSSE()
 }

@@ -1,5 +1,6 @@
 package com.puzzle.data.repository
 
+import com.puzzle.datastore.datasource.profile.LocalProfileDataSource
 import com.puzzle.datastore.datasource.token.LocalTokenDataSource
 import com.puzzle.datastore.datasource.user.LocalUserDataSource
 import com.puzzle.domain.model.auth.OAuthProvider
@@ -17,6 +18,7 @@ class AuthRepositoryImpl @Inject constructor(
     private val notificationDataSource: NotificationDataSource,
     private val localTokenDataSource: LocalTokenDataSource,
     private val localUserDataSource: LocalUserDataSource,
+    private val localProfileDataSource: LocalProfileDataSource,
 ) : AuthRepository {
     override suspend fun loginOauth(
         oAuthProvider: OAuthProvider,
@@ -46,13 +48,10 @@ class AuthRepositoryImpl @Inject constructor(
 
     override suspend fun logout() {
         coroutineScope {
-            val clearUserRoleJob = launch { localUserDataSource.clearUserRole() }
-            val clearLastMatchingPoolEmptyDialogShownDateJob = launch { localUserDataSource.clearLastMatchingPoolEmptyDialogShownDate() }
-            val clearTokenJob = launch { localTokenDataSource.clearToken() }
-
-            clearTokenJob.join()
-            clearLastMatchingPoolEmptyDialogShownDateJob.join()
-            clearUserRoleJob.join()
+            launch { localUserDataSource.clearUserRole() }
+            launch { localUserDataSource.clearLastMatchingPoolEmptyDialogShownDate() }
+            launch { localTokenDataSource.clearToken() }
+            launch { localProfileDataSource.clearMyProfile() }
         }
     }
 
@@ -60,13 +59,10 @@ class AuthRepositoryImpl @Inject constructor(
         authDataSource.withdraw(reason)
 
         coroutineScope {
-            val clearUserRoleJob = launch { localUserDataSource.clearUserRole() }
-            val clearLastMatchingPoolEmptyDialogShownDateJob = launch { localUserDataSource.clearLastMatchingPoolEmptyDialogShownDate() }
-            val clearTokenJob = launch { localTokenDataSource.clearToken() }
-
-            clearTokenJob.join()
-            clearLastMatchingPoolEmptyDialogShownDateJob.join()
-            clearUserRoleJob.join()
+            launch { localUserDataSource.clearUserRole() }
+            launch { localUserDataSource.clearLastMatchingPoolEmptyDialogShownDate() }
+            launch { localTokenDataSource.clearToken() }
+            launch { localProfileDataSource.clearMyProfile() }
         }
     }
 

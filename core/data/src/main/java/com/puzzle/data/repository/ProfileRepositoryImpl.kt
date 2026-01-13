@@ -252,6 +252,10 @@ class ProfileRepositoryImpl @Inject constructor(
         )
     }
 
+    override suspend fun clearMyProfile() {
+        localProfileDataSource.clearMyProfile()
+    }
+
     override suspend fun connectSSE() = sseClient.connect()
     override suspend fun disconnectSSE() {
         profileDataSource.disconnectSSE()

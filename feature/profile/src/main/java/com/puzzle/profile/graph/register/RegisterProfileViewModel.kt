@@ -292,6 +292,7 @@ class RegisterProfileViewModel @Inject constructor(
                 },
             )
         }.onSuccess {
+            profileRepository.clearMyProfile()
             loadMyProfile()
             setState { copy(currentPage = RegisterProfileState.Page.COMPLETE) }
         }.onFailure { exception ->
@@ -336,6 +337,7 @@ class RegisterProfileViewModel @Inject constructor(
                 },
             )
         }.onSuccess {
+            profileRepository.clearMyProfile()
             loadMyProfile()
             setState { copy(currentPage = RegisterProfileState.Page.COMPLETE) }
         }.onFailure { exception ->
