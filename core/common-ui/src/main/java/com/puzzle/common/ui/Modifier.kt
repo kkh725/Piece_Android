@@ -10,16 +10,20 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -28,6 +32,7 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.onFocusEvent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -36,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -200,4 +206,27 @@ fun Modifier.animateScrollWhenFocus(
                 }
             }
         }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+fun Modifier.animateScrollToItemOnFocus(
+    listState: LazyListState,
+    index: Int,
+    scrollOffsetDp: Dp = 20.dp
+): Modifier = composed {
+    val density = LocalDensity.current
+    val imeBottom = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
+    var isFocused by remember { mutableStateOf(false) }
+
+    LaunchedEffect(imeBottom, isFocused) {
+        if (isFocused && imeBottom > 0.dp) {
+            delay(200)
+            listState.animateScrollToItem(
+                index = index,
+                scrollOffset = with(density) { -scrollOffsetDp.roundToPx() }
+            )
+        }
+    }
+
+    this.onFocusChanged { isFocused = it.isFocused }
 }

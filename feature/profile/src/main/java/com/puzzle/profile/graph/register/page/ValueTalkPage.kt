@@ -4,6 +4,7 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -29,10 +31,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,7 +47,6 @@ import com.puzzle.analytics.LocalAnalyticsHelper
 import com.puzzle.common.ui.PAGE_TRANSITION_DURATION
 import com.puzzle.common.ui.PieceGuideMessageAnimation
 import com.puzzle.common.ui.TEXT_DISPLAY_DURATION
-import com.puzzle.common.ui.animateScrollWhenFocus
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceTextInputLong
 import com.puzzle.designsystem.foundation.PieceTheme
@@ -126,6 +130,7 @@ private fun ValueTalkCards(
             ValueTalkCard(
                 item = item,
                 listState = listState,
+                index = idx + 1,
                 onContentChange = onContentChange,
                 modifier = Modifier.padding(
                     horizontal = 20.dp,
@@ -146,14 +151,37 @@ private fun ValueTalkCards(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ValueTalkCard(
     item: ValueTalkRegisterRO,
     listState: LazyListState,
+    index: Int,
     onContentChange: (ValueTalkRegisterRO) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var isFocused by remember { mutableStateOf(false) }
+    val isImeVisible = WindowInsets.isImeVisible
+
+    val configuration = LocalConfiguration.current
     val density = LocalDensity.current
+    val screenHeightPx = remember(configuration, density) {
+        with(density) { configuration.screenHeightDp.dp.roundToPx() }
+    }
+
+    val scrollOffset = remember(screenHeightPx) {
+        -(screenHeightPx * 0.1f).toInt()
+    }
+
+    LaunchedEffect(isImeVisible, isFocused) {
+        if (isImeVisible && isFocused) {
+            delay(200)
+            listState.animateScrollToItem(
+                index = index,
+                scrollOffset = scrollOffset
+            )
+        }
+    }
 
     Column(modifier = modifier) {
         Text(
@@ -180,10 +208,9 @@ private fun ValueTalkCard(
             readOnly = false,
             modifier = Modifier
                 .fillMaxWidth()
-                .animateScrollWhenFocus(
-                    listState = listState,
-                    verticalWeightPx = with(density) { -100.dp.roundToPx() },
-                ),
+                .onFocusChanged { focusState ->
+                    isFocused = focusState.isFocused
+                }
         )
 
         GuideRow(
