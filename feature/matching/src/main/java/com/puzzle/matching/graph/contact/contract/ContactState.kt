@@ -10,7 +10,6 @@ import kotlinx.collections.immutable.persistentListOf
 
 @Immutable
 data class ContactState(
-    val isFirstMatching: Boolean = true,
     val nickName: String = "",
     val imageUrl: String = "",
     val contacts: ImmutableList<Contact> = persistentListOf(),

@@ -2,7 +2,6 @@ package com.puzzle.matching.graph.contact
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.toRoute
 import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
@@ -42,30 +41,20 @@ class ContactViewModel @Inject constructor(
     }
 
     private fun initContactInfo() = viewModelScope.launch {
-        val opponentContactsJob = launch {
-            suspendRunCatching {
-                matchingRepository.getOpponentContacts(matchId = matchId)
-            }.onSuccess { response ->
-                setState {
-                    copy(
-                        nickName = response.nickname,
-                        contacts = response.contacts.toPersistentList(),
-                        imageUrl = response.imageUrl,
-                        selectedContact = response.contacts.firstOrNull()
-                    )
-                }
-            }.onFailure {
-                handleContactError(it)
+        suspendRunCatching {
+            matchingRepository.getOpponentContacts(matchId = matchId)
+        }.onSuccess { response ->
+            setState {
+                copy(
+                    nickName = response.nickname,
+                    contacts = response.contacts.toPersistentList(),
+                    imageUrl = response.imageUrl,
+                    selectedContact = response.contacts.firstOrNull()
+                )
             }
+        }.onFailure {
+            handleContactError(it)
         }
-
-        val isFirstMatchingJob = launch {
-            val response = matchingRepository.isFirstMatching()
-            setState { copy(isFirstMatching = response) }
-        }
-
-        opponentContactsJob.join()
-        isFirstMatchingJob.join()
     }
 
     override suspend fun processIntent(intent: ContactIntent) {

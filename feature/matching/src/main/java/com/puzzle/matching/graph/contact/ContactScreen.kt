@@ -63,6 +63,7 @@ import com.puzzle.matching.graph.contact.contract.getUnSelectedContactIconId
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.delay
 
+private const val CONTACT_LOTTIE_PLAY_TIME = 3000L
 @Composable
 internal fun ContactRoute(
     viewModel: ContactViewModel = hiltViewModel(),
@@ -82,13 +83,12 @@ private fun ContactScreen(
     onCloseClick: () -> Unit,
     onContactClick: (Contact) -> Unit,
 ) {
+
     var isMatchingAnimationEnd by remember { mutableStateOf(false) }
     val analyticsHelper = LocalAnalyticsHelper.current
 
-    LaunchedEffect(state.isFirstMatching) {
-        if (state.isFirstMatching) {
-            delay(3000L)
-        }
+    LaunchedEffect(Unit) {
+        delay(CONTACT_LOTTIE_PLAY_TIME)
         isMatchingAnimationEnd = true
     }
 
@@ -147,14 +147,15 @@ private fun ContactScreen(
                 )
             }
 
-            if (state.isFirstMatching) {
-                val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.anim_matching_success))
+            val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.anim_matching_success))
+            if (!isMatchingAnimationEnd) {
                 LottieAnimation(
                     composition = composition,
                     contentScale = ContentScale.FillHeight,
                     modifier = Modifier.size(500.dp),
                 )
             }
+
         }
 
         state.selectedContact?.let { selectedContact ->
