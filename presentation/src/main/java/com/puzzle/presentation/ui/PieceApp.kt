@@ -19,16 +19,21 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.puzzle.common.ui.LocalSystemBarState
 import com.puzzle.common.ui.NavigationBarColor
 import com.puzzle.common.ui.PieceBottomBarAnimation
 import com.puzzle.common.ui.StatusBarColor
+import com.puzzle.common.ui.blur
 import com.puzzle.debug.DebugDrawer
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceModalBottomSheet
@@ -37,26 +42,36 @@ import com.puzzle.designsystem.component.PieceSnackBarHost
 import com.puzzle.designsystem.component.PieceTopShadowFab
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.configure.ForceUpdate
+import com.puzzle.domain.model.configure.MaintenancePeriod
 import com.puzzle.navigation.MatchingGraphBaseRoute
 import com.puzzle.navigation.Route
+import com.puzzle.presentation.maintenance.MaintenanceDialog
 import com.puzzle.presentation.navigation.AppBottomBar
 import com.puzzle.presentation.navigation.AppNavHost
 import com.puzzle.presentation.network.NetworkScreen
 import com.puzzle.presentation.update.ForceUpdateDialog
+import com.puzzle.presentation.update.isShowForceUpdateDialog
 import kotlinx.coroutines.launch
 
 @Composable
 internal fun PieceApp(
     appState: PieceAppState,
     forceUpdate: ForceUpdate?,
+    maintenancePeriod: MaintenancePeriod?,
     snackBarHostState: SnackbarHostState,
     navigateToBottomNaviDestination: (Route) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+
+    val maintenanceString = maintenancePeriod?.maintenancePeriod?.takeIf { it.isNotBlank() }
+    val isUpdateNeeded = maintenanceString == null && isShowForceUpdateDialog(context, forceUpdate)
+    val isShowingPopup = maintenanceString != null || isUpdateNeeded
 
     DebugDrawer(navController = appState.navController) {
         PieceModalBottomSheet(bottomSheetState = appState.bottomSheetState) {
             Scaffold(
+                modifier = Modifier.blur(isShowingPopup),
                 containerColor = PieceTheme.colors.white,
                 bottomBar = {
                     PieceBottomBarAnimation(
@@ -111,7 +126,13 @@ internal fun PieceApp(
             )
 
             NetworkScreen(appState.networkState)
-            ForceUpdateDialog(forceUpdate)
+
+            if (maintenanceString != null) {
+                MaintenanceDialog(maintenancePeriodString = maintenanceString)
+            } else if (isUpdateNeeded) {
+                ForceUpdateDialog()
+            }
+
             SetSystemBarColor(appState)
         }
     }

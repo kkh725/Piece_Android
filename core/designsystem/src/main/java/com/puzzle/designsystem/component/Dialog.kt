@@ -61,6 +61,7 @@ fun PieceDialog(
 fun PieceDialogDefaultTop(
     title: AnnotatedString,
     subText: String,
+    description: AnnotatedString? = null
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -80,6 +81,27 @@ fun PieceDialogDefaultTop(
             textAlign = TextAlign.Center,
             style = PieceTheme.typography.bodySM,
         )
+
+        description?.let {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .padding(top = 4.dp)
+                    .fillMaxWidth()
+                    .background(PieceTheme.colors.light3)
+                    .padding(vertical = 12.dp),
+            ) {
+                Text(
+                    text = it,
+                    color = PieceTheme.colors.dark3,
+                    style = PieceTheme.typography.bodySM,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(PieceTheme.colors.light3)
+                )
+            }
+        }
     }
 }
 
@@ -87,6 +109,7 @@ fun PieceDialogDefaultTop(
 fun PieceDialogDefaultTop(
     title: AnnotatedString,
     subText: AnnotatedString,
+    description: AnnotatedString? = null
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -106,6 +129,27 @@ fun PieceDialogDefaultTop(
             textAlign = TextAlign.Center,
             style = PieceTheme.typography.bodySM,
         )
+
+        description?.let {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .padding(top = 4.dp)
+                    .fillMaxWidth()
+                    .background(PieceTheme.colors.light3)
+                    .padding(vertical = 12.dp),
+            ) {
+                Text(
+                    text = it,
+                    color = PieceTheme.colors.dark3,
+                    style = PieceTheme.typography.bodySM,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(PieceTheme.colors.light3)
+                )
+            }
+        }
     }
 }
 
@@ -113,6 +157,7 @@ fun PieceDialogDefaultTop(
 fun PieceDialogDefaultTop(
     title: String,
     subText: AnnotatedString,
+    description: AnnotatedString? = null
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -132,6 +177,27 @@ fun PieceDialogDefaultTop(
             textAlign = TextAlign.Center,
             style = PieceTheme.typography.bodySM,
         )
+
+        description?.let {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .padding(top = 4.dp)
+                    .fillMaxWidth()
+                    .background(PieceTheme.colors.light3)
+                    .padding(vertical = 12.dp),
+            ) {
+                Text(
+                    text = it,
+                    color = PieceTheme.colors.dark3,
+                    style = PieceTheme.typography.bodySM,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(PieceTheme.colors.light3)
+                )
+            }
+        }
     }
 }
 
@@ -139,6 +205,7 @@ fun PieceDialogDefaultTop(
 fun PieceDialogDefaultTop(
     title: String,
     subText: String,
+    description: AnnotatedString? = null
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -158,6 +225,27 @@ fun PieceDialogDefaultTop(
             style = PieceTheme.typography.bodySM,
             textAlign = TextAlign.Center,
         )
+
+        description?.let {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .padding(top = 4.dp)
+                    .fillMaxWidth()
+                    .background(PieceTheme.colors.light3)
+                    .padding(vertical = 12.dp),
+            ) {
+                Text(
+                    text = it,
+                    color = PieceTheme.colors.dark3,
+                    style = PieceTheme.typography.bodySM,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(PieceTheme.colors.light3)
+                )
+            }
+        }
     }
 }
 
@@ -346,7 +434,8 @@ fun PreviewPieceDialogDefault() {
             dialogTop = {
                 PieceDialogDefaultTop(
                     title = AnnotatedString("Default Title"),
-                    subText = "This is a default subtitle"
+                    subText = "This is a default subtitle",
+                    description = AnnotatedString("This is a default description")
                 )
             },
             dialogBottom = {

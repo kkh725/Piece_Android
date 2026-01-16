@@ -317,6 +317,13 @@
     <string name="update_title">Piece가 새로운 버전으로\n업데이트되었어요!</string>
     <string name="update_subtext">여러분의 의견을 반영하여 사용성을 개선했습니다.\n지금 바로 업데이트해 보세요!</string>
 
+    <!--Maintenance-->
+    <string name="maintenance_title">Piece가 잠시 쉬어가요!</string>
+    <string name="maintenance_subtext">대규모 업데이트 작업을 진행하고 있어요.\n새롭게 출시될 기능들을 기대해주세요!</string>
+    <string name="maintenance_description_prefix">일시 중단 시간:</string>
+    <string name="maintenance_label">닫기</string>
+
+
     <!--Alarm-->
     <string name="alarm_profile_approved_title">가입이 승인되었어요!</string>
     <string name="alarm_profile_approved_content">매일 밤 10시, 설레는 인연을 만나보세요✨</string>

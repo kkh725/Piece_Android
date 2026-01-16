@@ -96,6 +96,7 @@ class MainActivity : ComponentActivity() {
             CompositionLocalProvider(LocalAnalyticsHelper provides analyticsHelper) {
                 val scope = rememberCoroutineScope()
                 val forceUpdate by viewModel.forceUpdate.collectAsStateWithLifecycle()
+                val maintenancePeriod by viewModel.maintenancePeriod.collectAsStateWithLifecycle()
                 val userRole by viewModel.userRole.collectAsStateWithLifecycle()
                 val snackBarHostState = remember { SnackbarHostState() }
                 val appState = rememberPieceAppState(networkMonitor = networkMonitor)
@@ -104,6 +105,7 @@ class MainActivity : ComponentActivity() {
                     PieceApp(
                         appState = appState,
                         forceUpdate = forceUpdate,
+                        maintenancePeriod = maintenancePeriod,
                         snackBarHostState = snackBarHostState,
                         navigateToBottomNaviDestination = { bottomBarDestination ->
                             if (isPendingUser(bottomBarDestination, userRole)) {
@@ -148,6 +150,13 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleNotificationIntent(intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        lifecycleScope.launch {
+            viewModel.refreshAppStatus()
+        }
     }
 
     private fun handleNotificationIntent(intent: Intent?) {

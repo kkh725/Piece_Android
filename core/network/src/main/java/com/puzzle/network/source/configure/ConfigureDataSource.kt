@@ -1,8 +1,13 @@
 package com.puzzle.network.source.configure
 
+import android.util.Log
+import com.google.firebase.remoteconfig.ConfigUpdate
+import com.google.firebase.remoteconfig.ConfigUpdateListener
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
+import com.google.firebase.remoteconfig.FirebaseRemoteConfigException
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigValue
 import com.google.firebase.remoteconfig.get
+import com.google.firebase.remoteconfig.remoteConfigSettings
 import com.puzzle.network.BuildConfig
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.json.Json
@@ -16,6 +21,22 @@ class ConfigDataSource @Inject constructor(
     private val remoteConfig: FirebaseRemoteConfig,
     val json: Json,
 ) {
+
+    init {
+        val configSettings = remoteConfigSettings {
+            minimumFetchIntervalInSeconds = 0
+        }
+        remoteConfig.setConfigSettingsAsync(configSettings)
+        remoteConfig.addOnConfigUpdateListener(object : ConfigUpdateListener {
+            override fun onUpdate(configUpdate: ConfigUpdate) {
+                remoteConfig.activate()
+            }
+            override fun onError(error: FirebaseRemoteConfigException) {
+                Log.e("ConfigDataSource", "RemoteConfig Update Error: ${error.message}", error)
+            }
+        })
+    }
+
     suspend inline fun <reified T> getReferenceType(key: String, defaultValue: T): T {
         return getReferenceType<T>(key) ?: defaultValue
     }
@@ -44,6 +65,7 @@ class ConfigDataSource @Inject constructor(
 
     companion object Key {
         const val FORCE_UPDATE = "force_update"
+        const val MAINTENANCE_PERIOD = "maintenance_period"
         fun getKey(key: String): String = "${key}_AN_${BuildConfig.BUILD_TYPE}"
     }
 }

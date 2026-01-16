@@ -8,6 +8,7 @@ import com.puzzle.common.event.PieceEvent
 import com.puzzle.common.suspendRunCatching
 import com.puzzle.common.ui.SnackBarState
 import com.puzzle.domain.model.configure.ForceUpdate
+import com.puzzle.domain.model.configure.MaintenancePeriod
 import com.puzzle.domain.model.error.ErrorHelper
 import com.puzzle.domain.model.error.HttpResponseException
 import com.puzzle.domain.model.error.HttpResponseStatus
@@ -50,6 +51,9 @@ class MainViewModel @Inject constructor(
     private val _forceUpdate = MutableStateFlow<ForceUpdate?>(null)
     val forceUpdate = _forceUpdate.asStateFlow()
 
+    private val _maintenancePeriod = MutableStateFlow<MaintenancePeriod?>(null)
+    val maintenancePeriod = _maintenancePeriod.asStateFlow()
+
     val userRole = userRepository.getUserRole()
         .stateIn(
             scope = viewModelScope,
@@ -89,15 +93,16 @@ class MainViewModel @Inject constructor(
     }
 
     internal suspend fun initConfigure() = coroutineScope {
-        val forceUpdateJob = launch { checkMinVersion() }
-        val loadTermsJob = launch { loadTerms() }
-        val loadValuePicksJob = launch { loadValuePicks() }
-        val loadValueTalksJob = launch { loadValueTalks() }
+        launch { checkMinVersion() }
+        launch { checkMaintenancePeriod() }
+        launch { loadTerms() }
+        launch { loadValuePicks() }
+        launch { loadValueTalks() }
+    }
 
-        forceUpdateJob.join()
-        loadTermsJob.join()
-        loadValuePicksJob.join()
-        loadValueTalksJob.join()
+    internal suspend fun refreshAppStatus() = coroutineScope {
+        launch { checkMinVersion() }
+        launch { checkMaintenancePeriod() }
     }
 
     private suspend fun checkMinVersion() {
@@ -105,7 +110,15 @@ class MainViewModel @Inject constructor(
             configureRepository.getUpdateInfo()
         }.onSuccess {
             _forceUpdate.value = it
-        }.onFailure { errorHelper.sendError(it) }
+        }.onFailure { errorHelper.recordError(it) }
+    }
+
+    private suspend fun checkMaintenancePeriod() {
+        suspendRunCatching {
+            configureRepository.getMaintenancePeriod()
+        }.onSuccess {
+            _maintenancePeriod.value = it
+        }.onFailure { errorHelper.recordError(it) }
     }
 
     private suspend fun loadTerms() {
