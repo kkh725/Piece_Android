@@ -10,6 +10,7 @@ import com.puzzle.matching.graph.detail.common.constant.MatchingDetailDialogType
 @Immutable
 data class MatchingDetailState(
     val isLoading: Boolean = false,
+    val isPuzzleUsedForImage: Boolean = false,
     val currentPage: MatchingDetailPage = MatchingDetailPage.BasicInfoPage,
     val remainWaitingTimeInSec : Long = 0L,
     val imageUrl: String = "",

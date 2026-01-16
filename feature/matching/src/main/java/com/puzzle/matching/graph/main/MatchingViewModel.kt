@@ -96,16 +96,12 @@ class MatchingViewModel @Inject constructor(
         }
     }
 
-    internal fun fetchPuzzleCount() = viewModelScope.launch(dispatcher) {
-        
-        if (currentState.userRole != UserRole.USER) return@launch
+    private suspend fun fetchPuzzleCount() = suspendRunCatching {
+        userRepository.getUserPuzzle()
+    }.onSuccess {
+        setState { copy(puzzleCount = it.count) }
+    }.onFailure { handleMatchingError(it) }
 
-        suspendRunCatching {
-            userRepository.getUserPuzzle()
-        }.onSuccess {
-            setState { copy(puzzleCount = it.count) }
-        }.onFailure { handleMatchingError(it) }
-    }
 
     internal fun fetchNotificationsCount() = viewModelScope.launch(dispatcher) {
         suspendRunCatching {
@@ -132,7 +128,10 @@ class MatchingViewModel @Inject constructor(
 
             when {
                 userInfo.profileStatus == ProfileStatus.REJECTED -> getRejectReason()
-                userInfo.userRole == UserRole.USER -> getMatchInfoList()
+                userInfo.userRole == UserRole.USER -> {
+                    fetchPuzzleCount()
+                    getMatchInfoList()
+                }
                 userInfo.userRole == UserRole.BANNED -> {
                     eventHelper.sendEvent(PieceEvent.ShowBannedDialog)
                     return@launch
@@ -204,7 +203,7 @@ class MatchingViewModel @Inject constructor(
         setState { copy(isRefreshing = true) }
 
         try {
-            joinAll(fetchMatchInfo(), fetchFreeMatch(), fetchPuzzleCount(), fetchNotificationsCount())
+            joinAll(fetchMatchInfo(), fetchFreeMatch(), fetchNotificationsCount())
         } finally {
             setState { copy(isRefreshing = false) }
         }
@@ -279,11 +278,14 @@ class MatchingViewModel @Inject constructor(
         if (throwable is HttpResponseException) {
             when (throwable.errorCode) {
                 PieceErrorCode.NOT_ENOUGH_USER_FOR_INSTANT_MATCH -> {
-                    val type = if (isFree) MatchingPoolEmptyType.Basic else MatchingPoolEmptyType.New
+                    val type =
+                        if (isFree) MatchingPoolEmptyType.Basic else MatchingPoolEmptyType.New
                     showDialog(MatchingDialogType.MatchingPoolEmpty(type))
                 }
 
-                PieceErrorCode.EXPIRED_TOKEN, PieceErrorCode.NOT_ENOUGH_PUZZLE -> errorHelper.sendError(throwable)
+                PieceErrorCode.EXPIRED_TOKEN, PieceErrorCode.NOT_ENOUGH_PUZZLE -> errorHelper.sendError(
+                    throwable
+                )
 
                 else -> _sideEffect.send(SnackBarSideEffect.TextOnly(R.string.unknown_error))
             }

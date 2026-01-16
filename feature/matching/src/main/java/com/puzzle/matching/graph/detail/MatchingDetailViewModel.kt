@@ -65,12 +65,7 @@ class MatchingDetailViewModel @Inject constructor(
         setState { copy(isLoading = true) }
 
         viewModelScope.launch {
-            val initInfoJob = launch { initMatchDetailInfo() }
-            val checkMatchingPieceJob = launch { checkMatchingPiece(matchId) }
-
-            initInfoJob.join()
-            checkMatchingPieceJob.join()
-
+            initMatchDetailInfo()
             setState { copy(isLoading = false) }
         }
     }
@@ -79,9 +74,18 @@ class MatchingDetailViewModel @Inject constructor(
         matchingRepository.getOpponentProfile(matchId = matchId)
     }.onSuccess { response ->
         setState { copy(profile = response) }
+
+        if (shouldCheckMatchingPiece(response)) checkMatchingPiece(response.matchId)
+
         startTimer(response)
     }.onFailure {
         handleMatchingDetailError(it)
+    }
+
+    private fun shouldCheckMatchingPiece(profile: OpponentProfile): Boolean = when {
+        profile.matchStatus == MatchStatus.BEFORE_OPEN -> true
+        profile.matchType == MatchType.AUTO && profile.matchStatus == MatchStatus.GREEN_LIGHT -> true
+        else -> false
     }
 
     override suspend fun processIntent(intent: MatchingDetailIntent) {
@@ -96,7 +100,13 @@ class MatchingDetailViewModel @Inject constructor(
             is MatchingDetailIntent.OnReportClick -> onReportClick()
             is MatchingDetailIntent.OnShowDialog -> showDialog(intent.dialogType)
             is MatchingDetailIntent.OnConfirmDialogClick -> processConfirmDialog(intent.dialogType)
-            MatchingDetailIntent.OnDismissDialogClick -> setState { copy(isShowDialog = false) }
+            MatchingDetailIntent.OnDismissDialogClick -> setState {
+                copy(
+                    isShowDialog = false,
+                    isPuzzleUsedForImage = false
+                )
+            }
+
             MatchingDetailIntent.OnShowOpponentImageClick -> onShowOpponentImageClick()
             MatchingDetailIntent.OnAcceptMatchingClick -> onAcceptMatchingClick()
         }
@@ -230,18 +240,12 @@ class MatchingDetailViewModel @Inject constructor(
         suspendRunCatching {
             matchingRepository.postOpponentProfile(matchId = matchId)
         }.onSuccess {
-            _sideEffect.send(
-                SnackBarSideEffect.Matching(
-                    R.string.puzzle_used,
-                    PUZZLE_COUNT_CHECK_PICTURE
-                )
-            )
-
             setState {
                 copy(
                     profile = profile?.copy(
                         isImageViewed = true,
-                    )
+                    ),
+                    isPuzzleUsedForImage = true
                 )
             }
             loadProfileImage()
@@ -266,9 +270,11 @@ class MatchingDetailViewModel @Inject constructor(
         }
     }
 
-    private suspend fun checkMatchingPiece(matchId: Int) = suspendRunCatching {
-        matchingRepository.checkMatchingPiece(matchId)
-    }.onFailure { handleMatchingDetailError(it) }
+    private fun checkMatchingPiece(matchId: Int) = viewModelScope.launch {
+        suspendRunCatching {
+            matchingRepository.checkMatchingPiece(matchId)
+        }.onFailure { handleMatchingDetailError(it) }
+    }
 
     private fun startTimer(opponentProfile: OpponentProfile) {
         timerJob?.cancel()

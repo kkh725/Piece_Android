@@ -76,7 +76,6 @@ internal fun MatchingRoute(
     LifecycleStartEffect(viewModel) {
         viewModel.fetchMatchInfo()
         viewModel.fetchFreeMatch()
-        viewModel.fetchPuzzleCount()
         viewModel.fetchNotificationsCount()
 
         onStopOrDispose { viewModel.stopTimerList() }

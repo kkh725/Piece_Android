@@ -166,6 +166,7 @@ internal fun MatchingDetailScreen(
                     MatchingDetailPage.ValuePickPage -> "value_pick"
                     MatchingDetailPage.ValueTalkPage -> "value_talk"
                 },
+                isPuzzleUsed = state.isPuzzleUsedForImage,
                 onDismissRequest = onDismissDialogClick,
                 onApproveClick = { onConfirmDialogClick(PROFILE_IMAGE_DETAIL) }
             )

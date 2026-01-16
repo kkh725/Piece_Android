@@ -1,6 +1,7 @@
 package com.puzzle.designsystem.component
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -12,23 +13,34 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults.cardColors
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.puzzle.common.ui.SnackBarState
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.foundation.PieceTheme
+import kotlinx.coroutines.delay
 
 @Composable
 fun PieceDialog(
@@ -382,9 +394,24 @@ fun PieceImageDialog(
     buttonLabel: String,
     onDismissRequest: () -> Unit,
     onApproveClick: () -> Unit = {},
+    isPuzzleUsed: Boolean = false,
     isApproveButtonShow: Boolean = true,
     buttonEnabled: Boolean = true,
 ) {
+
+    val context = LocalContext.current
+    val message = context.getString(R.string.puzzle_used, 1)
+
+    var showToast by remember { mutableStateOf(isPuzzleUsed) }
+
+    LaunchedEffect(isPuzzleUsed) {
+        if (isPuzzleUsed) {
+            showToast = true
+            delay(2000L)
+            showToast = false
+        }
+    }
+
     Dialog(
         onDismissRequest = onDismissRequest,
         properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -399,6 +426,38 @@ fun PieceImageDialog(
                     .height(60.dp)
                     .padding(start = 20.dp, end = 20.dp),
             )
+
+            Crossfade(
+                targetState = showToast,
+                label = "ToastCrossfade",
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 64.35.dp)
+            ) { isVisible ->
+                if (isVisible) {
+                    Row(
+                        modifier = Modifier
+                            .wrapContentWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(PieceTheme.colors.primaryDefault)
+                            .padding(horizontal = 20.dp, vertical = 8.dp),
+                    ) {
+                        Image(
+                            painter = painterResource(R.drawable.ic_toast_matching),
+                            contentDescription = null,
+                            modifier = Modifier.padding(end = 8.dp),
+                        )
+
+                        Text(
+                            text = message,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            style = PieceTheme.typography.bodySM,
+                            color = PieceTheme.colors.white,
+                        )
+                    }
+                }
+            }
 
             PieceImage(
                 model = imageUri,

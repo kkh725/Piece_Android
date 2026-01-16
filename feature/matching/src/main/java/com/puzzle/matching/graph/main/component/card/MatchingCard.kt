@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.puzzle.analytics.LocalAnalyticsHelper
 import com.puzzle.common.ui.clickable
+import com.puzzle.common.ui.throttledClickable
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.match.MatchInfo
@@ -49,6 +50,8 @@ import com.puzzle.domain.model.match.MatchStatus.RESPONDED
 import com.puzzle.domain.model.match.MatchStatus.WAITING
 import com.puzzle.domain.model.match.MatchType
 
+private const val NEW_MATCHING_CARD_CLICK_THROTTLE_MS = 500L
+
 @Composable
 internal fun NewMatchingCard(
     modifier: Modifier = Modifier,
@@ -57,7 +60,7 @@ internal fun NewMatchingCard(
 ) {
     Row(
         modifier = modifier
-            .clickable(onClick = onNewMatchingCardClick)
+            .throttledClickable(throttleTime = NEW_MATCHING_CARD_CLICK_THROTTLE_MS, onClick = onNewMatchingCardClick)
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(PieceTheme.colors.white)

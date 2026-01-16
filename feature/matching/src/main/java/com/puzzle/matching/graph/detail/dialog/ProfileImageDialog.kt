@@ -13,6 +13,7 @@ internal fun ProfileImageDialog(
     imageUri: String?,
     matchStatus: MatchStatus?,
     entryRoute: String,
+    isPuzzleUsed: Boolean = false,
     onDismissRequest: () -> Unit,
     onApproveClick: () -> Unit,
 ) {
@@ -31,6 +32,7 @@ internal fun ProfileImageDialog(
             )
         },
         onDismissRequest = onDismissRequest,
+        isPuzzleUsed = isPuzzleUsed
     )
 
     TrackScreenViewEvent(
