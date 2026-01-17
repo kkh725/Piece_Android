@@ -162,8 +162,8 @@
     <string name="basicinfocard_weight">몸무게</string>
     <string name="basicinfocard_weight_unit">kg</string>
     <string name="valuepick_all">전체</string>
-    <string name="valuepick_same">나와 같은</string>
-    <string name="valuepick_different">나와 다른</string>
+    <string name="valuepick_same">나와 같은 %d</string>
+    <string name="valuepick_different">나와 다른 %d</string>
     <string name="valuepick_refuse">인연 거절하기</string>
     <string name="valuepick_similar">나와 같은</string>
     <string name="ai_loading_description">작성해주신 내용을 AI가 요약하고 있어요</string>

@@ -69,11 +69,14 @@ internal fun ValuePickPage(
         }
     }
 
+    val sameCardsList = pickCards.filter { it.isSameWithMe }
+    val differentCardsList = pickCards.filterNot { it.isSameWithMe }
+
     val tabIndex = rememberSaveable { mutableIntStateOf(0) }
     val tabTitles = listOf(
         stringResource(R.string.valuepick_all),
-        stringResource(R.string.valuepick_same),
-        stringResource(R.string.valuepick_different),
+        stringResource(R.string.valuepick_same, sameCardsList.size),
+        stringResource(R.string.valuepick_different, differentCardsList.size),
     )
 
     Box(modifier = modifier.nestedScroll(connection)) {
@@ -90,6 +93,8 @@ internal fun ValuePickPage(
                 ValuePickTabContent(
                     tabIndex = tabIndex.intValue,
                     pickCards = pickCards,
+                    sameCardsList = sameCardsList,
+                    differentCardsList = differentCardsList,
                 )
             }
         }
@@ -122,6 +127,8 @@ internal fun ValuePickPage(
 private fun ValuePickTabContent(
     tabIndex: Int,
     pickCards: List<OpponentValuePick>,
+    sameCardsList: List<OpponentValuePick>,
+    differentCardsList: List<OpponentValuePick>,
 ) {
     PiecePageTransitionAnimation(
         targetState = tabIndex,
@@ -129,8 +136,8 @@ private fun ValuePickTabContent(
     ) {
         when (it) {
             0 -> ValuePickCards(pickCards = pickCards)
-            1 -> ValuePickCards(pickCards = pickCards.filter { it.isSameWithMe })
-            2 -> ValuePickCards(pickCards = pickCards.filterNot { it.isSameWithMe })
+            1 -> ValuePickCards(pickCards = sameCardsList)
+            2 -> ValuePickCards(pickCards = differentCardsList)
         }
     }
 }
