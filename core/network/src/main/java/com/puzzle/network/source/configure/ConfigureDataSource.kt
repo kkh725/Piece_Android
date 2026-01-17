@@ -24,7 +24,7 @@ class ConfigDataSource @Inject constructor(
 
     init {
         val configSettings = remoteConfigSettings {
-            minimumFetchIntervalInSeconds = 0
+            minimumFetchIntervalInSeconds = if (BuildConfig.BUILD_TYPE == "release") REMOTE_CONFIG_REFRESH_RELEASE else REMOTE_CONFIG_REFRESH_DEBUG
         }
         remoteConfig.setConfigSettingsAsync(configSettings)
         remoteConfig.addOnConfigUpdateListener(object : ConfigUpdateListener {
@@ -66,6 +66,9 @@ class ConfigDataSource @Inject constructor(
     companion object Key {
         const val FORCE_UPDATE = "force_update"
         const val MAINTENANCE_PERIOD = "maintenance_period"
+
+        const val REMOTE_CONFIG_REFRESH_DEBUG = 0L
+        const val REMOTE_CONFIG_REFRESH_RELEASE = 600L
         fun getKey(key: String): String = "${key}_AN_${BuildConfig.BUILD_TYPE}"
     }
 }
