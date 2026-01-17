@@ -283,9 +283,12 @@ class MatchingViewModel @Inject constructor(
                     showDialog(MatchingDialogType.MatchingPoolEmpty(type))
                 }
 
-                PieceErrorCode.EXPIRED_TOKEN, PieceErrorCode.NOT_ENOUGH_PUZZLE -> errorHelper.sendError(
-                    throwable
-                )
+                PieceErrorCode.EXPIRED_TOKEN -> errorHelper.sendError(throwable)
+
+                PieceErrorCode.NOT_ENOUGH_PUZZLE -> {
+                    fetchPuzzleCount()
+                    showDialog(MatchingDialogType.InSufficient)
+                }
 
                 else -> _sideEffect.send(SnackBarSideEffect.TextOnly(R.string.unknown_error))
             }
