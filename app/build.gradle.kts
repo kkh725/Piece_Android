@@ -13,7 +13,7 @@ android {
     namespace = "com.puzzle.piece"
 
     defaultConfig {
-        versionCode = 31
+        versionCode = 32
         versionName = "2.0.0"
         targetSdk = 35
 
