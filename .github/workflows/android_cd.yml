@@ -15,8 +15,10 @@ on:
           - release
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - uses: actions/checkout@v4
@@ -26,17 +28,16 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
-          cache: gradle
 
-      - name: Gradle cache
-        uses: actions/cache@v4
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
-          restore-keys: |
-            ${{ runner.os }}-gradle-
+          generate-job-summary: true
+          cache-read-only: true
+          dependency-graph: generate-and-submit
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
 
       - name: Set up local.properties
         run: |
@@ -67,21 +68,22 @@ jobs:
         run: echo '${{ secrets.GOOGLE_SERVICES_JSON }}' > ./app/google-services.json
 
       - name: KtlintCheck
-        run: ./gradlew ktlintcheck
+        run: ./gradlew ktlintcheck --no-daemon
 
       - name: Test
-        run: ./gradlew test --stacktrace
+        run: ./gradlew test --stacktrace --no-daemon
 
+      # QA 배포 로직
       - name: Build QA APK
-        if: github.ref == 'refs/heads/qa' || inputs.target == 'qa'
-        run: ./gradlew assembleqa --stacktrace
+        if: github.ref == 'refs/heads/qa' || github.event.inputs.target == 'qa'
+        run: ./gradlew clean assembleqa --stacktrace --no-daemon
 
       - name: Install Firebase CLI
-        if: github.ref == 'refs/heads/qa' || inputs.target == 'qa'
+        if: github.ref == 'refs/heads/qa' || github.event.inputs.target == 'qa'
         run: curl -sL firebase.tools | bash
 
       - name: Upload QA APK to Firebase App Distribution
-        if: github.ref == 'refs/heads/qa' || inputs.target == 'qa'
+        if: github.ref == 'refs/heads/qa' || github.event.inputs.target == 'qa'
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
         run: |
@@ -90,12 +92,13 @@ jobs:
           --release-notes "QA 버전 배포 (Build: ${{ github.run_number }})" \
           --groups "puzzly-내부-qa"
 
+      # Release 배포 로직
       - name: Build Release Bundle (AAB)
-        if: github.ref == 'refs/heads/release' || inputs.target == 'release'
-        run: ./gradlew bundleRelease --stacktrace
+        if: github.ref == 'refs/heads/release' || github.event.inputs.target == 'release'
+        run: ./gradlew clean bundleRelease --stacktrace --no-daemon
 
       - name: Upload Release AAB to Artifact
-        if: github.ref == 'refs/heads/release' || inputs.target == 'release'
+        if: github.ref == 'refs/heads/release' || github.event.inputs.target == 'release'
         uses: actions/upload-artifact@v4
         with:
           name: app-release-bundle-${{ github.run_number }}
