@@ -76,7 +76,9 @@ jobs:
       # QA 배포 로직
       - name: Build QA APK
         if: github.ref == 'refs/heads/qa' || github.event.inputs.target == 'qa'
-        run: ./gradlew clean assembleqa --stacktrace --no-daemon
+        run: |
+          ./gradlew clean --no-daemon
+          ./gradlew assembleqa --stacktrace --no-daemon
 
       - name: Install Firebase CLI
         if: github.ref == 'refs/heads/qa' || github.event.inputs.target == 'qa'
@@ -95,7 +97,9 @@ jobs:
       # Release 배포 로직
       - name: Build Release Bundle (AAB)
         if: github.ref == 'refs/heads/release' || github.event.inputs.target == 'release'
-        run: ./gradlew clean bundleRelease --stacktrace --no-daemon
+        run: |
+          ./gradlew clean --no-daemon
+          ./gradlew bundleRelease --stacktrace --no-daemon
 
       - name: Upload Release AAB to Artifact
         if: github.ref == 'refs/heads/release' || github.event.inputs.target == 'release'
