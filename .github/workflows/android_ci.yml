@@ -62,3 +62,7 @@ jobs:
 
     - name: Test
       run: ./gradlew test --stacktrace --no-daemon
+
+    - name: Assemble Debug (develop only)
+      if: github.event_name == 'push'
+      run: ./gradlew assembleDebug --stacktrace --no-daemon
