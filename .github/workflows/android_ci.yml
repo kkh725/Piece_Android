@@ -60,7 +60,7 @@ jobs:
     - name: KtlintCheck
       run: ./gradlew ktlintcheck --no-daemon
 
-    - name: Test
+    - name: Unit Test & Compile Check
       run: ./gradlew test --stacktrace --no-daemon
 
     - name: Assemble Debug (develop only)
