@@ -17,15 +17,16 @@ import kotlinx.collections.immutable.toImmutableMap
 @Immutable
 data class MatchingState(
     val isLoading: Boolean = true,
+    val isInProgress: Boolean = false, // api 호출 프로그래스바 용
     val isRefreshing: Boolean = false,
     val canFreeMatch: Boolean = false,
     val hasUnreadNotifications: Boolean = false,
-    val puzzleCount : Int = 0,
+    val puzzleCount: Int = 0,
     val userRole: UserRole? = null,
-    val matchInfoList : ImmutableList<MatchInfo> = persistentListOf(),
+    val matchInfoList: ImmutableList<MatchInfo> = persistentListOf(),
     val rejectReason: RejectReason = RejectReason(reasonImage = false, reasonValues = false),
     val remainWaitingTimeInSecMap: PersistentMap<Int, Long> = persistentHashMapOf(),//<matchId, remainingTime>
-    val isShowDialog : Boolean = false,
+    val isShowDialog: Boolean = false,
     val dialogType: MatchingDialogType = MatchingDialogType.InSufficient
 ) : UiState {
     val formattedRemainingTimeMap =

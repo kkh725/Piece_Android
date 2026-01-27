@@ -4,12 +4,11 @@ import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -17,8 +16,6 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -38,13 +35,13 @@ import com.puzzle.common.ui.repeatOnStarted
 import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceMainTopBar
 import com.puzzle.designsystem.component.PiecePuzzleTopBar
+import com.puzzle.designsystem.component.PieceSpinnerOverlay
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.match.MatchInfo
 import com.puzzle.domain.model.match.MatchStatus.BEFORE_OPEN
 import com.puzzle.domain.model.match.MatchStatus.GREEN_LIGHT
 import com.puzzle.domain.model.match.MatchStatus.MATCHED
 import com.puzzle.matching.graph.detail.common.constant.PurchaseType
-import com.puzzle.matching.graph.detail.common.contract.effect.SnackBarSideEffect
 import com.puzzle.matching.graph.detail.common.contract.effect.getMessage
 import com.puzzle.matching.graph.detail.common.contract.effect.handle
 import com.puzzle.matching.graph.detail.dialog.InsufficientPuzzleDialog
@@ -197,84 +194,88 @@ internal fun MatchingScreen(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(PieceTheme.colors.black)
-            .blur(isBlur = state.isShowDialog)
-            .padding(horizontal = 20.dp)
-    ) {
-        // TopBar
-        when (state.matchingStatus) {
-            MatchingStatus.LOADING, MatchingStatus.PENDING -> {
-                PieceMainTopBar(
-                    title = stringResource(R.string.matching_title),
-                    textStyle = PieceTheme.typography.branding,
-                    titleColor = PieceTheme.colors.white,
-                    rightComponent = {
-                        Image(
-                            painter = painterResource(alarmRes),
-                            contentDescription = "알람",
-                            modifier = Modifier
-                                .size(32.dp)
-                                .clickable { onNotificationClick() },
-                        )
-                    },
-                    modifier = Modifier.padding(bottom = 16.dp),
-                )
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(PieceTheme.colors.black)
+                .blur(isBlur = state.isShowDialog)
+                .padding(horizontal = 20.dp)
+        ) {
+            // TopBar
+            when (state.matchingStatus) {
+                MatchingStatus.LOADING, MatchingStatus.PENDING -> {
+                    PieceMainTopBar(
+                        title = stringResource(R.string.matching_title),
+                        textStyle = PieceTheme.typography.branding,
+                        titleColor = PieceTheme.colors.white,
+                        rightComponent = {
+                            Image(
+                                painter = painterResource(alarmRes),
+                                contentDescription = "알람",
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .clickable { onNotificationClick() },
+                            )
+                        },
+                        modifier = Modifier.padding(bottom = 16.dp),
+                    )
+                }
+
+                MatchingStatus.USER, MatchingStatus.WAITING -> {
+                    PiecePuzzleTopBar(
+                        count = state.puzzleCount,
+                        chipColor = PieceTheme.colors.white.copy(alpha = 0.1f),
+                        contentColor = PieceTheme.colors.white,
+                        rightComponent = {
+                            Image(
+                                painter = painterResource(alarmRes),
+                                contentDescription = "알람",
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .clickable { onNotificationClick() },
+                            )
+                        },
+                        onStoreClick = onStoreClick,
+                        modifier = Modifier.padding(bottom = 16.dp),
+                    )
+                }
             }
 
-            MatchingStatus.USER, MatchingStatus.WAITING -> {
-                PiecePuzzleTopBar(
-                    count = state.puzzleCount,
-                    chipColor = PieceTheme.colors.white.copy(alpha = 0.1f),
-                    contentColor = PieceTheme.colors.white,
-                    rightComponent = {
-                        Image(
-                            painter = painterResource(alarmRes),
-                            contentDescription = "알람",
-                            modifier = Modifier
-                                .size(32.dp)
-                                .clickable { onNotificationClick() },
-                        )
-                    },
-                    onStoreClick = onStoreClick,
-                    modifier = Modifier.padding(bottom = 16.dp),
+            // Body
+            when (state.matchingStatus) {
+                MatchingStatus.LOADING -> MatchingCardsLoadingScreen()
+
+                MatchingStatus.PENDING -> MatchingPendingScreen(
+                    isRefreshing = state.isRefreshing,
+                    isImageRejected = state.rejectReason.reasonImage,
+                    isDescriptionRejected = state.rejectReason.reasonValues,
+                    onCheckMyProfileClick = onCheckMyProfileClick,
+                    onEditProfileClick = onEditProfileClick,
+                    onPullToRefresh = onPullToRefresh
+                )
+
+                MatchingStatus.WAITING -> MatchingWaitingScreen(
+                    isRefreshing = state.isRefreshing,
+                    onCheckMyProfileClick = onCheckMyProfileClick,
+                    onNewMatchingCardClick = onNewMatchingCardClick,
+                    canFreeMatch = state.canFreeMatch,
+                    onPullToRefresh = onPullToRefresh
+                )
+
+                MatchingStatus.USER -> MatchingUserScreen(
+                    isRefreshing = state.isRefreshing,
+                    canFreeMatch = state.canFreeMatch,
+                    matchInfoList = state.matchInfoList,
+                    remainTimeHashMap = state.formattedRemainingTimeMap,
+                    onMatchingCardClick = onMatchingCardClick,
+                    onNewMatchingCardClick = onNewMatchingCardClick,
+                    onPullToRefresh = onPullToRefresh
                 )
             }
         }
 
-        // Body
-        when (state.matchingStatus) {
-            MatchingStatus.LOADING -> MatchingCardsLoadingScreen()
-
-            MatchingStatus.PENDING -> MatchingPendingScreen(
-                isRefreshing = state.isRefreshing,
-                isImageRejected = state.rejectReason.reasonImage,
-                isDescriptionRejected = state.rejectReason.reasonValues,
-                onCheckMyProfileClick = onCheckMyProfileClick,
-                onEditProfileClick = onEditProfileClick,
-                onPullToRefresh = onPullToRefresh
-            )
-
-            MatchingStatus.WAITING -> MatchingWaitingScreen(
-                isRefreshing = state.isRefreshing,
-                onCheckMyProfileClick = onCheckMyProfileClick,
-                onNewMatchingCardClick = onNewMatchingCardClick,
-                canFreeMatch = state.canFreeMatch,
-                onPullToRefresh = onPullToRefresh
-            )
-
-            MatchingStatus.USER -> MatchingUserScreen(
-                isRefreshing = state.isRefreshing,
-                canFreeMatch = state.canFreeMatch,
-                matchInfoList = state.matchInfoList,
-                remainTimeHashMap = state.formattedRemainingTimeMap,
-                onMatchingCardClick = onMatchingCardClick,
-                onNewMatchingCardClick = onNewMatchingCardClick,
-                onPullToRefresh = onPullToRefresh
-            )
-        }
+        if (state.isInProgress) PieceSpinnerOverlay()
     }
 
     TrackScreenViewEvent(

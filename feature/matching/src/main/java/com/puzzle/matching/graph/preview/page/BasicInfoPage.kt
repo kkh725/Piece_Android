@@ -67,12 +67,6 @@ private fun BasicInfoName(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.padding(horizontal = 20.dp)) {
-        Text(
-            text = stringResource(R.string.basicinfo_main_label),
-            style = PieceTheme.typography.bodyMM,
-            color = PieceTheme.colors.primaryDefault,
-        )
-
         Spacer(modifier = Modifier.weight(1f))
 
         BasicInfoHeader(

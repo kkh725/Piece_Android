@@ -6,6 +6,7 @@ import com.puzzle.billing.model.PurchaseResult
 import com.puzzle.common.base.BaseViewModel
 import com.puzzle.common.event.EventHelper
 import com.puzzle.common.event.PieceEvent
+import com.puzzle.common.finally
 import com.puzzle.common.getRemainingTimeInSec
 import com.puzzle.common.getRemainingTimeUntil24Hours
 import com.puzzle.common.getResetDateString
@@ -261,39 +262,45 @@ class MatchingViewModel @Inject constructor(
         else showDialog(MatchingDialogType.NewMatching)
     }
 
-    private suspend fun getInstantNewMatch(isFree: Boolean) = suspendRunCatching {
-        matchingRepository.getNewInstantMatch()
-    }.onSuccess { matchId ->
-        if (!isFree) {
-            _sideEffect.send(
-                SnackBarSideEffect.Matching(
-                    R.string.puzzle_used,
-                    PUZZLE_COUNT_NEW_MATCH
+    private suspend fun getInstantNewMatch(isFree: Boolean) {
+        setState { copy(isInProgress = true) }
+
+        suspendRunCatching {
+            matchingRepository.getNewInstantMatch()
+        }.onSuccess { matchId ->
+            if (!isFree) {
+                _sideEffect.send(
+                    SnackBarSideEffect.Matching(
+                        R.string.puzzle_used,
+                        PUZZLE_COUNT_NEW_MATCH
+                    )
                 )
-            )
-        }
-        navigationHelper.navigate(To(MatchingDetailRoute(matchId)))
-        openedMatchId = matchId
-    }.onFailure { throwable ->
-        if (throwable is HttpResponseException) {
-            when (throwable.errorCode) {
-                PieceErrorCode.NOT_ENOUGH_USER_FOR_INSTANT_MATCH -> {
-                    val type =
-                        if (isFree) MatchingPoolEmptyType.Basic else MatchingPoolEmptyType.New
-                    showDialog(MatchingDialogType.MatchingPoolEmpty(type))
-                }
-
-                PieceErrorCode.EXPIRED_TOKEN -> errorHelper.sendError(throwable)
-
-                PieceErrorCode.NOT_ENOUGH_PUZZLE -> {
-                    fetchPuzzleCount()
-                    showDialog(MatchingDialogType.InSufficient)
-                }
-
-                else -> _sideEffect.send(SnackBarSideEffect.TextOnly(R.string.unknown_error))
             }
-        } else {
-            _sideEffect.send(SnackBarSideEffect.TextOnly(R.string.unknown_error))
+            navigationHelper.navigate(To(MatchingDetailRoute(matchId)))
+            openedMatchId = matchId
+        }.onFailure { throwable ->
+            if (throwable is HttpResponseException) {
+                when (throwable.errorCode) {
+                    PieceErrorCode.NOT_ENOUGH_USER_FOR_INSTANT_MATCH -> {
+                        val type =
+                            if (isFree) MatchingPoolEmptyType.Basic else MatchingPoolEmptyType.New
+                        showDialog(MatchingDialogType.MatchingPoolEmpty(type))
+                    }
+
+                    PieceErrorCode.EXPIRED_TOKEN -> errorHelper.sendError(throwable)
+
+                    PieceErrorCode.NOT_ENOUGH_PUZZLE -> {
+                        fetchPuzzleCount()
+                        showDialog(MatchingDialogType.InSufficient)
+                    }
+
+                    else -> _sideEffect.send(SnackBarSideEffect.TextOnly(R.string.unknown_error))
+                }
+            } else {
+                _sideEffect.send(SnackBarSideEffect.TextOnly(R.string.unknown_error))
+            }
+        }.finally {
+            setState { copy(isInProgress = false) }
         }
     }
 
@@ -349,7 +356,6 @@ class MatchingViewModel @Inject constructor(
         billingHelper.purchaseResult
             .filterIsInstance<PurchaseResult.Success>()
             .collect {
-
                 eventHelper.sendEvent(
                     PieceEvent.ShowSnackBar(
                         SnackBarState.Info("퍼즐이 추가로 지급되었습니다.")
@@ -361,7 +367,6 @@ class MatchingViewModel @Inject constructor(
     }
 
     private suspend fun handleMatchingError(throwable: Throwable, matchId: Int? = null) {
-
         (throwable as? HttpResponseException)?.let {
             when (it.errorCode) {
                 PieceErrorCode.NOT_ENOUGH_PUZZLE -> {

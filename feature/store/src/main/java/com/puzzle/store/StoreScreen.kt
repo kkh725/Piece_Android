@@ -7,22 +7,18 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.puzzle.analytics.TrackScreenViewEvent
 import com.puzzle.common.ui.blur
 import com.puzzle.common.ui.repeatOnStarted
+import com.puzzle.designsystem.component.PieceSpinnerOverlay
 import com.puzzle.store.contract.StoreIntent
 import com.puzzle.store.contract.StoreSideEffect
 import com.puzzle.store.contract.StoreState
@@ -60,9 +56,7 @@ internal fun StoreRoute(viewModel: StoreViewModel = hiltViewModel()) {
             onIntent = viewModel::onIntent
         )
 
-        if (state.isPurchase) {
-            SpinnerOverlay()
-        }
+        if (state.isPurchase) PieceSpinnerOverlay()
 
         if (state.isShowPurchaseDialog) {
             PurchaseSuccessDialog(
@@ -104,18 +98,4 @@ private fun StoreScreen(
         key = Unit,
         screenName = "store_main"
     )
-}
-
-@Composable
-private fun SpinnerOverlay() {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .pointerInput(Unit) {},
-        contentAlignment = Alignment.Center
-    ) {
-        CircularProgressIndicator(
-            modifier = Modifier.size(48.dp),
-        )
-    }
 }
