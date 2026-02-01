@@ -1,3 +1,5 @@
+import groovy.json.JsonOutput
+
 task projectDependencyGraph {
     doLast {
         def dot = new File(rootProject.buildDir, 'reports/dependency-graph/project.dot')
@@ -44,21 +46,21 @@ task projectDependencyGraph {
 
             project.configurations.all { config ->
                 config.dependencies
-                        .withType(ProjectDependency)
-                        .collect { it.dependencyProject }
-                        .findAll { it != project } // 👈 자기 자신 제외
-                        .each { dependency ->
-                            projects.add(project)
-                            projects.add(dependency)
-                            rootProjects.remove(dependency)
+                    .withType(ProjectDependency)
+                    .collect { it.dependencyProject }
+                    .findAll { it != project }
+                    .each { dependency ->
+                        projects.add(project)
+                        projects.add(dependency)
+                        rootProjects.remove(dependency)
 
-                            def graphKey = new Tuple2<Project, Project>(project, dependency)
-                            def traits = dependencies.computeIfAbsent(graphKey) { new ArrayList<String>() }
+                        def graphKey = new Tuple2<Project, Project>(project, dependency)
+                        def traits = dependencies.computeIfAbsent(graphKey) { new ArrayList<String>() }
 
-                            if (config.name.toLowerCase().endsWith('implementation')) {
-                                traits.add('style=dotted')
-                            }
+                        if (config.name.toLowerCase().endsWith('implementation')) {
+                            traits.add('style=dotted')
                         }
+                    }
             }
         }
 
@@ -115,5 +117,77 @@ task projectDependencyGraph {
         }
 
         println("Project module dependency graph created at ${dot.absolutePath}.png")
+    }
+}
+
+tasks.register("dumpModuleDeps") {
+    group = "reporting"
+    description = "Dump module dependency graph as JSON for Mermaid"
+
+    doLast {
+        def result = [:].withDefault { [] }
+
+        // 제외할 부모 모듈들 (루트, core, feature 등)
+        def excludeModules = [':', ':core', ':feature'] as Set
+
+        // 모듈 경로 유지 (:feature:home, :core:network 등)
+        def simplifyPath = { String path ->
+            path
+        }
+
+        def queue = [rootProject]
+        while (!queue.isEmpty()) {
+            def project = queue.remove(0)
+            queue.addAll(project.childProjects.values())
+
+            def simplifiedProjectPath = simplifyPath(project.path)
+
+            // 제외 대상 모듈은 스킵
+            if (excludeModules.contains(simplifiedProjectPath)) {
+                continue
+            }
+
+            // implementation, api만 필터링 (compileOnly, kapt, test 등 제외)
+            project.configurations
+                .matching { it.name in ['implementation', 'api'] }
+                .configureEach { config ->
+                    config.dependencies
+                        .withType(ProjectDependency)
+                        .each { ProjectDependency dep ->
+                            def dependencyProject = dep.dependencyProject
+                            if (dependencyProject != null && dependencyProject != project) {
+                                def simplifiedDepPath = simplifyPath(dependencyProject.path)
+                                // 제외 대상 의존성도 스킵
+                                if (!excludeModules.contains(simplifiedDepPath)) {
+                                    result[simplifiedProjectPath] << simplifiedDepPath
+                                }
+                            }
+                        }
+                }
+
+            // 의존성 없는 모듈도 노드로 찍히게
+            if (!result.containsKey(simplifiedProjectPath)) {
+                result[simplifiedProjectPath] = []
+            }
+        }
+
+        // 중복 제거 + 정렬
+        result = result.collectEntries { k, v ->
+            [(k): v.unique().sort()]
+        }.sort()
+
+        def outputFile = file("$buildDir/module-deps.json")
+
+        if (!outputFile.parentFile.exists()) {
+            outputFile.parentFile.mkdirs()
+        }
+
+        if (!outputFile.exists()) {
+            outputFile.text = "{}"
+        }
+
+        outputFile.text = JsonOutput.prettyPrint(JsonOutput.toJson(result))
+
+        println "Wrote module deps to: $outputFile"
     }
 }
