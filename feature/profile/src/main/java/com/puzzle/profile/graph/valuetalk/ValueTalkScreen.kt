@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -404,7 +403,7 @@ private fun ValueTalkCard(
                 modifier = Modifier.padding(start = 6.dp)
             ) {
                 Image(
-                    painter = painterResource(R.drawable.ic_ballon_point),
+                    painter = painterResource(R.drawable.ic_ballon_point_left),
                     contentDescription = null,
                 )
 

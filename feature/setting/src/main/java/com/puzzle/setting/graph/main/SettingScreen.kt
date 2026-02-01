@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -29,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -66,10 +68,12 @@ import com.puzzle.designsystem.R
 import com.puzzle.designsystem.component.PieceDialog
 import com.puzzle.designsystem.component.PieceDialogBottom
 import com.puzzle.designsystem.component.PieceDialogDefaultTop
+import com.puzzle.designsystem.component.PieceIntRangeSlider
 import com.puzzle.designsystem.component.PieceMainTopBar
 import com.puzzle.designsystem.component.PieceToggle
 import com.puzzle.designsystem.foundation.PieceTheme
 import com.puzzle.domain.model.auth.OAuthProvider
+import com.puzzle.domain.model.match.MatchingAgeSpec
 import com.puzzle.setting.graph.main.contract.SettingIntent
 import com.puzzle.setting.graph.main.contract.SettingSideEffect
 import com.puzzle.setting.graph.main.contract.SettingState
@@ -123,6 +127,9 @@ internal fun SettingRoute(
             val phoneNumbers = readContactPhoneNumbers(context)
             viewModel.onIntent(SettingIntent.OnRefreshClick(phoneNumbers))
         },
+        onAgeValueChangeFinished = { min, max ->
+            viewModel.onIntent(SettingIntent.OnMatchingAgeValueChangeFinished(min, max))
+        },
         onOssClick = { viewModel.onIntent(SettingIntent.OnOssClick) }
     )
 }
@@ -139,6 +146,7 @@ private fun SettingScreen(
     onUpdatePushNotification: () -> Unit,
     onUpdateBlockAcquaintances: () -> Unit,
     onRefreshClick: () -> Unit,
+    onAgeValueChangeFinished: (Int, Int) -> Unit,
     onOssClick: () -> Unit
 ) {
     var isLogoutDialogShow by remember { mutableStateOf(false) }
@@ -181,6 +189,12 @@ private fun SettingScreen(
             NotificationBody(
                 isPushNotificationEnabled = state.isPushNotificationEnabled,
                 onPushNotificationCheckedChange = onUpdatePushNotification,
+            )
+
+            MatchingSettingBody(
+                matchingMinAge = state.allowedMatchingMinAge,
+                matchingMaxAge = state.allowedMatchingMaxAge,
+                onAgeValueChangeFinished = onAgeValueChangeFinished
             )
 
             SystemSettingBody(
@@ -227,6 +241,8 @@ private fun NotificationBody(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
+    var isFirstLaunch by remember { mutableStateOf(true) }
+
     val notificationPermission =
         if (SDK_INT >= TIRAMISU) rememberPermissionState(POST_NOTIFICATIONS)
         else null
@@ -253,6 +269,11 @@ private fun NotificationBody(
     }
 
     LaunchedEffect(isPermissionGranted) {
+        if (isFirstLaunch) {
+            isFirstLaunch = false
+            return@LaunchedEffect
+        }
+
         if (isPermissionGranted && !isPushNotificationEnabled) {
             onPushNotificationCheckedChange()
         }
@@ -299,6 +320,106 @@ private fun NotificationBody(
         thickness = 1.dp,
         color = PieceTheme.colors.light2
     )
+}
+@Composable
+private fun MatchingSettingBody(
+    matchingMinAge: Int,
+    matchingMaxAge: Int,
+    onAgeValueChangeFinished: (Int, Int) -> Unit
+) {
+
+    var startAge by remember(matchingMinAge) { mutableIntStateOf(matchingMinAge) }
+    var endAge by remember(matchingMaxAge) { mutableIntStateOf(matchingMaxAge) }
+
+    val endAgeText = if (endAge == MatchingAgeSpec.MAX) {
+        "${MatchingAgeSpec.MAX}+"
+    } else {
+        endAge.toString()
+    }
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = stringResource(R.string.setting_matching_setting),
+            style = PieceTheme.typography.bodySM,
+            color = PieceTheme.colors.dark2,
+            modifier = Modifier.padding(bottom = 8.dp),
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 17.dp, bottom = 8.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.setting_matching_age_range),
+                style = PieceTheme.typography.headingSSB,
+                color = PieceTheme.colors.dark1,
+                modifier = Modifier.weight(1f),
+            )
+
+            Text(
+                text = "$startAge ~ $endAgeText",
+                style = PieceTheme.typography.headingSSB,
+                color = PieceTheme.colors.primaryDefault,
+            )
+        }
+
+        Text(
+            text = stringResource(R.string.setting_matching_age_range_description),
+            style = PieceTheme.typography.captionM,
+            color = PieceTheme.colors.dark3,
+        )
+
+        Text(
+            text = stringResource(R.string.setting_matching_priority_description),
+            style = PieceTheme.typography.captionM,
+            color = PieceTheme.colors.dark3,
+            modifier = Modifier.padding(bottom = 10.dp)
+        )
+
+        PieceIntRangeSlider(
+            startValue = startAge,
+            endValue = endAge,
+            minLimit = MatchingAgeSpec.MIN,
+            maxLimit = MatchingAgeSpec.MAX,
+            onValueChange = { s: Int, e: Int ->
+                startAge = s
+                endAge = e
+            },
+            minRangeConstraint = MatchingAgeSpec.MIN_RANGE,
+            modifier = Modifier,
+            maxLabelProvider = { "$it+" },
+            onValueChangeFinished = {
+                onAgeValueChangeFinished(startAge, endAge)
+            }
+        )
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier
+                .fillMaxWidth()
+                .offset(y = (-10).dp)
+        ) {
+            Text(
+                text = "${MatchingAgeSpec.MIN}",
+                style = PieceTheme.typography.bodySM,
+                color = PieceTheme.colors.dark2,
+            )
+
+            Text(
+                text = "${MatchingAgeSpec.MAX}+",
+                style = PieceTheme.typography.bodySM,
+                color = PieceTheme.colors.dark2,
+            )
+        }
+
+        HorizontalDivider(
+            modifier = Modifier.padding(vertical = 16.dp),
+            thickness = 1.dp,
+            color = PieceTheme.colors.light2
+        )
+    }
 }
 
 @Composable
@@ -680,7 +801,8 @@ private fun PreviewSettingScreen() {
             onUpdatePushNotification = {},
             onUpdateBlockAcquaintances = {},
             onRefreshClick = {},
-            onOssClick = {}
+            onAgeValueChangeFinished = { _, _ -> },
+            onOssClick = {},
         )
     }
 }

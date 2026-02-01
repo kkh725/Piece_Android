@@ -43,6 +43,7 @@ import com.puzzle.network.model.user.GetRejectReasonResponse
 import com.puzzle.network.model.user.GetSettingInfoResponse
 import com.puzzle.network.model.user.GetUserInfoResponse
 import com.puzzle.network.model.user.GetUserPuzzleResponse
+import com.puzzle.network.model.user.UpdateAgeRangeRequest
 import com.puzzle.network.model.user.UpdateSettingRequest
 import okhttp3.MultipartBody
 import retrofit2.http.Body
@@ -179,6 +180,9 @@ interface PieceApi {
 
     @GET("/api/settings/infos")
     suspend fun getSettingInfos(): ApiResponse<GetSettingInfoResponse>
+
+    @PATCH("/api/settings/matching-filter/ageRange")
+    suspend fun patchMatchingFilterAgeRange(@Body updateAgeRangeRequest: UpdateAgeRangeRequest): ApiResponse<Unit>
 
     @PUT("/api/settings/notification")
     suspend fun updatePushNotification(@Body updateSettingRequest: UpdateSettingRequest): ApiResponse<Unit>

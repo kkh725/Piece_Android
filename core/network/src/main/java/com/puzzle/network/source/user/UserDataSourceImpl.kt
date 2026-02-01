@@ -7,6 +7,7 @@ import com.puzzle.network.model.user.GetRejectReasonResponse
 import com.puzzle.network.model.user.GetSettingInfoResponse
 import com.puzzle.network.model.user.GetUserInfoResponse
 import com.puzzle.network.model.user.GetUserPuzzleResponse
+import com.puzzle.network.model.user.UpdateAgeRangeRequest
 import com.puzzle.network.model.user.UpdateSettingRequest
 import javax.inject.Inject
 
@@ -23,6 +24,14 @@ class UserDataSourceImpl @Inject constructor(
 
     override suspend fun getUserPuzzle(): GetUserPuzzleResponse =
         pieceApi.getUserPuzzle().unwrapData()
+
+    override suspend fun updateMatchingFilterAgeRange(allowedMatchingMinAge: Int, allowedMatchingMaxAge: Int) =
+        pieceApi.patchMatchingFilterAgeRange(
+            UpdateAgeRangeRequest(
+                allowedMinAge = allowedMatchingMinAge,
+                allowedMaxAge = allowedMatchingMaxAge,
+            )
+        ).unwrapData()
 
     override suspend fun updatePushNotification(toggle: Boolean) =
         pieceApi.updatePushNotification(UpdateSettingRequest(toggle)).unwrapData()

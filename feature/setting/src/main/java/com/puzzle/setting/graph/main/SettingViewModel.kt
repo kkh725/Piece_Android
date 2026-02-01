@@ -3,6 +3,7 @@ package com.puzzle.setting.graph.main
 import androidx.lifecycle.viewModelScope
 import com.puzzle.analytics.AnalyticsHelper
 import com.puzzle.common.base.BaseViewModel
+import com.puzzle.common.finally
 import com.puzzle.common.suspendRunCatching
 import com.puzzle.common.toBlockSyncFormattedTime
 import com.puzzle.domain.model.error.ErrorHelper
@@ -39,10 +40,10 @@ class SettingViewModel @Inject constructor(
     val sideEffects = _sideEffects.receiveAsFlow()
 
     init {
-        initSetting()
+        fetchSetting()
     }
 
-    private fun initSetting() = viewModelScope.launch {
+    private fun fetchSetting() = viewModelScope.launch {
         launch {
             suspendRunCatching {
                 userRepository.getUserSettingInfo()
@@ -51,6 +52,8 @@ class SettingViewModel @Inject constructor(
                     copy(
                         isContactBlocked = it.isAcquaintanceBlockEnabled,
                         isPushNotificationEnabled = it.isNotificationEnabled,
+                        allowedMatchingMinAge = it.allowedMinAge,
+                        allowedMatchingMaxAge = it.allowedMaxAge
                     )
                 }
             }.onFailure { errorBus.sendError(it) }
@@ -93,6 +96,10 @@ class SettingViewModel @Inject constructor(
             SettingIntent.UpdateBlockAcquaintances -> updateBlockAcquaintances()
             SettingIntent.UpdatePushNotification -> updatePushNotification()
             is SettingIntent.OnRefreshClick -> blockContacts(intent.phoneNumbers)
+            is SettingIntent.OnMatchingAgeValueChangeFinished -> updateMatchingFilterAgeRange (
+                allowedMatchingMinAge = intent.allowedMatchingMinAge,
+                allowedMatchingMaxAge = intent.allowedMatchingMaxAge
+            )
             SettingIntent.OnOssClick -> _sideEffects.send(SettingSideEffect.OpenOssLicense)
         }
     }
@@ -108,7 +115,6 @@ class SettingViewModel @Inject constructor(
         }.onSuccess {
             analyticsHelper.clearUserId()
             errorBus.clearUserId()
-
             navigationHelper.navigate(NavigationEvent.TopLevelTo(AuthGraphBaseRoute))
         }.onFailure { errorBus.sendError(it) }
     }
@@ -143,6 +149,18 @@ class SettingViewModel @Inject constructor(
             }.onSuccess {
                 setState { copy(isPushNotificationEnabled = !currentState.isPushNotificationEnabled) }
             }.onFailure { errorBus.sendError(it) }
+        }
+    }
+
+    private fun updateMatchingFilterAgeRange(allowedMatchingMinAge: Int, allowedMatchingMaxAge: Int) {
+        viewModelScope.launch {
+            suspendRunCatching {
+                userRepository.updateMatchingFilterAgeRange(
+                    allowedMatchingMinAge = allowedMatchingMinAge,
+                    allowedMatchingMaxAge = allowedMatchingMaxAge
+                )
+            }.onFailure { errorBus.sendError(it) }
+             .finally { fetchSetting() }
         }
     }
 }

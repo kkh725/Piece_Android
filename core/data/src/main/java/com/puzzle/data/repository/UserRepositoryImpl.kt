@@ -34,13 +34,11 @@ class UserRepositoryImpl @Inject constructor(
     override fun getLastMatchingPoolEmptyDialogShownDate(): Flow<String> =
         localUserDataSource.lastMatchingPoolEmptyDialogShownDate
 
-    override suspend fun setLastMatchingPoolEmptyDialogShownDate(dateString: String) {
+    override suspend fun setLastMatchingPoolEmptyDialogShownDate(dateString: String) =
         localUserDataSource.setLastMatchingPoolEmptyDialogShownDate(dateString)
-    }
 
-    override suspend fun clearLastMatchingPoolEmptyDialogShownDate() {
+    override suspend fun clearLastMatchingPoolEmptyDialogShownDate() =
         localUserDataSource.clearLastMatchingPoolEmptyDialogShownDate()
-    }
 
     override suspend fun getBlockSyncTime(): LocalDateTime =
         userDataSource.getBlockSyncTime().toDomain()
@@ -69,6 +67,14 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun getUserPuzzle(): UserPuzzle =
         userDataSource.getUserPuzzle().toDomain()
+
+    override suspend fun updateMatchingFilterAgeRange(
+        allowedMatchingMinAge: Int,
+        allowedMatchingMaxAge: Int
+    ) = userDataSource.updateMatchingFilterAgeRange(
+        allowedMatchingMinAge = allowedMatchingMinAge,
+        allowedMatchingMaxAge = allowedMatchingMaxAge
+    )
 
     override suspend fun updatePushNotification(toggle: Boolean) =
         userDataSource.updatePushNotification(toggle)

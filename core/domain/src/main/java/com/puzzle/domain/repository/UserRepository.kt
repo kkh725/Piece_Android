@@ -15,9 +15,9 @@ interface UserRepository {
     suspend fun getBlockSyncTime(): LocalDateTime
     suspend fun getUserInfo(): UserInfo
     suspend fun getUserPuzzle(): UserPuzzle
+    suspend fun updateMatchingFilterAgeRange(allowedMatchingMinAge: Int, allowedMatchingMaxAge: Int)
     suspend fun updatePushNotification(toggle: Boolean)
     suspend fun updateBlockAcquaintances(toggle: Boolean)
-
     fun getLastMatchingPoolEmptyDialogShownDate(): Flow<String>
     suspend fun setLastMatchingPoolEmptyDialogShownDate(dateString: String)
     suspend fun clearLastMatchingPoolEmptyDialogShownDate()

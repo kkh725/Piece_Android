@@ -11,6 +11,8 @@ interface UserDataSource {
     suspend fun getRejectReason(): GetRejectReasonResponse
     suspend fun getUserInfo(): GetUserInfoResponse
     suspend fun getUserPuzzle(): GetUserPuzzleResponse
+
+    suspend fun updateMatchingFilterAgeRange(allowedMatchingMinAge: Int, allowedMatchingMaxAge: Int)
     suspend fun updatePushNotification(toggle: Boolean)
     suspend fun updateBlockAcquaintances(toggle: Boolean)
     suspend fun getBlockSyncTime(): GetBlockSyncTimeResponse

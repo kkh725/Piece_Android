@@ -54,6 +54,11 @@ class FakeUserRepository : UserRepository {
         return userPuzzle ?: throw IllegalStateException("UserPuzzle not set")
     }
 
+    override suspend fun updateMatchingFilterAgeRange(
+        allowedMatchingMinAge: Int,
+        allowedMatchingMaxAge: Int
+    ) {}
+
     override suspend fun getRejectReason(): RejectReason {
         return rejectReason ?: throw IllegalStateException("RejectReason not set")
     }

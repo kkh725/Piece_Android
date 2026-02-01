@@ -16,6 +16,10 @@ class FakeUserDataSource : UserDataSource {
 
     override suspend fun getUserInfo(): GetUserInfoResponse = userInfoResponse
     override suspend fun getUserPuzzle(): GetUserPuzzleResponse = throw NotImplementedError()
+    override suspend fun updateMatchingFilterAgeRange(
+        allowedMatchingMinAge: Int,
+        allowedMatchingMaxAge: Int
+    ) {}
 
     override suspend fun getBlockSyncTime(): GetBlockSyncTimeResponse = throw NotImplementedError()
     override suspend fun getSettingsInfo(): GetSettingInfoResponse = throw NotImplementedError()

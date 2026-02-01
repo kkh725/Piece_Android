@@ -234,6 +234,10 @@
     <string name="setting_notification">알림</string>
     <string name="setting_match_notification">매칭 알림</string>
     <string name="setting_push_notification">푸쉬 알림</string>
+    <string name="setting_matching_setting">인연 설정</string>
+    <string name="setting_matching_age_range">이상형 나이</string>
+    <string name="setting_matching_age_range_description">만나고 싶은 상대방의 나이대를 설정할 수 있어요.</string>
+    <string name="setting_matching_priority_description">인연을 우선적으로 이어드려요.</string>
     <string name="setting_logged_in_account">로그인 계정</string>
 
     <!--Main Profile-->
