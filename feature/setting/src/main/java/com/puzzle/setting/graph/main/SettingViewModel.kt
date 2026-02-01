@@ -20,10 +20,12 @@ import com.puzzle.setting.graph.main.contract.SettingIntent
 import com.puzzle.setting.graph.main.contract.SettingSideEffect
 import com.puzzle.setting.graph.main.contract.SettingState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.Channel.Factory.BUFFERED
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import java.time.LocalDateTime
 import javax.inject.Inject
 
 @HiltViewModel
@@ -44,21 +46,26 @@ class SettingViewModel @Inject constructor(
     }
 
     private fun fetchSetting() = viewModelScope.launch {
-        launch {
-            suspendRunCatching {
-                userRepository.getUserSettingInfo()
-            }.onSuccess {
-                setState {
-                    copy(
-                        isContactBlocked = it.isAcquaintanceBlockEnabled,
-                        isPushNotificationEnabled = it.isNotificationEnabled,
-                        allowedMatchingMinAge = it.allowedMinAge,
-                        allowedMatchingMaxAge = it.allowedMaxAge
-                    )
-                }
-            }.onFailure { errorBus.sendError(it) }
+        suspendRunCatching {
+            val infoDeferred = async { userRepository.getUserSettingInfo() }
+            val syncTimeDeferred = async { userRepository.getBlockSyncTime() }
+
+            infoDeferred.await() to syncTimeDeferred.await()
+        }.onSuccess { (info, syncTime) ->
+            // syncTime == null이라면 LocalDateTime.MIN로 변환됨
+            val isMinTime = syncTime == LocalDateTime.MIN
+            setState {
+                copy(
+                    isContactBlocked = if (isMinTime) false else info.isAcquaintanceBlockEnabled,
+                    isPushNotificationEnabled = info.isNotificationEnabled,
+                    allowedMatchingMinAge = info.allowedMinAge,
+                    allowedMatchingMaxAge = info.allowedMaxAge,
+                    lastRefreshTime = syncTime.toBlockSyncFormattedTime()
+                )
+            }
+        }.onFailure {
+            errorBus.sendError(it)
         }
-        syncBlockTime()
     }
 
     private fun syncBlockTime() = viewModelScope.launch {
@@ -93,9 +100,9 @@ class SettingViewModel @Inject constructor(
                 BuildConfig.PIECE_TERMS_OF_USE_URL
             )
 
-            SettingIntent.UpdateBlockAcquaintances -> updateBlockAcquaintances()
+            is SettingIntent.UpdateBlockAcquaintances -> updateBlockAcquaintances(intent.isBlocked, intent.phoneNumbers)
             SettingIntent.UpdatePushNotification -> updatePushNotification()
-            is SettingIntent.OnRefreshClick -> blockContacts(intent.phoneNumbers)
+            is SettingIntent.OnRefreshClick -> syncBlockedContacts(intent.phoneNumbers)
             is SettingIntent.OnMatchingAgeValueChangeFinished -> updateMatchingFilterAgeRange (
                 allowedMatchingMinAge = intent.allowedMatchingMinAge,
                 allowedMatchingMaxAge = intent.allowedMatchingMaxAge
@@ -119,18 +126,17 @@ class SettingViewModel @Inject constructor(
         }.onFailure { errorBus.sendError(it) }
     }
 
-    private fun updateBlockAcquaintances() {
-        viewModelScope.launch {
-            suspendRunCatching {
-                userRepository.updateBlockAcquaintances(!currentState.isContactBlocked)
-            }.onSuccess {
-                setState { copy(isContactBlocked = !currentState.isContactBlocked) }
-                syncBlockTime()
-            }.onFailure { errorBus.sendError(it) }
+    private fun updateBlockAcquaintances(isBlocked: Boolean, phoneNumbers: List<String>) = viewModelScope.launch {
+        suspendRunCatching {
+            userRepository.updateBlockAcquaintances(isBlocked)
+        }.onSuccess {
+            setState { copy(isContactBlocked = isBlocked) }
+            if (isBlocked) syncBlockedContacts(phoneNumbers)
+        }.onFailure {
+            errorBus.sendError(it)
         }
     }
-
-    private fun blockContacts(phoneNumbers: List<String>) = viewModelScope.launch {
+    private fun syncBlockedContacts(phoneNumbers: List<String>) = viewModelScope.launch {
         setState { copy(isLoadingContactsBlocked = true) }
 
         suspendRunCatching {
@@ -139,7 +145,7 @@ class SettingViewModel @Inject constructor(
             syncBlockTime()
         }.onFailure {
             errorBus.sendError(it)
-        }.also { setState { copy(isLoadingContactsBlocked = false) } }
+        }.finally { setState { copy(isLoadingContactsBlocked = false) } }
     }
 
     private fun updatePushNotification() {

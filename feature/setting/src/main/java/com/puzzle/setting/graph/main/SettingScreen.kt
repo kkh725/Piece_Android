@@ -62,6 +62,7 @@ import com.google.accompanist.permissions.shouldShowRationale
 import com.google.android.gms.oss.licenses.OssLicensesMenuActivity
 import com.puzzle.common.ui.PieceVisibleAnimation
 import com.puzzle.common.ui.clickable
+import com.puzzle.common.ui.rememberPrevious
 import com.puzzle.common.ui.repeatOnStarted
 import com.puzzle.common.ui.throttledClickable
 import com.puzzle.designsystem.R
@@ -122,7 +123,10 @@ internal fun SettingRoute(
         onTermsOfUseClick = { viewModel.onIntent(SettingIntent.OnTermsOfUseClick) },
         onInquiryClick = { viewModel.onIntent(SettingIntent.OnInquiryClick) },
         onUpdatePushNotification = { viewModel.onIntent(SettingIntent.UpdatePushNotification) },
-        onUpdateBlockAcquaintances = { viewModel.onIntent(SettingIntent.UpdateBlockAcquaintances) },
+        onUpdateBlockAcquaintances = {
+            val phoneNumbers = readContactPhoneNumbers(context)
+            viewModel.onIntent(SettingIntent.UpdateBlockAcquaintances(it, phoneNumbers))
+        },
         onRefreshClick = {
             val phoneNumbers = readContactPhoneNumbers(context)
             viewModel.onIntent(SettingIntent.OnRefreshClick(phoneNumbers))
@@ -144,7 +148,7 @@ private fun SettingScreen(
     onTermsOfUseClick: () -> Unit,
     onInquiryClick: () -> Unit,
     onUpdatePushNotification: () -> Unit,
-    onUpdateBlockAcquaintances: () -> Unit,
+    onUpdateBlockAcquaintances: (Boolean) -> Unit,
     onRefreshClick: () -> Unit,
     onAgeValueChangeFinished: (Int, Int) -> Unit,
     onOssClick: () -> Unit
@@ -241,8 +245,6 @@ private fun NotificationBody(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    var isFirstLaunch by remember { mutableStateOf(true) }
-
     val notificationPermission =
         if (SDK_INT >= TIRAMISU) rememberPermissionState(POST_NOTIFICATIONS)
         else null
@@ -250,6 +252,8 @@ private fun NotificationBody(
     var isPermissionGranted by remember {
         mutableStateOf(NotificationManagerCompat.from(context).areNotificationsEnabled())
     }
+
+    val prevPermissionGranted = rememberPrevious(isPermissionGranted)
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -269,12 +273,7 @@ private fun NotificationBody(
     }
 
     LaunchedEffect(isPermissionGranted) {
-        if (isFirstLaunch) {
-            isFirstLaunch = false
-            return@LaunchedEffect
-        }
-
-        if (isPermissionGranted && !isPushNotificationEnabled) {
+        if (prevPermissionGranted == false && isPermissionGranted && !isPushNotificationEnabled) {
             onPushNotificationCheckedChange()
         }
     }
@@ -321,6 +320,7 @@ private fun NotificationBody(
         color = PieceTheme.colors.light2
     )
 }
+
 @Composable
 private fun MatchingSettingBody(
     matchingMinAge: Int,
@@ -427,18 +427,30 @@ private fun SystemSettingBody(
     isContactBlocked: Boolean,
     lastRefreshTime: String,
     isLoadingContactBlocked: Boolean,
-    onContactBlockedCheckedChange: () -> Unit,
+    onContactBlockedCheckedChange: (Boolean) -> Unit,
     onRefreshClick: () -> Unit,
 ) {
+
+    val context = LocalContext.current
+    val contactsPermission = rememberPermissionState(READ_CONTACTS)
+
+    val currentGranted = contactsPermission.status is PermissionStatus.Granted
+    val isContactBlockActive = contactsPermission.status == PermissionStatus.Granted && isContactBlocked
+
+    val prevContactsGranted = rememberPrevious(contactsPermission.status is PermissionStatus.Granted)
+
+    LaunchedEffect(currentGranted) {
+        if (prevContactsGranted == false && currentGranted && !isContactBlocked) {
+            onContactBlockedCheckedChange(true)
+        }
+    }
+
     Text(
         text = stringResource(R.string.setting_system),
         style = PieceTheme.typography.bodySM,
         color = PieceTheme.colors.dark2,
         modifier = Modifier.padding(bottom = 8.dp),
     )
-
-    val context = LocalContext.current
-    val contactsPermission = rememberPermissionState(READ_CONTACTS)
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -456,10 +468,16 @@ private fun SystemSettingBody(
         PieceToggle(
             checked = contactsPermission.status == PermissionStatus.Granted && isContactBlocked,
             onCheckedChange = {
-                if (contactsPermission.status == PermissionStatus.Granted) {
-                    onContactBlockedCheckedChange()
+                val targetBlocked = !isContactBlockActive
+
+                if (targetBlocked) {
+                    if (contactsPermission.status == PermissionStatus.Granted) {
+                        onContactBlockedCheckedChange(true)
+                    } else {
+                        handlePermission(context, contactsPermission)
+                    }
                 } else {
-                    handlePermission(context, contactsPermission)
+                    onContactBlockedCheckedChange(false)
                 }
             },
         )
